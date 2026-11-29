@@ -35,11 +35,137 @@ jobs:
       - name: Install NPM dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Generate clean Android platform
+      - name: Generate clean Android platform and native SQLite bridge
         run: |
           npx cap add android
           cp -f custom-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp -f custom-android/strings.xml android/app/src/main/res/values/strings.xml
+
+          cat << 'JAVA_EOF' > android/app/src/main/java/com/sakher2027/customssearch/MainActivity.java
+package com.sakher2027.customssearch;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.File;
+
+public class MainActivity extends BridgeActivity {
+    private SQLiteDatabase sqliteDb;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WebView webView = getBridge().getWebView();
+        if (webView != null) {
+            webView.addJavascriptInterface(new SqliteBridge(), "AndroidSqliteBridge");
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (sqliteDb != null && sqliteDb.isOpen()) {
+            try { sqliteDb.close(); } catch (Exception ignored) {}
+        }
+        super.onDestroy();
+    }
+
+    public class SqliteBridge {
+        @JavascriptInterface
+        public String openDb(String path) {
+            JSONObject resp = new JSONObject();
+            try {
+                File f = new File(path);
+                if (!f.exists()) {
+                    resp.put("ok", false);
+                    resp.put("error", "الملف غير موجود في المسار: " + path);
+                    return resp.toString();
+                }
+                if (sqliteDb != null && sqliteDb.isOpen()) {
+                    try { sqliteDb.close(); } catch (Exception ignored) {}
+                }
+                sqliteDb = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READONLY);
+                resp.put("ok", true);
+                return resp.toString();
+            } catch (Exception e) {
+                try {
+                    resp.put("ok", false);
+                    resp.put("error", e.getMessage());
+                } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String execSql(String sql) {
+            JSONObject resp = new JSONObject();
+            try {
+                if (sqliteDb == null || !sqliteDb.isOpen()) {
+                    resp.put("error", "قاعدة البيانات مغلقة");
+                    return resp.toString();
+                }
+                sqliteDb.execSQL(sql);
+                resp.put("ok", true);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String querySql(String sql, String paramsJson) {
+            JSONArray out = new JSONArray();
+            if (sqliteDb == null || !sqliteDb.isOpen()) {
+                return out.toString();
+            }
+            Cursor cursor = null;
+            try {
+                JSONArray paramsArr = (paramsJson != null && !paramsJson.isEmpty())
+                    ? new JSONArray(paramsJson) : new JSONArray();
+                String[] args = new String[paramsArr.length()];
+                for (int i = 0; i < paramsArr.length(); i++) {
+                    args[i] = paramsArr.isNull(i) ? null : String.valueOf(paramsArr.get(i));
+                }
+                cursor = sqliteDb.rawQuery(sql, args);
+                String[] colNames = cursor.getColumnNames();
+                while (cursor.moveToNext()) {
+                    JSONObject row = new JSONObject();
+                    for (int c = 0; c < colNames.length; c++) {
+                        int t = cursor.getType(c);
+                        if (t == Cursor.FIELD_TYPE_NULL) {
+                            row.put(colNames[c], JSONObject.NULL);
+                        } else if (t == Cursor.FIELD_TYPE_INTEGER) {
+                            row.put(colNames[c], cursor.getLong(c));
+                        } else if (t == Cursor.FIELD_TYPE_FLOAT) {
+                            row.put(colNames[c], cursor.getDouble(c));
+                        } else {
+                            row.put(colNames[c], cursor.getString(c));
+                        }
+                    }
+                    out.put(row);
+                }
+            } catch (Exception e) {
+                try {
+                    JSONObject errObj = new JSONObject();
+                    errObj.put("error", e.getMessage());
+                    return errObj.toString();
+                } catch (Exception ignored) {}
+            } finally {
+                if (cursor != null) {
+                    try { cursor.close(); } catch (Exception ignored) {}
+                }
+            }
+            return out.toString();
+        }
+    }
+}
+JAVA_EOF
+
           npx cap sync android
 
       - name: Build Debug APK

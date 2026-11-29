@@ -23,67 +23,111 @@ const INVALID_STR_SET = new Set(["", "-", "None", "none", "nan", "NaN", "NULL", 
 class CustomsDbEngine {
   constructor() {
     this.db = null;
+    this.nativeBridge = null;
     this.tableName = "users";
     this.existingCols = new Set();
     this.rsColumnName = "ر.ض.للمستورد";
+    this.initError = "";
+  }
+
+  async execQuery(sql, params = []) {
+    if (this.nativeBridge && typeof this.nativeBridge.querySql === "function") {
+      const raw = this.nativeBridge.querySql(sql, JSON.stringify(params || []));
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (parsed && parsed.error) {
+        throw new Error(parsed.error);
+      }
+      return Array.isArray(parsed) ? parsed : (parsed.values || []);
+    }
+
+    if (this.db && typeof this.db.query === "function") {
+      const res = await this.db.query(sql, params || []);
+      return res && Array.isArray(res.values) ? res.values : [];
+    }
+
+    throw new Error(this.initError || "لم يتم فتح اتصال قاعدة البيانات costoms.db بعد");
+  }
+
+  async execStatement(sql) {
+    if (this.nativeBridge && typeof this.nativeBridge.execSql === "function") {
+      const raw = this.nativeBridge.execSql(sql);
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (parsed && parsed.error) {
+        throw new Error(parsed.error);
+      }
+      return;
+    }
+
+    if (this.db && typeof this.db.execute === "function") {
+      await this.db.execute(sql);
+      return;
+    }
+
+    throw new Error(this.initError || "اتصال قاعدة البيانات غير متاح");
   }
 
   async init() {
+    this.initError = "";
     const cap = window.Capacitor;
-    if (!cap || !cap.Plugins || !cap.Plugins.CapacitorSQLite) {
-      console.warn("CapacitorSQLite غير متاح في بيئة المتصفح العادية.");
-      return;
-    }
-    const { CapacitorSQLite } = cap.Plugins;
 
-    if (cap.Plugins.Filesystem && cap.Plugins.Filesystem.requestPermissions) {
+    if (cap && cap.Plugins && cap.Plugins.Filesystem && cap.Plugins.Filesystem.requestPermissions) {
       try { await cap.Plugins.Filesystem.requestPermissions(); } catch (_) {}
     }
 
-    await CapacitorSQLite.checkConnectionsConsistency({ dbNames: ["costoms"], readonly: false });
-    const isConn = await CapacitorSQLite.isConnection({ dbName: "costoms", readonly: false });
+    // 1) تفضيل الجسر الأصلي السريع للقراءة المباشرة من /storage/emulated/0/Sakher2027/2027/costoms.db
+    if (window.AndroidSqliteBridge && typeof window.AndroidSqliteBridge.openDb === "function") {
+      const openRaw = window.AndroidSqliteBridge.openDb(DB_EXTERNAL_PATH);
+      const openRes = typeof openRaw === "string" ? JSON.parse(openRaw) : openRaw;
+      if (openRes && openRes.ok) {
+        this.nativeBridge = window.AndroidSqliteBridge;
+        await this.detectTableAndColumns();
+        await this.ensureIndexes();
+        return;
+      } else if (openRes && openRes.error) {
+        this.initError = openRes.error;
+      }
+    }
 
-    if (isConn.result) {
-      this.db = await CapacitorSQLite.retrieveConnection({ dbName: "costoms", readonly: false });
-    } else {
-      try {
-        await CapacitorSQLite.addSQLite({
+    // 2) احتياطي عبر CapacitorSQLite إذا كان متاحاً
+    if (cap && cap.Plugins && cap.Plugins.CapacitorSQLite) {
+      const { CapacitorSQLite } = cap.Plugins;
+      await CapacitorSQLite.checkConnectionsConsistency({ dbNames: ["costoms"], readonly: true });
+      const isConn = await CapacitorSQLite.isConnection({ dbName: "costoms", readonly: true });
+
+      if (isConn.result) {
+        this.db = await CapacitorSQLite.retrieveConnection({ dbName: "costoms", readonly: true });
+      } else {
+        this.db = await CapacitorSQLite.createConnection({
           database: "costoms",
           version: 1,
           encrypted: false,
           mode: "no-encryption",
-          readonly: false,
-          iosIsEncryption: false,
-          androidIsEncryption: false
+          readonly: true
         });
-      } catch (_) {}
-
-      this.db = await CapacitorSQLite.createConnection({
-        database: "costoms",
-        version: 1,
-        encrypted: false,
-        mode: "no-encryption",
-        readonly: false
-      });
-      await this.db.open();
+        await this.db.open();
+      }
+      await this.detectTableAndColumns();
+      await this.ensureIndexes();
+      return;
     }
 
-    await this.detectTableAndColumns();
-    await this.ensureIndexes();
+    if (!this.initError) {
+      this.initError = "تعذر العثور على محرك SQLite أو ملف costoms.db في المسار المحدد";
+    }
+    throw new Error(this.initError);
   }
 
   async detectTableAndColumns() {
-    if (!this.db) return;
-    const res = await this.db.query(
+    const tablesRows = await this.execQuery(
       "SELECT name FROM sqlite_master WHERE type='table' AND name != 'sqlite_sequence';"
     );
-    const tables = (res.values || []).map(r => r.name);
+    const tables = tablesRows.map(r => r.name);
     if (tables.length > 0) {
       this.tableName = tables.includes("users") ? "users" : tables[0];
     }
 
-    const info = await this.db.query(`PRAGMA table_info("${this.tableName}");`);
-    this.existingCols = new Set((info.values || []).map(r => r.name));
+    const infoRows = await this.execQuery(`PRAGMA table_info("${this.tableName}");`);
+    this.existingCols = new Set(infoRows.map(r => r.name));
 
     for (const cand of ["ر.ض.للمستورد", "رقم ضريبة المستورد", "الرقم الضريبي", "ر.ض", "ر.ص"]) {
       if (this.existingCols.has(cand)) {
@@ -94,7 +138,6 @@ class CustomsDbEngine {
   }
 
   async ensureIndexes() {
-    if (!this.db) return;
     const indexDefs = [
       `CREATE INDEX IF NOT EXISTS idx_statement_date ON "${this.tableName}"("تاريخ البيان");`,
       `CREATE INDEX IF NOT EXISTS idx_statement_no ON "${this.tableName}"("رقم البيان");`,
@@ -108,7 +151,7 @@ class CustomsDbEngine {
       try {
         const match = sql.match(/\("([^"]+)"\)/);
         if (this.existingCols.size === 0 || (match && this.existingCols.has(match[1]))) {
-          await this.db.execute(sql);
+          await this.execStatement(sql);
         }
       } catch (_) {}
     }
@@ -325,8 +368,8 @@ class CustomsDbEngine {
     const { conditions, params } = this.buildConditions(criteria);
     let sql = `SELECT COUNT(*) AS cnt FROM "${this.tableName}" WHERE 1=1`;
     if (conditions.length) sql += " AND " + conditions.join(" AND ");
-    const res = await this.db.query(sql, params);
-    return res.values && res.values[0] ? Number(res.values[0].cnt || 0) : 0;
+    const rows = await this.execQuery(sql, params);
+    return rows && rows[0] ? Number(rows[0].cnt || 0) : 0;
   }
 
   async fetchPageRecords(criteria, page = 1, pageSize = 50) {
@@ -349,8 +392,8 @@ class CustomsDbEngine {
     sql += ' ORDER BY "تاريخ البيان" DESC LIMIT ? OFFSET ?';
 
     const offset = (page - 1) * pageSize;
-    const res = await this.db.query(sql, [...params, pageSize, offset]);
-    return (res.values || []).map(r => this.processRowData(r));
+    const rows = await this.execQuery(sql, [...params, pageSize, offset]);
+    return rows.map(r => this.processRowData(r));
   }
 
   async iterateBatches(criteria, columnsToSelect, onBatch, maxTotal = null) {
@@ -375,9 +418,8 @@ class CustomsDbEngine {
       const limit = maxTotal ? Math.min(BATCH_SIZE, maxTotal - processedCount) : BATCH_SIZE;
       if (limit <= 0) break;
 
-      const res = await this.db.query(baseSql, [...params, limit, offset]);
-      const rows = res.values || [];
-      if (rows.length === 0) break;
+      const rows = await this.execQuery(baseSql, [...params, limit, offset]);
+      if (!rows || rows.length === 0) break;
 
       await onBatch(rows);
       processedCount += rows.length;
@@ -397,14 +439,14 @@ class CustomsDbEngine {
       params.push(`%${queryText}%`);
     }
     sql += ` ORDER BY "${col}" ASC LIMIT 100`;
-    const res = await this.db.query(sql, params);
-    return (res.values || []).map(r => String(r.val).trim()).filter(Boolean);
+    const rows = await this.execQuery(sql, params);
+    return rows.map(r => String(r.val).trim()).filter(Boolean);
   }
 
   async getRecordDetails(recordId) {
-    const res = await this.db.query(`SELECT * FROM "${this.tableName}" WHERE id = ? LIMIT 1;`, [recordId]);
-    if (res.values && res.values[0]) {
-      return this.processRowData(res.values[0]);
+    const rows = await this.execQuery(`SELECT * FROM "${this.tableName}" WHERE id = ? LIMIT 1;`, [recordId]);
+    if (rows && rows[0]) {
+      return this.processRowData(rows[0]);
     }
     return null;
   }
