@@ -1,0 +1,17 @@
+{
+  "name": "customs-search-apk",
+  "version": "1.0.0",
+  "description": "النظام للبحث-apk - إدارة واستعلام البيانات الجمركية",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor-community/sqlite": "^6.0.0",
+    "xlsx": "^0.18.5"
+  }
+}

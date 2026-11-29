@@ -1,0 +1,183 @@
+async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
+  const cap = window.Capacitor;
+  const cleanDir = (targetDir || DEFAULT_SAVE_DIR).replace(/^\/storage\/emulated\/0\/?/, "");
+  const fullRelPath = cleanDir ? `${cleanDir}/${fileName}` : fileName;
+
+  if (cap && cap.Plugins && cap.Plugins.Filesystem) {
+    const { Filesystem, Directory } = cap.Plugins;
+    await Filesystem.writeFile({
+      path: fullRelPath,
+      data: base64Data,
+      directory: Directory.ExternalStorage,
+      recursive: true
+    });
+    return `/storage/emulated/0/${fullRelPath}`;
+  }
+
+  const byteChars = atob(base64Data);
+  const byteArr = new Uint8Array(byteChars.length);
+  for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+  const blob = new Blob([byteArr], { type: "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+  return fileName;
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function exportStandardExcel(criteria, targetDir, fileName) {
+  const wb = XLSX.utils.book_new();
+  const rowsAoA = [EXPORT_COLUMNS_18];
+
+  await window.dbEngine.iterateBatches(criteria, EXPORT_COLUMNS_18, async (batchRows) => {
+    for (const raw of batchRows) {
+      const p = window.dbEngine.processRowData(raw);
+      rowsAoA.push(EXPORT_COLUMNS_18.map(col => {
+        const v = p[col];
+        if (v === null || v === undefined || String(v).trim() === "" || INVALID_STR_SET.has(String(v).trim())) {
+          return "-";
+        }
+        return String(v).trim();
+      }));
+    }
+  });
+
+  if (rowsAoA.length <= 1) {
+    return { success: false, error: "لا توجد نتائج لتصديرها" };
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rowsAoA);
+  ws["!views"] = [{ rightToLeft: true }];
+  XLSX.utils.book_append_sheet(wb, ws, "بيانات الجمارك");
+
+  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const finalName = fileName.toLowerCase().endsWith(".xlsx") ? fileName : `${fileName}.xlsx`;
+  const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(outBuf), targetDir, finalName);
+  return { success: true, message: `تم حفظ ملف Excel بنجاح في: ${savedPath}` };
+}
+
+async function exportPivotExcel(criteria, pivotTables, targetDir, fileName) {
+  const wb = XLSX.utils.book_new();
+  const allNeededCols = Array.from(new Set(pivotTables.flatMap(t => t.columns || [])));
+  const collectedRows = [];
+
+  await window.dbEngine.iterateBatches(criteria, allNeededCols, async (batchRows) => {
+    for (const raw of batchRows) {
+      collectedRows.push(window.dbEngine.processRowData(raw));
+    }
+  });
+
+  if (collectedRows.length === 0) {
+    return { success: false, error: "لا توجد نتائج مطابقة لتصديرها." };
+  }
+
+  pivotTables.forEach((tbl, idx) => {
+    const cols = tbl.columns || [];
+    if (!cols.length) return;
+    const sorted = [...collectedRows].sort((a, b) => {
+      const ka = cols.map(c => String(a[c] || "").trim().toLowerCase()).join("|");
+      const kb = cols.map(c => String(b[c] || "").trim().toLowerCase()).join("|");
+      return ka.localeCompare(kb);
+    });
+
+    const aoa = [cols];
+    for (const r of sorted) {
+      aoa.push(cols.map(c => {
+        const v = r[c];
+        return (v === null || v === undefined || String(v).trim() === "" || INVALID_STR_SET.has(String(v).trim()))
+          ? "-"
+          : String(v).trim();
+      }));
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!views"] = [{ rightToLeft: true }];
+    const sheetTitle = String(tbl.name || `جدول ${idx + 1}`).slice(0, 30);
+    XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
+  });
+
+  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const finalName = fileName.toLowerCase().endsWith(".xlsx") ? fileName : `${fileName}.xlsx`;
+  const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(outBuf), targetDir, finalName);
+  return { success: true, message: `تم حفظ التقرير المحوري Excel بنجاح في: ${savedPath}` };
+}
+
+async function exportStatsExcel(statsData, targetDir, fileName) {
+  const wb = XLSX.utils.book_new();
+
+  const ws1Data = [
+    ["ملخص وإحصائيات النتائج المطابقة"],
+    [],
+    ["المؤشر الإحصائي", "القيمة", "ملاحظات"],
+    ["إجمالي السجلات المطابقة", statsData.total_records, "كافة السجلات المطابقة للفلاتر"],
+    ["عدد البيانات الجمركية الفريدة", statsData.unique_statements, "حسب رقم البيان"],
+    ["إجمالي الوزن الصافي", statsData.total_net_weight, `من ${statsData.valid_weight_count} سجل صالح`],
+    ["متوسط سعر الطن", statsData.avg_ton_price, `من ${statsData.valid_ton_count} سجل سعري`],
+    ["وسيط سعر الطن", statsData.median_ton_price, "القيمة الوسطى لأسعار الطن"],
+    ["أدنى سعر طن", statsData.min_ton_price, "الحد الأدنى"],
+    ["أعلى سعر طن", statsData.max_ton_price, "الحد الأقصى"],
+    [],
+    ["العملة", "إجمالي القيمة بالأجنبي", "إجمالي الوزن الصافي", "عدد السجلات (النسبة %)"],
+    ...(statsData.currency_breakdown || []).map(c => [
+      c.currency, c.total_value, c.total_weight, `${c.count} (${c.pct}%)`
+    ])
+  ];
+
+  const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
+  ws1["!views"] = [{ rightToLeft: true }];
+  XLSX.utils.book_append_sheet(wb, ws1, "الملخص الإحصائي");
+
+  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const ts = Math.floor(Date.now() / 1000);
+  const finalName = fileName || `stats_summary_${ts}.xlsx`;
+  const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(outBuf), targetDir || DEFAULT_SAVE_DIR, finalName);
+  return { success: true, message: `تم حفظ الملخص الإحصائي بنجاح في: ${savedPath}` };
+}
+
+async function exportPdfReport(criteria, targetDir, fileName, customColumns = null) {
+  const cols = (customColumns && customColumns.length ? customColumns : EXPORT_COLUMNS_18).slice().reverse();
+  const rows = [];
+
+  await window.dbEngine.iterateBatches(criteria, cols, async (batchRows) => {
+    for (const raw of batchRows) {
+      const p = window.dbEngine.processRowData(raw);
+      rows.push(cols.map(c => {
+        const v = p[c];
+        return (v === null || v === undefined || String(v).trim() === "" || INVALID_STR_SET.has(String(v).trim()))
+          ? "-"
+          : String(v).trim();
+      }));
+    }
+  });
+
+  if (rows.length === 0) {
+    return { success: false, error: "لا توجد نتائج لتصديرها" };
+  }
+
+  const htmlTableRows = rows.map(r => `<tr>${r.map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
+  const printableHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>
+    @page { size: A4 landscape; margin: 10mm; }
+    body { font-family: 'Cairo', sans-serif; direction: rtl; }
+    table { width: 100%; border-collapse: collapse; font-size: 9px; }
+    th, td { border: 1px solid #D0D5DD; padding: 4px; text-align: center; }
+    th { background: #202124; color: #fff; }
+    tr:nth-child(even) { background: #F6F7F8; }
+  </style></head><body><table><thead><tr>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead><tbody>${htmlTableRows}</tbody></table></body></html>`;
+
+  const finalName = fileName.toLowerCase().endsWith(".pdf") ? fileName.replace(/\.pdf$/i, ".html") : `${fileName}.html`;
+  const b64 = arrayBufferToBase64(new TextEncoder().encode(printableHtml).buffer);
+  const savedPath = await saveBase64ToAndroidStorage(b64, targetDir, finalName);
+  return { success: true, message: `تم حفظ التقرير بنجاح في: ${savedPath}` };
+}

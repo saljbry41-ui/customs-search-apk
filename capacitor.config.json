@@ -1,0 +1,14 @@
+{
+  "appId": "com.sakher2027.customssearch",
+  "appName": "النظام للبحث-apk",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorSQLite": {
+      "iosDatabaseLocation": "Library/CapacitorDatabase",
+      "androidIsEncryption": false
+    }
+  }
+}
