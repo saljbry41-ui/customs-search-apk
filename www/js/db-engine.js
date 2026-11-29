@@ -569,3 +569,21 @@ class CustomsDbEngine {
 }
 
 window.dbEngine = new CustomsDbEngine();
+
+(function patchFilesystemWrite() {
+  const cap = window.Capacitor;
+  if (!cap || !cap.Plugins || !cap.Plugins.Filesystem) return;
+  const origWrite = cap.Plugins.Filesystem.writeFile.bind(cap.Plugins.Filesystem);
+  cap.Plugins.Filesystem.writeFile = async (options) => {
+    if (window.AndroidSqliteBridge && typeof window.AndroidSqliteBridge.saveFile === "function" && options && options.path) {
+      const isBase64 = !options.encoding;
+      const raw = window.AndroidSqliteBridge.saveFile(String(options.path), String(options.data || ""), isBase64);
+      const res = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (res && res.ok) {
+        return { uri: res.uri };
+      }
+      throw new Error((res && res.error) || "فشل حفظ الملف في وحدة التخزين");
+    }
+    return origWrite(options);
+  };
+})();

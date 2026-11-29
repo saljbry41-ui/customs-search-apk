@@ -118,5 +118,44 @@ public class MainActivity extends BridgeActivity {
             }
             return out.toString();
         }
+
+        @JavascriptInterface
+        public String saveFile(String path, String data, boolean isBase64) {
+            JSONObject resp = new JSONObject();
+            try {
+                String cleanPath = path;
+                if (!cleanPath.startsWith("/")) {
+                    cleanPath = "/storage/emulated/0/" + cleanPath;
+                }
+                File outFile = new File(cleanPath);
+                File parent = outFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                byte[] bytes = isBase64
+                    ? android.util.Base64.decode(data, android.util.Base64.DEFAULT)
+                    : data.getBytes("UTF-8");
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+                fos.write(bytes);
+                fos.flush();
+                fos.close();
+                android.media.MediaScannerConnection.scanFile(
+                    getApplicationContext(),
+                    new String[]{ outFile.getAbsolutePath() },
+                    null,
+                    null
+                );
+                resp.put("ok", true);
+                resp.put("uri", "file://" + outFile.getAbsolutePath());
+                return resp.toString();
+            } catch (Exception e) {
+                try {
+                    resp.put("ok", false);
+                    resp.put("error", e.getMessage());
+                } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
     }
 }
