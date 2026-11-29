@@ -40,7 +40,7 @@ jobs:
           npx cap add android
           cp -f custom-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp -f custom-android/strings.xml android/app/src/main/res/values/strings.xml
-
+          mkdir -p android/app/src/main/java/com/sakher2027/customssearch
           cat << 'JAVA_EOF' > android/app/src/main/java/com/sakher2027/customssearch/MainActivity.java
 package com.sakher2027.customssearch;
 
@@ -82,7 +82,7 @@ public class MainActivity extends BridgeActivity {
                 File f = new File(path);
                 if (!f.exists()) {
                     resp.put("ok", false);
-                    resp.put("error", "الملف غير موجود في المسار: " + path);
+                    resp.put("error", "File not found: " + path);
                     return resp.toString();
                 }
                 if (sqliteDb != null && sqliteDb.isOpen()) {
@@ -105,7 +105,7 @@ public class MainActivity extends BridgeActivity {
             JSONObject resp = new JSONObject();
             try {
                 if (sqliteDb == null || !sqliteDb.isOpen()) {
-                    resp.put("error", "قاعدة البيانات مغلقة");
+                    resp.put("error", "Database is not open");
                     return resp.toString();
                 }
                 sqliteDb.execSQL(sql);
@@ -165,7 +165,6 @@ public class MainActivity extends BridgeActivity {
     }
 }
 JAVA_EOF
-
           npx cap sync android
 
       - name: Build Debug APK
