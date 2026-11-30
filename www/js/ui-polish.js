@@ -328,8 +328,7 @@
     titleRow.className = "uip-title-row";
     titleRow.innerHTML = `
       <h1 class="uip-main-title">🛡️ ${NEW_TITLE}</h1>
-      <div class="uip-sub-badge">🔒 نظام محلي آمن • يعمل بدون إنترنت</div>
-    `;
+`;
 
     const controlsRow = document.createElement("div");
     controlsRow.className = "uip-controls-row";
@@ -340,6 +339,21 @@
 
     headerEl.prepend(controlsRow);
     headerEl.prepend(titleRow);
+
+    // إخفاء أي عنصر قديم يحتوي على "النظام للبحث"
+    document.querySelectorAll("header *, .header *, .top-bar *, .navbar *, h1, h2, div, span").forEach(el => {
+      if (el.classList && (el.classList.contains("uip-main-title") || el.classList.contains("uip-title-row") || el.classList.contains("uip-header-v2"))) return;
+      const t = (el.textContent || "").trim();
+      if ((t === "النظام للبحث-apk" || t === "النظام للبحث - apk") && el.children.length <= 2) {
+        const box = el.closest("div, header") || el;
+        if (!box.classList.contains("uip-header-v2") && !box.querySelector(".uip-controls-row")) {
+          box.style.display = "none";
+        } else {
+          el.style.display = "none";
+        }
+      }
+    });
+
   }
 
   function setupScrollTop() {
