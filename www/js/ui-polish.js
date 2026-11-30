@@ -226,7 +226,7 @@
   });
 })();
 
-// === تنظيم الرأس (صف العنوان + صف الأزرار الثلاثة) + زر العودة للأعلى ===
+// === تنظيم الرأس (نسخة آمنة لا تخفي محتوى الصفحة) ===
 (function enhanceHeaderAndNav() {
   const NEW_TITLE = "النظام البحث بالمراجع الجمركية";
 
@@ -246,22 +246,15 @@
       }
       .uip-title-row {
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        gap: 3px;
       }
       .uip-main-title {
         font-size: 17px;
         font-weight: 800;
         line-height: 1.4;
         margin: 0;
-      }
-      .uip-sub-badge {
-        font-size: 11px;
-        font-weight: 600;
-        opacity: 0.72;
       }
       .uip-controls-row {
         display: grid !important;
@@ -307,6 +300,8 @@
 
   function applyHeaderV2() {
     document.title = NEW_TITLE;
+    if (document.getElementById("uipSafeHeaderBox")) return;
+
     const darkBtn = Array.from(document.querySelectorAll("button")).find(
       b => (b.textContent || "").includes("الوضع الليلي") || (b.textContent || "").includes("الوضع النهاري")
     );
@@ -314,21 +309,15 @@
     const toolsBtn = document.getElementById("proToolsHeaderBtn");
     if (!darkBtn) return;
 
-    const headerEl = darkBtn.closest("header, .header, .top-bar, .navbar") || darkBtn.parentElement.parentElement || darkBtn.parentElement;
-    if (!headerEl || headerEl.dataset.v2Applied === "1") return;
-    headerEl.dataset.v2Applied = "1";
-    headerEl.classList.add("uip-header-v2");
+    const oldParent = darkBtn.parentElement;
 
-    // إخفاء العنوان القديم واستبداله بصف العنوان الجديد
-    Array.from(headerEl.children).forEach(ch => {
-      if (!ch.contains(darkBtn)) ch.style.display = "none";
-    });
+    const headerBox = document.createElement("div");
+    headerBox.id = "uipSafeHeaderBox";
+    headerBox.className = "uip-header-v2";
 
     const titleRow = document.createElement("div");
     titleRow.className = "uip-title-row";
-    titleRow.innerHTML = `
-      <h1 class="uip-main-title">🛡️ ${NEW_TITLE}</h1>
-`;
+    titleRow.innerHTML = `<h1 class="uip-main-title">🛡️ ${NEW_TITLE}</h1>`;
 
     const controlsRow = document.createElement("div");
     controlsRow.className = "uip-controls-row";
@@ -337,23 +326,29 @@
     if (impBtn) controlsRow.appendChild(impBtn);
     controlsRow.appendChild(darkBtn);
 
-    headerEl.prepend(controlsRow);
-    headerEl.prepend(titleRow);
+    headerBox.appendChild(titleRow);
+    headerBox.appendChild(controlsRow);
 
-    // إخفاء أي عنصر قديم يحتوي على "النظام للبحث"
-    document.querySelectorAll("header *, .header *, .top-bar *, .navbar *, h1, h2, div, span").forEach(el => {
-      if (el.classList && (el.classList.contains("uip-main-title") || el.classList.contains("uip-title-row") || el.classList.contains("uip-header-v2"))) return;
+    // إدراج الشريط الجديد في أعلى الصفحة دون المساس بالحاويات الأخرى
+    if (oldParent && oldParent !== document.body && oldParent.parentElement) {
+      oldParent.parentElement.insertBefore(headerBox, oldParent);
+      // إخفاء الشريط القديم فقط إذا لم يعد يحتوي على حقول إدخال أو أزرار أخرى
+      if (!oldParent.querySelector("input, button, table")) {
+        oldParent.style.display = "none";
+      }
+    } else {
+      document.body.prepend(headerBox);
+    }
+
+    // إخفاء أي عنصر نصي قديم يحمل "النظام للبحث-apk" فقط
+    document.querySelectorAll("h1, h2, h3, span, div, p").forEach(el => {
+      if (headerBox.contains(el)) return;
+      if (el.querySelector("input, button, table")) return;
       const t = (el.textContent || "").trim();
-      if ((t === "النظام للبحث-apk" || t === "النظام للبحث - apk") && el.children.length <= 2) {
-        const box = el.closest("div, header") || el;
-        if (!box.classList.contains("uip-header-v2") && !box.querySelector(".uip-controls-row")) {
-          box.style.display = "none";
-        } else {
-          el.style.display = "none";
-        }
+      if (t === "النظام للبحث-apk" || t === "النظام للبحث - apk") {
+        el.style.display = "none";
       }
     });
-
   }
 
   function setupScrollTop() {
@@ -372,7 +367,6 @@
   window.addEventListener("DOMContentLoaded", () => {
     addLayoutStyles();
     setupScrollTop();
-    // ننتظر 450ms لضمان جاهزية زر الأدوات وزر الاستيراد قبل ترتيبهما في الصف
     setTimeout(applyHeaderV2, 450);
   });
 })();
