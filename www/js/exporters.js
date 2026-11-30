@@ -1,4 +1,16 @@
 async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
+  const _b64 = arguments[0], _dir = arguments[1], _name = arguments[2];
+  if (window.AndroidSqliteBridge && typeof window.AndroidSqliteBridge.saveFile === "function") {
+    const cleanDir = String(_dir || "/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث").replace(/\/+$/, "");
+    const fullPath = cleanDir + "/" + String(_name);
+    const raw = window.AndroidSqliteBridge.saveFile(fullPath, String(_b64 || ""), true);
+    const res = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (res && res.ok) {
+      return fullPath;
+    }
+    throw new Error((res && res.error) || "فشل حفظ الملف في وحدة التخزين");
+  }
+
   const cap = window.Capacitor;
   const cleanDir = (targetDir || DEFAULT_SAVE_DIR).replace(/^\/storage\/emulated\/0\/?/, "");
   const fullRelPath = cleanDir ? `${cleanDir}/${fileName}` : fileName;
