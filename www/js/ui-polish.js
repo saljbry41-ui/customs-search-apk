@@ -1,48 +1,57 @@
 (function () {
+  const NEW_TITLE = "النظام البحث بالمراجع الجمركية";
+
   function injectStyles() {
     if (document.getElementById("uiPolishStyles")) return;
     const style = document.createElement("style");
     style.id = "uiPolishStyles";
     style.textContent = `
-      .uip-header-import {
-        padding: 8px 14px !important;
+      .uip-header-v2 {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+        border-radius: 14px !important;
+        margin-bottom: 10px !important;
+        direction: rtl !important;
+      }
+      .uip-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .uip-main-title {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.4;
+        margin: 0;
+      }
+      .uip-controls-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      .uip-controls-row button {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 9px 6px !important;
         border-radius: 10px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+      }
+      .uip-header-import {
         border: none !important;
         background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
         color: #fff !important;
-        font-size: 13px !important;
-        font-weight: 700 !important;
         cursor: pointer !important;
-        white-space: nowrap !important;
         box-shadow: 0 2px 8px rgba(37,99,235,0.25) !important;
-      }
-      .uip-adv-toggle {
-        width: 100%;
-        padding: 11px 14px;
-        margin: 8px 0;
-        border: 1px solid rgba(100,116,139,0.28);
-        border-radius: 12px;
-        background: rgba(148,163,184,0.12);
-        color: inherit;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .uip-calm-filter {
-        background: #f1f5f9 !important;
-        color: #1e293b !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-      }
-      body.dark .uip-calm-filter,
-      body.dark-mode .uip-calm-filter,
-      [data-theme="dark"] .uip-calm-filter {
-        background: #1e293b !important;
-        color: #e2e8f0 !important;
-        border: 1px solid #334155 !important;
       }
       .uip-action-row {
         display: grid;
@@ -92,6 +101,25 @@
         font-weight: 700;
         cursor: pointer;
       }
+      #uipScrollTopBtn {
+        position: fixed;
+        left: 16px;
+        bottom: 68px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 900;
+        box-shadow: 0 4px 14px rgba(37,99,235,0.4);
+        cursor: pointer;
+        z-index: 9000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -102,62 +130,58 @@
     );
   }
 
-  function moveImportToHeader() {
+  function setupHeaderSafely() {
+    document.title = NEW_TITLE;
+    if (document.getElementById("uipSafeHeaderBox")) return;
+
     const oldImpBtn = Array.from(document.querySelectorAll("button")).find(
       b => (b.getAttribute("onclick") || "").includes("openImportModal")
     );
+    if (oldImpBtn) oldImpBtn.style.display = "none";
+
     const darkBtn = findBtnByText("الوضع الليلي") || findBtnByText("الوضع النهاري");
     if (!darkBtn) return;
 
-    if (oldImpBtn) oldImpBtn.style.display = "none";
+    const headerBox = document.createElement("div");
+    headerBox.id = "uipSafeHeaderBox";
+    headerBox.className = "uip-header-v2";
 
-    if (!document.getElementById("uipHeaderImportBtn")) {
-      const newBtn = document.createElement("button");
-      newBtn.id = "uipHeaderImportBtn";
-      newBtn.className = "uip-header-import";
-      newBtn.textContent = "📥 استيراد";
-      newBtn.onclick = () => { if (typeof window.openImportModal === "function") window.openImportModal(); };
-      darkBtn.parentElement.style.display = "flex";
-      darkBtn.parentElement.style.alignItems = "center";
-      darkBtn.parentElement.style.gap = "8px";
-      darkBtn.insertAdjacentElement("afterend", newBtn);
+    const titleRow = document.createElement("div");
+    titleRow.className = "uip-title-row";
+    titleRow.innerHTML = `<h1 class="uip-main-title">🛡️ ${NEW_TITLE}</h1>`;
+
+    const controlsRow = document.createElement("div");
+    controlsRow.className = "uip-controls-row";
+
+    const toolsBtn = document.getElementById("proToolsHeaderBtn");
+    if (toolsBtn) controlsRow.appendChild(toolsBtn);
+
+    let impBtn = document.getElementById("uipHeaderImportBtn");
+    if (!impBtn) {
+      impBtn = document.createElement("button");
+      impBtn.id = "uipHeaderImportBtn";
+      impBtn.className = "uip-header-import";
+      impBtn.textContent = "📥 استيراد";
+      impBtn.onclick = () => { if (typeof window.openImportModal === "function") window.openImportModal(); };
     }
-  }
+    controlsRow.appendChild(impBtn);
+    controlsRow.appendChild(darkBtn);
 
-  function setupCollapsibleFilters() {
-    const filterLabels = [
-      "اختيار الفصول", "اختيار ر.ض.للمستورد",
-      "اختيار المستورد", "اختيار المثمن",
-      "اختيار بلد المنشأ", "اختيار المركز الجمركي"
-    ];
-    const filterBtns = filterLabels.map(findBtnByText).filter(Boolean);
-    if (!filterBtns.length) return;
+    headerBox.appendChild(titleRow);
+    headerBox.appendChild(controlsRow);
 
-    filterBtns.forEach(b => b.classList.add("uip-calm-filter"));
+    // إدراج الشريط الجديد في أعلى الصفحة دون إخفاء أي حاوية رئيسية
+    document.body.prepend(headerBox);
 
-    const filterCard = filterBtns[0].closest("div[class*='card'], div[class*='grid'], section") || filterBtns[0].parentElement.parentElement;
-    const dateBtn = findBtnByText("من تاريخ") || document.querySelector("input[type='date']");
-    const dateCard = dateBtn ? (dateBtn.closest("div[class*='card'], div[class*='date'], section") || dateBtn.parentElement) : null;
-
-    const targets = [];
-    if (dateCard && dateCard !== filterCard) targets.push(dateCard);
-    if (filterCard) targets.push(filterCard);
-    if (!targets.length || document.getElementById("uipAdvToggleBtn")) return;
-
-    const toggleBtn = document.createElement("button");
-    toggleBtn.id = "uipAdvToggleBtn";
-    toggleBtn.type = "button";
-    toggleBtn.className = "uip-adv-toggle";
-    let isOpen = false;
-
-    function syncState() {
-      targets.forEach(el => { el.style.display = isOpen ? "" : "none"; });
-      toggleBtn.innerHTML = `<span>⚙️ فلاتر متقدمة (التاريخ، المستورد، المنشأ...)</span><span>${isOpen ? "▲ إخفاء" : "▼ إظهار"}</span>`;
-    }
-
-    toggleBtn.onclick = () => { isOpen = !isOpen; syncState(); };
-    targets[0].insertAdjacentElement("beforebegin", toggleBtn);
-    syncState();
+    // إخفاء النص القديم "النظام للبحث-apk" فقط دون المساس ببقية عناصر الصفحة
+    document.querySelectorAll("h1, h2, h3, span, div, p").forEach(el => {
+      if (headerBox.contains(el)) return;
+      if (el.querySelector("input, button, table, select, form")) return;
+      const t = (el.textContent || "").trim();
+      if (t === "النظام للبحث-apk" || t === "النظام للبحث - apk") {
+        el.style.display = "none";
+      }
+    });
   }
 
   function groupExportButtons() {
@@ -217,140 +241,6 @@
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
-    injectStyles();
-    moveImportToHeader();
-    setupCollapsibleFilters();
-    groupExportButtons();
-    formatStatusNumbers();
-  });
-})();
-
-// === تنظيم الرأس (نسخة آمنة لا تخفي محتوى الصفحة) ===
-(function enhanceHeaderAndNav() {
-  const NEW_TITLE = "النظام البحث بالمراجع الجمركية";
-
-  function addLayoutStyles() {
-    if (document.getElementById("uipHeaderLayoutV2")) return;
-    const st = document.createElement("style");
-    st.id = "uipHeaderLayoutV2";
-    st.textContent = `
-      .uip-header-v2 {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-        padding: 12px 14px !important;
-        border-radius: 14px !important;
-        margin-bottom: 10px !important;
-        direction: rtl !important;
-      }
-      .uip-title-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-      }
-      .uip-main-title {
-        font-size: 17px;
-        font-weight: 800;
-        line-height: 1.4;
-        margin: 0;
-      }
-      .uip-controls-row {
-        display: grid !important;
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 8px !important;
-        width: 100% !important;
-      }
-      .uip-controls-row button {
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 9px 6px !important;
-        border-radius: 10px !important;
-        font-size: 12.5px !important;
-        font-weight: 700 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 4px !important;
-        white-space: nowrap !important;
-      }
-      #uipScrollTopBtn {
-        position: fixed;
-        left: 16px;
-        bottom: 68px;
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        border: none;
-        background: #2563eb;
-        color: #fff;
-        font-size: 18px;
-        font-weight: 900;
-        box-shadow: 0 4px 14px rgba(37,99,235,0.4);
-        cursor: pointer;
-        z-index: 9000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-      }
-    `;
-    document.head.appendChild(st);
-  }
-
-  function applyHeaderV2() {
-    document.title = NEW_TITLE;
-    if (document.getElementById("uipSafeHeaderBox")) return;
-
-    const darkBtn = Array.from(document.querySelectorAll("button")).find(
-      b => (b.textContent || "").includes("الوضع الليلي") || (b.textContent || "").includes("الوضع النهاري")
-    );
-    const impBtn = document.getElementById("uipHeaderImportBtn");
-    const toolsBtn = document.getElementById("proToolsHeaderBtn");
-    if (!darkBtn) return;
-
-    const oldParent = darkBtn.parentElement;
-
-    const headerBox = document.createElement("div");
-    headerBox.id = "uipSafeHeaderBox";
-    headerBox.className = "uip-header-v2";
-
-    const titleRow = document.createElement("div");
-    titleRow.className = "uip-title-row";
-    titleRow.innerHTML = `<h1 class="uip-main-title">🛡️ ${NEW_TITLE}</h1>`;
-
-    const controlsRow = document.createElement("div");
-    controlsRow.className = "uip-controls-row";
-
-    if (toolsBtn) controlsRow.appendChild(toolsBtn);
-    if (impBtn) controlsRow.appendChild(impBtn);
-    controlsRow.appendChild(darkBtn);
-
-    headerBox.appendChild(titleRow);
-    headerBox.appendChild(controlsRow);
-
-    // إدراج الشريط الجديد في أعلى الصفحة دون المساس بالحاويات الأخرى
-    if (oldParent && oldParent !== document.body && oldParent.parentElement) {
-      oldParent.parentElement.insertBefore(headerBox, oldParent);
-      // إخفاء الشريط القديم فقط إذا لم يعد يحتوي على حقول إدخال أو أزرار أخرى
-      if (!oldParent.querySelector("input, button, table")) {
-        oldParent.style.display = "none";
-      }
-    } else {
-      document.body.prepend(headerBox);
-    }
-
-    // إخفاء أي عنصر نصي قديم يحمل "النظام للبحث-apk" فقط
-    document.querySelectorAll("h1, h2, h3, span, div, p").forEach(el => {
-      if (headerBox.contains(el)) return;
-      if (el.querySelector("input, button, table")) return;
-      const t = (el.textContent || "").trim();
-      if (t === "النظام للبحث-apk" || t === "النظام للبحث - apk") {
-        el.style.display = "none";
-      }
-    });
-  }
-
   function setupScrollTop() {
     if (document.getElementById("uipScrollTopBtn")) return;
     const btn = document.createElement("button");
@@ -365,8 +255,10 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    addLayoutStyles();
+    injectStyles();
+    groupExportButtons();
+    formatStatusNumbers();
     setupScrollTop();
-    setTimeout(applyHeaderV2, 450);
+    setTimeout(setupHeaderSafely, 450);
   });
 })();
