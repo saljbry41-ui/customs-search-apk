@@ -2,7 +2,6 @@
 	"appId": "com.customs.unified",
 	"appName": "واجهة الاستعلام والبحث الجمركي الموحدة",
 	"webDir": "www",
-	"bundledWebRuntime": false,
 	"android": {
 		"allowMixedContent": true,
 		"captureInput": true,
