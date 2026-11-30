@@ -1,5 +1,5 @@
 // -*- coding: utf-8 -*-
-// نسخة موحدة ومحصّنة لتصدير Excel والمحوري والإحصائيات و PDF بنفس تنسيق تقرير البايثون
+// تصدير Excel والمحوري والإحصائيات و PDF بنفس تنسيق تقرير البايثون مع تشكيل العربية
 
 const _FALLBACK_SAVE_DIR = "/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث";
 const _FALLBACK_EXPORT_COLS = [
@@ -11,7 +11,6 @@ const _FALLBACK_EXPORT_COLS = [
 ];
 const _FALLBACK_INVALID_SET = new Set(["", "-", "None", "none", "nan", "NaN", "NULL", "null"]);
 
-// أوزان عرض الأعمدة في PDF بنفس أوزان تقرير البايثون
 const _PYTHON_PDF_WEIGHTS = {
   "وصف البضاعه": 2.6,
   "المستورد": 1.4,
@@ -34,6 +33,132 @@ const _PYTHON_PDF_WEIGHTS = {
   "الفئة": 0.6,
   "الوزن الصافي": 0.7
 };
+
+// جدول أشكال الحروف العربية [منفرد، بداية، وسط، نهاية، يتصل بما بعده]
+const _AR_FORMS = {
+  "\u0621": ["\uFE80", null, null, null, false],
+  "\u0622": ["\uFE81", null, null, "\uFE82", false],
+  "\u0623": ["\uFE83", null, null, "\uFE84", false],
+  "\u0624": ["\uFE85", null, null, "\uFE86", false],
+  "\u0625": ["\uFE87", null, null, "\uFE88", false],
+  "\u0626": ["\uFE89", "\uFE8B", "\uFE8C", "\uFE8A", true],
+  "\u0627": ["\uFE8D", null, null, "\uFE8E", false],
+  "\u0628": ["\uFE8F", "\uFE91", "\uFE92", "\uFE90", true],
+  "\u0629": ["\uFE93", null, null, "\uFE94", false],
+  "\u062A": ["\uFE95", "\uFE97", "\uFE98", "\uFE96", true],
+  "\u062B": ["\uFE99", "\uFE9B", "\uFE9C", "\uFE9A", true],
+  "\u062C": ["\uFE9D", "\uFE9F", "\uFEA0", "\uFE9E", true],
+  "\u062D": ["\uFEA1", "\uFEA3", "\uFEA4", "\uFEA2", true],
+  "\u062E": ["\uFEA5", "\uFEA7", "\uFEA8", "\uFEA6", true],
+  "\u062F": ["\uFEA9", null, null, "\uFEAA", false],
+  "\u0630": ["\uFEAB", null, null, "\uFEAC", false],
+  "\u0631": ["\uFEAD", null, null, "\uFEAE", false],
+  "\u0632": ["\uFEAF", null, null, "\uFEB0", false],
+  "\u0633": ["\uFEB1", "\uFEB3", "\uFEB4", "\uFEB2", true],
+  "\u0634": ["\uFEB5", "\uFEB7", "\uFEB8", "\uFEB6", true],
+  "\u0635": ["\uFEB9", "\uFEBB", "\uFEBC", "\uFEBA", true],
+  "\u0636": ["\uFEBD", "\uFEBF", "\uFEC0", "\uFEBE", true],
+  "\u0637": ["\uFEC1", "\uFEC3", "\uFEC4", "\uFEC2", true],
+  "\u0638": ["\uFEC5", "\uFEC7", "\uFEC8", "\uFEC6", true],
+  "\u0639": ["\uFEC9", "\uFECB", "\uFECC", "\uFECA", true],
+  "\u063A": ["\uFECD", "\uFECF", "\uFED0", "\uFECE", true],
+  "\u0641": ["\uFED1", "\uFED3", "\uFED4", "\uFED2", true],
+  "\u0642": ["\uFED5", "\uFED7", "\uFED8", "\uFED6", true],
+  "\u0643": ["\uFED9", "\uFEDB", "\uFEDC", "\uFEDA", true],
+  "\u0644": ["\uFEDD", "\uFEDF", "\uFEE0", "\uFEDE", true],
+  "\u0645": ["\uFEE1", "\uFEE3", "\uFEE4", "\uFEE2", true],
+  "\u0646": ["\uFEE5", "\uFEE7", "\uFEE8", "\uFEE6", true],
+  "\u0647": ["\uFEE9", "\uFEEB", "\uFEEC", "\uFEEA", true],
+  "\u0648": ["\uFEED", null, null, "\uFEEE", false],
+  "\u0649": ["\uFEEF", null, null, "\uFEF0", false],
+  "\u064A": ["\uFEF1", "\uFEF3", "\uFEF4", "\uFEF2", true],
+  "\u067E": ["\uFB56", "\uFB58", "\uFB59", "\uFB57", true],
+  "\u0686": ["\uFB7A", "\uFB7C", "\uFB7D", "\uFB7B", true],
+  "\u0698": ["\uFB8A", null, null, "\uFB8B", false],
+  "\u06A9": ["\uFB8E", "\uFB90", "\uFB91", "\uFB8F", true],
+  "\u06AF": ["\uFB92", "\uFB94", "\uFB95", "\uFB93", true],
+  "\u06CC": ["\uFBFC", "\uFBFE", "\uFBFF", "\uFBFD", true]
+};
+const _LAM_LIGATURES = {
+  "\u0622": ["\uFEF5", "\uFEF6"],
+  "\u0623": ["\uFEF7", "\uFEF8"],
+  "\u0625": ["\uFEF9", "\uFEFA"],
+  "\u0627": ["\uFEFB", "\uFEFC"]
+};
+const _AR_DIACRITICS_RE = /[\u064B-\u065F\u0670]/;
+const _AR_ANY_CHAR_RE = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+function _reshapeArabicLine(line) {
+  const s = String(line ?? "");
+  if (!s || !_AR_ANY_CHAR_RE.test(s)) return s;
+
+  const chars = Array.from(s);
+  const shaped = [];
+  let i = 0;
+
+  while (i < chars.length) {
+    const ch = chars[i];
+    if (_AR_DIACRITICS_RE.test(ch)) {
+      i++;
+      continue;
+    }
+
+    const prevInfo = i > 0 ? _AR_FORMS[chars[i - 1]] : null;
+    const canConnectPrev = Boolean(prevInfo && prevInfo[4]);
+
+    // دمج اللام مع الألف / الهمزة
+    if (ch === "\u0644" && i + 1 < chars.length && _LAM_LIGATURES[chars[i + 1]]) {
+      const lig = _LAM_LIGATURES[chars[i + 1]];
+      shaped.push(canConnectPrev ? lig[1] : lig[0]);
+      i += 2;
+      continue;
+    }
+
+    const info = _AR_FORMS[ch];
+    if (!info) {
+      shaped.push(ch);
+      i++;
+      continue;
+    }
+
+    let nextIdx = i + 1;
+    while (nextIdx < chars.length && _AR_DIACRITICS_RE.test(chars[nextIdx])) {
+      nextIdx++;
+    }
+    const nextCh = nextIdx < chars.length ? chars[nextIdx] : null;
+    const canConnectNext = Boolean(nextCh && _AR_FORMS[nextCh]);
+
+    let glyph = info[0];
+    if (canConnectPrev && canConnectNext && info[2]) glyph = info[2];
+    else if (canConnectPrev && info[3]) glyph = info[3];
+    else if (canConnectNext && info[1]) glyph = info[1];
+
+    shaped.push(glyph);
+    i++;
+  }
+
+  // عكس الترتيب البصري لـ RTL مع الحفاظ على تسلسل الأرقام الإنجليزية والرموز
+  const visual = [];
+  let numBuf = [];
+  const flushNum = () => {
+    if (numBuf.length) {
+      visual.push(numBuf.join(""));
+      numBuf = [];
+    }
+  };
+
+  for (let idx = shaped.length - 1; idx >= 0; idx--) {
+    const tok = shaped[idx];
+    if (/^[0-9.,\-/]+$/.test(tok)) {
+      numBuf.unshift(tok);
+    } else {
+      flushNum();
+      visual.push(tok);
+    }
+  }
+  flushNum();
+  return visual.join("");
+}
 
 function _getDefaultSaveDir() {
   return (typeof DEFAULT_SAVE_DIR !== "undefined" && DEFAULT_SAVE_DIR) ? DEFAULT_SAVE_DIR : _FALLBACK_SAVE_DIR;
@@ -82,7 +207,6 @@ function _sanitizeSheetName(name, existingNames) {
   return finalName;
 }
 
-// حساب عرض الأعمدة لورقة Excel بنفس منطق البايثون (حد أدنى 12، حد أقصى 45)
 function _computeExcelColumnWidths(aoa, maxSampleRows = 250) {
   const colCount = aoa[0] ? aoa[0].length : 0;
   const cols = [];
@@ -98,7 +222,6 @@ function _computeExcelColumnWidths(aoa, maxSampleRows = 250) {
   return cols;
 }
 
-// تطبيق تنسيق الألوان والحدود والخط والصفوف المتناوبة على ورقة Excel
 function _styleExcelWorksheet(ws, aoa, options = {}) {
   const {
     headerFillRgb = "FF202124",
@@ -176,7 +299,6 @@ function arrayBufferToBase64(buffer) {
   return btoa(binary);
 }
 
-// === طبقة الحفظ الجذري بالدفعات عبر الجسر الأصلي مع مسارات بديلة ===
 async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
   const defaultDir = _getDefaultSaveDir();
   const cleanDir = String(targetDir || defaultDir).replace(/\/+$/, "");
@@ -418,6 +540,24 @@ async function exportStatsExcel(statsData, targetDir, fileName) {
   return { success: true, message: `تم حفظ الملخص الإحصائي بنجاح في: ${savedPath}` };
 }
 
+async function _loadArabicFontBytes() {
+  const urls = [
+    "./fonts/Amiri-Regular.ttf",
+    "fonts/Amiri-Regular.ttf",
+    "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Regular.ttf"
+  ];
+  for (const u of urls) {
+    try {
+      const resp = await fetch(u);
+      if (resp && resp.ok) {
+        const buf = await resp.arrayBuffer();
+        if (buf && buf.byteLength > 20000) return buf;
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
 async function exportPdfReport(criteria, targetDir, fileName, customColumns = null) {
   const cols = (customColumns && customColumns.length) ? customColumns : _getExportCols18();
   const rows = [];
@@ -439,144 +579,119 @@ async function exportPdfReport(criteria, targetDir, fileName, customColumns = nu
   const pdfCols = cols.slice().reverse();
   const totalW = pdfCols.reduce((acc, c) => acc + (_PYTHON_PDF_WEIGHTS[c] || 1.0), 0);
 
-  if (typeof PDFLib !== "undefined" && PDFLib && PDFLib.PDFDocument) {
-    const { PDFDocument, StandardFonts, rgb, PageSizes } = PDFLib;
-    const pdfDoc = await PDFDocument.create();
-
-    let activeFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    let hasArabicFont = false;
-    if (typeof fontkit !== "undefined") {
+  if (typeof PDFLib !== "undefined" && PDFLib && PDFLib.PDFDocument && typeof fontkit !== "undefined") {
+    const fontBytes = await _loadArabicFontBytes();
+    if (fontBytes) {
+      const { PDFDocument, rgb, PageSizes } = PDFLib;
+      const pdfDoc = await PDFDocument.create();
       pdfDoc.registerFontkit(fontkit);
-      const fontPaths = [
-        "./fonts/Amiri-Regular.ttf",
-        "fonts/Amiri-Regular.ttf",
-        "/storage/emulated/0/Bas/Fonts/Amiri-1.001/Amiri-1.001/Amiri-Regular.ttf"
-      ];
-      for (const fp of fontPaths) {
-        try {
-          const resp = await fetch(fp);
-          if (resp.ok) {
-            const fontBytes = await resp.arrayBuffer();
-            if (fontBytes && fontBytes.byteLength > 10000) {
-              activeFont = await pdfDoc.embedFont(fontBytes, { subset: true });
-              hasArabicFont = true;
-              break;
+      const arabicFont = await pdfDoc.embedFont(fontBytes, { subset: true });
+
+      const [pageW, pageH] = [PageSizes.A4[1], PageSizes.A4[0]];
+      const margin = 14.17;
+      const usableW = pageW - margin * 2;
+      const colWidths = pdfCols.map(c => ((_PYTHON_PDF_WEIGHTS[c] || 1.0) / totalW) * usableW);
+      const headerH = 19;
+      const baseRowH = 15;
+
+      const wrapAndShape = (rawText, colWidthPt, fontSizePt) => {
+        const cleaned = _cleanCellVal(rawText);
+        const maxChars = Math.max(6, Math.floor((colWidthPt - 4) / (fontSizePt * 0.62)));
+        const lines = [];
+        for (let i = 0; i < cleaned.length; i += maxChars) {
+          const part = cleaned.slice(i, i + maxChars);
+          lines.push(_reshapeArabicLine(part));
+        }
+        return lines.length ? lines : [_reshapeArabicLine("-")];
+      };
+
+      let page = null;
+      let y = 0;
+
+      const drawHeader = () => {
+        page = pdfDoc.addPage([pageW, pageH]);
+        y = pageH - margin;
+        let x = margin;
+        for (let i = 0; i < pdfCols.length; i++) {
+          const w = colWidths[i];
+          page.drawRectangle({
+            x,
+            y: y - headerH,
+            width: w,
+            height: headerH,
+            color: rgb(0.125, 0.129, 0.141),
+            borderColor: rgb(0.816, 0.835, 0.867),
+            borderWidth: 0.5
+          });
+          const hShaped = _reshapeArabicLine(pdfCols[i]);
+          const textW = arabicFont.widthOfTextAtSize(hShaped, 7);
+          page.drawText(hShaped, {
+            x: x + Math.max(2, (w - textW) / 2),
+            y: y - headerH + 6,
+            size: 7,
+            font: arabicFont,
+            color: rgb(0.96, 0.96, 0.96)
+          });
+          x += w;
+        }
+        y -= headerH;
+      };
+
+      drawHeader();
+
+      rows.forEach((origRow, rIdx) => {
+        const reversedRow = origRow.slice().reverse();
+        const cellLinesList = reversedRow.map((val, i) => wrapAndShape(val, colWidths[i], 6.5));
+        const maxLines = Math.max(...cellLinesList.map(l => l.length), 1);
+        const rowH = Math.max(baseRowH, maxLines * 8.5 + 4);
+
+        if (y - rowH < margin) {
+          drawHeader();
+        }
+
+        const bgColor = (rIdx % 2 === 1)
+          ? rgb(0.965, 0.969, 0.973)
+          : rgb(1, 1, 1);
+
+        let x = margin;
+        for (let i = 0; i < pdfCols.length; i++) {
+          const w = colWidths[i];
+          page.drawRectangle({
+            x,
+            y: y - rowH,
+            width: w,
+            height: rowH,
+            color: bgColor,
+            borderColor: rgb(0.816, 0.835, 0.867),
+            borderWidth: 0.5
+          });
+
+          const lines = cellLinesList[i];
+          lines.forEach((lineStr, lIdx) => {
+            const lineW = arabicFont.widthOfTextAtSize(lineStr, 6.5);
+            const lineY = y - 10 - lIdx * 8.2;
+            if (lineY >= y - rowH + 2) {
+              page.drawText(lineStr, {
+                x: x + Math.max(2, (w - lineW) / 2),
+                y: lineY,
+                size: 6.5,
+                font: arabicFont,
+                color: rgb(0.122, 0.161, 0.216)
+              });
             }
-          }
-        } catch (_) {}
-      }
-    }
-
-    const [pageW, pageH] = [PageSizes.A4[1], PageSizes.A4[0]];
-    const margin = 14.17;
-    const usableW = pageW - margin * 2;
-    const colWidths = pdfCols.map(c => ((_PYTHON_PDF_WEIGHTS[c] || 1.0) / totalW) * usableW);
-    const headerH = 18;
-    const baseRowH = 15;
-
-    const sanitizeForFont = (val) => {
-      const s = _cleanCellVal(val);
-      if (hasArabicFont) return s;
-      return s.replace(/[^\x20-\x7E]/g, (ch) => `[U+${ch.charCodeAt(0).toString(16).toUpperCase()}]`);
-    };
-
-    const splitLines = (text, maxChars) => {
-      const clean = String(text || "-");
-      const lines = [];
-      for (let i = 0; i < clean.length; i += maxChars) {
-        lines.push(clean.slice(i, i + maxChars));
-      }
-      return lines.length ? lines : ["-"];
-    };
-
-    let page = null;
-    let y = 0;
-
-    const drawHeader = () => {
-      page = pdfDoc.addPage([pageW, pageH]);
-      y = pageH - margin;
-      let x = margin;
-      for (let i = 0; i < pdfCols.length; i++) {
-        const w = colWidths[i];
-        page.drawRectangle({
-          x,
-          y: y - headerH,
-          width: w,
-          height: headerH,
-          color: rgb(0.125, 0.129, 0.141),
-          borderColor: rgb(0.816, 0.835, 0.867),
-          borderWidth: 0.5
-        });
-        const hText = sanitizeForFont(pdfCols[i]).slice(0, 26);
-        const textW = activeFont.widthOfTextAtSize(hText, 7);
-        page.drawText(hText, {
-          x: x + Math.max(2, (w - textW) / 2),
-          y: y - headerH + 6,
-          size: 7,
-          font: activeFont,
-          color: rgb(0.96, 0.96, 0.96)
-        });
-        x += w;
-      }
-      y -= headerH;
-    };
-
-    drawHeader();
-
-    rows.forEach((origRow, rIdx) => {
-      const reversedRow = origRow.slice().reverse();
-      const cellLinesList = reversedRow.map((val, i) => {
-        const maxChars = Math.max(8, Math.floor((colWidths[i] - 4) / (hasArabicFont ? 4.2 : 3.8)));
-        return splitLines(sanitizeForFont(val), maxChars);
+          });
+          x += w;
+        }
+        y -= rowH;
       });
-      const maxLines = Math.max(...cellLinesList.map(l => l.length), 1);
-      const rowH = Math.max(baseRowH, maxLines * 8.5 + 4);
 
-      if (y - rowH < margin) {
-        drawHeader();
-      }
-
-      const bgColor = (rIdx % 2 === 1)
-        ? rgb(0.965, 0.969, 0.973)
-        : rgb(1, 1, 1);
-
-      let x = margin;
-      for (let i = 0; i < pdfCols.length; i++) {
-        const w = colWidths[i];
-        page.drawRectangle({
-          x,
-          y: y - rowH,
-          width: w,
-          height: rowH,
-          color: bgColor,
-          borderColor: rgb(0.816, 0.835, 0.867),
-          borderWidth: 0.5
-        });
-
-        const lines = cellLinesList[i];
-        lines.forEach((lineStr, lIdx) => {
-          const lineW = activeFont.widthOfTextAtSize(lineStr, 6.5);
-          const lineY = y - 10 - lIdx * 8.2;
-          if (lineY >= y - rowH + 2) {
-            page.drawText(lineStr, {
-              x: x + Math.max(2, (w - lineW) / 2),
-              y: lineY,
-              size: 6.5,
-              font: activeFont,
-              color: rgb(0.122, 0.161, 0.216)
-            });
-          }
-        });
-        x += w;
-      }
-      y -= rowH;
-    });
-
-    const pdfBytes = await pdfDoc.save();
-    const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(pdfBytes), targetDir, finalName);
-    return { success: true, message: `تم إنشاء ملف PDF بنجاح في: ${savedPath}` };
+      const pdfBytes = await pdfDoc.save();
+      const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(pdfBytes), targetDir, finalName);
+      return { success: true, message: `تم إنشاء ملف PDF بنجاح في: ${savedPath}` };
+    }
   }
 
+  // بديل متوافق مع العربية بالكامل إذا لم يتوفر خط TTF
   const htmlTableRows = rows
     .map(r => `<tr>${r.map(cell => `<td>${_escapeHtmlSafe(cell)}</td>`).join("")}</tr>`)
     .join("");
