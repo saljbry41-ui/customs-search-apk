@@ -448,6 +448,7 @@ async function exportPdfReport(criteria, targetDir, fileName, customColumns = nu
     if (typeof fontkit !== "undefined") {
       pdfDoc.registerFontkit(fontkit);
       const fontPaths = [
+        "./fonts/Amiri-Regular.ttf",
         "fonts/Amiri-Regular.ttf",
         "/storage/emulated/0/Bas/Fonts/Amiri-1.001/Amiri-1.001/Amiri-Regular.ttf"
       ];
