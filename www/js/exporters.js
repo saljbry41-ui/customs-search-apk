@@ -193,3 +193,49 @@ async function exportPdfReport(criteria, targetDir, fileName, customColumns = nu
   const savedPath = await saveBase64ToAndroidStorage(b64, targetDir, finalName);
   return { success: true, message: `تم حفظ التقرير بنجاح في: ${savedPath}` };
 }
+
+// === طبقة الحفظ الجذري بالدفعات عبر الجسر الأصلي ===
+async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
+  const defaultDir = "/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث";
+  const cleanDir = String(targetDir || defaultDir).replace(/\/+$/, "");
+  const cleanName = String(fileName || ("report_" + Date.now() + ".xlsx")).replace(/^\/+/, "");
+  const fullPath = cleanDir + "/" + cleanName;
+
+  let b64 = String(base64Data || "");
+  const commaIdx = b64.indexOf(",");
+  if (commaIdx !== -1 && b64.slice(0, commaIdx).includes("base64")) {
+    b64 = b64.slice(commaIdx + 1);
+  }
+  b64 = b64.replace(/\s+/g, "");
+
+  const bridge = window.AndroidSqliteBridge;
+  if (bridge && typeof bridge.openExportFile === "function") {
+    const openRes = JSON.parse(bridge.openExportFile(fullPath));
+    if (!openRes || !openRes.ok) {
+      throw new Error("فشل فتح ملف الحفظ: " + ((openRes && openRes.error) || fullPath));
+    }
+    // تقسيم Base64 إلى دفعات مضاعفة للرقم 4 (240 كيلوبايت لكل دفعة)
+    const CHUNK_SIZE = 240000;
+    for (let i = 0; i < b64.length; i += CHUNK_SIZE) {
+      const chunk = b64.slice(i, i + CHUNK_SIZE);
+      const wRes = JSON.parse(bridge.writeExportChunk(chunk));
+      if (!wRes || !wRes.ok) {
+        try { bridge.closeExportFile(); } catch (_) {}
+        throw new Error("فشل كتابة جزء من الملف: " + ((wRes && wRes.error) || ""));
+      }
+    }
+    const closeRes = JSON.parse(bridge.closeExportFile());
+    if (!closeRes || !closeRes.ok) {
+      throw new Error("فشل إغلاق الملف: " + ((closeRes && closeRes.error) || ""));
+    }
+    return fullPath;
+  }
+
+  if (bridge && typeof bridge.saveFile === "function") {
+    const res = JSON.parse(bridge.saveFile(fullPath, b64, true));
+    if (res && res.ok) return fullPath;
+    throw new Error((res && res.error) || "فشل حفظ الملف عبر الجسر");
+  }
+
+  throw new Error("جسر حفظ الملفات غير متاح في هذه النسخة");
+}

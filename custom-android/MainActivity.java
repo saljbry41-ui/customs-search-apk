@@ -12,6 +12,9 @@ import java.io.File;
 
 public class MainActivity extends BridgeActivity {
     private SQLiteDatabase sqliteDb;
+    private java.io.FileOutputStream activeExportFos;
+    private String activeExportPath;
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -200,6 +203,85 @@ public class MainActivity extends BridgeActivity {
                 }
                 resp.put("ok", true);
                 resp.put("inserted", inserted);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+
+        @JavascriptInterface
+        public String openExportFile(String path) {
+            JSONObject resp = new JSONObject();
+            try {
+                if (activeExportFos != null) {
+                    try { activeExportFos.close(); } catch (Exception ignored) {}
+                    activeExportFos = null;
+                }
+                String cleanPath = path;
+                if (!cleanPath.startsWith("/")) {
+                    cleanPath = "/storage/emulated/0/" + cleanPath;
+                }
+                File outFile = new File(cleanPath);
+                File parent = outFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                activeExportFos = new java.io.FileOutputStream(outFile, false);
+                activeExportPath = outFile.getAbsolutePath();
+                resp.put("ok", true);
+                resp.put("path", activeExportPath);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String writeExportChunk(String base64Chunk) {
+            JSONObject resp = new JSONObject();
+            try {
+                if (activeExportFos == null) {
+                    resp.put("ok", false);
+                    resp.put("error", "لم يتم فتح ملف التصدير");
+                    return resp.toString();
+                }
+                String clean = base64Chunk;
+                int comma = clean.indexOf(",");
+                if (comma != -1 && clean.substring(0, comma).contains("base64")) {
+                    clean = clean.substring(comma + 1);
+                }
+                byte[] bytes = android.util.Base64.decode(clean, android.util.Base64.DEFAULT);
+                activeExportFos.write(bytes);
+                resp.put("ok", true);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String closeExportFile() {
+            JSONObject resp = new JSONObject();
+            try {
+                if (activeExportFos != null) {
+                    activeExportFos.flush();
+                    activeExportFos.close();
+                    activeExportFos = null;
+                }
+                if (activeExportPath != null) {
+                    android.media.MediaScannerConnection.scanFile(
+                        getApplicationContext(),
+                        new String[]{ activeExportPath },
+                        null,
+                        null
+                    );
+                }
+                resp.put("ok", true);
+                resp.put("path", activeExportPath);
                 return resp.toString();
             } catch (Exception e) {
                 try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
