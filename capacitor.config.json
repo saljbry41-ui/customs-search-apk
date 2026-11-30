@@ -1,14 +1,13 @@
 {
-  "appId": "com.sakher2027.customssearch",
-  "appName": "النظام للبحث-apk",
+  "appId": "com.customs.unified",
+  "appName": "واجهة الاستعلام والبحث الجمركي الموحدة",
   "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
   "server": {
     "androidScheme": "https"
-  },
-  "plugins": {
-    "CapacitorSQLite": {
-      "iosDatabaseLocation": "Library/CapacitorDatabase",
-      "androidIsEncryption": false
-    }
   }
 }

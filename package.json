@@ -1,14 +1,16 @@
 {
-  "name": "customs-search-apk",
+  "name": "unified-customs-search-apk",
   "version": "1.0.0",
-  "description": "النظام للبحث-apk",
-  "private": true,
+  "description": "واجهة الاستعلام والبحث الجمركي الموحدة",
+  "main": "www/index.html",
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
   "dependencies": {
-    "@capacitor/android": "^6.0.0",
-    "@capacitor/cli": "^6.0.0",
-    "@capacitor/core": "^6.0.0",
-    "@capacitor/filesystem": "^6.0.2",
-    "@capacitor-community/sqlite": "^6.0.0",
-    "xlsx": "^0.18.5"
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
   }
 }
