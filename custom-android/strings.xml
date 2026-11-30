@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">النظام للبحث-apk</string>
-    <string name="title_activity_main">النظام للبحث-apk</string>
+    <string name="app_name">النظام البحث بالمراجع الجمركية</string>
+    <string name="title_activity_main">النظام البحث بالمراجع الجمركية</string>
     <string name="package_name">com.sakher2027.customssearch</string>
     <string name="custom_url_scheme">com.sakher2027.customssearch</string>
 </resources>

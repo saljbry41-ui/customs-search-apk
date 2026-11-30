@@ -225,3 +225,140 @@
     formatStatusNumbers();
   });
 })();
+
+// === تنظيم الرأس (صف العنوان + صف الأزرار الثلاثة) + زر العودة للأعلى ===
+(function enhanceHeaderAndNav() {
+  const NEW_TITLE = "النظام البحث بالمراجع الجمركية";
+
+  function addLayoutStyles() {
+    if (document.getElementById("uipHeaderLayoutV2")) return;
+    const st = document.createElement("style");
+    st.id = "uipHeaderLayoutV2";
+    st.textContent = `
+      .uip-header-v2 {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+        border-radius: 14px !important;
+        margin-bottom: 10px !important;
+        direction: rtl !important;
+      }
+      .uip-title-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 3px;
+      }
+      .uip-main-title {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.4;
+        margin: 0;
+      }
+      .uip-sub-badge {
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0.72;
+      }
+      .uip-controls-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      .uip-controls-row button {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 9px 6px !important;
+        border-radius: 10px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+      }
+      #uipScrollTopBtn {
+        position: fixed;
+        left: 16px;
+        bottom: 68px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 900;
+        box-shadow: 0 4px 14px rgba(37,99,235,0.4);
+        cursor: pointer;
+        z-index: 9000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function applyHeaderV2() {
+    document.title = NEW_TITLE;
+    const darkBtn = Array.from(document.querySelectorAll("button")).find(
+      b => (b.textContent || "").includes("الوضع الليلي") || (b.textContent || "").includes("الوضع النهاري")
+    );
+    const impBtn = document.getElementById("uipHeaderImportBtn");
+    const toolsBtn = document.getElementById("proToolsHeaderBtn");
+    if (!darkBtn) return;
+
+    const headerEl = darkBtn.closest("header, .header, .top-bar, .navbar") || darkBtn.parentElement.parentElement || darkBtn.parentElement;
+    if (!headerEl || headerEl.dataset.v2Applied === "1") return;
+    headerEl.dataset.v2Applied = "1";
+    headerEl.classList.add("uip-header-v2");
+
+    // إخفاء العنوان القديم واستبداله بصف العنوان الجديد
+    Array.from(headerEl.children).forEach(ch => {
+      if (!ch.contains(darkBtn)) ch.style.display = "none";
+    });
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "uip-title-row";
+    titleRow.innerHTML = `
+      <h1 class="uip-main-title">🛡️ ${NEW_TITLE}</h1>
+      <div class="uip-sub-badge">🔒 نظام محلي آمن • يعمل بدون إنترنت</div>
+    `;
+
+    const controlsRow = document.createElement("div");
+    controlsRow.className = "uip-controls-row";
+
+    if (toolsBtn) controlsRow.appendChild(toolsBtn);
+    if (impBtn) controlsRow.appendChild(impBtn);
+    controlsRow.appendChild(darkBtn);
+
+    headerEl.prepend(controlsRow);
+    headerEl.prepend(titleRow);
+  }
+
+  function setupScrollTop() {
+    if (document.getElementById("uipScrollTopBtn")) return;
+    const btn = document.createElement("button");
+    btn.id = "uipScrollTopBtn";
+    btn.title = "العودة للأعلى";
+    btn.textContent = "↑";
+    btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    document.body.appendChild(btn);
+    window.addEventListener("scroll", () => {
+      btn.style.display = window.scrollY > 280 ? "flex" : "none";
+    }, { passive: true });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    addLayoutStyles();
+    setupScrollTop();
+    // ننتظر 450ms لضمان جاهزية زر الأدوات وزر الاستيراد قبل ترتيبهما في الصف
+    setTimeout(applyHeaderV2, 450);
+  });
+})();
