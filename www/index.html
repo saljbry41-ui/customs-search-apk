@@ -660,6 +660,11 @@
                     <button id="btn_excel_pivot" class="btn btn-orange" onclick="openPivotExportPopup()">محوري Excel</button>
                     <button id="btn_pdf" class="btn btn-pdf" onclick="openSavePopup('pdf', 'single')">تصدير PDF</button>
                     <button id="btn_stats" class="btn btn-stats" onclick="openStatsModal()">إحصائيات النتائج</button>
+
+<button onclick="openImportModal()" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.25);">
+  📥 استيراد بيانات (Excel / CSV / JSON / XML)
+</button>
+
                 </div>
                 <div class="table-container">
                     <table id="resultsTable">
@@ -1656,5 +1661,6 @@
             });
         };
     </script>
+  <script src="js/importer.js"></script>
 </body>
 </html>

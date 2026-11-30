@@ -44,7 +44,7 @@ public class MainActivity extends BridgeActivity {
                 if (sqliteDb != null && sqliteDb.isOpen()) {
                     try { sqliteDb.close(); } catch (Exception ignored) {}
                 }
-                sqliteDb = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READONLY);
+                sqliteDb = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE);
                 resp.put("ok", true);
                 return resp.toString();
             } catch (Exception e) {
@@ -153,6 +153,56 @@ public class MainActivity extends BridgeActivity {
                     resp.put("ok", false);
                     resp.put("error", e.getMessage());
                 } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+
+        @JavascriptInterface
+        public String bulkInsert(String tableName, String columnsJson, String rowsJson) {
+            JSONObject resp = new JSONObject();
+            if (sqliteDb == null || !sqliteDb.isOpen()) {
+                try { resp.put("ok", false); resp.put("error", "قاعدة البيانات مغلقة"); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+            try {
+                JSONArray cols = new JSONArray(columnsJson);
+                JSONArray rows = new JSONArray(rowsJson);
+                StringBuilder colList = new StringBuilder();
+                StringBuilder placeholders = new StringBuilder();
+                for (int i = 0; i < cols.length(); i++) {
+                    if (i > 0) { colList.append(","); placeholders.append(","); }
+                    colList.append("\"").append(cols.getString(i).replace("\"", "\"\"")).append("\"");
+                    placeholders.append("?");
+                }
+                String sql = "INSERT INTO \"" + tableName + "\" (" + colList + ") VALUES (" + placeholders + ")";
+                android.database.sqlite.SQLiteStatement stmt = sqliteDb.compileStatement(sql);
+                sqliteDb.beginTransaction();
+                int inserted = 0;
+                try {
+                    for (int r = 0; r < rows.length(); r++) {
+                        JSONArray row = rows.getJSONArray(r);
+                        stmt.clearBindings();
+                        for (int c = 0; c < cols.length(); c++) {
+                            if (row.isNull(c)) {
+                                stmt.bindNull(c + 1);
+                            } else {
+                                stmt.bindString(c + 1, String.valueOf(row.get(c)));
+                            }
+                        }
+                        stmt.executeInsert();
+                        inserted++;
+                    }
+                    sqliteDb.setTransactionSuccessful();
+                } finally {
+                    sqliteDb.endTransaction();
+                    stmt.close();
+                }
+                resp.put("ok", true);
+                resp.put("inserted", inserted);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
                 return resp.toString();
             }
         }
