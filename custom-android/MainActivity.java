@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder().build());
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.addJavascriptInterface(new SqliteBridge(), "AndroidSqliteBridge");
@@ -282,6 +283,79 @@ public class MainActivity extends BridgeActivity {
                 }
                 resp.put("ok", true);
                 resp.put("path", activeExportPath);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+
+        @JavascriptInterface
+        public String getDbFileInfo(String path) {
+            JSONObject resp = new JSONObject();
+            try {
+                File f = new File(path);
+                if (!f.exists()) {
+                    resp.put("ok", false);
+                    resp.put("error", "الملف غير موجود");
+                    return resp.toString();
+                }
+                resp.put("ok", true);
+                resp.put("sizeBytes", f.length());
+                resp.put("lastModified", f.lastModified());
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String openExternalFile(String path) {
+            JSONObject resp = new JSONObject();
+            try {
+                File f = new File(path);
+                if (!f.exists()) {
+                    resp.put("ok", false);
+                    resp.put("error", "الملف غير موجود");
+                    return resp.toString();
+                }
+                String lower = path.toLowerCase();
+                String mime = "*/*";
+                if (lower.endsWith(".xlsx")) mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                else if (lower.endsWith(".xls")) mime = "application/vnd.ms-excel";
+                else if (lower.endsWith(".pdf")) mime = "application/pdf";
+                else if (lower.endsWith(".csv")) mime = "text/csv";
+
+                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+                intent.setDataAndType(android.net.Uri.fromFile(f), mime);
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(android.content.Intent.createChooser(intent, "فتح التقرير بواسطة"));
+                resp.put("ok", true);
+                return resp.toString();
+            } catch (Exception e) {
+                try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
+                return resp.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String shareExternalFile(String path) {
+            JSONObject resp = new JSONObject();
+            try {
+                File f = new File(path);
+                if (!f.exists()) {
+                    resp.put("ok", false);
+                    resp.put("error", "الملف غير موجود");
+                    return resp.toString();
+                }
+                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                intent.setType("*/*");
+                intent.putExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri.fromFile(f));
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(android.content.Intent.createChooser(intent, "مشاركة التقرير"));
+                resp.put("ok", true);
                 return resp.toString();
             } catch (Exception e) {
                 try { resp.put("ok", false); resp.put("error", e.getMessage()); } catch (Exception ignored) {}
