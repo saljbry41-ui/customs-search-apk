@@ -301,10 +301,103 @@ async function exportPdfReport(criteria, targetDir, fileName, customColumns = nu
     return { success: false, error: "لا توجد نتائج لتصديرها" };
   }
 
+  const baseName = String(fileName || `customs_report_${Math.floor(Date.now() / 1000)}.pdf`);
+  const finalName = baseName.toLowerCase().endsWith(".pdf") ? baseName : `${baseName}.pdf`;
+
+  if (typeof PDFLib !== "undefined" && PDFLib && PDFLib.PDFDocument) {
+    const { PDFDocument, StandardFonts, rgb, PageSizes } = PDFLib;
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    // صفحة أفقية A4
+    const [pageW, pageH] = [PageSizes.A4[1], PageSizes.A4[0]];
+    const margin = 20;
+    const usableW = pageW - margin * 2;
+    const colW = usableW / cols.length;
+    const rowH = 18;
+    const headerH = 22;
+
+    const toSafePdfAscii = (txt) => {
+      const str = String(txt ?? "-");
+      return str.replace(/[^\x20-\x7E]/g, (ch) => {
+        const code = ch.charCodeAt(0);
+        if (code >= 0x0600 && code <= 0x06FF) return `[U+${code.toString(16).toUpperCase()}]`;
+        return "?";
+      });
+    };
+
+    let page = null;
+    let y = 0;
+
+    const startNewPage = () => {
+      page = pdfDoc.addPage([pageW, pageH]);
+      y = pageH - margin;
+      page.drawRectangle({
+        x: margin,
+        y: y - headerH,
+        width: usableW,
+        height: headerH,
+        color: rgb(0.125, 0.129, 0.141)
+      });
+      cols.forEach((col, i) => {
+        const cellX = margin + i * colW;
+        page.drawRectangle({
+          x: cellX,
+          y: y - headerH,
+          width: colW,
+          height: headerH,
+          borderColor: rgb(0.81, 0.83, 0.86),
+          borderWidth: 0.5
+        });
+        const label = toSafePdfAscii(col).slice(0, 22);
+        page.drawText(label, {
+          x: cellX + 3,
+          y: y - headerH + 7,
+          size: 7,
+          font: fontBold,
+          color: rgb(1, 1, 1)
+        });
+      });
+      y -= headerH;
+    };
+
+    startNewPage();
+
+    for (const r of rows) {
+      if (y - rowH < margin) {
+        startNewPage();
+      }
+      r.forEach((cellVal, i) => {
+        const cellX = margin + i * colW;
+        page.drawRectangle({
+          x: cellX,
+          y: y - rowH,
+          width: colW,
+          height: rowH,
+          borderColor: rgb(0.81, 0.83, 0.86),
+          borderWidth: 0.5
+        });
+        const txt = toSafePdfAscii(cellVal).slice(0, 24);
+        page.drawText(txt, {
+          x: cellX + 3,
+          y: y - rowH + 6,
+          size: 6.5,
+          font,
+          color: rgb(0.12, 0.16, 0.22)
+        });
+      });
+      y -= rowH;
+    }
+
+    const pdfBytes = await pdfDoc.save();
+    const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(pdfBytes), targetDir, finalName);
+    return { success: true, message: `تم حفظ ملف PDF بنجاح في: ${savedPath}` };
+  }
+
   const htmlTableRows = rows
     .map(r => `<tr>${r.map(cell => `<td>${_escapeHtmlSafe(cell)}</td>`).join("")}</tr>`)
     .join("");
-
   const printableHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>
     @page { size: A4 landscape; margin: 10mm; }
     body { font-family: 'Cairo', Arial, sans-serif; direction: rtl; margin: 0; padding: 8px; }
@@ -314,12 +407,8 @@ async function exportPdfReport(criteria, targetDir, fileName, customColumns = nu
     tr:nth-child(even) { background: #F6F7F8; }
   </style></head><body><table><thead><tr>${cols.map(c => `<th>${_escapeHtmlSafe(c)}</th>`).join("")}</tr></thead><tbody>${htmlTableRows}</tbody></table></body></html>`;
 
-  const baseName = String(fileName || `customs_report_${Math.floor(Date.now() / 1000)}.html`);
-  const finalName = baseName.toLowerCase().endsWith(".pdf")
-    ? baseName.replace(/\.pdf$/i, ".html")
-    : (baseName.toLowerCase().endsWith(".html") ? baseName : `${baseName}.html`);
-
+  const htmlName = finalName.replace(/\.pdf$/i, ".html");
   const b64 = arrayBufferToBase64(new TextEncoder().encode(printableHtml).buffer);
-  const savedPath = await saveBase64ToAndroidStorage(b64, targetDir, finalName);
+  const savedPath = await saveBase64ToAndroidStorage(b64, targetDir, htmlName);
   return { success: true, message: `تم حفظ التقرير بنجاح في: ${savedPath}` };
 }
