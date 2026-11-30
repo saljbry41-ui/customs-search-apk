@@ -1,5 +1,5 @@
 // -*- coding: utf-8 -*-
-// نسخة مصححة ومحصّنة لتصدير Excel والمحوري والإحصائيات و PDF
+// نسخة موحدة ومحصّنة لتصدير Excel والمحوري والإحصائيات و PDF بنفس تنسيق تقرير البايثون
 
 const _FALLBACK_SAVE_DIR = "/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث";
 const _FALLBACK_EXPORT_COLS = [
@@ -10,6 +10,30 @@ const _FALLBACK_EXPORT_COLS = [
   "الوزن الصافي", "عدد الطرد", "الفئة", "المستورد", "المصفي"
 ];
 const _FALLBACK_INVALID_SET = new Set(["", "-", "None", "none", "nan", "NaN", "NULL", "null"]);
+
+// أوزان عرض الأعمدة في PDF بنفس أوزان تقرير البايثون
+const _PYTHON_PDF_WEIGHTS = {
+  "وصف البضاعه": 2.6,
+  "المستورد": 1.4,
+  "المصفي": 1.2,
+  "المركز": 1.0,
+  "الماركة": 1.0,
+  "البند التعريفي": 1.0,
+  "القيمة بالاجنبي": 0.9,
+  "تاريخ البيان": 0.9,
+  "رقم البيان": 0.8,
+  "سعر الطن": 0.8,
+  "سعر الوحدة السعرية": 0.8,
+  "سعر الطرد": 0.8,
+  "المنشأ": 0.8,
+  "العملة": 0.6,
+  "عدد الوحدات السعرية": 0.7,
+  "الباركود": 0.8,
+  "ر.ص": 0.6,
+  "عدد الطرد": 0.7,
+  "الفئة": 0.6,
+  "الوزن الصافي": 0.7
+};
 
 function _getDefaultSaveDir() {
   return (typeof DEFAULT_SAVE_DIR !== "undefined" && DEFAULT_SAVE_DIR) ? DEFAULT_SAVE_DIR : _FALLBACK_SAVE_DIR;
@@ -58,6 +82,90 @@ function _sanitizeSheetName(name, existingNames) {
   return finalName;
 }
 
+// حساب عرض الأعمدة لورقة Excel بنفس منطق البايثون (حد أدنى 12، حد أقصى 45)
+function _computeExcelColumnWidths(aoa, maxSampleRows = 250) {
+  const colCount = aoa[0] ? aoa[0].length : 0;
+  const cols = [];
+  const limitR = Math.min(aoa.length, maxSampleRows + 1);
+  for (let c = 0; c < colCount; c++) {
+    let maxLen = String(aoa[0][c] ?? "").length;
+    for (let r = 1; r < limitR; r++) {
+      const vLen = String(aoa[r][c] ?? "").length;
+      if (vLen > maxLen) maxLen = vLen;
+    }
+    cols.push({ wch: Math.min(Math.max(maxLen + 5, 12), 45) });
+  }
+  return cols;
+}
+
+// تطبيق تنسيق الألوان والحدود والخط والصفوف المتناوبة على ورقة Excel
+function _styleExcelWorksheet(ws, aoa, options = {}) {
+  const {
+    headerFillRgb = "FF202124",
+    headerFontColorRgb = "FFFFFFFF",
+    evenFillRgb = "FFFFFFFF",
+    oddFillRgb = "FFF6F7F8",
+    borderColorRgb = "FFD0D5DD",
+    fontName = "Amiri",
+    headerSize = 11,
+    bodySize = 10,
+    headerRowIndex = 0,
+    dataStartRowIndex = 1
+  } = options;
+
+  ws["!views"] = [{ rightToLeft: true }];
+  ws["!cols"] = _computeExcelColumnWidths(aoa);
+
+  const thinSide = { style: "thin", color: { rgb: borderColorRgb } };
+  const cellBorder = { top: thinSide, bottom: thinSide, left: thinSide, right: thinSide };
+
+  const headerStyle = {
+    font: { name: fontName, sz: headerSize, bold: true, color: { rgb: headerFontColorRgb } },
+    fill: { patternType: "solid", fgColor: { rgb: headerFillRgb } },
+    alignment: { horizontal: "center", vertical: "center", wrapText: true },
+    border: cellBorder
+  };
+
+  const evenStyle = {
+    font: { name: fontName, sz: bodySize, bold: false, color: { rgb: "FF1F2937" } },
+    fill: { patternType: "solid", fgColor: { rgb: evenFillRgb } },
+    alignment: { horizontal: "center", vertical: "center", wrapText: true },
+    border: cellBorder
+  };
+
+  const oddStyle = {
+    font: { name: fontName, sz: bodySize, bold: false, color: { rgb: "FF1F2937" } },
+    fill: { patternType: "solid", fgColor: { rgb: oddFillRgb } },
+    alignment: { horizontal: "center", vertical: "center", wrapText: true },
+    border: cellBorder
+  };
+
+  const rowsMeta = [];
+  for (let r = 0; r < aoa.length; r++) {
+    if (r === headerRowIndex) {
+      rowsMeta.push({ hpt: 28 });
+    } else if (r >= dataStartRowIndex) {
+      rowsMeta.push({ hpt: 22 });
+    } else {
+      rowsMeta.push({ hpt: 20 });
+    }
+  }
+  ws["!rows"] = rowsMeta;
+
+  for (let r = 0; r < aoa.length; r++) {
+    const rowArr = aoa[r] || [];
+    for (let c = 0; c < rowArr.length; c++) {
+      const addr = XLSX.utils.encode_cell({ r, c });
+      if (!ws[addr]) continue;
+      if (r === headerRowIndex) {
+        ws[addr].s = headerStyle;
+      } else if (r >= dataStartRowIndex) {
+        ws[addr].s = ((r - dataStartRowIndex) % 2 === 0) ? evenStyle : oddStyle;
+      }
+    }
+  }
+}
+
 function arrayBufferToBase64(buffer) {
   const bytes = new Uint8Array(buffer);
   const chunkSize = 0x8000;
@@ -84,7 +192,6 @@ async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
 
   const bridge = window.AndroidSqliteBridge;
 
-  // 1) الحفظ بالدفعات عبر الجسر الأصلي (أفضل للملفات الكبيرة)
   if (bridge && typeof bridge.openExportFile === "function") {
     const openRes = JSON.parse(bridge.openExportFile(fullPath));
     if (!openRes || !openRes.ok) {
@@ -106,7 +213,6 @@ async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
     return fullPath;
   }
 
-  // 2) الحفظ المباشر عبر الجسر الأصلي
   if (bridge && typeof bridge.saveFile === "function") {
     const raw = bridge.saveFile(fullPath, b64, true);
     const res = typeof raw === "string" ? JSON.parse(raw) : raw;
@@ -114,7 +220,6 @@ async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
     throw new Error((res && res.error) || "فشل حفظ الملف عبر الجسر");
   }
 
-  // 3) الحفظ عبر Capacitor Filesystem كبديل
   const cap = window.Capacitor;
   if (cap && cap.Plugins && cap.Plugins.Filesystem) {
     const { Filesystem, Directory } = cap.Plugins;
@@ -129,7 +234,6 @@ async function saveBase64ToAndroidStorage(base64Data, targetDir, fileName) {
     return `/storage/emulated/0/${fullRelPath}`;
   }
 
-  // 4) التحميل عبر المتصفح كبديل أخير
   const byteChars = atob(b64);
   const byteArr = new Uint8Array(byteChars.length);
   for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
@@ -163,11 +267,20 @@ async function exportStandardExcel(criteria, targetDir, fileName) {
   }
 
   const ws = XLSX.utils.aoa_to_sheet(rowsAoA);
-  ws["!views"] = [{ rightToLeft: true }];
-  ws["!cols"] = cols18.map(c => ({ wch: Math.max(String(c).length + 6, 14) }));
+  _styleExcelWorksheet(ws, rowsAoA, {
+    headerFillRgb: "FF202124",
+    evenFillRgb: "FFFFFFFF",
+    oddFillRgb: "FFF6F7F8",
+    borderColorRgb: "FFD0D5DD",
+    fontName: "Amiri",
+    headerSize: 11,
+    bodySize: 10,
+    headerRowIndex: 0,
+    dataStartRowIndex: 1
+  });
   XLSX.utils.book_append_sheet(wb, ws, "بيانات الجمارك");
 
-  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array", cellStyles: true });
   const baseName = String(fileName || `customs_report_${Math.floor(Date.now() / 1000)}.xlsx`);
   const finalName = baseName.toLowerCase().endsWith(".xlsx") ? baseName : `${baseName}.xlsx`;
   const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(outBuf), targetDir, finalName);
@@ -211,10 +324,18 @@ async function exportPivotExcel(criteria, pivotTables, targetDir, fileName) {
     }
 
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!views"] = [{ rightToLeft: true }];
-    ws["!cols"] = cols.map(c => ({ wch: Math.max(String(c).length + 6, 14) }));
+    _styleExcelWorksheet(ws, aoa, {
+      headerFillRgb: "FF202124",
+      evenFillRgb: "FFFFFFFF",
+      oddFillRgb: "FFF6F7F8",
+      borderColorRgb: "FFD0D5DD",
+      fontName: "Amiri",
+      headerSize: 11,
+      bodySize: 10,
+      headerRowIndex: 0,
+      dataStartRowIndex: 1
+    });
 
-    // دمج الخلايا المتشابهة عمودياً (محوري هرمي)
     const merges = [];
     const totalRows = aoa.length;
     if (totalRows > 2) {
@@ -243,7 +364,7 @@ async function exportPivotExcel(criteria, pivotTables, targetDir, fileName) {
     XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
   });
 
-  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array", cellStyles: true });
   const baseName = String(fileName || `pivot_customs_report_${Math.floor(Date.now() / 1000)}.xlsx`);
   const finalName = baseName.toLowerCase().endsWith(".xlsx") ? baseName : `${baseName}.xlsx`;
   const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(outBuf), targetDir, finalName);
@@ -257,17 +378,17 @@ async function exportStatsExcel(statsData, targetDir, fileName) {
   const wb = XLSX.utils.book_new();
 
   const ws1Data = [
-    ["ملخص وإحصائيات النتائج المطابقة"],
-    [],
-    ["المؤشر الإحصائي", "القيمة", "ملاحظات"],
-    ["إجمالي السجلات المطابقة", statsData.total_records || 0, "كافة السجلات المطابقة للفلاتر"],
-    ["عدد البيانات الجمركية الفريدة", statsData.unique_statements || 0, "حسب رقم البيان"],
-    ["إجمالي الوزن الصافي", statsData.total_net_weight || 0, `من ${statsData.valid_weight_count || 0} سجل صالح`],
-    ["متوسط سعر الطن", statsData.avg_ton_price || 0, `من ${statsData.valid_ton_count || 0} سجل سعري`],
-    ["وسيط سعر الطن", statsData.median_ton_price || 0, "القيمة الوسطى لأسعار الطن"],
-    ["أدنى سعر طن", statsData.min_ton_price || 0, "الحد الأدنى"],
-    ["أعلى سعر طن", statsData.max_ton_price || 0, "الحد الأقصى"],
-    [],
+    ["ملخص وإحصائيات النتائج المطابقة", "", "", ""],
+    ["", "", "", ""],
+    ["المؤشر الإحصائي", "القيمة", "ملاحظات", ""],
+    ["إجمالي السجلات المطابقة", statsData.total_records || 0, "كافة السجلات المطابقة للفلاتر", ""],
+    ["عدد البيانات الجمركية الفريدة", statsData.unique_statements || 0, "حسب رقم البيان", ""],
+    ["إجمالي الوزن الصافي", statsData.total_net_weight || 0, `من ${statsData.valid_weight_count || 0} سجل صالح`, ""],
+    ["متوسط سعر الطن", statsData.avg_ton_price || 0, `من ${statsData.valid_ton_count || 0} سجل سعري`, ""],
+    ["وسيط سعر الطن", statsData.median_ton_price || 0, "القيمة الوسطى لأسعار الطن", ""],
+    ["أدنى سعر طن", statsData.min_ton_price || 0, "الحد الأدنى", ""],
+    ["أعلى سعر طن", statsData.max_ton_price || 0, "الحد الأقصى", ""],
+    ["", "", "", ""],
     ["العملة", "إجمالي القيمة بالأجنبي", "إجمالي الوزن الصافي", "عدد السجلات (النسبة %)"],
     ...(statsData.currency_breakdown || []).map(c => [
       c.currency, c.total_value, c.total_weight, `${c.count} (${c.pct}%)`
@@ -275,10 +396,21 @@ async function exportStatsExcel(statsData, targetDir, fileName) {
   ];
 
   const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
-  ws1["!views"] = [{ rightToLeft: true }];
+  _styleExcelWorksheet(ws1, ws1Data, {
+    headerFillRgb: "FF202124",
+    evenFillRgb: "FFFFFFFF",
+    oddFillRgb: "FFF6F7F8",
+    borderColorRgb: "FFD0D5DD",
+    fontName: "Amiri",
+    headerSize: 11,
+    bodySize: 10,
+    headerRowIndex: 2,
+    dataStartRowIndex: 3
+  });
+  ws1["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
   XLSX.utils.book_append_sheet(wb, ws1, "الملخص الإحصائي");
 
-  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const outBuf = XLSX.write(wb, { bookType: "xlsx", type: "array", cellStyles: true });
   const ts = Math.floor(Date.now() / 1000);
   const baseName = String(fileName || `stats_summary_${ts}.xlsx`);
   const finalName = baseName.toLowerCase().endsWith(".xlsx") ? baseName : `${baseName}.xlsx`;
@@ -304,105 +436,154 @@ async function exportPdfReport(criteria, targetDir, fileName, customColumns = nu
   const baseName = String(fileName || `customs_report_${Math.floor(Date.now() / 1000)}.pdf`);
   const finalName = baseName.toLowerCase().endsWith(".pdf") ? baseName : `${baseName}.pdf`;
 
+  const pdfCols = cols.slice().reverse();
+  const totalW = pdfCols.reduce((acc, c) => acc + (_PYTHON_PDF_WEIGHTS[c] || 1.0), 0);
+
   if (typeof PDFLib !== "undefined" && PDFLib && PDFLib.PDFDocument) {
     const { PDFDocument, StandardFonts, rgb, PageSizes } = PDFLib;
     const pdfDoc = await PDFDocument.create();
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-    // صفحة أفقية A4
+    let activeFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    let hasArabicFont = false;
+    if (typeof fontkit !== "undefined") {
+      pdfDoc.registerFontkit(fontkit);
+      const fontPaths = [
+        "fonts/Amiri-Regular.ttf",
+        "/storage/emulated/0/Bas/Fonts/Amiri-1.001/Amiri-1.001/Amiri-Regular.ttf"
+      ];
+      for (const fp of fontPaths) {
+        try {
+          const resp = await fetch(fp);
+          if (resp.ok) {
+            const fontBytes = await resp.arrayBuffer();
+            if (fontBytes && fontBytes.byteLength > 10000) {
+              activeFont = await pdfDoc.embedFont(fontBytes, { subset: true });
+              hasArabicFont = true;
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
     const [pageW, pageH] = [PageSizes.A4[1], PageSizes.A4[0]];
-    const margin = 20;
+    const margin = 14.17;
     const usableW = pageW - margin * 2;
-    const colW = usableW / cols.length;
-    const rowH = 18;
-    const headerH = 22;
+    const colWidths = pdfCols.map(c => ((_PYTHON_PDF_WEIGHTS[c] || 1.0) / totalW) * usableW);
+    const headerH = 18;
+    const baseRowH = 15;
 
-    const toSafePdfAscii = (txt) => {
-      const str = String(txt ?? "-");
-      return str.replace(/[^\x20-\x7E]/g, (ch) => {
-        const code = ch.charCodeAt(0);
-        if (code >= 0x0600 && code <= 0x06FF) return `[U+${code.toString(16).toUpperCase()}]`;
-        return "?";
-      });
+    const sanitizeForFont = (val) => {
+      const s = _cleanCellVal(val);
+      if (hasArabicFont) return s;
+      return s.replace(/[^\x20-\x7E]/g, (ch) => `[U+${ch.charCodeAt(0).toString(16).toUpperCase()}]`);
+    };
+
+    const splitLines = (text, maxChars) => {
+      const clean = String(text || "-");
+      const lines = [];
+      for (let i = 0; i < clean.length; i += maxChars) {
+        lines.push(clean.slice(i, i + maxChars));
+      }
+      return lines.length ? lines : ["-"];
     };
 
     let page = null;
     let y = 0;
 
-    const startNewPage = () => {
+    const drawHeader = () => {
       page = pdfDoc.addPage([pageW, pageH]);
       y = pageH - margin;
-      page.drawRectangle({
-        x: margin,
-        y: y - headerH,
-        width: usableW,
-        height: headerH,
-        color: rgb(0.125, 0.129, 0.141)
-      });
-      cols.forEach((col, i) => {
-        const cellX = margin + i * colW;
+      let x = margin;
+      for (let i = 0; i < pdfCols.length; i++) {
+        const w = colWidths[i];
         page.drawRectangle({
-          x: cellX,
+          x,
           y: y - headerH,
-          width: colW,
+          width: w,
           height: headerH,
-          borderColor: rgb(0.81, 0.83, 0.86),
+          color: rgb(0.125, 0.129, 0.141),
+          borderColor: rgb(0.816, 0.835, 0.867),
           borderWidth: 0.5
         });
-        const label = toSafePdfAscii(col).slice(0, 22);
-        page.drawText(label, {
-          x: cellX + 3,
-          y: y - headerH + 7,
+        const hText = sanitizeForFont(pdfCols[i]).slice(0, 26);
+        const textW = activeFont.widthOfTextAtSize(hText, 7);
+        page.drawText(hText, {
+          x: x + Math.max(2, (w - textW) / 2),
+          y: y - headerH + 6,
           size: 7,
-          font: fontBold,
-          color: rgb(1, 1, 1)
+          font: activeFont,
+          color: rgb(0.96, 0.96, 0.96)
         });
-      });
+        x += w;
+      }
       y -= headerH;
     };
 
-    startNewPage();
+    drawHeader();
 
-    for (const r of rows) {
+    rows.forEach((origRow, rIdx) => {
+      const reversedRow = origRow.slice().reverse();
+      const cellLinesList = reversedRow.map((val, i) => {
+        const maxChars = Math.max(8, Math.floor((colWidths[i] - 4) / (hasArabicFont ? 4.2 : 3.8)));
+        return splitLines(sanitizeForFont(val), maxChars);
+      });
+      const maxLines = Math.max(...cellLinesList.map(l => l.length), 1);
+      const rowH = Math.max(baseRowH, maxLines * 8.5 + 4);
+
       if (y - rowH < margin) {
-        startNewPage();
+        drawHeader();
       }
-      r.forEach((cellVal, i) => {
-        const cellX = margin + i * colW;
+
+      const bgColor = (rIdx % 2 === 1)
+        ? rgb(0.965, 0.969, 0.973)
+        : rgb(1, 1, 1);
+
+      let x = margin;
+      for (let i = 0; i < pdfCols.length; i++) {
+        const w = colWidths[i];
         page.drawRectangle({
-          x: cellX,
+          x,
           y: y - rowH,
-          width: colW,
+          width: w,
           height: rowH,
-          borderColor: rgb(0.81, 0.83, 0.86),
+          color: bgColor,
+          borderColor: rgb(0.816, 0.835, 0.867),
           borderWidth: 0.5
         });
-        const txt = toSafePdfAscii(cellVal).slice(0, 24);
-        page.drawText(txt, {
-          x: cellX + 3,
-          y: y - rowH + 6,
-          size: 6.5,
-          font,
-          color: rgb(0.12, 0.16, 0.22)
+
+        const lines = cellLinesList[i];
+        lines.forEach((lineStr, lIdx) => {
+          const lineW = activeFont.widthOfTextAtSize(lineStr, 6.5);
+          const lineY = y - 10 - lIdx * 8.2;
+          if (lineY >= y - rowH + 2) {
+            page.drawText(lineStr, {
+              x: x + Math.max(2, (w - lineW) / 2),
+              y: lineY,
+              size: 6.5,
+              font: activeFont,
+              color: rgb(0.122, 0.161, 0.216)
+            });
+          }
         });
-      });
+        x += w;
+      }
       y -= rowH;
-    }
+    });
 
     const pdfBytes = await pdfDoc.save();
     const savedPath = await saveBase64ToAndroidStorage(arrayBufferToBase64(pdfBytes), targetDir, finalName);
-    return { success: true, message: `تم حفظ ملف PDF بنجاح في: ${savedPath}` };
+    return { success: true, message: `تم إنشاء ملف PDF بنجاح في: ${savedPath}` };
   }
 
   const htmlTableRows = rows
     .map(r => `<tr>${r.map(cell => `<td>${_escapeHtmlSafe(cell)}</td>`).join("")}</tr>`)
     .join("");
   const printableHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>
-    @page { size: A4 landscape; margin: 10mm; }
-    body { font-family: 'Cairo', Arial, sans-serif; direction: rtl; margin: 0; padding: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 9px; }
-    th, td { border: 1px solid #D0D5DD; padding: 4px; text-align: center; word-break: break-word; }
+    @page { size: A4 landscape; margin: 5mm; }
+    body { font-family: 'Cairo', Arial, sans-serif; direction: rtl; margin: 0; padding: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 8px; }
+    th, td { border: 1px solid #D0D5DD; padding: 3px; text-align: center; word-break: break-word; }
     th { background: #202124; color: #fff; }
     tr:nth-child(even) { background: #F6F7F8; }
   </style></head><body><table><thead><tr>${cols.map(c => `<th>${_escapeHtmlSafe(c)}</th>`).join("")}</tr></thead><tbody>${htmlTableRows}</tbody></table></body></html>`;
