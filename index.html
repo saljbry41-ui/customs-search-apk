@@ -1398,7 +1398,7 @@
     border-bottom: 2px solid #38bdf8 !important;
   }
 
-  /* شاشة قفل التفعيل بكلمة السر */
+  /* شاشة قفل التفعيل وإعداد المدة */
   #app-activation-lock {
     position: fixed;
     inset: 0;
@@ -1412,9 +1412,9 @@
   }
   .lock-card {
     width: 100%;
-    max-width: 360px;
+    max-width: 370px;
     background: #1e293b;
-    border: 1px solid rgba(212, 175, 55, 0.5);
+    border: 1px solid rgba(212, 175, 55, 0.55);
     border-radius: 16px;
     padding: 24px 20px;
     text-align: center;
@@ -1430,7 +1430,27 @@
   .lock-sub {
     font-size: 0.8rem;
     color: #94a3b8;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .lock-masked-row {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    direction: ltr;
+  }
+  .lock-masked-badge {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #e4bc5a;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    user-select: none;
   }
   .lock-input {
     width: 100%;
@@ -3392,10 +3412,19 @@
   setTimeout(applyGoldHeaderSvg, 150);
 })();
 </script>
+<div class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
+    <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
+    <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
+    <div id="activationErrMsg" class="lock-err"></div>
+  </div>
+</div>
 <div id="app-activation-lock">
   <div class="lock-card">
-    <div class="lock-title">تفعيل تطبيق البحث الجمركي</div>
-    <div class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
+    <div id="lockTitle" class="lock-title">تفعيل تطبيق البحث الجمركي</div>
+    <div id="lockSub" class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
+    <div id="lockMaskedRow" class="lock-masked-row">
+      <span class="lock-masked-badge">****</span>
+    </div>
     <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
     <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
     <div id="activationErrMsg" class="lock-err"></div>
@@ -3403,35 +3432,166 @@
 </div>
 <script id="custom-ui-updates-js">
 (function() {
-  const ACTIVATION_KEY = 'customs_apk_activated_v1';
-  const SECRET_PASS = 'fgf789620123520';
+  const STORAGE_KEY = 'customs_apk_license_v2';
+  const BASE_PASS = '$fgf789620123520';
+  const UNLIMITED_CODE = '#fgf#';
+
+  function getLicense() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveLicense(obj) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+  }
+
+  function addMonths(date, months) {
+    const d = new Date(date.getTime());
+    d.setMonth(d.getMonth() + months);
+    return d.getTime();
+  }
+
+  function getExpectedMonthNumber(direction) {
+    const m = new Date().getMonth() + 1; // 1..12
+    if (direction === 'prev') {
+      return m === 1 ? 12 : m - 1;
+    }
+    return m === 12 ? 1 : m + 1;
+  }
 
   function initActivationLock() {
     const lockEl = document.getElementById('app-activation-lock');
     if (!lockEl) return;
-    if (localStorage.getItem(ACTIVATION_KEY) === '1') {
-      lockEl.style.display = 'none';
-      return;
-    }
-    lockEl.style.display = 'flex';
+
+    const titleEl = document.getElementById('lockTitle');
+    const subEl = document.getElementById('lockSub');
+    const maskedRow = document.getElementById('lockMaskedRow');
     const input = document.getElementById('activationPassInput');
     const btn = document.getElementById('activationSubmitBtn');
     const err = document.getElementById('activationErrMsg');
 
-    function verify() {
-      if ((input.value || '').trim() === SECRET_PASS) {
-        localStorage.setItem(ACTIVATION_KEY, '1');
+    let lic = getLicense();
+    const now = Date.now();
+
+    // مفتوح بشكل دائم وغير مقيد
+    if (lic && lic.unlimited === true) {
+      lockEl.style.display = 'none';
+      return;
+    }
+
+    // مفعل ولم يحن موعد التجديد بعد
+    if (lic && lic.intervalMonths && lic.nextCheckAt && now < lic.nextCheckAt) {
+      lockEl.style.display = 'none';
+      return;
+    }
+
+    // تحديد المرحلة الحالية: initial | interval | renewal
+    let stage = 'initial';
+    if (lic && lic.intervalMonths && lic.nextCheckAt && now >= lic.nextCheckAt) {
+      stage = 'renewal';
+    }
+
+    function renderStage() {
+      err.textContent = '';
+      input.value = '';
+      if (stage === 'initial') {
+        titleEl.textContent = 'تفعيل تطبيق البحث الجمركي';
+        subEl.textContent = 'أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز';
+        maskedRow.style.display = 'none';
+        input.type = 'password';
+        input.placeholder = 'أدخل كلمة السر...';
+        btn.textContent = 'تفعيل ودخول';
+      } else if (stage === 'interval') {
+        titleEl.textContent = 'تحديد مدة التفعيل';
+        subEl.textContent = 'أدخل رقماً من 1 إلى 12 (عدد الأشهر بين كل تفعيل) أو كود الفتح الدائم';
+        maskedRow.style.display = 'none';
+        input.type = 'text';
+        input.placeholder = 'رقم من 1 إلى 12 ...';
+        btn.textContent = 'حفظ ودخول';
+      } else if (stage === 'renewal') {
+        titleEl.textContent = 'تجديد تفعيل التطبيق';
+        subEl.textContent = 'كلمة السر مشفرة، أضف رقم الشهر المطلوب للتفعيل';
+        maskedRow.style.display = 'flex';
+        input.type = 'password';
+        input.placeholder = 'أدخل رقم الشهر (مثال: 1 أو 12)...';
+        btn.textContent = 'تأكيد التجديد';
+      }
+      lockEl.style.display = 'flex';
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function handleSubmit() {
+      const val = (input.value || '').trim();
+      if (!val) {
+        err.textContent = 'يرجى إدخال القيمة المطلوبة.';
+        return;
+      }
+
+      // كود الفتح الدائم يعمل في أي مرحلة
+      if (val === UNLIMITED_CODE) {
+        saveLicense({ unlimited: true, activatedAt: Date.now() });
         lockEl.style.display = 'none';
-      } else {
-        err.textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
-        input.value = '';
-        input.focus();
+        return;
+      }
+
+      if (stage === 'initial') {
+        if (val === BASE_PASS) {
+          stage = 'interval';
+          renderStage();
+        } else {
+          err.textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
+          input.value = '';
+          input.focus();
+        }
+      } else if (stage === 'interval') {
+        const num = parseInt(val, 10);
+        if (/^\d+$/.test(val) && num >= 1 && num <= 12) {
+          const nowDate = new Date();
+          saveLicense({
+            unlimited: false,
+            intervalMonths: num,
+            installedMonth: nowDate.getMonth() + 1,
+            nextDirection: 'next', // أول تجديد يبدأ بالشهر القادم ثم السابق بالتناوب
+            nextCheckAt: addMonths(nowDate, num)
+          });
+          lockEl.style.display = 'none';
+        } else {
+          err.textContent = 'يرجى إدخال رقم صحيح من 1 إلى 12.';
+          input.value = '';
+          input.focus();
+        }
+      } else if (stage === 'renewal') {
+        const currentLic = getLicense() || { intervalMonths: 1, nextDirection: 'next' };
+        const dir = currentLic.nextDirection || 'next';
+        const expectedNum = getExpectedMonthNumber(dir);
+        const expectedFull = String(expectedNum) + BASE_PASS;
+
+        if (val === String(expectedNum) || val === expectedFull) {
+          const nextDir = dir === 'next' ? 'prev' : 'next';
+          saveLicense({
+            ...currentLic,
+            unlimited: false,
+            nextDirection: nextDir,
+            nextCheckAt: addMonths(new Date(), currentLic.intervalMonths || 1)
+          });
+          lockEl.style.display = 'none';
+        } else {
+          err.textContent = 'رقم التفعيل غير صحيح.';
+          input.value = '';
+          input.focus();
+        }
       }
     }
-    btn.addEventListener('click', verify);
+
+    btn.addEventListener('click', handleSubmit);
     input.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') verify();
+      if (e.key === 'Enter') handleSubmit();
     });
+
+    renderStage();
   }
 
   function initStatusVisibility() {
