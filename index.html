@@ -1375,7 +1375,6 @@
   }
 </style>
 <style id="custom-ui-updates-style">
-  /* إخفاء شريط الحالة افتراضياً حتى يتم الضغط على بحث */
   #statusBar {
     display: none !important;
   }
@@ -1383,7 +1382,6 @@
     display: flex !important;
   }
 
-  /* ترويسة أعمدة الجدول بلون سماوي فاتح */
   #resultsTable th,
   .table-container th {
     background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
@@ -1398,7 +1396,6 @@
     border-bottom: 2px solid #38bdf8 !important;
   }
 
-  /* شاشة قفل التفعيل وإعداد المدة */
   #app-activation-lock {
     position: fixed;
     inset: 0;
@@ -3418,6 +3415,15 @@
     <div id="activationErrMsg" class="lock-err"></div>
   </div>
 </div>
+<div id="lockSub" class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
+    <div id="lockMaskedRow" class="lock-masked-row">
+      <span class="lock-masked-badge">****</span>
+    </div>
+    <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
+    <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
+    <div id="activationErrMsg" class="lock-err"></div>
+  </div>
+</div>
 <div id="app-activation-lock">
   <div class="lock-card">
     <div id="lockTitle" class="lock-title">تفعيل تطبيق البحث الجمركي</div>
@@ -3433,7 +3439,7 @@
 <script id="custom-ui-updates-js">
 (function() {
   const STORAGE_KEY = 'customs_apk_license_v2';
-  const BASE_PASS = '$fgf789620123520';
+  const BASE_PASS = 'fgf789620123520';
   const UNLIMITED_CODE = '#fgf#';
 
   function getLicense() {
@@ -3455,7 +3461,7 @@
   }
 
   function getExpectedMonthNumber(direction) {
-    const m = new Date().getMonth() + 1; // 1..12
+    const m = new Date().getMonth() + 1;
     if (direction === 'prev') {
       return m === 1 ? 12 : m - 1;
     }
@@ -3473,26 +3479,22 @@
     const btn = document.getElementById('activationSubmitBtn');
     const err = document.getElementById('activationErrMsg');
 
-    let lic = getLicense();
+    const lic = getLicense();
     const now = Date.now();
 
-    // مفتوح بشكل دائم وغير مقيد
     if (lic && lic.unlimited === true) {
       lockEl.style.display = 'none';
       return;
     }
 
-    // مفعل ولم يحن موعد التجديد بعد
     if (lic && lic.intervalMonths && lic.nextCheckAt && now < lic.nextCheckAt) {
       lockEl.style.display = 'none';
       return;
     }
 
-    // تحديد المرحلة الحالية: initial | interval | renewal
-    let stage = 'initial';
-    if (lic && lic.intervalMonths && lic.nextCheckAt && now >= lic.nextCheckAt) {
-      stage = 'renewal';
-    }
+    let stage = (lic && lic.intervalMonths && lic.nextCheckAt && now >= lic.nextCheckAt)
+      ? 'renewal'
+      : 'initial';
 
     function renderStage() {
       err.textContent = '';
@@ -3506,17 +3508,17 @@
         btn.textContent = 'تفعيل ودخول';
       } else if (stage === 'interval') {
         titleEl.textContent = 'تحديد مدة التفعيل';
-        subEl.textContent = 'أدخل رقماً من 1 إلى 12 (عدد الأشهر بين كل تفعيل) أو كود الفتح الدائم';
+        subEl.textContent = 'أدخل رقماً من 1 إلى 12 (عدد الأشهر بين كل تجديد) أو كود الفتح الدائم';
         maskedRow.style.display = 'none';
         input.type = 'text';
         input.placeholder = 'رقم من 1 إلى 12 ...';
         btn.textContent = 'حفظ ودخول';
       } else if (stage === 'renewal') {
         titleEl.textContent = 'تجديد تفعيل التطبيق';
-        subEl.textContent = 'كلمة السر مشفرة، أضف رقم الشهر المطلوب للتفعيل';
+        subEl.textContent = 'كلمة السر الأساسية مشفرة، أضف رقم الشهر المطلوب للتفعيل';
         maskedRow.style.display = 'flex';
         input.type = 'password';
-        input.placeholder = 'أدخل رقم الشهر (مثال: 1 أو 12)...';
+        input.placeholder = 'أدخل رقم الشهر المطلوب...';
         btn.textContent = 'تأكيد التجديد';
       }
       lockEl.style.display = 'flex';
@@ -3530,7 +3532,6 @@
         return;
       }
 
-      // كود الفتح الدائم يعمل في أي مرحلة
       if (val === UNLIMITED_CODE) {
         saveLicense({ unlimited: true, activatedAt: Date.now() });
         lockEl.style.display = 'none';
@@ -3554,7 +3555,7 @@
             unlimited: false,
             intervalMonths: num,
             installedMonth: nowDate.getMonth() + 1,
-            nextDirection: 'next', // أول تجديد يبدأ بالشهر القادم ثم السابق بالتناوب
+            nextDirection: 'next',
             nextCheckAt: addMonths(nowDate, num)
           });
           lockEl.style.display = 'none';
