@@ -1163,52 +1163,6 @@
     transform: scale(0.93);
   }
 </style>
-<style id="header-3d-style">
-  .header-top-bar {
-    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    border-bottom: 4px solid #1e40af !important;
-    border-radius: 14px !important;
-    padding: 12px 16px !important;
-    box-shadow:
-      0 8px 18px rgba(37, 99, 235, 0.32),
-      0 3px 6px rgba(15, 23, 42, 0.22),
-      inset 0 2px 2px rgba(255, 255, 255, 0.35),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.18) !important;
-    transform: translateY(0);
-    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-  }
-
-  .header-top-bar:active {
-    transform: translateY(2px);
-    box-shadow:
-      0 3px 8px rgba(37, 99, 235, 0.28),
-      inset 0 1px 2px rgba(255, 255, 255, 0.25) !important;
-  }
-
-  [data-theme="dark"] .header-top-bar {
-    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 58%, #0369a1 100%) !important;
-    border-color: rgba(147, 197, 253, 0.25) !important;
-    border-bottom: 4px solid #0c4a6e !important;
-    box-shadow:
-      0 8px 20px rgba(0, 0, 0, 0.55),
-      inset 0 2px 2px rgba(255, 255, 255, 0.22),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.35) !important;
-  }
-
-  .header-top-bar .header-title {
-    color: #ffffff !important;
-    font-size: 1rem !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.2px;
-    text-shadow: 0 2px 4px rgba(15, 23, 42, 0.45) !important;
-  }
-
-  .header-top-bar .header-brand-icon {
-    color: #fde047 !important;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-  }
-</style>
 <style id="ui-final-polish">
   /* جعل عنوان الهيدر في سطر واحد أنيق وتوفير مساحة */
   .header-top-bar {
@@ -1336,6 +1290,88 @@
     opacity: 0 !important;
     pointer-events: none !important;
     transform: translateY(12px) !important;
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style id="header-gold-dark-style">
+  .header-top-bar {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    /* مسافة يسار آمنة لأيقونة الإعدادات لمنع أي تداخل مع نص العنوان */
+    padding: 10px 14px 10px 54px !important;
+    background: linear-gradient(180deg, #312a1f 0%, #221e17 100%) !important;
+    border: 1px solid rgba(212, 175, 55, 0.55) !important;
+    border-radius: 14px !important;
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.32),
+      inset 0 1px 1px rgba(255, 228, 148, 0.16) !important;
+    margin-bottom: 12px !important;
+    min-height: 48px !important;
+    overflow: hidden !important;
+  }
+
+  .header-top-bar .header-title {
+    font-family: 'Amiri', 'Cairo', serif !important;
+    color: #e4bc5a !important;
+    font-size: clamp(0.84rem, 3.9vw, 1.08rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.25px !important;
+    line-height: 1.25 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    white-space: nowrap !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  .header-top-bar .header-gold-dot {
+    color: #d4af37;
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+
+  .header-top-bar .header-brand-icon {
+    color: #e4bc5a !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+
+  .header-top-bar:active .header-brand-icon {
+    transform: scale(1.14) rotate(-6deg);
+  }
+
+  /* تنسيق أيقونة الإعدادات بالهوية الذهبية الداكنة في الطرف الأيسر */
+  .header-top-bar button,
+  .header-top-bar [id*="settings"],
+  .header-top-bar [class*="settings"] {
+    position: absolute !important;
+    left: 10px !important;
+    right: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: rgba(212, 175, 55, 0.14) !important;
+    border: 1px solid rgba(212, 175, 55, 0.48) !important;
+    color: #e4bc5a !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+    transition: transform 0.22s ease, background 0.2s ease !important;
+  }
+
+  .header-top-bar button:active,
+  .header-top-bar [id*="settings"]:active {
+    transform: translateY(-50%) rotate(45deg) scale(0.93) !important;
+    background: rgba(212, 175, 55, 0.26) !important;
   }
 </style>
 </head>
@@ -3238,6 +3274,29 @@
   } else {
     setupModernRedesign();
   }
+})();
+</script>
+<script id="header-gold-svg-script">
+(function() {
+  function applyGoldHeaderSvg() {
+    const brand = document.getElementById('headerBrandIcon');
+    if (brand) {
+      brand.innerHTML = '<svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.5v5.8c0 5.1 3.3 9.7 7.5 11.2 4.2-1.5 7.5-6.1 7.5-11.2V5.5L12 2.5z"/><circle cx="11.5" cy="11" r="2.7"/><path d="m13.6 13.1 1.9 1.9"/></svg>';
+    }
+    const titleEl = document.querySelector('.header-top-bar .header-title');
+    if (titleEl && !titleEl.querySelector('.header-gold-dot')) {
+      const dot = document.createElement('span');
+      dot.className = 'header-gold-dot';
+      dot.textContent = '•';
+      titleEl.appendChild(dot);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyGoldHeaderSvg);
+  } else {
+    applyGoldHeaderSvg();
+  }
+  setTimeout(applyGoldHeaderSvg, 150);
 })();
 </script>
 </body>
