@@ -699,7 +699,80 @@
             const rsCol = await getRsColumnName();
             return { success: true, items: await getUniqueColumnValues(rsCol, criteria.query || '') };
         }
-        if (path === '/api/appraisers') return { success: true, items: await getUniqueColumnValues("المصفي", criteria.query || '') };
+        
+    // === مسارات الاستيراد وإدارة السجلات ===
+    if (path === '/api/import/columns') {
+      const info = await runSql(`PRAGMA table_info(${tableName})`, []);
+      const cols = (info || []).map(r => r.name || r[1]).filter(c => c && c.toLowerCase() !== 'id');
+      const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tableName}`, []);
+      const maxId = (maxRes && maxRes[0] && (maxRes[0].max_id ?? maxRes[0][0])) || 0;
+      return { success: true, columns: cols, lastId: Number(maxId) || 0 };
+    }
+
+    if (path === '/api/import/last_id') {
+      const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tableName}`, []);
+      const maxId = (maxRes && maxRes[0] && (maxRes[0].max_id ?? maxRes[0][0])) || 0;
+      return { success: true, lastId: Number(maxId) || 0 };
+    }
+
+    if (path === '/api/import/execute') {
+      const rows = Array.isArray(criteria.rows) ? criteria.rows : [];
+      const addCols = Array.isArray(criteria.addColumns) ? criteria.addColumns : [];
+      if (!rows.length) return { success: false, error: 'لا توجد سجلات للاستيراد' };
+
+      const info = await runSql(`PRAGMA table_info(${tableName})`, []);
+      const existingCols = new Set((info || []).map(r => r.name || r[1]));
+
+      for (const col of addCols) {
+        if (col && !existingCols.has(col)) {
+          const safeCol = String(col).replace(/"/g, '""');
+          await runSql(`ALTER TABLE ${tableName} ADD COLUMN "${safeCol}" TEXT`, []);
+          existingCols.add(col);
+        }
+      }
+
+      const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tableName}`, []);
+      let nextId = (Number((maxRes && maxRes[0] && (maxRes[0].max_id ?? maxRes[0][0])) || 0)) + 1;
+      const startId = nextId;
+      let importedCount = 0;
+
+      for (const row of rows) {
+        const keys = Object.keys(row).filter(k => k !== 'id' && existingCols.has(k));
+        if (!keys.length) continue;
+        const colsSql = ['"id"', ...keys.map(k => `"${String(k).replace(/"/g, '""')}"`)].join(', ');
+        const placeholders = ['?', ...keys.map(() => '?')].join(', ');
+        const vals = [nextId, ...keys.map(k => (row[k] === undefined || row[k] === '' ? null : String(row[k])))];
+        await runSql(`INSERT INTO ${tableName} (${colsSql}) VALUES (${placeholders})`, vals);
+        nextId++;
+        importedCount++;
+      }
+
+      return { success: true, importedCount, startId, endId: nextId - 1 };
+    }
+
+    if (path === '/api/import/undo') {
+      const startId = Number(criteria.startId || 0);
+      if (!startId) return { success: false, error: 'لا توجد عملية استيراد سابقة للتراجع عنها' };
+      const cntRes = await runSql(`SELECT COUNT(*) AS cnt FROM ${tableName} WHERE id >= ?`, [startId]);
+      const deletedCount = Number((cntRes && cntRes[0] && (cntRes[0].cnt ?? cntRes[0][0])) || 0);
+      await runSql(`DELETE FROM ${tableName} WHERE id >= ?`, [startId]);
+      return { success: true, deletedCount };
+    }
+
+    if (path === '/api/import/delete_range') {
+      const startId = Number(criteria.startId);
+      const endId = Number(criteria.endId);
+      if (!startId || !endId || startId > endId) {
+        return { success: false, error: 'يرجى إدخال نطاق أرقام صحيح' };
+      }
+      const cntRes = await runSql(`SELECT COUNT(*) AS cnt FROM ${tableName} WHERE id BETWEEN ? AND ?`, [startId, endId]);
+      const deletedCount = Number((cntRes && cntRes[0] && (cntRes[0].cnt ?? cntRes[0][0])) || 0);
+      await runSql(`DELETE FROM ${tableName} WHERE id BETWEEN ? AND ?`, [startId, endId]);
+      return { success: true, deletedCount };
+    }
+    // === نهاية مسارات الاستيراد ===
+
+    if (path === '/api/appraisers') return { success: true, items: await getUniqueColumnValues("المصفي", criteria.query || '') };
         if (path === '/api/centers') return { success: true, items: await getUniqueColumnValues("المركز", criteria.query || '') };
         if (path === '/api/importers') {
             const q = criteria.query || '';

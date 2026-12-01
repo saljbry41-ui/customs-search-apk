@@ -908,15 +908,6 @@
 </style>
 
 
-<style id="clear-btn-layout-fix">
-  #clearFieldsBtn {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
-    justify-content: center !important;
-  }
-</style>
-
-
 <style id="center-pager-fix">
   #resultsMiddlePager {
     display: flex !important;
@@ -1224,6 +1215,12 @@
                 <div class="search-grid">
                     
                     <button type="button" id="clearFieldsBtn" class="btn btn-red" onclick="clearFields()">مسح المعلومات</button>
+
+<button type="button" id="openImportModalBtn" class="btn" onclick="openImportModal()" style="background:#0f766e; color:#ffffff; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  <span>استيراد</span>
+</button>
+
                 </div>
 
                 <div class="bottom-actions" style="grid-template-columns: 1fr;">
@@ -2649,6 +2646,294 @@
   } else {
     boot();
   }
+})();
+</script>
+
+
+<div id="importDataModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:10050; padding:14px; overflow-y:auto;">
+  <div style="max-width:540px; margin:20px auto; background:var(--ui-card,#ffffff); color:var(--ui-text,#0f172a); border-radius:16px; padding:16px; box-shadow:0 12px 30px rgba(0,0,0,0.25);">
+    <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--ui-border-soft,#e2e8f0); padding-bottom:10px; margin-bottom:12px;">
+      <strong style="font-size:16px;">استيراد وإدارة السجلات</strong>
+      <button type="button" onclick="closeImportModal()" style="background:transparent; border:none; font-size:20px; color:var(--ui-muted,#475569); cursor:pointer;">✕</button>
+    </div>
+
+    <div style="font-size:12.5px; color:var(--ui-muted,#475569); margin-bottom:10px;">
+      الصيغ المدعومة: CSV, JSON, XML (و Excel إذا كانت مكتبة XLSX متاحة)
+    </div>
+
+    <input type="file" id="importFileInput" accept=".csv,.json,.xml,.xlsx,.xls" style="width:100%; padding:10px; border:1.5px dashed var(--ui-border,#cbd5e1); border-radius:12px; margin-bottom:10px;" onchange="handleImportFileSelect(event)">
+
+    <div id="importStatusBox" style="font-size:13px; font-weight:600; margin:8px 0; min-height:22px;"></div>
+
+    <!-- قسم إدارة الأعمدة الجديدة -->
+    <div id="importColumnMappingBox" style="display:none; border:1px solid var(--ui-border,#cbd5e1); border-radius:12px; padding:10px; margin:10px 0; max-height:240px; overflow-y:auto;">
+      <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">إدارة الأعمدة الجديدة (اختر إجراء لكل عمود):</div>
+      <div id="importColumnMappingList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <button type="button" id="runImportBtn" onclick="executeImportProcess()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:10px;">
+      ⚡ معالجة واستيراد الملف
+    </button>
+
+    <button type="button" onclick="undoLastImport()" style="width:100%; padding:10px; background:#d97706; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:14px;">
+      ↩️ تراجع عن آخر استيراد
+    </button>
+
+    <div style="border-top:1px solid var(--ui-border-soft,#e2e8f0); padding-top:12px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <input type="number" id="importStartIdInput" placeholder="بداية النطاق (ID)" style="padding:10px; border:1px solid var(--ui-border,#cbd5e1); border-radius:10px;">
+        <input type="number" id="importEndIdInput" placeholder="نهاية النطاق (ID)" style="padding:10px; border:1px solid var(--ui-border,#cbd5e1); border-radius:10px;">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" onclick="fetchLastRecordId()" style="padding:10px; background:#0284c7; color:#fff; border:none; border-radius:10px; font-weight:700;">📋 عرض آخر سجل</button>
+        <button type="button" onclick="deleteRecordRange()" style="padding:10px; background:#dc2626; color:#fff; border:none; border-radius:10px; font-weight:700;">🗑️ حذف سجلات</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="import-modal-script">
+(function() {
+  let parsedRows = [];
+  let fileColumns = [];
+  let existingDbColumns = [];
+  let newColumnsList = [];
+  let lastImportStartId = 0;
+
+  function setImportStatus(msg, color) {
+    const box = document.getElementById('importStatusBox');
+    if (box) {
+      box.textContent = msg;
+      box.style.color = color || 'var(--ui-text, #0f172a)';
+    }
+  }
+
+  function normalizeDateText(val) {
+    if (val === null || val === undefined) return null;
+    const s = String(val).trim();
+    if (!s || ['none', 'nan', 'null'].includes(s.toLowerCase())) return null;
+    let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+    if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    m = s.match(/^(\d{1,2})[-\/\s](\d{1,2})[-\/\s](\d{4})$/);
+    if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    return s;
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let cur = [], val = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i+1];
+      if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { cur.push(val.trim()); val = ''; }
+      else if ((ch === '
+' || ch === '') && !inQuotes) {
+        if (val.length || cur.length) { cur.push(val.trim()); rows.push(cur); cur = []; val = ''; }
+      } else { val += ch; }
+    }
+    if (val.length || cur.length) { cur.push(val.trim()); rows.push(cur); }
+    if (rows.length < 2) return [];
+    const headers = rows[0].map(h => h.replace(/^﻿/, '').trim());
+    return rows.slice(1).map(r => {
+      const obj = {};
+      headers.forEach((h, idx) => { if (h) obj[h] = r[idx] !== undefined ? r[idx] : ''; });
+      return obj;
+    });
+  }
+
+  window.openImportModal = function() {
+    const m = document.getElementById('importDataModal');
+    if (m) m.style.display = 'block';
+    setImportStatus('اختر ملفاً للاستيراد أو استخدم أدوات إدارة السجلات.', 'var(--ui-muted)');
+  };
+
+  window.closeImportModal = function() {
+    const m = document.getElementById('importDataModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.handleImportFileSelect = async function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    setImportStatus('جاري قراءة الملف وفحص الأعمدة...', '#0284c7');
+
+    try {
+      if (ext === 'csv') {
+        const text = await file.text();
+        parsedRows = parseCSV(text);
+      } else if (ext === 'json') {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data)) parsedRows = data;
+        else {
+          const arrKey = Object.keys(data).find(k => Array.isArray(data[k]));
+          parsedRows = arrKey ? data[arrKey] : [data];
+        }
+      } else if (ext === 'xml') {
+        const xmlDoc = new DOMParser().parseFromString(await file.text(), 'text/xml');
+        parsedRows = Array.from(xmlDoc.documentElement.children).map(node => {
+          const obj = {};
+          Array.from(node.children).forEach(ch => { obj[ch.tagName] = (ch.textContent || '').trim(); });
+          return obj;
+        });
+      } else if ((ext === 'xlsx' || ext === 'xls') && window.XLSX) {
+        const buf = await file.arrayBuffer();
+        const wb = window.XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        parsedRows = window.XLSX.utils.sheet_to_json(ws, { defval: '' });
+      } else {
+        setImportStatus('يرجى تحويل ملف Excel إلى CSV أولاً أو استخدام CSV / JSON / XML.', '#dc2626');
+        return;
+      }
+
+      if (!parsedRows.length) {
+        setImportStatus('الملف فارغ أو لم يتم التعرف على صفوفه.', '#dc2626');
+        return;
+      }
+
+      fileColumns = Object.keys(parsedRows[0]).filter(c => c && c.toLowerCase() !== 'id');
+      const colRes = await fetch('/api/import/columns', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' }).then(r => r.json());
+      existingDbColumns = (colRes && colRes.columns) || [];
+      newColumnsList = fileColumns.filter(c => !existingDbColumns.includes(c));
+
+      const mapBox = document.getElementById('importColumnMappingBox');
+      const mapList = document.getElementById('importColumnMappingList');
+      mapList.innerHTML = '';
+
+      if (newColumnsList.length > 0) {
+        mapBox.style.display = 'block';
+        newColumnsList.forEach(col => {
+          const rowDiv = document.createElement('div');
+          rowDiv.style.cssText = 'border:1px solid var(--ui-border-soft,#e2e8f0); border-radius:10px; padding:8px; background:var(--ui-bg,#f8fafc);';
+          const optionsHtml = existingDbColumns.map(ec => `<option value="${ec}">${ec}</option>`).join('');
+          rowDiv.innerHTML = `
+            <div style="font-weight:700; font-size:13px; margin-bottom:6px;">${col}</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <select data-col="${col}" class="imp-col-action" style="padding:6px; border-radius:8px; border:1px solid var(--ui-border,#cbd5e1);">
+                <option value="add">➕ إضافة جديد</option>
+                <option value="skip">❌ تخطي</option>
+                <option value="map">🔄 تعيين لموجود</option>
+              </select>
+              <select data-col="${col}" class="imp-col-target" style="display:none; padding:6px; border-radius:8px; border:1px solid var(--ui-border,#cbd5e1);">
+                ${optionsHtml}
+              </select>
+            </div>
+          `;
+          const actSel = rowDiv.querySelector('.imp-col-action');
+          const tgtSel = rowDiv.querySelector('.imp-col-target');
+          actSel.addEventListener('change', () => {
+            tgtSel.style.display = actSel.value === 'map' ? 'block' : 'none';
+          });
+          mapList.appendChild(rowDiv);
+        });
+        setImportStatus(`تمت قراءة ${parsedRows.length} سجل. يوجد ${newColumnsList.length} عمود جديد يحتاج تحديد إجراء.`, '#d97706');
+      } else {
+        mapBox.style.display = 'none';
+        setImportStatus(`✅ جاهز للاستيراد: ${parsedRows.length} سجل (جميع الأعمدة متطابقة).`, '#059669');
+      }
+    } catch (err) {
+      setImportStatus('خطأ في قراءة الملف: ' + err.message, '#dc2626');
+    }
+  };
+
+  window.executeImportProcess = async function() {
+    if (!parsedRows.length) {
+      setImportStatus('يرجى اختيار ملف أولاً.', '#dc2626');
+      return;
+    }
+    const addColumns = [];
+    const skipCols = new Set();
+    const mapCols = {};
+
+    document.querySelectorAll('.imp-col-action').forEach(sel => {
+      const col = sel.getAttribute('data-col');
+      if (sel.value === 'add') addColumns.push(col);
+      else if (sel.value === 'skip') skipCols.add(col);
+      else if (sel.value === 'map') {
+        const tgt = document.querySelector(`.imp-col-target[data-col="${col}"]`);
+        if (tgt && tgt.value) mapCols[col] = tgt.value;
+      }
+    });
+
+    const dateCols = ['تاريخ البيان', 'تاريخ الايصال'];
+    const preparedRows = parsedRows.map(r => {
+      const out = {};
+      Object.keys(r).forEach(k => {
+        if (k.toLowerCase() === 'id' || skipCols.has(k)) return;
+        const finalKey = mapCols[k] || k;
+        let v = r[k];
+        if (dateCols.includes(finalKey)) v = normalizeDateText(v);
+        out[finalKey] = v;
+      });
+      return out;
+    });
+
+    setImportStatus('جاري استيراد السجلات إلى قاعدة البيانات...', '#0284c7');
+    try {
+      const res = await fetch('/api/import/execute', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ rows: preparedRows, addColumns })
+      }).then(r => r.json());
+
+      if (res && res.success) {
+        lastImportStartId = res.startId || 0;
+        setImportStatus(`✅ تم استيراد ${res.importedCount} سجل بنجاح (من ID ${res.startId} إلى ${res.endId}).`, '#059669');
+      } else {
+        setImportStatus('❌ فشل الاستيراد: ' + (res && res.error ? res.error : 'خطأ غير معروف'), '#dc2626');
+      }
+    } catch (err) {
+      setImportStatus('❌ خطأ أثناء الاستيراد: ' + err.message, '#dc2626');
+    }
+  };
+
+  window.undoLastImport = async function() {
+    if (!lastImportStartId) {
+      setImportStatus('لا توجد عملية استيراد سابقة في هذه الجلسة للتراجع عنها.', '#d97706');
+      return;
+    }
+    const res = await fetch('/api/import/undo', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ startId: lastImportStartId })
+    }).then(r => r.json());
+    if (res && res.success) {
+      lastImportStartId = 0;
+      setImportStatus(`✅ تم التراجع وحذف ${res.deletedCount} سجل بنجاح.`, '#059669');
+    } else {
+      setImportStatus('❌ ' + (res && res.error ? res.error : 'تعذر التراجع'), '#dc2626');
+    }
+  };
+
+  window.fetchLastRecordId = async function() {
+    const res = await fetch('/api/import/last_id', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' }).then(r => r.json());
+    if (res && res.success) {
+      const endInp = document.getElementById('importEndIdInput');
+      if (endInp && res.lastId) endInp.value = res.lastId;
+      setImportStatus(`📋 آخر رقم سجل (ID) في القاعدة: ${res.lastId}`, '#0284c7');
+    }
+  };
+
+  window.deleteRecordRange = async function() {
+    const startId = Number(document.getElementById('importStartIdInput').value);
+    const endId = Number(document.getElementById('importEndIdInput').value);
+    if (!startId || !endId || startId > endId) {
+      setImportStatus('يرجى إدخال بداية ونهاية نطاق صحيحة.', '#dc2626');
+      return;
+    }
+    if (!confirm(`هل أنت متأكد من حذف السجلات من ${startId} إلى ${endId}؟`)) return;
+    const res = await fetch('/api/import/delete_range', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ startId, endId })
+    }).then(r => r.json());
+    if (res && res.success) {
+      setImportStatus(`✅ تم حذف ${res.deletedCount} سجل بنجاح.`, '#059669');
+    } else {
+      setImportStatus('❌ ' + (res && res.error ? res.error : 'تعذر الحذف'), '#dc2626');
+    }
+  };
 })();
 </script>
 
