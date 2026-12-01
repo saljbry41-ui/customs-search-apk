@@ -64,15 +64,16 @@ public class CustomsNativePlugin extends Plugin {
                 return;
             }
         } else {
-                if (selectionArgs.length > 0) {
-                    database.execSQL(sql, selectionArgs);
-                } else {
-                    database.execSQL(sql);
-                }
-                JSObject ret = new JSObject();
-                ret.put("success", true);
-                call.resolve(ret);
+            if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(getActivity(),
+                        new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1001);
             }
+        }
+        JSObject ret = new JSObject();
+        ret.put("granted", true);
+        call.resolve(ret);
+    }
 
     private synchronized SQLiteDatabase getDatabase(String dbPath) throws Exception {
         if (db != null && db.isOpen() && dbPath.equals(currentDbPath)) {
