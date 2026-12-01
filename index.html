@@ -2727,14 +2727,13 @@
       if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
       else if (ch === '"') { inQuotes = !inQuotes; }
       else if (ch === ',' && !inQuotes) { cur.push(val.trim()); val = ''; }
-      else if ((ch === '
-' || ch === '') && !inQuotes) {
+      else if ((ch === '\n' || ch === '\r') && !inQuotes) {
         if (val.length || cur.length) { cur.push(val.trim()); rows.push(cur); cur = []; val = ''; }
       } else { val += ch; }
     }
     if (val.length || cur.length) { cur.push(val.trim()); rows.push(cur); }
     if (rows.length < 2) return [];
-    const headers = rows[0].map(h => h.replace(/^﻿/, '').trim());
+    const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim());
     return rows.slice(1).map(r => {
       const obj = {};
       headers.forEach((h, idx) => { if (h) obj[h] = r[idx] !== undefined ? r[idx] : ''; });
