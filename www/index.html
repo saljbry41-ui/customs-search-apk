@@ -801,7 +801,7 @@
     backdrop-filter: none !important;
     z-index: auto !important;
     display: block !important;
-    margin-top: 10px !important;
+    margin-top: 6px !important;
   }
   #resultsWindowModal .results-window-card {
     width: 100% !important;
@@ -811,9 +811,23 @@
     border-radius: 12px !important;
     box-shadow: 0 2px 10px rgba(0,0,0,0.08) !important;
   }
+  #resultsWindowModal .results-middle-pager {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 8px !important;
+  }
   #resultsWindowModal .results-window-body {
     max-height: 55vh !important;
     overflow: auto !important;
+  }
+  #mainExportBar .export-drawer-bar {
+    position: static !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    margin-top: 6px !important;
   }
 </style>
 
@@ -910,29 +924,13 @@
         </div>
     </div>
 
-    <div class="results-window-modal" id="resultsWindowModal">
-        <div class="results-window-card">
-            <div class="results-top-toolbar">
-                <div class="results-top-row-main">
-                    <span class="results-win-title">
-                        <span id="resultsWinIcon"></span>
-                        <span>نافذة نتائج البحث الجمركي</span>
-                    </span>
-
-                    <div class="results-top-controls">
-                        <button type="button" class="btn-back-to-search" onclick="closeResultsWindow()" id="backToSearchBtn" title="العودة لواجهة البحث">
-                            <span id="backArrowIcon"></span>
-                            <span>العودة</span>
-                        </button>
-                        <button type="button" class="btn-export-menu-toggle" onclick="toggleExportDrawer()" id="exportReportToggleBtn">
+    
+<div id="mainExportBar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:8px 0;">
+  <button type="button" class="btn-export-menu-toggle" onclick="toggleExportDrawer()" id="exportReportToggleBtn">
                             <span id="exportDrawerIcon"></span>
                             <span>تصدير التقرير</span>
                         </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="export-drawer-bar" id="exportDrawerBar">
+  <div class="export-drawer-bar" id="exportDrawerBar">
                 <button id="btn_excel" class="btn btn-excel" onclick="openSavePopup('excel', 'single')">تصدير Excel</button>
                 <button id="btn_excel_pivot" class="btn btn-orange" onclick="openPivotExportPopup()">محوري Excel</button>
                 <button id="btn_pdf" class="btn btn-pdf" onclick="openSavePopup('pdf', 'single')">تصدير PDF</button>
@@ -961,6 +959,13 @@
                     </button>
                 </div>
             </div>
+</div>
+
+<div class="results-window-modal" id="resultsWindowModal">
+        <div class="results-window-card">
+            
+
+            
 
             <div class="results-window-body">
                 <div class="table-container">
