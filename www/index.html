@@ -944,6 +944,204 @@
   }
 </style>
 
+
+<style id="modern-ui-theme">
+  :root {
+    --ui-bg: #f1f5f9;
+    --ui-card: #ffffff;
+    --ui-text: #0f172a;
+    --ui-muted: #475569;
+    --ui-border: #cbd5e1;
+    --ui-border-soft: #e2e8f0;
+    --ui-primary: #1d4ed8;
+    --ui-primary-soft: #eff6ff;
+    --ui-emerald: #059669;
+    --ui-danger-bg: #fef2f2;
+    --ui-danger-text: #dc2626;
+    --ui-danger-border: #fecaca;
+    --ui-table-head: #0f172a;
+    --ui-table-stripe: #f8fafc;
+    --ui-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --ui-bg: #0b1120;
+    --ui-card: #1e293b;
+    --ui-text: #f1f5f9;
+    --ui-muted: #94a3b8;
+    --ui-border: #334155;
+    --ui-border-soft: #1e293b;
+    --ui-primary: #3b82f6;
+    --ui-primary-soft: rgba(59, 130, 246, 0.16);
+    --ui-emerald: #10b981;
+    --ui-danger-bg: rgba(220, 38, 38, 0.14);
+    --ui-danger-text: #f87171;
+    --ui-danger-border: rgba(248, 113, 113, 0.35);
+    --ui-table-head: #020617;
+    --ui-table-stripe: #162032;
+    --ui-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  body {
+    background: var(--ui-bg) !important;
+    color: var(--ui-text) !important;
+    font-family: 'IBM Plex Sans Arabic', 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  input, select, .card, .search-card, .header-card {
+    background: var(--ui-card) !important;
+    color: var(--ui-text) !important;
+    border-color: var(--ui-border-soft) !important;
+    border-radius: 12px !important;
+  }
+
+  button {
+    border-radius: 12px !important;
+    transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+
+  button:active {
+    transform: scale(0.97) !important;
+  }
+
+  /* زر البحث الأساسي */
+  #mainSearchBtn {
+    background: var(--ui-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28) !important;
+    font-weight: 700 !important;
+  }
+
+  /* زر مسح المعلومات بلون ناعم وواضح */
+  #clearFieldsBtn {
+    background: var(--ui-danger-bg) !important;
+    color: var(--ui-danger-text) !important;
+    border: 1.5px solid var(--ui-danger-border) !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+  }
+
+  /* أزرار الفلاتر المحايدة */
+  #appraiserBtn, #importerBtn, #centerBtn, #originBtn {
+    background: var(--ui-card) !important;
+    color: var(--ui-text) !important;
+    border: 1.5px solid var(--ui-border) !important;
+    box-shadow: var(--ui-shadow) !important;
+  }
+
+  /* حالة الفلتر المفعّل */
+  .filter-btn-active {
+    background: var(--ui-primary-soft) !important;
+    color: var(--ui-primary) !important;
+    border-color: var(--ui-primary) !important;
+    font-weight: 700 !important;
+  }
+
+  /* زر تصدير التقرير */
+  #exportReportToggleBtn {
+    background: var(--ui-emerald) !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  .export-chevron-svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+  .export-chevron-svg.is-open {
+    transform: rotate(180deg);
+  }
+
+  /* تنسيق الجدول والأرقام المحاسبية */
+  #resultsTable {
+    background: var(--ui-card) !important;
+    color: var(--ui-text) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow: var(--ui-shadow) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  #resultsTable thead th {
+    background: var(--ui-table-head) !important;
+    color: #ffffff !important;
+    font-size: 13.5px !important;
+  }
+
+  #resultsTable tbody td {
+    color: var(--ui-text) !important;
+    border-bottom: 1px solid var(--ui-border-soft) !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    cursor: pointer;
+  }
+
+  #resultsTable tbody tr:nth-child(even) {
+    background: var(--ui-table-stripe) !important;
+  }
+
+  #resultsMiddlePager, #pageIndicatorText {
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  #resultsMiddlePager #pageIndicatorText {
+    background: var(--ui-card) !important;
+    color: var(--ui-text) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: 999px !important;
+    padding: 6px 14px !important;
+    font-weight: 700 !important;
+  }
+
+  /* زر تبديل الوضع الليلي العائم */
+  #themeToggleFab {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 9999;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px !important;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-text);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* إشعار النسخ السريع */
+  #copyToastBadge {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 10000;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  }
+  #copyToastBadge.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -2346,6 +2544,111 @@
     placePagerBelowTable();
   }
   setTimeout(placePagerBelowTable, 300);
+})();
+</script>
+
+
+<script id="modern-ui-enhancements">
+(function() {
+  // 1) زر الوضع الليلي (Dark Mode) بأيقونة SVG
+  const sunSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+  const moonSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('customs_ui_theme', theme);
+    const fab = document.getElementById('themeToggleFab');
+    if (fab) fab.innerHTML = theme === 'dark' ? sunSvg : moonSvg;
+  }
+
+  function initThemeFab() {
+    if (!document.getElementById('themeToggleFab')) {
+      const fab = document.createElement('button');
+      fab.id = 'themeToggleFab';
+      fab.type = 'button';
+      fab.title = 'تبديل الوضع الليلي';
+      fab.addEventListener('click', function() {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(cur);
+      });
+      document.body.appendChild(fab);
+    }
+    const saved = localStorage.getItem('customs_ui_theme') || 'light';
+    applyTheme(saved);
+  }
+
+  // 2) سهم دوّار لزر تصدير التقرير
+  function initExportChevron() {
+    const btn = document.getElementById('exportReportToggleBtn');
+    const drawer = document.getElementById('exportDrawerBar');
+    if (!btn || btn.querySelector('.export-chevron-svg')) return;
+    const chevron = document.createElement('span');
+    chevron.className = 'export-chevron-svg';
+    chevron.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    btn.appendChild(chevron);
+    btn.addEventListener('click', function() {
+      setTimeout(function() {
+        const isOpen = drawer && window.getComputedStyle(drawer).display !== 'none';
+        chevron.classList.toggle('is-open', !!isOpen);
+      }, 40);
+    });
+  }
+
+  // 3) تمييز الفلاتر المفعّلة تلقائياً (التي تحتوي على رقم أكبر من 0 بين قوسين)
+  function syncActiveFilters() {
+    ['appraiserBtn', 'importerBtn', 'centerBtn', 'originBtn'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const m = (el.textContent || '').match(/\((\d+)\)/);
+      const active = m && parseInt(m[1], 10) > 0;
+      el.classList.toggle('filter-btn-active', !!active);
+    });
+  }
+
+  // 4) نسخ قيمة الخلية عند الضغط عليها في الجدول
+  function showCopyToast(msg) {
+    let toast = document.getElementById('copyToastBadge');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'copyToastBadge';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() { toast.classList.remove('show'); }, 1400);
+  }
+
+  function initTableCopy() {
+    const table = document.getElementById('resultsTable');
+    if (!table || table._copyBound) return;
+    table._copyBound = true;
+    table.addEventListener('click', function(e) {
+      const td = e.target.closest('td');
+      if (!td) return;
+      const text = (td.innerText || td.textContent || '').trim();
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showCopyToast('✓ تم النسخ');
+        }).catch(function() {});
+      }
+    });
+  }
+
+  function boot() {
+    initThemeFab();
+    initExportChevron();
+    initTableCopy();
+    syncActiveFilters();
+    setInterval(syncActiveFilters, 800);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
 </script>
 
