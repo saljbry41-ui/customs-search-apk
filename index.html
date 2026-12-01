@@ -989,13 +989,6 @@
 
             
 
-                    <button type="button" class="pager-arrow-btn" id="nextPageBtn" onclick="goToNextPage()" disabled>
-                        <span>التالي</span>
-                        <span id="nextArrowIcon"></span>
-                    </button>
-                </div>
-            </div>
-
 <div class="results-window-modal" id="resultsWindowModal">
         <div class="results-window-card">
             
@@ -1009,6 +1002,29 @@
                         <tbody id="tableBody"></tbody>
                     </table>
                 </div>
+        <div class="results-middle-pager" id="resultsMiddlePager">
+                <span class="results-win-sub" id="resultsWinSummary">إجمالي النتائج: 0</span>
+
+                <div class="pager-nav-group">
+                    <button type="button" class="pager-arrow-btn" id="prevPageBtn" onclick="goToPrevPage()" disabled>
+                        <span id="prevArrowIcon"></span>
+                        <span>السابق</span>
+                    </button>
+
+                    <div class="pager-center-info">
+                        <span id="pageIndicatorText">الصفحة 1 من 1</span>
+                        <span class="pager-jump-wrap">
+                            <span>| انتقال:</span>
+                            <input type="number" min="1" id="jumpPageInput" class="pager-jump-input" placeholder="#" onkeydown="if(event.key==='Enter') jumpToPage()">
+                        </span>
+                    </div>
+
+                    <button type="button" class="pager-arrow-btn" id="nextPageBtn" onclick="goToNextPage()" disabled>
+                        <span>التالي</span>
+                        <span id="nextArrowIcon"></span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
     </div>
