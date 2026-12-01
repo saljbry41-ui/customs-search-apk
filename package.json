@@ -1,16 +1,16 @@
 {
-  "name": "unified-customs-search-apk",
+  "name": "customs-unified-search-apk",
   "version": "1.0.0",
   "description": "واجهة الاستعلام والبحث الجمركي الموحدة",
-  "main": "www/index.html",
   "scripts": {
-    "cap:sync": "npx cap sync android"
+    "prepare-libs": "node -e \"const fs=require('fs'); fs.mkdirSync('www/vendor',{recursive:true}); fs.copyFileSync('node_modules/exceljs/dist/exceljs.min.js','www/vendor/exceljs.min.js'); fs.copyFileSync('node_modules/pdfmake/build/pdfmake.min.js','www/vendor/pdfmake.min.js'); fs.copyFileSync('node_modules/pdfmake/build/vfs_fonts.js','www/vendor/vfs_fonts.js');\"",
+    "setup-android": "node scripts/setup-android.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "exceljs": "^4.4.0",
+    "pdfmake": "^0.2.10"
   }
 }
