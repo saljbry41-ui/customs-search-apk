@@ -1133,6 +1133,36 @@
   }
 </style>
 
+<style id="fab-swap-style">
+  #themeToggleFab {
+    left: auto !important;
+    right: 16px !important;
+    bottom: 16px !important;
+  }
+  #scrollTopFab {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 9999;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px !important;
+    border: 1px solid var(--ui-border, #cbd5e1);
+    background: var(--ui-primary, #1d4ed8);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 700;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  #scrollTopFab:active {
+    transform: scale(0.93);
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -2936,5 +2966,27 @@
 })();
 </script>
 
+<script id="fab-scroll-top-script">
+(function() {
+  function initScrollTopFab() {
+    if (document.getElementById('scrollTopFab')) return;
+    const btn = document.createElement('button');
+    btn.id = 'scrollTopFab';
+    btn.type = 'button';
+    btn.title = 'العودة إلى الأعلى';
+    btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+    btn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.body.appendChild(btn);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScrollTopFab);
+  } else {
+    initScrollTopFab();
+  }
+})();
+</script>
 </body>
 </html>
