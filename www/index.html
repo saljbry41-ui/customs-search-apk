@@ -2936,11 +2936,23 @@
   };
 
   window.fetchLastRecordId = async function() {
-    const res = await fetch('/api/import/last_id', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' }).then(r => r.json());
-    if (res && res.success) {
-      const endInp = document.getElementById('importEndIdInput');
-      if (endInp && res.lastId) endInp.value = res.lastId;
-      setImportStatus(`📋 آخر رقم سجل (ID) في القاعدة: ${res.lastId}`, '#0284c7');
+    setImportStatus('جاري جلب عدد السجلات وآخر رقم سجل...', '#0284c7');
+    try {
+      const res = await fetch('/api/import/last_id', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: '{}'
+      }).then(r => r.json());
+
+      if (res && res.success) {
+        const endInp = document.getElementById('importEndIdInput');
+        if (endInp && res.lastId) endInp.value = res.lastId;
+        setImportStatus(`📋 إجمالي السجلات: ${res.totalCount} | آخر رقم سجل (ID): ${res.lastId}`, '#059669');
+      } else {
+        setImportStatus('❌ تعذر الجلب: ' + (res && res.error ? res.error : 'استجابة غير متوقعة'), '#dc2626');
+      }
+    } catch (err) {
+      setImportStatus('❌ خطأ في الاتصال بالقاعدة: ' + (err.message || err), '#dc2626');
     }
   };
 

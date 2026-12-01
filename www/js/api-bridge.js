@@ -710,9 +710,16 @@
     }
 
     if (path === '/api/import/last_id') {
-      const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tableName}`, []);
-      const maxId = (maxRes && maxRes[0] && (maxRes[0].max_id ?? maxRes[0][0])) || 0;
-      return { success: true, lastId: Number(maxId) || 0 };
+      try {
+        const res = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tableName}`, []);
+        const rows = Array.isArray(res) ? res : (res && Array.isArray(res.values) ? res.values : []);
+        const first = rows[0] || {};
+        const maxId = Number(first.max_id ?? first['MAX(id)'] ?? first[0] ?? 0) || 0;
+        const totalCount = Number(first.total_count ?? first['COUNT(*)'] ?? first[1] ?? 0) || 0;
+        return { success: true, lastId: maxId, totalCount };
+      } catch (e) {
+        return { success: false, error: e.message || String(e) };
+      }
     }
 
     if (path === '/api/import/execute') {
