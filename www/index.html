@@ -1247,6 +1247,97 @@
     height: 18px !important;
   }
 </style>
+<style id="modern-minimal-redesign">
+  /* 1) توحيد الألوان لأزرار الفلاتر الثانوية (تصميم هادئ وعصري) */
+  #chapterBtn,
+  #rsImporterBtn,
+  #importerBtn,
+  #appraiserBtn,
+  #originBtn,
+  #centerBtn {
+    background: var(--card-bg, #ffffff) !important;
+    color: var(--text-main, #0f172a) !important;
+    border: 1px solid var(--border-color, #cbd5e1) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    transition: all 0.15s ease !important;
+  }
+
+  #chapterBtn svg { color: #d97706 !important; }
+  #rsImporterBtn svg { color: #0284c7 !important; }
+  #importerBtn svg { color: #2563eb !important; }
+  #appraiserBtn svg { color: #4f46e5 !important; }
+  #originBtn svg { color: #059669 !important; }
+  #centerBtn svg { color: #7c3aed !important; }
+
+  /* تمييز الفلتر عند اختيار قيمة */
+  .filter-has-value {
+    background: rgba(37, 99, 235, 0.08) !important;
+    border-color: #3b82f6 !important;
+    color: #1d4ed8 !important;
+  }
+  [data-theme="dark"] .filter-has-value {
+    background: rgba(59, 130, 246, 0.18) !important;
+    border-color: #60a5fa !important;
+    color: #93c5fd !important;
+  }
+
+  /* تنعيم حقول الإدخال والأزرار */
+  .gray-input, .date-input {
+    border-radius: 10px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  }
+  #descriptionBtn {
+    border-radius: 10px !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22) !important;
+  }
+  #mainSearchBtn {
+    border-radius: 11px !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+  }
+  #clearFieldsBtn, #openImportModalBtn {
+    border-radius: 10px !important;
+  }
+
+  /* 2) زر وقسم الفلاتر المتقدمة القابل للطي */
+  #toggleAdvancedFiltersBtn {
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px dashed var(--border-color, #cbd5e1);
+    background: var(--card-bg, #ffffff);
+    color: var(--primary-color, #2563eb);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  #toggleAdvancedFiltersBtn:active {
+    transform: scale(0.99);
+  }
+  #advancedFiltersBox {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+  }
+  #advancedFiltersBox.collapsed {
+    display: none !important;
+  }
+
+  /* 3) إظهار زر الصعود للأعلى بذكاء عند التمرير فقط */
+  #scrollTopFab.fab-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(12px) !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -3081,6 +3172,71 @@
     document.addEventListener('DOMContentLoaded', initScrollTopFab);
   } else {
     initScrollTopFab();
+  }
+})();
+</script>
+<script id="modern-minimal-redesign-js">
+(function() {
+  function setupModernRedesign() {
+    const layout = document.querySelector('.flat-filter-layout');
+    if (!layout || document.getElementById('advancedFiltersBox')) return;
+
+    // تحديد الصفوف الثانوية لوضعها داخل قسم الفلاتر المتقدمة
+    const dateBar = layout.querySelector('.date-bar');
+    const chapterGrid = document.getElementById('chapterBtn')?.closest('.search-grid');
+    const importerGrid = document.getElementById('importerBtn')?.closest('.search-grid');
+    const originGrid = document.getElementById('originBtn')?.closest('.search-grid');
+
+    const advancedItems = [dateBar, chapterGrid, importerGrid, originGrid].filter(Boolean);
+    if (advancedItems.length > 0) {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.id = 'toggleAdvancedFiltersBtn';
+      toggleBtn.innerHTML = '<span>فلاتر متقدمة (التاريخ، الفصول، المستورد، المنشأ...)</span><span id="advFilterArrow">▼</span>';
+
+      const advBox = document.createElement('div');
+      advBox.id = 'advancedFiltersBox';
+      advBox.className = 'collapsed';
+
+      // إدراج الزر والصندوق قبل أول عنصر متقدم
+      layout.insertBefore(toggleBtn, advancedItems[0]);
+      layout.insertBefore(advBox, advancedItems[0]);
+      advancedItems.forEach(el => advBox.appendChild(el));
+
+      function setCollapsed(collapsed) {
+        advBox.classList.toggle('collapsed', collapsed);
+        const arrow = document.getElementById('advFilterArrow');
+        if (arrow) arrow.textContent = collapsed ? '▼' : '▲';
+      }
+
+      toggleBtn.addEventListener('click', function() {
+        setCollapsed(!advBox.classList.contains('collapsed'));
+      });
+
+      // طي الفلاتر المتقدمة تلقائياً عند الضغط على زر بحث لتوسيع مساحة الجدول
+      const searchBtn = document.getElementById('mainSearchBtn');
+      if (searchBtn) {
+        searchBtn.addEventListener('click', function() {
+          setCollapsed(true);
+        });
+      }
+    }
+
+    // إظهار زر الصعود للأعلى فقط عند التمرير للأسفل
+    function updateScrollFabVisibility() {
+      const fab = document.getElementById('scrollTopFab');
+      if (!fab) return;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      fab.classList.toggle('fab-hidden', y < 180);
+    }
+    window.addEventListener('scroll', updateScrollFabVisibility, { passive: true });
+    setTimeout(updateScrollFabVisibility, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupModernRedesign);
+  } else {
+    setupModernRedesign();
   }
 })();
 </script>
