@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>واجهة الاستعلام والبحث الجمركي الموحدة</title>
+    <title>واجهة الاستعلام والبحث الجمركي</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -1374,24 +1374,117 @@
     background: rgba(212, 175, 55, 0.26) !important;
   }
 </style>
+<style id="custom-ui-updates-style">
+  /* إخفاء شريط الحالة افتراضياً حتى يتم الضغط على بحث */
+  #statusBar {
+    display: none !important;
+  }
+  #statusBar.status-visible {
+    display: flex !important;
+  }
+
+  /* ترويسة أعمدة الجدول بلون سماوي فاتح */
+  #resultsTable th,
+  .table-container th {
+    background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+    color: #0c4a6e !important;
+    border-bottom: 2px solid #7dd3fc !important;
+    font-weight: 800 !important;
+  }
+  [data-theme="dark"] #resultsTable th,
+  [data-theme="dark"] .table-container th {
+    background: linear-gradient(180deg, #0369a1 0%, #0284c7 100%) !important;
+    color: #f0f9ff !important;
+    border-bottom: 2px solid #38bdf8 !important;
+  }
+
+  /* شاشة قفل التفعيل بكلمة السر */
+  #app-activation-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    direction: rtl;
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 360px;
+    background: #1e293b;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    color: #f8fafc;
+  }
+  .lock-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #e4bc5a;
+    margin-bottom: 6px;
+  }
+  .lock-sub {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 16px;
+  }
+  .lock-input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.92rem;
+    text-align: center;
+    outline: none;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .lock-input:focus {
+    border-color: #e4bc5a;
+  }
+  .lock-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #e4bc5a 0%, #b8860b 100%);
+    color: #0f172a;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .lock-err {
+    color: #f87171;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+</style>
 </head>
 <body>
     <div class="container">
         <div class="header-top-bar" style="position:relative;">
             <span class="header-title">
                 <span id="headerBrandIcon" class="header-brand-icon"></span>
-                <span>واجهة الاستعلام والبحث الجمركي الموحدة</span>
+                <span>واجهة الاستعلام والبحث الجمركي</span>
             </span>
             <button type="button" onclick="openDbSettingsModal()" title="إعدادات قاعدة البيانات" style="position:absolute; left:10px; background:var(--bg-color); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:4px 8px; cursor:pointer; font-size:0.75rem; font-weight:700;">⚙️</button>
         </div>
 
         <div class="top-navbar">
             <button class="nav-back" onclick="goHome()" id="navBackBtn">العودة للرئيسية</button>
-            <span id="navTitle">واجهة الاستعلام والبحث الجمركي الموحدة</span>
+            <span id="navTitle">واجهة الاستعلام والبحث الجمركي</span>
         </div>
 
         <div id="homeView" style="text-align:center; padding: 12px;">
-            <h2 style="margin-bottom:10px; font-size: 1.1rem;">واجهة الاستعلام والبحث الجمركي الموحدة</h2>
+            <h2 style="margin-bottom:10px; font-size: 1.1rem;">واجهة الاستعلام والبحث الجمركي</h2>
             <button class="btn btn-primary" onclick="openSearchView()" id="homeSearchBtn">البحث بالمراجع والاستعلام</button>
         </div>
 
@@ -2230,14 +2323,14 @@
         function openSearchView() {
             document.getElementById('homeView').style.display = 'none';
             document.getElementById('searchView').style.display = 'block';
-            document.getElementById('navTitle').innerText = 'واجهة الاستعلام والبحث الجمركي الموحدة';
+            document.getElementById('navTitle').innerText = 'واجهة الاستعلام والبحث الجمركي';
             performSearch(1, true);
         }
 
         function goHome() {
             document.getElementById('searchView').style.display = 'none';
             document.getElementById('homeView').style.display = 'block';
-            document.getElementById('navTitle').innerText = 'واجهة الاستعلام والبحث الجمركي الموحدة';
+            document.getElementById('navTitle').innerText = 'واجهة الاستعلام والبحث الجمركي';
         }
 
         function openDescriptionModal() {
@@ -2668,7 +2761,7 @@
                 tableBody.innerHTML = `<tr><td colspan="25" style="padding: 28px; color: #64748B; font-weight: 700;">لم يتم العثور على نتائج مطابقة لمعايير البحث الحالية</td></tr>`;
                 return;
             }
-            setStatusMessage('check', `تم العثور على: ${formatNum(data.total_records)} سجل مطابق (الصفحة ${currP} من ${totP})`);
+            setStatusMessage('check', `عدد السجلات ${formatNum(data.total_records)} من الصفحة (${currP} الى ${totP})`);
             if (winSummary) winSummary.innerText = `إجمالي النتائج: ${formatNum(data.total_records)}`;
             let headerHtml = '<tr>';
             data.columns.forEach(col => { headerHtml += `<th>${escapeHtml(col)}</th>`; });
@@ -3297,6 +3390,78 @@
     applyGoldHeaderSvg();
   }
   setTimeout(applyGoldHeaderSvg, 150);
+})();
+</script>
+<div id="app-activation-lock">
+  <div class="lock-card">
+    <div class="lock-title">تفعيل تطبيق البحث الجمركي</div>
+    <div class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
+    <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
+    <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
+    <div id="activationErrMsg" class="lock-err"></div>
+  </div>
+</div>
+<script id="custom-ui-updates-js">
+(function() {
+  const ACTIVATION_KEY = 'customs_apk_activated_v1';
+  const SECRET_PASS = 'fgf789620123520';
+
+  function initActivationLock() {
+    const lockEl = document.getElementById('app-activation-lock');
+    if (!lockEl) return;
+    if (localStorage.getItem(ACTIVATION_KEY) === '1') {
+      lockEl.style.display = 'none';
+      return;
+    }
+    lockEl.style.display = 'flex';
+    const input = document.getElementById('activationPassInput');
+    const btn = document.getElementById('activationSubmitBtn');
+    const err = document.getElementById('activationErrMsg');
+
+    function verify() {
+      if ((input.value || '').trim() === SECRET_PASS) {
+        localStorage.setItem(ACTIVATION_KEY, '1');
+        lockEl.style.display = 'none';
+      } else {
+        err.textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
+        input.value = '';
+        input.focus();
+      }
+    }
+    btn.addEventListener('click', verify);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') verify();
+    });
+  }
+
+  function initStatusVisibility() {
+    const bar = document.getElementById('statusBar');
+    if (bar) bar.classList.remove('status-visible');
+
+    if (typeof window.setStatusMessage === 'function') {
+      const origSetStatus = window.setStatusMessage;
+      window.setStatusMessage = function(iconName, text, spin) {
+        origSetStatus(iconName, text, spin);
+        const sb = document.getElementById('statusBar');
+        if (!sb) return;
+        if (text && (text.includes('نظام البحث جاهز') || text.includes('تم مسح كافة المعلومات'))) {
+          sb.classList.remove('status-visible');
+        } else {
+          sb.classList.add('status-visible');
+        }
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      initActivationLock();
+      initStatusVisibility();
+    });
+  } else {
+    initActivationLock();
+    initStatusVisibility();
+  }
 })();
 </script>
 </body>
