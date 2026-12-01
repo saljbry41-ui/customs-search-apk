@@ -1209,6 +1209,44 @@
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   }
 </style>
+<style id="ui-final-polish">
+  /* جعل عنوان الهيدر في سطر واحد أنيق وتوفير مساحة */
+  .header-top-bar {
+    padding: 10px 12px !important;
+  }
+  .header-top-bar .header-title {
+    font-size: 0.86rem !important;
+    white-space: nowrap !important;
+    gap: 6px !important;
+  }
+
+  /* تصغير الأزرار العائمة وإعطاؤها شفافية خفيفة */
+  #themeToggleFab,
+  #scrollTopFab {
+    width: 38px !important;
+    height: 38px !important;
+    bottom: 12px !important;
+    opacity: 0.78;
+    transition: opacity 0.2s ease, transform 0.15s ease !important;
+  }
+  #themeToggleFab {
+    right: 12px !important;
+  }
+  #scrollTopFab {
+    left: 12px !important;
+  }
+  #themeToggleFab:hover,
+  #themeToggleFab:active,
+  #scrollTopFab:hover,
+  #scrollTopFab:active {
+    opacity: 1;
+  }
+  #scrollTopFab svg,
+  #themeToggleFab svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
