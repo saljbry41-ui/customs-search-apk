@@ -789,6 +789,34 @@
     <script src="vendor/pdfmake.min.js"></script>
     <script src="vendor/vfs_fonts.js"></script>
     <script src="js/api-bridge.js"></script>
+
+<style id="inline-results-style">
+  #resultsWindowModal.results-window-modal {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    z-index: auto !important;
+    display: block !important;
+    margin-top: 10px !important;
+  }
+  #resultsWindowModal .results-window-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 75vh !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08) !important;
+  }
+  #resultsWindowModal .results-window-body {
+    max-height: 55vh !important;
+    overflow: auto !important;
+  }
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -1429,7 +1457,7 @@
             return Number(num || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
         }
 
-        function openResultsWindow() { document.getElementById('resultsWindowModal').style.display = 'flex'; }
+        function openResultsWindow() { const el = document.getElementById('resultsWindowModal'); if (el) { el.style.display = 'block'; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
         function closeResultsWindow() {
             const drawer = document.getElementById('exportDrawerBar');
             if (drawer) drawer.classList.remove('open');
