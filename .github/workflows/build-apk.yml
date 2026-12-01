@@ -31,6 +31,7 @@ jobs:
 
       - name: Add Android Platform & Configure Native Plugin
         run: |
+          rm -rf android
           npx cap add android
           npm run setup-android
           npx cap sync android
