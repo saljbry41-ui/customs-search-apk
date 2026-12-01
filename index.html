@@ -1723,6 +1723,104 @@
     text-align: center;
   }
 </style>
+<style id="settings-upgrade-style">
+  #dynamicFileBrowser {
+    display: none;
+    margin-top: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    padding: 8px;
+    direction: rtl;
+    text-align: right;
+  }
+  [data-theme="dark"] #dynamicFileBrowser {
+    background: #0f172a;
+    border-color: #334155;
+  }
+  .dfb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .dfb-path {
+    font-size: 0.72rem;
+    color: #475569;
+    direction: ltr;
+    word-break: break-all;
+    flex: 1;
+    font-weight: 700;
+  }
+  .dfb-mini-btn {
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dfb-mini-btn.primary {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+  }
+  .dfb-newfolder-row {
+    display: none;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .dfb-newfolder-row input {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid #94a3b8;
+    font-size: 0.78rem;
+  }
+  .dfb-list {
+    max-height: 170px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dfb-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dfb-item.selected {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0c4a6e;
+  }
+  .dfb-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .dfb-actions button {
+    flex: 1;
+    padding: 7px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -4015,6 +4113,202 @@
 
   initUserLoginScreen();
   setTimeout(injectIntoSettingsModal, 300);
+})();
+</script>
+<script id="settings-upgrade-js">
+(function() {
+  const LOGIN_CFG_KEY = 'customs_user_login_cfg_v1';
+  let currentDirPath = '';
+  let selectedItemPath = '';
+
+  function getNativePlugin() {
+    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative;
+  }
+
+  function getLoginCfg() {
+    try { return JSON.parse(localStorage.getItem(LOGIN_CFG_KEY) || 'null') || { enabled: false, password: '' }; }
+    catch (e) { return { enabled: false, password: '' }; }
+  }
+
+  function saveLoginCfg(cfg) {
+    localStorage.setItem(LOGIN_CFG_KEY, JSON.stringify(cfg));
+  }
+
+  function normalizeVal(v) {
+    return (v || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  }
+
+  function enhanceDbSettingsModal() {
+    const saveBtn = document.querySelector('button[onclick*="saveCustomDbPath"]');
+    if (!saveBtn) return;
+    const modalContent = saveBtn.closest('.modal-content') || saveBtn.parentElement.parentElement;
+    if (!modalContent) return;
+
+    // 1) إضافة قسم حماية الدخول بكلمة مرور داخل نافذة الإعدادات
+    if (!document.getElementById('loginPassSettingsBox')) {
+      const cfg = getLoginCfg();
+      const box = document.createElement('div');
+      box.id = 'loginPassSettingsBox';
+      box.className = 'login-pass-settings-box';
+      box.innerHTML = `
+        <div class="lps-header">
+          <span>🔐 حماية الدخول بكلمة مرور</span>
+          <label class="lps-toggle">
+            <input type="checkbox" id="lpsEnabledChk" ${cfg.enabled ? 'checked' : ''}>
+            <span>تفعيل</span>
+          </label>
+        </div>
+        <input type="password" id="lpsNewPass" class="lps-field" placeholder="أدخل كلمة المرور..." value="${cfg.password || ''}">
+        <button type="button" id="lpsSaveBtn" class="lps-save-btn">حفظ إعدادات كلمة المرور</button>
+        <div id="lpsStatusMsg" class="lps-msg"></div>
+      `;
+      modalContent.appendChild(box);
+
+      const chk = box.querySelector('#lpsEnabledChk');
+      const passInput = box.querySelector('#lpsNewPass');
+      const lpsSave = box.querySelector('#lpsSaveBtn');
+      const msg = box.querySelector('#lpsStatusMsg');
+
+      lpsSave.addEventListener('click', function() {
+        const enabled = chk.checked;
+        const pass = normalizeVal(passInput.value);
+        if (enabled && !pass) {
+          msg.style.color = '#dc2626';
+          msg.textContent = 'يرجى كتابة كلمة مرور قبل التفعيل.';
+          return;
+        }
+        saveLoginCfg({ enabled: enabled, password: pass });
+        msg.style.color = '#16a34a';
+        msg.textContent = enabled ? 'تم تفعيل وحفظ كلمة المرور بنجاح.' : 'تم إيقاف شاشة كلمة المرور.';
+      });
+    }
+
+    // 2) إضافة مستعرض الملفات الديناميكي لحقل مسار قاعدة البيانات
+    const pathInput = modalContent.querySelector('input[type="text"], input:not([type])');
+    if (pathInput && !document.getElementById('dynamicFileBrowser')) {
+      const browser = document.createElement('div');
+      browser.id = 'dynamicFileBrowser';
+      browser.innerHTML = `
+        <div class="dfb-bar">
+          <button type="button" class="dfb-mini-btn" id="dfbUpBtn">⬆ للخلف</button>
+          <button type="button" class="dfb-mini-btn primary" id="dfbNewFolderToggle">📁 مجلد جديد</button>
+          <span class="dfb-path" id="dfbCurrentPath">/storage/emulated/0</span>
+        </div>
+        <div class="dfb-newfolder-row" id="dfbNewFolderRow">
+          <input type="text" id="dfbNewFolderInput" placeholder="اكتب اسم المجلد الجديد...">
+          <button type="button" class="dfb-mini-btn primary" id="dfbCreateFolderBtn">إنشاء</button>
+        </div>
+        <div class="dfb-list" id="dfbList"></div>
+        <div class="dfb-actions">
+          <button type="button" id="dfbChooseBtn" style="background:#0284c7;color:#fff;">اختيار المحدد</button>
+          <button type="button" id="dfbCloseBtn" style="background:#64748b;color:#fff;">إغلاق القائمة</button>
+        </div>
+      `;
+      pathInput.insertAdjacentElement('afterend', browser);
+
+      const listEl = browser.querySelector('#dfbList');
+      const pathLabel = browser.querySelector('#dfbCurrentPath');
+      const upBtn = browser.querySelector('#dfbUpBtn');
+      const newFolderToggle = browser.querySelector('#dfbNewFolderToggle');
+      const newFolderRow = browser.querySelector('#dfbNewFolderRow');
+      const newFolderInput = browser.querySelector('#dfbNewFolderInput');
+      const createFolderBtn = browser.querySelector('#dfbCreateFolderBtn');
+      const chooseBtn = browser.querySelector('#dfbChooseBtn');
+      const closeBtn = browser.querySelector('#dfbCloseBtn');
+
+      let parentDirPath = '';
+
+      async function loadDir(dirPath) {
+        const plugin = getNativePlugin();
+        if (!plugin || typeof plugin.listDirectory !== 'function') {
+          listEl.innerHTML = '<div style="padding:8px;font-size:0.76rem;color:#dc2626;">مستعرض الملفات يعمل داخل تطبيق أندرويد فقط.</div>';
+          return;
+        }
+        listEl.innerHTML = '<div style="padding:8px;font-size:0.76rem;">جاري تحميل الملفات...</div>';
+        try {
+          const res = await plugin.listDirectory({ path: dirPath || '' });
+          currentDirPath = res.currentPath || '';
+          parentDirPath = res.parentPath || '';
+          pathLabel.textContent = currentDirPath;
+          listEl.innerHTML = '';
+
+          const items = res.items || [];
+          if (items.length === 0) {
+            listEl.innerHTML = '<div style="padding:8px;font-size:0.76rem;color:#64748b;">المجلد فارغ</div>';
+            return;
+          }
+
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'dfb-item';
+            row.innerHTML = `<span>${item.isDirectory ? '📁' : '📄'} ${item.name}</span>`;
+            row.addEventListener('click', function() {
+              if (item.isDirectory) {
+                selectedItemPath = item.path + '/costoms.db';
+                loadDir(item.path);
+              } else {
+                listEl.querySelectorAll('.dfb-item').forEach(el => el.classList.remove('selected'));
+                row.classList.add('selected');
+                selectedItemPath = item.path;
+              }
+            });
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          listEl.innerHTML = '<div style="padding:8px;font-size:0.76rem;color:#dc2626;">تأكد من منح صلاحية الوصول للملفات.</div>';
+        }
+      }
+
+      pathInput.addEventListener('click', function() {
+        browser.style.display = 'block';
+        loadDir(currentDirPath);
+      });
+
+      upBtn.addEventListener('click', function() {
+        if (parentDirPath) loadDir(parentDirPath);
+      });
+
+      newFolderToggle.addEventListener('click', function() {
+        newFolderRow.style.display = newFolderRow.style.display === 'flex' ? 'none' : 'flex';
+        if (newFolderRow.style.display === 'flex') newFolderInput.focus();
+      });
+
+      createFolderBtn.addEventListener('click', async function() {
+        const name = (newFolderInput.value || '').trim();
+        const plugin = getNativePlugin();
+        if (!name || !plugin || typeof plugin.createDirectory !== 'function') return;
+        try {
+          const res = await plugin.createDirectory({ parentPath: currentDirPath, folderName: name });
+          if (res && res.success) {
+            newFolderInput.value = '';
+            newFolderRow.style.display = 'none';
+            loadDir(res.path);
+          }
+        } catch (e) {}
+      });
+
+      chooseBtn.addEventListener('click', function() {
+        pathInput.value = selectedItemPath || (currentDirPath ? currentDirPath + '/costoms.db' : pathInput.value);
+        browser.style.display = 'none';
+      });
+
+      closeBtn.addEventListener('click', function() {
+        browser.style.display = 'none';
+      });
+    }
+  }
+
+  // تشغيل التحسين عند فتح نافذة الإعدادات
+  if (typeof window.openDbSettingsModal === 'function') {
+    const origOpen = window.openDbSettingsModal;
+    window.openDbSettingsModal = function() {
+      const res = origOpen.apply(this, arguments);
+      setTimeout(enhanceDbSettingsModal, 40);
+      return res;
+    };
+  }
+  document.addEventListener('DOMContentLoaded', () => setTimeout(enhanceDbSettingsModal, 200));
+  setTimeout(enhanceDbSettingsModal, 300);
 })();
 </script>
 </body>

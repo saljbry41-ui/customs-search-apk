@@ -319,4 +319,72 @@ public class CustomsNativePlugin extends Plugin {
             }
         });
     }
+
+    // --- DYNAMIC_FILE_BROWSER_START ---
+    @PluginMethod
+    public void listDirectory(PluginCall call) {
+        try {
+            String reqPath = call.getString("path", "");
+            File dir;
+            if (reqPath == null || reqPath.trim().isEmpty()) {
+                dir = Environment.getExternalStorageDirectory();
+            } else {
+                dir = new File(reqPath);
+            }
+            if (!dir.exists() || !dir.isDirectory()) {
+                dir = Environment.getExternalStorageDirectory();
+            }
+
+            File[] files = dir.listFiles();
+            JSArray items = new JSArray();
+            if (files != null) {
+                Arrays.sort(files, (a, b) -> {
+                    if (a.isDirectory() && !b.isDirectory()) return -1;
+                    if (!a.isDirectory() && b.isDirectory()) return 1;
+                    return a.getName().compareToIgnoreCase(b.getName());
+                });
+                for (File f : files) {
+                    if (f.getName().startsWith(".")) continue;
+                    JSObject item = new JSObject();
+                    item.put("name", f.getName());
+                    item.put("path", f.getAbsolutePath());
+                    item.put("isDirectory", f.isDirectory());
+                    items.put(item);
+                }
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("currentPath", dir.getAbsolutePath());
+            ret.put("parentPath", dir.getParent() != null ? dir.getParent() : dir.getAbsolutePath());
+            ret.put("items", items);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("فشل قراءة المجلد: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void createDirectory(PluginCall call) {
+        try {
+            String parentPath = call.getString("parentPath", "");
+            String folderName = call.getString("folderName", "").trim();
+            if (folderName.isEmpty()) {
+                call.reject("يرجى كتابة اسم المجلد");
+                return;
+            }
+            File parent = (parentPath == null || parentPath.trim().isEmpty())
+                ? Environment.getExternalStorageDirectory()
+                : new File(parentPath);
+            File newDir = new File(parent, folderName);
+            boolean created = newDir.exists() || newDir.mkdirs();
+            JSObject ret = new JSObject();
+            ret.put("success", created);
+            ret.put("path", newDir.getAbsolutePath());
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("فشل إنشاء المجلد: " + e.getMessage());
+        }
+    }
+    // --- DYNAMIC_FILE_BROWSER_END ---
+
 }
