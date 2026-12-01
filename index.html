@@ -1484,245 +1484,6 @@
     min-height: 18px;
   }
 </style>
-<style id="user-login-screen-style">
-  /* شاشة الدخول المطابقة للتصميم المرفق */
-  #user-login-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 99990;
-    background: #ffffff;
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    direction: rtl;
-    font-family: 'Cairo', 'Tajawal', sans-serif;
-  }
-
-  .uls-bg-decor {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-
-  .uls-top-bar {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 22px 22px 10px;
-  }
-
-  .uls-top-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #0f2544;
-  }
-
-  .uls-emblem {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .uls-center {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 28px;
-    margin-top: -20px;
-  }
-
-  .uls-brand-logo {
-    width: 78px;
-    height: 54px;
-    margin-bottom: 12px;
-  }
-
-  .uls-brand-ar {
-    font-size: 1.38rem;
-    font-weight: 900;
-    color: #0d2240;
-    margin: 0 0 4px;
-    text-align: center;
-  }
-
-  .uls-brand-en {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: #16325b;
-    letter-spacing: 0.9px;
-    margin: 0 0 34px;
-    text-align: center;
-  }
-
-  .uls-input-wrap {
-    width: 100%;
-    max-width: 320px;
-    display: flex;
-    align-items: center;
-    background: #ffffff;
-    border: 1.4px solid #8a9ab0;
-    border-radius: 999px;
-    padding: 6px 14px;
-    box-shadow: 0 2px 8px rgba(15, 37, 68, 0.05);
-    margin-bottom: 26px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .uls-input-wrap:focus-within {
-    border-color: #167a6e;
-    box-shadow: 0 0 0 3px rgba(22, 122, 110, 0.14);
-  }
-
-  .uls-icon-btn {
-    background: transparent;
-    border: none;
-    color: #7c8da5;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .uls-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: #0d2240;
-    text-align: center;
-    padding: 8px 6px;
-    width: 100%;
-  }
-
-  .uls-input::placeholder {
-    color: #475569;
-    font-weight: 600;
-  }
-
-  .uls-submit-btn {
-    width: 100%;
-    max-width: 280px;
-    padding: 13px 20px;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #1b8c79 0%, #155c6e 48%, #0f2544 100%);
-    color: #ffffff;
-    font-size: 1rem;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 10px 22px rgba(15, 37, 68, 0.28);
-    transition: transform 0.15s ease, opacity 0.15s ease;
-  }
-
-  .uls-submit-btn:active {
-    transform: scale(0.97);
-    opacity: 0.92;
-  }
-
-  .uls-err {
-    color: #dc2626;
-    font-size: 0.82rem;
-    font-weight: 700;
-    margin-top: 12px;
-    min-height: 20px;
-    text-align: center;
-  }
-
-  .uls-footer {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 16px 14px 22px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #1e293b;
-  }
-
-  /* قسم إعدادات كلمة مرور الدخول داخل الإعدادات */
-  .login-pass-settings-box {
-    margin-top: 14px;
-    padding: 14px;
-    border-radius: 12px;
-    background: rgba(15, 37, 68, 0.05);
-    border: 1px solid rgba(22, 122, 110, 0.28);
-    direction: rtl;
-    text-align: right;
-  }
-  [data-theme="dark"] .login-pass-settings-box {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(56, 189, 248, 0.3);
-  }
-  .lps-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    font-weight: 800;
-    font-size: 0.9rem;
-    color: var(--text-main, #0f2544);
-  }
-  .lps-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    font-size: 0.82rem;
-    font-weight: 700;
-  }
-  .lps-toggle input {
-    width: 18px;
-    height: 18px;
-    accent-color: #167a6e;
-    cursor: pointer;
-  }
-  .lps-field {
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 9px;
-    border: 1px solid var(--border-color, #cbd5e1);
-    background: var(--card-bg, #ffffff);
-    color: var(--text-main, #0f172a);
-    font-size: 0.86rem;
-    font-weight: 700;
-    margin-bottom: 8px;
-    outline: none;
-    box-sizing: border-box;
-  }
-  .lps-save-btn {
-    width: 100%;
-    padding: 9px;
-    border: none;
-    border-radius: 9px;
-    background: linear-gradient(90deg, #1b8c79 0%, #0f2544 100%);
-    color: #ffffff;
-    font-size: 0.85rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .lps-msg {
-    margin-top: 8px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    min-height: 16px;
-    text-align: center;
-  }
-</style>
 <style id="settings-upgrade-style">
   #dynamicFileBrowser {
     display: none;
@@ -1819,6 +1580,240 @@
     font-size: 0.78rem;
     font-weight: 800;
     cursor: pointer;
+  }
+</style>
+<style id="user-login-screen-style">
+  #user-login-screen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99990 !important;
+    background: #ffffff !important;
+    display: none;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    direction: rtl !important;
+    font-family: 'Cairo', 'Tajawal', sans-serif !important;
+  }
+
+  .uls-bg-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .uls-top-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px 24px 8px;
+  }
+
+  .uls-top-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f2544;
+  }
+
+  .uls-emblem img {
+    width: 64px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .uls-center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 28px;
+    margin-top: -70px;
+  }
+
+  .uls-brand-logo-img {
+    width: 96px;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .uls-brand-ar {
+    font-size: 1.48rem !important;
+    font-weight: 900 !important;
+    color: #0d2240 !important;
+    margin: 0 0 4px !important;
+    text-align: center !important;
+  }
+
+  .uls-brand-en {
+    font-size: 0.84rem !important;
+    font-weight: 800 !important;
+    color: #16325b !important;
+    letter-spacing: 0.8px !important;
+    margin: 0 0 42px !important;
+    text-align: center !important;
+  }
+
+  .uls-input-wrap {
+    width: 100%;
+    max-width: 320px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    background: #ffffff !important;
+    border: 1.3px solid #94a3b8 !important;
+    border-radius: 999px !important;
+    padding: 4px 8px !important;
+    box-shadow: 0 2px 10px rgba(15, 37, 68, 0.06) !important;
+    margin-bottom: 58px !important;
+  }
+
+  .uls-input-wrap:focus-within {
+    border-color: #167a6e !important;
+    box-shadow: 0 0 0 3px rgba(22, 122, 110, 0.14) !important;
+  }
+
+  .uls-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: #f1f5f9 !important;
+    border: none !important;
+    color: #64748b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #user-login-screen .uls-input {
+    flex: 1 !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    color: #0d2240 !important;
+    text-align: center !important;
+    padding: 0 10px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  #user-login-screen .uls-input::placeholder {
+    color: #334155 !important;
+    font-weight: 700 !important;
+    opacity: 0.9 !important;
+  }
+
+  .uls-submit-btn {
+    width: 100% !important;
+    max-width: 290px !important;
+    height: 50px !important;
+    padding: 0 24px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #0f2544 0%, #155c6e 52%, #1b8c79 100%) !important;
+    color: #ffffff !important;
+    font-size: 1.02rem !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(15, 37, 68, 0.28) !important;
+    transition: transform 0.15s ease, opacity 0.15s ease !important;
+  }
+
+  .uls-submit-btn:active {
+    transform: scale(0.97) !important;
+    opacity: 0.92 !important;
+  }
+
+  .uls-err {
+    color: #dc2626;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-top: 12px;
+    min-height: 20px;
+    text-align: center;
+  }
+
+  .uls-footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 14px 14px 24px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  /* تنسيق قسم إعدادات كلمة المرور داخل نافذة الإعدادات */
+  .login-pass-settings-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(15, 37, 68, 0.05);
+    border: 1px solid rgba(22, 122, 110, 0.28);
+    direction: rtl;
+    text-align: right;
+  }
+  .lps-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .lps-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .lps-field {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+  }
+  .lps-save-btn {
+    width: 100%;
+    padding: 9px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #0f2544 0%, #1b8c79 100%);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .lps-msg {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-height: 16px;
+    text-align: center;
   }
 </style>
 </head>
@@ -3912,75 +3907,6 @@
   initStatusVisibility();
 })();
 </script>
-<div id="user-login-screen">
-  <div class="uls-bg-decor">
-    <svg viewBox="0 0 360 760" preserveAspectRatio="none" style="width:100%;height:100%;">
-      <defs>
-        <linearGradient id="ulsGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#0f2544"/>
-          <stop offset="55%" stop-color="#196b73"/>
-          <stop offset="100%" stop-color="#43a86b"/>
-        </linearGradient>
-        <linearGradient id="ulsGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#58b96a"/>
-          <stop offset="100%" stop-color="#1d7d76"/>
-        </linearGradient>
-      </defs>
-      <path d="M-20,455 L115,525 L160,480 L200,520 L95,620 L-20,560 Z" fill="url(#ulsGrad1)" opacity="0.95"/>
-      <path d="M-20,545 L92,605 L140,555 L178,590 L75,695 L-20,645 Z" fill="url(#ulsGrad2)" opacity="0.88"/>
-      <path d="M380,670 Q315,695 310,770 L380,770 Z" fill="url(#ulsGrad1)" opacity="0.92"/>
-    </svg>
-  </div>
-
-  <div class="uls-top-bar">
-    <div class="uls-top-title">
-      <span>←</span>
-      <span>دخول</span>
-    </div>
-    <div class="uls-emblem" title="الجمهورية اليمنية">
-      <svg viewBox="0 0 64 64" width="42" height="42">
-        <path d="M32 10 L37 18 L52 14 L46 28 L50 38 L38 35 L32 48 L26 35 L14 38 L18 28 L12 14 L27 18 Z" fill="#c99738" stroke="#7c5310" stroke-width="2"/>
-        <rect x="26" y="24" width="12" height="14" rx="2" fill="#ffffff" stroke="#7c5310" stroke-width="1.5"/>
-        <rect x="26" y="24" width="12" height="4.5" fill="#ce1126"/>
-        <rect x="26" y="33.5" width="12" height="4.5" fill="#111827"/>
-        <path d="M18 46 Q32 54 46 46" fill="none" stroke="#c99738" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
-  </div>
-
-  <div class="uls-center">
-    <svg class="uls-brand-logo" viewBox="0 0 120 80">
-      <defs>
-        <linearGradient id="ulsLogoG" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#65c16c"/>
-          <stop offset="50%" stop-color="#1d7d76"/>
-          <stop offset="100%" stop-color="#0f2544"/>
-        </linearGradient>
-      </defs>
-      <path d="M22 52 C28 30, 56 18, 92 14 L84 28 C58 31, 40 42, 34 58 Z" fill="url(#ulsLogoG)"/>
-      <path d="M36 66 C48 46, 72 36, 102 32 L94 46 C74 50, 56 58, 48 70 Z" fill="url(#ulsLogoG)" opacity="0.92"/>
-      <polygon points="58,6 68,14 60,24 50,16" fill="#4eb66c"/>
-    </svg>
-
-    <h2 class="uls-brand-ar">مصلحة الضرائب والجمارك</h2>
-    <div class="uls-brand-en">TAX &amp; CUSTOMS AUTHORITY</div>
-
-    <div class="uls-input-wrap">
-      <button type="button" class="uls-icon-btn" id="ulsToggleEye" title="إظهار / إخفاء">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      </button>
-      <input type="password" id="ulsPasswordInput" class="uls-input" placeholder="كلمة المرور" autocomplete="off">
-      <span class="uls-icon-btn" style="cursor:default;">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      </span>
-    </div>
-
-    <button type="button" id="ulsSubmitBtn" class="uls-submit-btn">تسجيل الدخول</button>
-    <div id="ulsErrMsg" class="uls-err"></div>
-  </div>
-
-  <div class="uls-footer">مصلحة الضرائب والجمارك - الجمهورية اليمنية</div>
-</div>
 <script id="user-login-screen-js">
 (function() {
   const LOGIN_CFG_KEY = 'customs_user_login_cfg_v1';
@@ -4311,5 +4237,56 @@
   setTimeout(enhanceDbSettingsModal, 300);
 })();
 </script>
+<div id="user-login-screen">
+  <div class="uls-bg-decor">
+    <svg viewBox="0 0 360 760" preserveAspectRatio="none" style="width:100%;height:100%;">
+      <defs>
+        <linearGradient id="ulsGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f2544"/>
+          <stop offset="55%" stop-color="#196b73"/>
+          <stop offset="100%" stop-color="#43a86b"/>
+        </linearGradient>
+        <linearGradient id="ulsGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#64c26b"/>
+          <stop offset="100%" stop-color="#1d7d76"/>
+        </linearGradient>
+      </defs>
+      <path d="M-15,435 L105,500 L150,455 L195,495 L90,595 L-15,535 Z" fill="url(#ulsGrad1)" opacity="0.95"/>
+      <path d="M-15,525 L88,582 L138,530 L178,568 L72,672 L-15,622 Z" fill="url(#ulsGrad2)" opacity="0.88"/>
+      <path d="M375,675 Q318,700 312,770 L375,770 Z" fill="url(#ulsGrad1)" opacity="0.92"/>
+    </svg>
+  </div>
+
+  <div class="uls-top-bar">
+    <div class="uls-top-title">
+      <span>←</span>
+      <span>دخول</span>
+    </div>
+    <div class="uls-emblem">
+      <img src="assets/yemen_eagle.png" alt="الجمهورية اليمنية">
+    </div>
+  </div>
+
+  <div class="uls-center">
+    <img class="uls-brand-logo-img" src="assets/tax_customs_logo.png" alt="مصلحة الضرائب والجمارك">
+    <h2 class="uls-brand-ar">مصلحة الضرائب والجمارك</h2>
+    <div class="uls-brand-en">TAX &amp; CUSTOMS AUTHORITY</div>
+
+    <div class="uls-input-wrap">
+      <button type="button" class="uls-icon-btn" id="ulsToggleEye" title="إظهار / إخفاء">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+      <input type="password" id="ulsPasswordInput" class="uls-input" placeholder="كلمة المرور" autocomplete="off">
+      <span class="uls-icon-btn" style="cursor:default;">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </span>
+    </div>
+
+    <button type="button" id="ulsSubmitBtn" class="uls-submit-btn">تسجيل الدخول</button>
+    <div id="ulsErrMsg" class="uls-err"></div>
+  </div>
+
+  <div class="uls-footer">مصلحة الضرائب والجمارك - الجمهورية اليمنية</div>
+</div>
 </body>
 </html>
