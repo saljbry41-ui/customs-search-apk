@@ -1,13 +1,11 @@
 {
-	"appId": "com.customs.unified",
-	"appName": "واجهة الاستعلام والبحث الجمركي الموحدة",
+	"appId": "com.sakher.customssearch",
+	"appName": "واجهة الاستعلام والبحث الجمركي الموحدة-apk",
 	"webDir": "www",
-	"android": {
-		"allowMixedContent": true,
-		"captureInput": true,
-		"webContentsDebuggingEnabled": false
-	},
 	"server": {
 		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": true
 	}
 }
