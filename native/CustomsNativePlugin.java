@@ -1,6 +1,7 @@
 package com.sakher.customssearch;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -8,11 +9,19 @@ import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.provider.Settings;
 import android.util.Base64;
+import android.webkit.MimeTypeMap;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -24,14 +33,18 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Date;
+import java.util.Locale;
 
 @CapacitorPlugin(name = "CustomsNative")
 public class CustomsNativePlugin extends Plugin {
 
     private SQLiteDatabase db;
     private String currentDbPath = "";
+    private WebView printWebView;
 
     @PluginMethod
     public void ensurePermissions(PluginCall call) {
@@ -79,6 +92,24 @@ public class CustomsNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getFileInfo(PluginCall call) {
+        String filePath = call.getString("filePath", "");
+        File f = new File(filePath);
+        JSObject ret = new JSObject();
+        ret.put("exists", f.exists() && f.isFile());
+        ret.put("path", filePath);
+        if (f.exists() && f.isFile()) {
+            ret.put("sizeBytes", f.length());
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            ret.put("lastModified", sdf.format(new Date(f.lastModified())));
+        } else {
+            ret.put("sizeBytes", 0);
+            ret.put("lastModified", "-");
+        }
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void executeSql(PluginCall call) {
         String dbPath = call.getString("dbPath");
         String sql = call.getString("sql");
@@ -101,17 +132,11 @@ public class CustomsNativePlugin extends Plugin {
                         JSObject rowObj = new JSObject();
                         for (int i = 0; i < colNames.length; i++) {
                             int type = cursor.getType(i);
-                            if (type == Cursor.FIELD_TYPE_NULL) {
-                                rowObj.put(colNames[i], null);
-                            } else if (type == Cursor.FIELD_TYPE_INTEGER) {
-                                rowObj.put(colNames[i], cursor.getLong(i));
-                            } else if (type == Cursor.FIELD_TYPE_FLOAT) {
-                                rowObj.put(colNames[i], cursor.getDouble(i));
-                            } else if (type == Cursor.FIELD_TYPE_STRING) {
-                                rowObj.put(colNames[i], cursor.getString(i));
-                            } else {
-                                rowObj.put(colNames[i], "");
-                            }
+                            if (type == Cursor.FIELD_TYPE_NULL) rowObj.put(colNames[i], null);
+                            else if (type == Cursor.FIELD_TYPE_INTEGER) rowObj.put(colNames[i], cursor.getLong(i));
+                            else if (type == Cursor.FIELD_TYPE_FLOAT) rowObj.put(colNames[i], cursor.getDouble(i));
+                            else if (type == Cursor.FIELD_TYPE_STRING) rowObj.put(colNames[i], cursor.getString(i));
+                            else rowObj.put(colNames[i], "");
                         }
                         rows.put(rowObj);
                     }
@@ -120,11 +145,8 @@ public class CustomsNativePlugin extends Plugin {
                 ret.put("rows", rows);
                 call.resolve(ret);
             } else {
-                if (selectionArgs.length > 0) {
-                    database.execSQL(sql, selectionArgs);
-                } else {
-                    database.execSQL(sql);
-                }
+                if (selectionArgs.length > 0) database.execSQL(sql, selectionArgs);
+                else database.execSQL(sql);
                 JSObject ret = new JSObject();
                 ret.put("ok", true);
                 call.resolve(ret);
@@ -140,12 +162,8 @@ public class CustomsNativePlugin extends Plugin {
         String defaultDir = call.getString("defaultDir", "/storage/emulated/0");
         File dir = (reqPath != null && !reqPath.isEmpty()) ? new File(reqPath) : new File(defaultDir);
 
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
-        if (!dir.exists() || !dir.isDirectory()) {
-            dir = new File("/storage/emulated/0");
-        }
+        if (!dir.exists()) dir.mkdirs();
+        if (!dir.exists() || !dir.isDirectory()) dir = new File("/storage/emulated/0");
 
         JSArray dirsArr = new JSArray();
         File[] files = dir.listFiles();
@@ -161,10 +179,9 @@ public class CustomsNativePlugin extends Plugin {
             }
         }
 
-        String parentPath = dir.getParent() != null ? dir.getParent() : "";
         JSObject ret = new JSObject();
         ret.put("current_path", dir.getAbsolutePath());
-        ret.put("parent_path", parentPath);
+        ret.put("parent_path", dir.getParent() != null ? dir.getParent() : "");
         ret.put("dirs", dirsArr);
         call.resolve(ret);
     }
@@ -177,9 +194,7 @@ public class CustomsNativePlugin extends Plugin {
 
         try {
             File dir = new File(dirPath);
-            if (!dir.exists()) {
-                dir.mkdirs();
-            }
+            if (!dir.exists()) dir.mkdirs();
             File outFile = new File(dir, fileName);
             byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
@@ -217,5 +232,91 @@ public class CustomsNativePlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Read File Error: " + e.getMessage(), e);
         }
+    }
+
+    private String getMimeType(String path) {
+        String ext = MimeTypeMap.getFileExtensionFromUrl(path);
+        if (ext == null || ext.isEmpty()) {
+            int dot = path.lastIndexOf('.');
+            if (dot >= 0) ext = path.substring(dot + 1).toLowerCase();
+        }
+        if ("xlsx".equalsIgnoreCase(ext)) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        if ("pdf".equalsIgnoreCase(ext)) return "application/pdf";
+        String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+        return mime != null ? mime : "*/*";
+    }
+
+    @PluginMethod
+    public void openFile(PluginCall call) {
+        String filePath = call.getString("filePath", "");
+        try {
+            File file = new File(filePath);
+            if (!file.exists()) {
+                call.reject("الملف غير موجود");
+                return;
+            }
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, getMimeType(filePath));
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getActivity().startActivity(Intent.createChooser(intent, "فتح التقرير بواسطة"));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("تعذر فتح الملف: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        String filePath = call.getString("filePath", "");
+        try {
+            File file = new File(filePath);
+            if (!file.exists()) {
+                call.reject("الملف غير موجود");
+                return;
+            }
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType(getMimeType(filePath));
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(Intent.createChooser(intent, "مشاركة التقرير"));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("تعذر مشاركة الملف: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void printHtmlToPdf(PluginCall call) {
+        String html = call.getString("html", "");
+        String jobName = call.getString("jobName", "Customs_Report");
+        getActivity().runOnUiThread(() -> {
+            try {
+                printWebView = new WebView(getContext());
+                printWebView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                        return false;
+                    }
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
+                        PrintManager printManager = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                        PrintDocumentAdapter printAdapter = view.createPrintDocumentAdapter(jobName);
+                        PrintAttributes attrs = new PrintAttributes.Builder()
+                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape())
+                                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                .build();
+                        printManager.print(jobName, printAdapter, attrs);
+                    }
+                });
+                printWebView.loadDataWithBaseURL(null, html, "text/html; charset=UTF-8", "UTF-8", null);
+                JSObject ret = new JSObject();
+                ret.put("success", true);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("Print PDF Error: " + e.getMessage());
+            }
+        });
     }
 }

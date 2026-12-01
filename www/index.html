@@ -792,11 +792,12 @@
 </head>
 <body>
     <div class="container">
-        <div class="header-top-bar">
+        <div class="header-top-bar" style="position:relative;">
             <span class="header-title">
                 <span id="headerBrandIcon" class="header-brand-icon"></span>
                 <span>واجهة الاستعلام والبحث الجمركي الموحدة</span>
             </span>
+            <button type="button" onclick="openDbSettingsModal()" title="إعدادات قاعدة البيانات" style="position:absolute; left:10px; background:var(--bg-color); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:4px 8px; cursor:pointer; font-size:0.75rem; font-weight:700;">⚙️</button>
         </div>
 
         <div class="top-navbar">
@@ -1162,6 +1163,23 @@
             </div>
             <div class="rs-list-container" id="originListContainer"></div>
             <button type="button" class="btn btn-excel" style="width: 100%; padding: 8px; font-size: 0.82rem;" onclick="confirmOriginSelection()" id="confirmOrBtn">حفظ</button>
+        </div>
+    </div>
+
+    
+    <div class="modal" id="dbSettingsModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>⚙️ إعدادات قاعدة البيانات</span>
+                <button class="close-modal" onclick="document.getElementById('dbSettingsModal').style.display='none'">&times;</button>
+            </div>
+            <div id="dbInfoBox" style="background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:10px; font-size:0.8rem; line-height:1.7;">جاري قراءة معلومات القاعدة...</div>
+            <label style="font-size:0.78rem; font-weight:700; margin-bottom:4px; display:block;">مسار ملف قاعدة البيانات (costoms.db):</label>
+            <input type="text" id="dbPathInput" class="gray-input" style="margin-bottom:10px; direction:ltr; text-align:left;">
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-excel" onclick="saveCustomDbPath()">حفظ المسار</button>
+                <button type="button" class="btn btn-slate" onclick="resetCustomDbPath()">المسار الافتراضي</button>
+            </div>
         </div>
     </div>
 
@@ -2110,6 +2128,55 @@
                 else if (event.key === 'ArrowLeft') goToNextPage();
             }
         });
+    
+        const _origShowToast = showToast;
+        showToast = function(message, iconName = "check", spin = false) {
+            _origShowToast(message, iconName, spin);
+            const toast = document.getElementById("toastMsg");
+            const oldActions = document.getElementById("toastFileActions");
+            if (oldActions) oldActions.remove();
+            if (window._lastExportedFilePath && typeof message === "string" && (message.includes("تم حفظ") || message.includes("تم إنشاء"))) {
+                const filePath = window._lastExportedFilePath;
+                window._lastExportedFilePath = null;
+                const wrap = document.createElement("span");
+                wrap.id = "toastFileActions";
+                wrap.style.cssText = "display:inline-flex; gap:5px; margin-right:8px;";
+                wrap.innerHTML = `<button type="button" onclick="window.CustomsTools.openFile('${filePath.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')" style="background:#10B981;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">فتح</button><button type="button" onclick="window.CustomsTools.shareFile('${filePath.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')" style="background:#3B82F6;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">مشاركة</button>`;
+                toast.appendChild(wrap);
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => { toast.style.display = "none"; }, 9000);
+            }
+        };
+
+        async function openDbSettingsModal() {
+            document.getElementById("dbSettingsModal").style.display = "flex";
+            const box = document.getElementById("dbInfoBox");
+            if (!window.CustomsTools) { box.innerText = "متاح داخل تطبيق أندرويد فقط."; return; }
+            document.getElementById("dbPathInput").value = window.CustomsTools.getDbPath();
+            box.innerText = "جاري فحص قاعدة البيانات...";
+            try {
+                const info = await window.CustomsTools.getDbStatsInfo();
+                const sizeMb = (info.sizeBytes / (1024 * 1024)).toFixed(2);
+                box.innerHTML = info.exists
+                    ? `<div><strong>الحالة:</strong> <span style="color:#16A34A;">متصلة بنجاح</span></div><div><strong>إجمالي السجلات:</strong> ${formatNum(info.totalRecords)}</div><div><strong>حجم الملف:</strong> ${sizeMb} MB</div><div><strong>آخر تعديل:</strong> ${info.lastModified}</div>`
+                    : `<div style="color:#DC2626;"><strong>الحالة:</strong> الملف غير موجود في المسار الحالي!</div>`;
+            } catch (e) {
+                box.innerText = "تعذر قراءة معلومات القاعدة: " + e;
+            }
+        }
+        function saveCustomDbPath() {
+            const p = document.getElementById("dbPathInput").value.trim();
+            window.CustomsTools.setDbPath(p);
+            showToast("تم تحديث مسار قاعدة البيانات", "check");
+            openDbSettingsModal();
+        }
+        function resetCustomDbPath() {
+            const p = window.CustomsTools.resetDbPath();
+            document.getElementById("dbPathInput").value = p;
+            showToast("تمت استعادة المسار الافتراضي", "check");
+            openDbSettingsModal();
+        }
+
     </script>
 </body>
 </html>
