@@ -700,82 +700,114 @@
             return { success: true, items: await getUniqueColumnValues(rsCol, criteria.query || '') };
         }
         
-    // === مسارات الاستيراد وإدارة السجلات ===
+        // === مسارات الاستيراد وإدارة السجلات ===
     if (path === '/api/import/columns') {
-      const info = await runSql(`PRAGMA table_info(${tableName})`, []);
-      const cols = (info || []).map(r => r.name || r[1]).filter(c => c && c.toLowerCase() !== 'id');
-      const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tableName}`, []);
-      const maxId = (maxRes && maxRes[0] && (maxRes[0].max_id ?? maxRes[0][0])) || 0;
-      return { success: true, columns: cols, lastId: Number(maxId) || 0 };
+      try {
+        const tbl = await getTableName();
+        const info = await runSql(`PRAGMA table_info(${tbl})`, []);
+        const rows = (info && info.rows) || [];
+        const cols = rows.map(r => r.name).filter(c => c && c.toLowerCase() !== 'id');
+        const maxRes = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tbl}`, []);
+        const first = (maxRes && maxRes.rows && maxRes.rows[0]) || {};
+        return {
+          success: true,
+          columns: cols,
+          lastId: Number(first.max_id) || 0,
+          totalCount: Number(first.total_count) || 0
+        };
+      } catch (e) {
+        return { success: false, error: e.message || String(e) };
+      }
     }
 
     if (path === '/api/import/last_id') {
       try {
-        const res = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tableName}`, []);
-        const rows = Array.isArray(res) ? res : (res && Array.isArray(res.values) ? res.values : []);
-        const first = rows[0] || {};
-        const maxId = Number(first.max_id ?? first['MAX(id)'] ?? first[0] ?? 0) || 0;
-        const totalCount = Number(first.total_count ?? first['COUNT(*)'] ?? first[1] ?? 0) || 0;
-        return { success: true, lastId: maxId, totalCount };
+        const tbl = await getTableName();
+        const res = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tbl}`, []);
+        const first = (res && res.rows && res.rows[0]) || {};
+        return {
+          success: true,
+          lastId: Number(first.max_id) || 0,
+          totalCount: Number(first.total_count) || 0
+        };
       } catch (e) {
         return { success: false, error: e.message || String(e) };
       }
     }
 
     if (path === '/api/import/execute') {
-      const rows = Array.isArray(criteria.rows) ? criteria.rows : [];
-      const addCols = Array.isArray(criteria.addColumns) ? criteria.addColumns : [];
-      if (!rows.length) return { success: false, error: 'لا توجد سجلات للاستيراد' };
+      try {
+        const tbl = await getTableName();
+        const rows = Array.isArray(criteria.rows) ? criteria.rows : [];
+        const addCols = Array.isArray(criteria.addColumns) ? criteria.addColumns : [];
+        if (!rows.length) return { success: false, error: 'لا توجد سجلات للاستيراد' };
 
-      const info = await runSql(`PRAGMA table_info(${tableName})`, []);
-      const existingCols = new Set((info || []).map(r => r.name || r[1]));
+        const info = await runSql(`PRAGMA table_info(${tbl})`, []);
+        const existingCols = new Set(((info && info.rows) || []).map(r => r.name));
 
-      for (const col of addCols) {
-        if (col && !existingCols.has(col)) {
-          const safeCol = String(col).replace(/"/g, '""');
-          await runSql(`ALTER TABLE ${tableName} ADD COLUMN "${safeCol}" TEXT`, []);
-          existingCols.add(col);
+        for (const col of addCols) {
+          if (col && !existingCols.has(col)) {
+            const safeCol = String(col).replace(/"/g, '""');
+            await runSql(`ALTER TABLE ${tbl} ADD COLUMN "${safeCol}" TEXT`, []);
+            existingCols.add(col);
+            cachedColumns = null;
+          }
         }
+
+        const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tbl}`, []);
+        const first = (maxRes && maxRes.rows && maxRes.rows[0]) || {};
+        let nextId = (Number(first.max_id) || 0) + 1;
+        const startId = nextId;
+        let importedCount = 0;
+
+        for (const row of rows) {
+          const keys = Object.keys(row).filter(k => k !== 'id' && existingCols.has(k));
+          if (!keys.length) continue;
+          const colsSql = ['"id"', ...keys.map(k => `"${String(k).replace(/"/g, '""')}"`)].join(', ');
+          const placeholders = ['?', ...keys.map(() => '?')].join(', ');
+          const vals = [nextId, ...keys.map(k => (row[k] === undefined || row[k] === '' ? null : String(row[k])))];
+          await runSql(`INSERT INTO ${tbl} (${colsSql}) VALUES (${placeholders})`, vals);
+          nextId++;
+          importedCount++;
+        }
+
+        return { success: true, importedCount, startId, endId: nextId - 1 };
+      } catch (e) {
+        return { success: false, error: e.message || String(e) };
       }
-
-      const maxRes = await runSql(`SELECT MAX(id) AS max_id FROM ${tableName}`, []);
-      let nextId = (Number((maxRes && maxRes[0] && (maxRes[0].max_id ?? maxRes[0][0])) || 0)) + 1;
-      const startId = nextId;
-      let importedCount = 0;
-
-      for (const row of rows) {
-        const keys = Object.keys(row).filter(k => k !== 'id' && existingCols.has(k));
-        if (!keys.length) continue;
-        const colsSql = ['"id"', ...keys.map(k => `"${String(k).replace(/"/g, '""')}"`)].join(', ');
-        const placeholders = ['?', ...keys.map(() => '?')].join(', ');
-        const vals = [nextId, ...keys.map(k => (row[k] === undefined || row[k] === '' ? null : String(row[k])))];
-        await runSql(`INSERT INTO ${tableName} (${colsSql}) VALUES (${placeholders})`, vals);
-        nextId++;
-        importedCount++;
-      }
-
-      return { success: true, importedCount, startId, endId: nextId - 1 };
     }
 
     if (path === '/api/import/undo') {
-      const startId = Number(criteria.startId || 0);
-      if (!startId) return { success: false, error: 'لا توجد عملية استيراد سابقة للتراجع عنها' };
-      const cntRes = await runSql(`SELECT COUNT(*) AS cnt FROM ${tableName} WHERE id >= ?`, [startId]);
-      const deletedCount = Number((cntRes && cntRes[0] && (cntRes[0].cnt ?? cntRes[0][0])) || 0);
-      await runSql(`DELETE FROM ${tableName} WHERE id >= ?`, [startId]);
-      return { success: true, deletedCount };
+      try {
+        const tbl = await getTableName();
+        const startId = Number(criteria.startId || 0);
+        if (!startId) return { success: false, error: 'لا توجد عملية استيراد سابقة للتراجع عنها' };
+        const cntRes = await runSql(`SELECT COUNT(*) AS cnt FROM ${tbl} WHERE id >= ?`, [startId]);
+        const first = (cntRes && cntRes.rows && cntRes.rows[0]) || {};
+        const deletedCount = Number(first.cnt) || 0;
+        await runSql(`DELETE FROM ${tbl} WHERE id >= ?`, [startId]);
+        return { success: true, deletedCount };
+      } catch (e) {
+        return { success: false, error: e.message || String(e) };
+      }
     }
 
     if (path === '/api/import/delete_range') {
-      const startId = Number(criteria.startId);
-      const endId = Number(criteria.endId);
-      if (!startId || !endId || startId > endId) {
-        return { success: false, error: 'يرجى إدخال نطاق أرقام صحيح' };
+      try {
+        const tbl = await getTableName();
+        const startId = Number(criteria.startId);
+        const endId = Number(criteria.endId);
+        if (!startId || !endId || startId > endId) {
+          return { success: false, error: 'يرجى إدخال نطاق أرقام صحيح' };
+        }
+        const cntRes = await runSql(`SELECT COUNT(*) AS cnt FROM ${tbl} WHERE id BETWEEN ? AND ?`, [startId, endId]);
+        const first = (cntRes && cntRes.rows && cntRes.rows[0]) || {};
+        const deletedCount = Number(first.cnt) || 0;
+        await runSql(`DELETE FROM ${tbl} WHERE id BETWEEN ? AND ?`, [startId, endId]);
+        return { success: true, deletedCount };
+      } catch (e) {
+        return { success: false, error: e.message || String(e) };
       }
-      const cntRes = await runSql(`SELECT COUNT(*) AS cnt FROM ${tableName} WHERE id BETWEEN ? AND ?`, [startId, endId]);
-      const deletedCount = Number((cntRes && cntRes[0] && (cntRes[0].cnt ?? cntRes[0][0])) || 0);
-      await runSql(`DELETE FROM ${tableName} WHERE id BETWEEN ? AND ?`, [startId, endId]);
-      return { success: true, deletedCount };
     }
     // === نهاية مسارات الاستيراد ===
 
