@@ -482,7 +482,8 @@
         headerRow.eachCell(cell => {
             cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF202124' } };
-            cell.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+            cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+                cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
         });
 
         results.forEach((rawRow, idx) => {
@@ -496,7 +497,8 @@
             const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF6F7F8';
             r.eachCell(cell => {
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
-                cell.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+                cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+                cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
             });
         });
 
@@ -530,7 +532,8 @@
             headerRow.eachCell(cell => {
                 cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF202124' } };
-                cell.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+                cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+                cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
             });
 
             processed.forEach((pRow, idx) => {
@@ -543,7 +546,8 @@
                 const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF6F7F8';
                 r.eachCell(cell => {
                     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
-                    cell.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+                    cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+                cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
                 });
             });
 
@@ -592,25 +596,40 @@
             ws1.addRow([c.currency, c.total_value, c.total_weight, `${c.count} (${c.pct}%)`]);
         });
 
+        ws1.eachRow(row => {
+            row.eachCell(cell => {
+                cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+                cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
+            });
+        });
         const finalName = fileName || `stats_summary_${Math.floor(Date.now() / 1000)}.xlsx`;
         const path = await saveExcelWorkbook(wb, targetDir, finalName.endsWith('.xlsx') ? finalName : finalName + '.xlsx');
         return { success: true, message: `تم حفظ الملخص الإحصائي بنجاح في: ${path}` };
     }
 
+        let customPdfVfs = null;
+    let customPdfFonts = null;
+
     async function ensureArabicPdfFont() {
-        if (amiriFontLoaded || typeof pdfMake === 'undefined') return;
+        if (customPdfVfs) return;
+        customPdfVfs = Object.assign({}, (window.pdfMake && window.pdfMake.vfs) ? window.pdfMake.vfs : {});
+        customPdfFonts = {
+            Roboto: {
+                normal: "Roboto-Regular.ttf",
+                bold: "Roboto-Medium.ttf",
+                italics: "Roboto-Italic.ttf",
+                bolditalics: "Roboto-MediumItalic.ttf"
+            }
+        };
         try {
             const res = await getNative().readFileBase64({ filePath: ARABIC_FONT_PATH });
             if (res && res.exists && res.base64) {
-                pdfMake.vfs = pdfMake.vfs || {};
-                pdfMake.vfs['Amiri-Regular.ttf'] = res.base64;
-                pdfMake.fonts = {
-                    Amiri: {
-                        normal: 'Amiri-Regular.ttf',
-                        bold: 'Amiri-Regular.ttf',
-                        italics: 'Amiri-Regular.ttf',
-                        bolditalics: 'Amiri-Regular.ttf'
-                    }
+                customPdfVfs["Amiri-Regular.ttf"] = res.base64;
+                customPdfFonts.Amiri = {
+                    normal: "Amiri-Regular.ttf",
+                    bold: "Amiri-Regular.ttf",
+                    italics: "Amiri-Regular.ttf",
+                    bolditalics: "Amiri-Regular.ttf"
                 };
                 amiriFontLoaded = true;
             }
@@ -618,32 +637,56 @@
     }
 
     async function generatePdfReport(results, columns, targetDir, fileName) {
+        if (typeof pdfMake === "undefined") {
+            return { success: false, error: "مكتبة pdfMake غير محملة." };
+        }
         await ensureArabicPdfFont();
         const pdfCols = [...columns].reverse();
         const body = [
-            pdfCols.map(c => ({ text: c, bold: true, color: '#FFFFFF', fillColor: '#202124', alignment: 'center' }))
+            pdfCols.map(c => ({ text: String(c), bold: true, color: "#FFFFFF", fillColor: "#202124", alignment: "center" }))
         ];
-        results.forEach(rawRow => {
+        results.forEach((rawRow, idx) => {
             const pRow = processRowData(rawRow);
+            const rowBg = idx % 2 === 0 ? "#FFFFFF" : "#F6F7F8";
             body.push(pdfCols.map(c => {
                 const v = pRow[c];
-                return { text: (v === null || v === undefined || INVALID_VALUES.has(String(v).trim())) ? '-' : String(v).trim(), alignment: 'center' };
+                const txt = (v === null || v === undefined || INVALID_VALUES.has(String(v).trim())) ? "-" : String(v).trim();
+                return { text: txt, alignment: "center", fillColor: rowBg };
             }));
         });
 
         const docDef = {
-            pageSize: 'A4',
-            pageOrientation: 'landscape',
-            pageMargins: [14, 14, 14, 14],
-            defaultStyle: { font: amiriFontLoaded ? 'Amiri' : 'Roboto', fontSize: 6.5 },
-            content: [{ table: { headerRows: 1, body }, layout: 'lightHorizontalLines' }]
+            pageSize: "A4",
+            pageOrientation: "landscape",
+            pageMargins: [12, 12, 12, 12],
+            defaultStyle: { font: amiriFontLoaded ? "Amiri" : "Roboto", fontSize: 6.5 },
+            content: [{
+                table: {
+                    headerRows: 1,
+                    widths: Array(pdfCols.length).fill("*"),
+                    body
+                },
+                layout: {
+                    hLineWidth: () => 0.5,
+                    vLineWidth: () => 0.5,
+                    hLineColor: () => "#D0D5DD",
+                    vLineColor: () => "#D0D5DD"
+                }
+            }]
         };
 
-        const base64 = await new Promise((resolve) => pdfMake.createPdf(docDef).getBase64(resolve));
+        const base64 = await new Promise((resolve, reject) => {
+            try {
+                pdfMake.createPdf(docDef, null, customPdfFonts, customPdfVfs).getBase64(resolve);
+            } catch (e) {
+                reject(e);
+            }
+        });
+
         const finalName = fileName || `customs_report_${Math.floor(Date.now() / 1000)}.pdf`;
         const res = await getNative().writeFileBase64({
             dirPath: targetDir || SAVE_DIR,
-            fileName: finalName.endsWith('.pdf') ? finalName : finalName + '.pdf',
+            fileName: finalName.endsWith(".pdf") ? finalName : finalName + ".pdf",
             base64
         });
         return { success: true, message: `تم إنشاء ملف PDF بنجاح في: ${res.filePath}` };
