@@ -3907,140 +3907,6 @@
   initStatusVisibility();
 })();
 </script>
-<script id="user-login-screen-js">
-(function() {
-  const LOGIN_CFG_KEY = 'customs_user_login_cfg_v1';
-
-  function getLoginCfg() {
-    try { return JSON.parse(localStorage.getItem(LOGIN_CFG_KEY) || 'null') || { enabled: false, password: '' }; }
-    catch (e) { return { enabled: false, password: '' }; }
-  }
-
-  function saveLoginCfg(cfg) {
-    localStorage.setItem(LOGIN_CFG_KEY, JSON.stringify(cfg));
-  }
-
-  function normalizeVal(v) {
-    return (v || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  }
-
-  function initUserLoginScreen() {
-    const screen = document.getElementById('user-login-screen');
-    if (!screen) return;
-
-    const cfg = getLoginCfg();
-    const input = document.getElementById('ulsPasswordInput');
-    const btn = document.getElementById('ulsSubmitBtn');
-    const err = document.getElementById('ulsErrMsg');
-    const eyeBtn = document.getElementById('ulsToggleEye');
-
-    if (eyeBtn && input) {
-      eyeBtn.addEventListener('click', function() {
-        input.type = input.type === 'password' ? 'text' : 'password';
-      });
-    }
-
-    function verifyLogin() {
-      const current = getLoginCfg();
-      const entered = normalizeVal(input.value);
-      if (!entered) {
-        err.textContent = 'يرجى إدخال كلمة المرور';
-        return;
-      }
-      if (entered === normalizeVal(current.password)) {
-        err.textContent = '';
-        input.value = '';
-        screen.style.display = 'none';
-      } else {
-        err.textContent = 'كلمة المرور غير صحيحة';
-        input.value = '';
-        input.focus();
-      }
-    }
-
-    if (btn) btn.addEventListener('click', verifyLogin);
-    if (input) {
-      input.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') verifyLogin();
-      });
-    }
-
-    if (cfg.enabled && cfg.password) {
-      screen.style.display = 'flex';
-    } else {
-      screen.style.display = 'none';
-    }
-  }
-
-  function buildSettingsBox() {
-    const cfg = getLoginCfg();
-    const box = document.createElement('div');
-    box.id = 'loginPassSettingsBox';
-    box.className = 'login-pass-settings-box';
-    box.innerHTML = `
-      <div class="lps-header">
-        <span>🔐 حماية الدخول بكلمة مرور</span>
-        <label class="lps-toggle">
-          <input type="checkbox" id="lpsEnabledChk" ${cfg.enabled ? 'checked' : ''}>
-          <span>تفعيل</span>
-        </label>
-      </div>
-      <input type="password" id="lpsNewPass" class="lps-field" placeholder="أدخل كلمة المرور الجديدة..." value="${cfg.password || ''}">
-      <button type="button" id="lpsSaveBtn" class="lps-save-btn">حفظ إعدادات كلمة المرور</button>
-      <div id="lpsStatusMsg" class="lps-msg"></div>
-    `;
-
-    const chk = box.querySelector('#lpsEnabledChk');
-    const passInput = box.querySelector('#lpsNewPass');
-    const saveBtn = box.querySelector('#lpsSaveBtn');
-    const msg = box.querySelector('#lpsStatusMsg');
-
-    saveBtn.addEventListener('click', function() {
-      const enabled = chk.checked;
-      const pass = normalizeVal(passInput.value);
-      if (enabled && !pass) {
-        msg.style.color = '#dc2626';
-        msg.textContent = 'يرجى كتابة كلمة مرور قبل التفعيل.';
-        return;
-      }
-      saveLoginCfg({ enabled: enabled, password: pass });
-      msg.style.color = '#16a34a';
-      msg.textContent = enabled
-        ? 'تم تفعيل وحفظ كلمة مرور الدخول بنجاح.'
-        : 'تم إيقاف شاشة كلمة مرور الدخول.';
-    });
-
-    return box;
-  }
-
-  function injectIntoSettingsModal() {
-    if (document.getElementById('loginPassSettingsBox')) return;
-    // البحث عن نافذة الإعدادات الموجودة في التطبيق وإدراج القسم داخلها
-    const candidates = [
-      document.querySelector('#settingsModal .modal-body'),
-      document.querySelector('#settingsModal .modal-content'),
-      document.querySelector('#settingsModal'),
-      document.querySelector('[id*="settingsModal"] .modal-content'),
-      document.querySelector('[id*="settings"][class*="modal"] .modal-content')
-    ].filter(Boolean);
-
-    if (candidates.length > 0) {
-      candidates[0].appendChild(buildSettingsBox());
-    }
-  }
-
-  // مراقبة الضغط على أيقونة الإعدادات في الهيدر لحقن القسم تلقائياً
-  document.addEventListener('click', function(e) {
-    const target = e.target.closest('.header-top-bar button, [id*="settings"], [class*="settings"]');
-    if (target) {
-      setTimeout(injectIntoSettingsModal, 80);
-    }
-  }, true);
-
-  initUserLoginScreen();
-  setTimeout(injectIntoSettingsModal, 300);
-})();
-</script>
 <script id="settings-upgrade-js">
 (function() {
   const LOGIN_CFG_KEY = 'customs_user_login_cfg_v1';
@@ -4288,5 +4154,90 @@
 
   <div class="uls-footer">مصلحة الضرائب والجمارك - الجمهورية اليمنية</div>
 </div>
+<script id="user-login-screen-js">
+(function() {
+  const LOGIN_CFG_KEY = 'customs_user_login_cfg_v1';
+
+  function getLoginCfg() {
+    try { return JSON.parse(localStorage.getItem(LOGIN_CFG_KEY) || 'null') || { enabled: false, password: '' }; }
+    catch (e) { return { enabled: false, password: '' }; }
+  }
+
+  function normalizeVal(v) {
+    return (v || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  }
+
+  function showLoginIfEnabled() {
+    const screen = document.getElementById('user-login-screen');
+    if (!screen) return;
+    const cfg = getLoginCfg();
+    const input = document.getElementById('ulsPasswordInput');
+    const err = document.getElementById('ulsErrMsg');
+    if (cfg.enabled && cfg.password) {
+      if (input) input.value = '';
+      if (err) err.textContent = '';
+      screen.style.display = 'flex';
+    } else {
+      screen.style.display = 'none';
+    }
+  }
+
+  function initUserLoginScreen() {
+    const screen = document.getElementById('user-login-screen');
+    if (!screen) return;
+
+    const input = document.getElementById('ulsPasswordInput');
+    const btn = document.getElementById('ulsSubmitBtn');
+    const err = document.getElementById('ulsErrMsg');
+    const eyeBtn = document.getElementById('ulsToggleEye');
+
+    if (eyeBtn && input) {
+      eyeBtn.onclick = function() {
+        input.type = input.type === 'password' ? 'text' : 'password';
+      };
+    }
+
+    function verifyLogin() {
+      const current = getLoginCfg();
+      const entered = normalizeVal(input.value);
+      if (!entered) {
+        err.textContent = 'يرجى إدخال كلمة المرور';
+        return;
+      }
+      if (entered === normalizeVal(current.password)) {
+        err.textContent = '';
+        input.value = '';
+        screen.style.display = 'none';
+      } else {
+        err.textContent = 'كلمة المرور غير صحيحة';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    if (btn) btn.onclick = verifyLogin;
+    if (input) {
+      input.onkeydown = function(e) {
+        if (e.key === 'Enter') verifyLogin();
+      };
+    }
+
+    showLoginIfEnabled();
+  }
+
+  // إعادة إظهار شاشة الدخول عند الخروج من التطبيق والعودة إليه
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+      showLoginIfEnabled();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUserLoginScreen);
+  } else {
+    initUserLoginScreen();
+  }
+})();
+</script>
 </body>
 </html>
