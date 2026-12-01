@@ -3526,7 +3526,8 @@
     }
 
     function handleSubmit() {
-      const val = (input.value || '').trim();
+      const rawVal = (input.value || '').trim();
+      const val = rawVal.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
       if (!val) {
         err.textContent = 'يرجى إدخال القيمة المطلوبة.';
         return;
