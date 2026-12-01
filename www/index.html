@@ -3409,21 +3409,7 @@
   setTimeout(applyGoldHeaderSvg, 150);
 })();
 </script>
-<div class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
-    <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
-    <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
-    <div id="activationErrMsg" class="lock-err"></div>
-  </div>
-</div>
-<div id="lockSub" class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
-    <div id="lockMaskedRow" class="lock-masked-row">
-      <span class="lock-masked-badge">****</span>
-    </div>
-    <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
-    <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
-    <div id="activationErrMsg" class="lock-err"></div>
-  </div>
-</div>
+<!-- LOCK_START -->
 <div id="app-activation-lock">
   <div class="lock-card">
     <div id="lockTitle" class="lock-title">تفعيل تطبيق البحث الجمركي</div>
@@ -3431,11 +3417,12 @@
     <div id="lockMaskedRow" class="lock-masked-row">
       <span class="lock-masked-badge">****</span>
     </div>
-    <input type="password" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
-    <button type="button" id="activationSubmitBtn" class="lock-btn">تفعيل ودخول</button>
+    <input type="text" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
+    <button type="button" id="activationSubmitBtn" class="lock-btn" onclick="window.__handleActivationSubmit && window.__handleActivationSubmit()">تفعيل ودخول</button>
     <div id="activationErrMsg" class="lock-err"></div>
   </div>
 </div>
+<!-- LOCK_END -->
 <script id="custom-ui-updates-js">
 (function() {
   const STORAGE_KEY = 'customs_apk_license_v2';
@@ -3443,29 +3430,20 @@
   const UNLIMITED_CODE = '#fgf#';
 
   function getLicense() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    } catch (e) {
-      return null;
-    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+    catch (e) { return null; }
   }
-
   function saveLicense(obj) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
   }
-
   function addMonths(date, months) {
     const d = new Date(date.getTime());
     d.setMonth(d.getMonth() + months);
     return d.getTime();
   }
-
   function getExpectedMonthNumber(direction) {
     const m = new Date().getMonth() + 1;
-    if (direction === 'prev') {
-      return m === 1 ? 12 : m - 1;
-    }
-    return m === 12 ? 1 : m + 1;
+    return direction === 'prev' ? (m === 1 ? 12 : m - 1) : (m === 12 ? 1 : m + 1);
   }
 
   function initActivationLock() {
@@ -3482,19 +3460,13 @@
     const lic = getLicense();
     const now = Date.now();
 
-    if (lic && lic.unlimited === true) {
-      lockEl.style.display = 'none';
-      return;
-    }
-
+    if (lic && lic.unlimited === true) { lockEl.style.display = 'none'; return; }
     if (lic && lic.intervalMonths && lic.nextCheckAt && now < lic.nextCheckAt) {
-      lockEl.style.display = 'none';
-      return;
+      lockEl.style.display = 'none'; return;
     }
 
     let stage = (lic && lic.intervalMonths && lic.nextCheckAt && now >= lic.nextCheckAt)
-      ? 'renewal'
-      : 'initial';
+      ? 'renewal' : 'initial';
 
     function renderStage() {
       err.textContent = '';
@@ -3503,35 +3475,28 @@
         titleEl.textContent = 'تفعيل تطبيق البحث الجمركي';
         subEl.textContent = 'أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز';
         maskedRow.style.display = 'none';
-        input.type = 'password';
         input.placeholder = 'أدخل كلمة السر...';
         btn.textContent = 'تفعيل ودخول';
       } else if (stage === 'interval') {
         titleEl.textContent = 'تحديد مدة التفعيل';
         subEl.textContent = 'أدخل رقماً من 1 إلى 12 (عدد الأشهر بين كل تجديد) أو كود الفتح الدائم';
         maskedRow.style.display = 'none';
-        input.type = 'text';
         input.placeholder = 'رقم من 1 إلى 12 ...';
         btn.textContent = 'حفظ ودخول';
       } else if (stage === 'renewal') {
         titleEl.textContent = 'تجديد تفعيل التطبيق';
         subEl.textContent = 'كلمة السر الأساسية مشفرة، أضف رقم الشهر المطلوب للتفعيل';
         maskedRow.style.display = 'flex';
-        input.type = 'password';
         input.placeholder = 'أدخل رقم الشهر المطلوب...';
         btn.textContent = 'تأكيد التجديد';
       }
       lockEl.style.display = 'flex';
-      setTimeout(() => input.focus(), 80);
     }
 
-    function handleSubmit() {
+    window.__handleActivationSubmit = function() {
       const rawVal = (input.value || '').trim();
       const val = rawVal.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
-      if (!val) {
-        err.textContent = 'يرجى إدخال القيمة المطلوبة.';
-        return;
-      }
+      if (!val) { err.textContent = 'يرجى إدخال القيمة المطلوبة.'; return; }
 
       if (val === UNLIMITED_CODE) {
         saveLicense({ unlimited: true, activatedAt: Date.now() });
@@ -3546,7 +3511,6 @@
         } else {
           err.textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
           input.value = '';
-          input.focus();
         }
       } else if (stage === 'interval') {
         const num = parseInt(val, 10);
@@ -3563,7 +3527,6 @@
         } else {
           err.textContent = 'يرجى إدخال رقم صحيح من 1 إلى 12.';
           input.value = '';
-          input.focus();
         }
       } else if (stage === 'renewal') {
         const currentLic = getLicense() || { intervalMonths: 1, nextDirection: 'next' };
@@ -3572,34 +3535,27 @@
         const expectedFull = String(expectedNum) + BASE_PASS;
 
         if (val === String(expectedNum) || val === expectedFull) {
-          const nextDir = dir === 'next' ? 'prev' : 'next';
           saveLicense({
             ...currentLic,
             unlimited: false,
-            nextDirection: nextDir,
+            nextDirection: dir === 'next' ? 'prev' : 'next',
             nextCheckAt: addMonths(new Date(), currentLic.intervalMonths || 1)
           });
           lockEl.style.display = 'none';
         } else {
           err.textContent = 'رقم التفعيل غير صحيح.';
           input.value = '';
-          input.focus();
         }
       }
-    }
+    };
 
-    btn.addEventListener('click', handleSubmit);
-    input.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') handleSubmit();
-    });
-
+    input.onkeydown = function(e) { if (e.key === 'Enter') window.__handleActivationSubmit(); };
     renderStage();
   }
 
   function initStatusVisibility() {
     const bar = document.getElementById('statusBar');
     if (bar) bar.classList.remove('status-visible');
-
     if (typeof window.setStatusMessage === 'function') {
       const origSetStatus = window.setStatusMessage;
       window.setStatusMessage = function(iconName, text, spin) {
@@ -3615,15 +3571,8 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      initActivationLock();
-      initStatusVisibility();
-    });
-  } else {
-    initActivationLock();
-    initStatusVisibility();
-  }
+  initActivationLock();
+  initStatusVisibility();
 })();
 </script>
 </body>
