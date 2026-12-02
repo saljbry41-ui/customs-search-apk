@@ -4407,22 +4407,41 @@
 </script>
 <div id="user-login-screen">
   <div class="uls-bg-decor">
-    <svg viewBox="0 0 360 760" preserveAspectRatio="none" style="width:100%;height:100%;">
+    <svg viewBox="0 0 360 760" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;display:block;">
       <defs>
-        <linearGradient id="ulsGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#0f2544"/>
-          <stop offset="55%" stop-color="#196b73"/>
-          <stop offset="100%" stop-color="#43a86b"/>
+        <linearGradient id="ulsTopRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0b2240"/>
+          <stop offset="55%" stop-color="#155768"/>
+          <stop offset="100%" stop-color="#2c8f7b"/>
         </linearGradient>
-        <linearGradient id="ulsGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#64c26b"/>
-          <stop offset="100%" stop-color="#1d7d76"/>
+        <linearGradient id="ulsMainWing" x1="0%" y1="65%" x2="100%" y2="15%">
+          <stop offset="0%" stop-color="#68c166"/>
+          <stop offset="45%" stop-color="#2e937c"/>
+          <stop offset="80%" stop-color="#1a7691"/>
+          <stop offset="100%" stop-color="#0f4763"/>
+        </linearGradient>
+        <linearGradient id="ulsSoftFade" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#69c169" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="ulsCornerArc" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0d294a"/>
+          <stop offset="55%" stop-color="#1b6b6e"/>
+          <stop offset="100%" stop-color="#3fa371"/>
         </linearGradient>
       </defs>
-      <path d="M-15,468 L104,528 L152,484 L190,518 L92,606 L-15,546 Z" fill="url(#ulsGrad1)" opacity="0.95" />
-      <path d="M-15,544 L88,596 L138,550 L172,582 L74,670 L-15,622 Z" fill="url(#ulsGrad2)" opacity="0.88" />
-      <path d="M375,652 Q310,682 292,770 L375,770 Z" fill="url(#ulsGrad2)" opacity="0.48" />
-      <path d="M375,686 Q326,708 318,770 L375,770 Z" fill="url(#ulsGrad1)" opacity="0.94" />
+
+      <!-- الشريط العلوي المائل المتدرج على اليسار -->
+      <path d="M-10,460 L74,498 L76,486 L128,522 C108,536 94,552 82,570 L-10,516 Z" fill="url(#ulsTopRibbon)" />
+
+      <!-- الجناح الرئيسي الأخضر-الفيروزي المنحني للأعلى -->
+      <path d="M-10,548 L90,608 C126,554 176,518 258,518 C202,560 158,602 138,652 L66,652 L-10,604 Z" fill="url(#ulsMainWing)" />
+
+      <!-- لمسة الظل الأخضر الناعم أسفل اليسار -->
+      <path d="M-10,642 L54,684 L-10,722 Z" fill="url(#ulsSoftFade)" />
+
+      <!-- القوس المفرغ في الزاوية السفلية اليمنى -->
+      <circle cx="368" cy="764" r="62" fill="none" stroke="url(#ulsCornerArc)" stroke-width="24" />
     </svg>
   </div>
 
