@@ -1880,10 +1880,14 @@
 </style>
 <style id="uls-unified-system-css">
   /* توحيد هوية شاشات التفعيل وتحديد المدة بهوية شاشة الدخول */
+  .uls-unified-overlay[style*="display: none"],
+  .uls-unified-overlay[style*="display:none"] {
+    display: none !important;
+  }
   .uls-unified-overlay {
     background: #ffffff !important;
     backdrop-filter: none !important;
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
