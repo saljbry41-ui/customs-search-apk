@@ -858,7 +858,7 @@
   }
   #resultsMiddlePager {
     order: 99 !important;
-    display: flex !important;
+    display: flex;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
@@ -2040,6 +2040,66 @@
     font-weight: 800;
     box-shadow: 0 8px 18px rgba(15, 37, 68, 0.24);
     cursor: pointer;
+  }
+</style>
+<style id="uls-activation-fix-v2">
+  /* ضمان اختفاء نافذتي التفعيل والمدة فور أمر الجافاسكربت */
+  .uls-unified-overlay[style*="display: none"],
+  .uls-unified-overlay[style*="display:none"] {
+    display: none !important;
+  }
+
+  /* توحيد ألوان العناوين بدل الأصفر الباهت */
+  .uls-unified-overlay h1,
+  .uls-unified-overlay h2,
+  .uls-unified-overlay h3 {
+    color: #196b73 !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    margin: 6px 0 8px !important;
+  }
+
+  .uls-unified-overlay p {
+    color: #475569 !important;
+    font-size: 0.82rem !important;
+    margin: 0 0 14px !important;
+  }
+
+  /* ضبط تباعد الشعار والعناوين */
+  .uls-unified-overlay .uls-injected-header {
+    margin-bottom: 10px !important;
+  }
+  .uls-unified-overlay .uls-injected-header img {
+    width: 158px !important;
+    margin-bottom: 12px !important;
+  }
+  .uls-unified-overlay .uls-injected-header .ar {
+    font-size: 1.22rem !important;
+  }
+  .uls-unified-overlay .uls-injected-header .en {
+    font-size: 0.74rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* مطابقة حجم حقل الإدخال وزر الدخول مع شاشة تسجيل الدخول */
+  .uls-unified-overlay input[type="text"],
+  .uls-unified-overlay input[type="password"],
+  .uls-unified-overlay input[type="number"] {
+    max-width: 305px !important;
+    height: 48px !important;
+    margin: 6px auto 18px !important;
+  }
+
+  .uls-unified-overlay button {
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: 225px !important;
+    height: 44px !important;
+    padding: 0 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 4px auto !important;
   }
 </style>
 </head>
