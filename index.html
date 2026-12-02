@@ -5675,10 +5675,10 @@
   function findPwdSection() {
     var modal = document.getElementById('dbSettingsModal');
     if (!modal) return null;
-    var candidates = modal.querySelectorAll('div, section');
+    var nodes = modal.querySelectorAll('div, section');
     var best = null;
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
       if (el.id === 'dbSettingsModal' || el.classList.contains('rs-modal-content')) continue;
       var txt = el.textContent || '';
       if (txt.indexOf('حماية الدخول بكلمة مرور') !== -1 && el.querySelector('input[type="checkbox"]')) {
@@ -5686,6 +5686,12 @@
       }
     }
     return best;
+  }
+
+  function setNativeValue(input, val) {
+    input.value = val;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   function syncPwdBox(triggerSave) {
@@ -5703,53 +5709,64 @@
       }
     }
 
-    // 1) إخفاء حقل كلمة المرور وزر الحفظ وإبقاء خيار التفعيل فقط
+    // إخفاء حقل كلمة المرور وزر الحفظ بشكل دائم
     if (pwdInput) {
       pwdInput.style.setProperty('display', 'none', 'important');
-      var pass = getAccPass();
-      if (pass) pwdInput.value = pass;
+      var p = getAccPass();
+      if (p && pwdInput.value !== p) setNativeValue(pwdInput, p);
     }
     if (saveBtn) {
       saveBtn.style.setProperty('display', 'none', 'important');
     }
 
-    // إخفاء أي رسالة خطأ قديمة متعلقة بكتابة كلمة المرور
-    var msgNodes = sec.querySelectorAll('div, p, span');
-    for (var j = 0; j < msgNodes.length; j++) {
-      if ((msgNodes[j].textContent || '').indexOf('يرجى كتابة كلمة مرور قبل التفعيل') !== -1) {
-        msgNodes[j].textContent = '';
+    // إخفاء رسالة الخطأ الحمراء
+    var allEls = sec.querySelectorAll('div, p, span, small');
+    for (var j = 0; j < allEls.length; j++) {
+      var t = (allEls[j].textContent || '').trim();
+      if (t.indexOf('يرجى كتابة كلمة مرور قبل التفعيل') !== -1) {
+        allEls[j].style.setProperty('display', 'none', 'important');
       }
     }
 
-    // 2) ربط زر التفعيل بالحفظ التلقائي باستخدام كلمة مرور الحساب
-    if (chk && !chk.dataset.accSynced) {
-      chk.dataset.accSynced = '1';
+    // ربط زر التفعيل بالحفظ التلقائي
+    if (chk && !chk.dataset.accSynced2) {
+      chk.dataset.accSynced2 = '1';
       chk.addEventListener('change', function () {
         if (pwdInput) {
-          var p = getAccPass();
-          if (p) pwdInput.value = p;
+          var pass = getAccPass();
+          if (pass) setNativeValue(pwdInput, pass);
         }
         if (saveBtn) {
-          setTimeout(function () { saveBtn.click(); }, 30);
+          setTimeout(function () { saveBtn.click(); }, 40);
         }
       });
     }
 
-    // 3) المزامنة التلقائية عند تعديل كلمة المرور من بطاقة الحساب
     if (triggerSave && chk && chk.checked && pwdInput && saveBtn) {
-      var updatedPass = getAccPass();
-      if (updatedPass) {
-        pwdInput.value = updatedPass;
-        setTimeout(function () { saveBtn.click(); }, 50);
+      var updated = getAccPass();
+      if (updated) {
+        setNativeValue(pwdInput, updated);
+        setTimeout(function () { saveBtn.click(); }, 60);
       }
     }
   }
 
+  // تشغيل الفحص عند فتح الإعدادات أو النقر داخل التطبيق
   document.addEventListener('click', function (e) {
     if (e.target && e.target.id === 'acc-btn-save-edit') {
-      setTimeout(function () { syncPwdBox(true); }, 150);
+      setTimeout(function () { syncPwdBox(true); }, 180);
+    } else {
+      setTimeout(function () { syncPwdBox(false); }, 60);
     }
-  });
+  }, true);
+
+  // فحص خفيف يعمل فقط عندما تكون نافذة الإعدادات مفتوحة
+  setInterval(function () {
+    var modal = document.getElementById('dbSettingsModal');
+    if (modal && window.getComputedStyle(modal).display !== 'none') {
+      syncPwdBox(false);
+    }
+  }, 400);
 
   document.addEventListener('DOMContentLoaded', function () { syncPwdBox(false); });
   window.addEventListener('load', function () { syncPwdBox(false); });
