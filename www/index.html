@@ -2125,44 +2125,44 @@
   }
 </style>
 <style id="main-ui-brand-theme-css">
-  /* 1) الخلفية العامة النظيفة للواجهة الرئيسية */
+  /* 1) الخلفية العامة النظيفة */
   html, body {
-    background: #f8fafc !important;
+    background-color: #f8fafc !important;
     color: #0f2544 !important;
   }
 
-  /* 2) البطاقات والحاويات الرئيسية (باستثناء شاشات الدخول والتفعيل) */
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .card,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .box,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .panel,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .container,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) section {
+  /* 2) البطاقات والحاويات في الواجهة الرئيسية فقط (مع استثناء شاشات الدخول والتفعيل) */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .card,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .box,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .panel,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .container,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) section {
     background-color: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 18px !important;
     box-shadow: 0 4px 16px rgba(15, 37, 68, 0.06) !important;
   }
 
-  /* 3) العناوين والنصوص داخل الواجهة الرئيسية */
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h1,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h2 {
+  /* 3) العناوين الرئيسية بالكحلي والفرعية بالفيروزي */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h1:not(.customs-inquiry-title-pill),
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h2:not(.customs-inquiry-title-pill) {
     color: #0f2544 !important;
     font-weight: 800 !important;
   }
 
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h3,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) label {
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h3,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) label {
     color: #196b73 !important;
     font-weight: 700 !important;
   }
 
-  /* 4) حقول البحث والإدخال بشكل كبسولي مطابق للصورة */
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="text"],
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="search"],
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="number"],
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="password"],
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) select {
-    background: #ffffff !important;
+  /* 4) حقول البحث والإدخال بشكل كبسولي بحدود ناعمة */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="text"],
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="search"],
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="number"],
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="password"],
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) select {
+    background-color: #ffffff !important;
     color: #0f2544 !important;
     border: 1.5px solid #cbd5e1 !important;
     border-radius: 999px !important;
@@ -2172,14 +2172,14 @@
     box-sizing: border-box !important;
   }
 
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input:focus,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) select:focus {
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input:focus,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) select:focus {
     border-color: #196b73 !important;
     box-shadow: 0 0 0 3px rgba(25, 107, 115, 0.14) !important;
   }
 
-  /* 5) الأزرار بشكل كبسولي متدرج مطابق لزر "حفظ ودخول" في الصورة */
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button {
+  /* 5) الأزرار كبسولية بتدرج الهوية الأفقي */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button {
     background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
     color: #ffffff !important;
     border: none !important;
@@ -2190,37 +2190,37 @@
     cursor: pointer !important;
   }
 
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button:active {
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button:active {
     transform: scale(0.98) !important;
   }
 
-  /* 6) جداول نتائج البحث الجمركي بهوية المصلحة */
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table {
+  /* 6) الجداول وترويستها المتدرجة */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table {
     width: 100% !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
-    background: #ffffff !important;
+    background-color: #ffffff !important;
     border-radius: 14px !important;
     overflow: hidden !important;
     border: 1px solid #e2e8f0 !important;
   }
 
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) thead th,
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) th {
-    background: linear-gradient(90deg, #0f2544 0%, #196b73 100%) !important;
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) thead th,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) th {
+    background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
     color: #ffffff !important;
     font-weight: 800 !important;
     padding: 11px 10px !important;
     border: none !important;
   }
 
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) td {
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) td {
     color: #1e293b !important;
     padding: 10px !important;
     border-bottom: 1px solid #e2e8f0 !important;
   }
 
-  body > div:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) tbody tr:nth-child(even) {
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) tbody tr:nth-child(even) {
     background-color: #f8fafc !important;
   }
 </style>
