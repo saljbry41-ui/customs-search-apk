@@ -2042,8 +2042,151 @@
     cursor: pointer;
   }
 </style>
+<style id="main-ui-brand-theme">
+  :root {
+    --brand-navy: #0f2544;
+    --brand-teal: #196b73;
+    --brand-green: #43a86b;
+    --brand-soft: #f0f7f7;
+    --brand-border: #d5e2e6;
+    --brand-grad: linear-gradient(90deg, #0f2544 0%, #196b73 100%);
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: var(--brand-navy) !important;
+  }
+
+  #main-bg-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body > *:not(#main-bg-decor):not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ترويسة نظيفة بدون صناديق ثقيلة */
+  header, .header, .top-bar, .app-header {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid rgba(25, 107, 115, 0.14) !important;
+    color: var(--brand-navy) !important;
+  }
+
+  /* إزالة الحدود والظلال الثقيلة عن الحاويات الرئيسية لتبقى انسيابية */
+  .card, .panel, .container, .search-box, .results-wrap {
+    background: rgba(255, 255, 255, 0.86) !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* حقول البحث والإدخال بنفس شكل حقل كلمة المرور */
+  body input[type="text"]:not(#user-login-screen input),
+  body input[type="search"]:not(#user-login-screen input),
+  body input[type="number"]:not(#user-login-screen input),
+  body select:not(#user-login-screen select) {
+    border-radius: 999px !important;
+    border: 1.5px solid var(--brand-border) !important;
+    background: #ffffff !important;
+    color: var(--brand-navy) !important;
+    padding: 8px 16px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  body input:not(#user-login-screen input):focus,
+  body select:not(#user-login-screen select):focus {
+    outline: none !important;
+    border-color: var(--brand-teal) !important;
+    box-shadow: 0 0 0 3px rgba(25, 107, 115, 0.14) !important;
+  }
+
+  /* الأزرار الأساسية بالتدرج الكحلي الفيروزي */
+  body button.primary,
+  body button[type="submit"]:not(#user-login-screen button),
+  #btnSearch, #searchBtn {
+    background: var(--brand-grad) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 6px 14px rgba(15, 37, 68, 0.18) !important;
+  }
+
+  /* الأزرار الثانوية وأزرار الإحصائيات والتنقل والتصدير */
+  #btn_stats,
+  #resultsMiddlePager button,
+  #exportDrawerBar button {
+    border-radius: 999px !important;
+    border: 1px solid rgba(25, 107, 115, 0.22) !important;
+    background: var(--brand-soft) !important;
+    color: var(--brand-navy) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+  }
+
+  #resultsMiddlePager button.active,
+  #exportDrawerBar button:active {
+    background: var(--brand-grad) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+  }
+
+  /* جدول النتائج نظيف وانسيابي بدون حدود خارجية مزعجة */
+  #resultsTable {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  #resultsTable thead th {
+    background: var(--brand-grad) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    border: none !important;
+    padding: 10px 8px !important;
+  }
+
+  #resultsTable tbody tr {
+    border-bottom: 1px solid rgba(15, 37, 68, 0.08) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+  }
+
+  #resultsTable tbody tr:nth-child(even) {
+    background: rgba(240, 247, 247, 0.65) !important;
+  }
+
+  #resultsTable tbody td {
+    border: none !important;
+    color: var(--brand-navy) !important;
+    padding: 9px 8px !important;
+  }
+</style>
 </head>
 <body>
+<div id="main-bg-decor" aria-hidden="true">
+  <svg viewBox="0 0 360 760" preserveAspectRatio="none" style="width:100%;height:100%;">
+    <defs>
+      <linearGradient id="mainGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0f2544"/>
+        <stop offset="55%" stop-color="#196b73"/>
+        <stop offset="100%" stop-color="#43a86b"/>
+      </linearGradient>
+      <linearGradient id="mainGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#64c26b"/>
+        <stop offset="100%" stop-color="#1d7d76"/>
+      </linearGradient>
+    </defs>
+    <path d="M-15,468 L104,528 L152,484 L190,518 L92,606 L-15,546 Z" fill="url(#mainGrad1)" opacity="0.10" />
+    <path d="M-15,544 L88,596 L138,550 L172,582 L74,670 L-15,622 Z" fill="url(#mainGrad2)" opacity="0.09" />
+    <path d="M375,675 Q318,700 312,770 L375,770 Z" fill="url(#mainGrad1)" opacity="0.12" />
+  </svg>
+</div>
+<!-- /main-bg-decor -->
     <div class="container">
         <div class="header-top-bar" style="position:relative;">
             <span class="header-title">
