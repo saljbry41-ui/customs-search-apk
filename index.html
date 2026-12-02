@@ -2427,6 +2427,82 @@
     visibility: hidden !important;
   }
 </style>
+<style id="ui-sky-clean-updates-css">
+  /* 1) ترويسة الجدول باللون السماوي الموحّد بدلاً من التدرج الداكن المتكرر */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table thead,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table thead tr,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table thead th,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table th,
+  #resultsTable thead th,
+  #resultsTable th {
+    background: #0ea5e9 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-bottom: none !important;
+  }
+
+  /* 2) إزالة الصندوق والمربع المحيط بنتائج البحث لعرضها مباشرة على الواجهة */
+  #resultsWindowModal,
+  .results-window-modal,
+  .results-window-card,
+  .results-window-body,
+  .table-container,
+  #resultsTable {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .results-window-card,
+  .results-window-body,
+  .table-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  #resultsTable tbody tr {
+    background-color: #ffffff !important;
+  }
+
+  #resultsTable tbody tr:nth-child(even) {
+    background-color: #f0f9ff !important;
+  }
+
+  /* 3) إلغاء/إخفاء زر الوضع الليلي والنهاري العائم */
+  #themeToggleBtn,
+  #darkModeBtn,
+  #toggleThemeBtn,
+  .theme-toggle,
+  .theme-toggle-btn,
+  .floating-theme-btn,
+  button[onclick*="toggleTheme"],
+  button[onclick*="applyTheme"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* 4) إلغاء المربعين المتداخلين حول شريط الصفحات (الصفحة 1 من ...) */
+  #resultsMiddlePager,
+  .results-middle-pager,
+  #resultsMiddlePager > div,
+  #resultsMiddlePager > span,
+  .results-middle-pager > div,
+  .results-middle-pager > span,
+  .pagination-box,
+  .pager-box {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 4px 6px !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
