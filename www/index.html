@@ -5659,5 +5659,93 @@
   window.addEventListener('load', renderSettingsCard);
 })();
 </script>
+<script id="acc-pwd-sync-js">
+(function () {
+  var ACC_KEY = 'customs_user_account_v1';
+
+  function getAccPass() {
+    try {
+      var acc = JSON.parse(localStorage.getItem(ACC_KEY) || 'null');
+      return (acc && acc.password) ? String(acc.password) : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function findPwdSection() {
+    var modal = document.getElementById('dbSettingsModal');
+    if (!modal) return null;
+    var candidates = modal.querySelectorAll('div, section');
+    var best = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el.id === 'dbSettingsModal' || el.classList.contains('rs-modal-content')) continue;
+      var txt = el.textContent || '';
+      if (txt.indexOf('حماية الدخول بكلمة مرور') !== -1 && el.querySelector('input[type="checkbox"]')) {
+        best = el;
+      }
+    }
+    return best;
+  }
+
+  function syncPwdBox(triggerSave) {
+    var sec = findPwdSection();
+    if (!sec) return;
+
+    var chk = sec.querySelector('input[type="checkbox"]');
+    var pwdInput = sec.querySelector('input[type="password"], input[type="text"]');
+    var saveBtn = null;
+    var btns = sec.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      if ((btns[i].textContent || '').indexOf('حفظ إعدادات كلمة المرور') !== -1) {
+        saveBtn = btns[i];
+        break;
+      }
+    }
+
+    // إخفاء حقل كلمة المرور وزر الحفظ وإبقاء خيار التفعيل فقط
+    if (pwdInput) {
+      pwdInput.style.setProperty('display', 'none', 'important');
+      var pass = getAccPass();
+      if (pass) pwdInput.value = pass;
+    }
+    if (saveBtn) {
+      saveBtn.style.setProperty('display', 'none', 'important');
+    }
+
+    // ربط زر التفعيل بالحفظ التلقائي باستخدام كلمة مرور الحساب
+    if (chk && !chk.dataset.accSynced) {
+      chk.dataset.accSynced = '1';
+      chk.addEventListener('change', function () {
+        if (pwdInput) {
+          var pass = getAccPass();
+          if (pass) pwdInput.value = pass;
+        }
+        if (saveBtn) {
+          setTimeout(function () { saveBtn.click(); }, 30);
+        }
+      });
+    }
+
+    if (triggerSave && chk && chk.checked && pwdInput && saveBtn) {
+      var p = getAccPass();
+      if (p) {
+        pwdInput.value = p;
+        setTimeout(function () { saveBtn.click(); }, 50);
+      }
+    }
+  }
+
+  // عند تعديل كلمة المرور من بطاقة الإعدادات، نحدّث حماية الدخول تلقائياً إذا كانت مفعّلة
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'acc-btn-save-edit') {
+      setTimeout(function () { syncPwdBox(true); }, 150);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () { syncPwdBox(false); });
+  window.addEventListener('load', function () { syncPwdBox(false); });
+})();
+</script>
 </body>
 </html>
