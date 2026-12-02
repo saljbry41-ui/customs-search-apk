@@ -637,45 +637,122 @@
     }
 
     async function generatePdfReport(results, columns, targetDir, fileName) {
-        if (typeof pdfMake === "undefined") {
-            return { success: false, error: "مكتبة pdfMake غير محملة." };
-        }
-        await ensureArabicPdfFont();
-        const pdfCols = [...columns].reverse();
-        const body = [
-            pdfCols.map(c => ({ text: String(c), bold: true, color: "#FFFFFF", fillColor: "#202124", alignment: "center" }))
-        ];
-        results.forEach((rawRow, idx) => {
-            const pRow = processRowData(rawRow);
-            const rowBg = idx % 2 === 0 ? "#FFFFFF" : "#F6F7F8";
-            body.push(pdfCols.map(c => {
-                const v = pRow[c];
-                const txt = (v === null || v === undefined || INVALID_VALUES.has(String(v).trim())) ? "-" : String(v).trim();
-                return { text: txt, alignment: "center", fillColor: rowBg };
-            }));
-        });
+    if (typeof pdfMake === "undefined") {
+        return { success: false, error: "مكتبة pdfMake غير محملة." };
+    }
+    await ensureArabicPdfFont();
 
-        const docDef = {
-            pageSize: "A4",
-            pageOrientation: "landscape",
-            pageMargins: [12, 12, 12, 12],
-            defaultStyle: { font: amiriFontLoaded ? "Amiri" : "Roboto", fontSize: 6.5 },
-            content: [{
+    const hasArabic = (s) => /[\u0600-\u06FF]/.test(s);
+    const fixArabicPdf = (val, maxChars = 0) => {
+        const s = String(val ?? "").trim();
+        if (!s || !hasArabic(s)) return s;
+        const lines = s.split(/\r?\n/);
+        const out = [];
+        for (const rawLine of lines) {
+            const words = rawLine.trim().split(/\s+/).filter(Boolean);
+            if (!words.length) continue;
+            if (maxChars > 0 && rawLine.length > maxChars) {
+                let cur = [];
+                let curLen = 0;
+                for (const w of words) {
+                    if (cur.length && curLen + w.length + 1 > maxChars) {
+                        out.push(cur.reverse().join(" "));
+                        cur = [w];
+                        curLen = w.length;
+                    } else {
+                        cur.push(w);
+                        curLen += (curLen ? 1 : 0) + w.length;
+                    }
+                }
+                if (cur.length) out.push(cur.reverse().join(" "));
+            } else {
+                out.push(words.reverse().join(" "));
+            }
+        }
+        return out.join("\n");
+    };
+
+    const pdfCols = [...columns].reverse();
+
+    const weights = pdfCols.map(c => {
+        const name = String(c);
+        if (name.includes("وصف")) return 3.2;
+        if (name.includes("المستورد") || name.includes("المصفي") || name.includes("المثمن")) return 1.5;
+        if (name.includes("تاريخ") || name.includes("البند") || name.includes("الماركة") || name.includes("رقم")) return 1.1;
+        return 0.85;
+    });
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
+    const colWidths = weights.map(w => ((w / totalWeight) * 100).toFixed(2) + "%");
+
+    const body = [
+        pdfCols.map(c => ({
+            text: fixArabicPdf(c, 16),
+            bold: true,
+            color: "#FFFFFF",
+            fillColor: "#0EA5E9",
+            alignment: "center",
+            margin: [2, 4, 2, 4]
+        }))
+    ];
+
+    results.forEach((rawRow, idx) => {
+        const pRow = processRowData(rawRow);
+        const rowBg = idx % 2 === 0 ? "#FFFFFF" : "#F0F9FF";
+        body.push(pdfCols.map(c => {
+            const name = String(c);
+            const v = pRow[c];
+            const rawTxt = (v === null || v === undefined || INVALID_VALUES.has(String(v).trim())) ? "-" : String(v).trim();
+            const isDesc = name.includes("وصف");
+            const isName = name.includes("المستورد") || name.includes("المصفي") || name.includes("المثمن");
+            const txt = fixArabicPdf(rawTxt, isDesc ? 34 : (isName ? 18 : 0));
+            return {
+                text: txt,
+                alignment: isDesc ? "right" : "center",
+                fillColor: rowBg,
+                margin: [2, 3, 2, 3]
+            };
+        }));
+    });
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const docDef = {
+        pageSize: "A4",
+        pageOrientation: "landscape",
+        pageMargins: [16, 18, 16, 18],
+        defaultStyle: { font: amiriFontLoaded ? "Amiri" : "Roboto", fontSize: 7 },
+        content: [
+            {
+                text: fixArabicPdf("تقرير الاستعلام والبحث الجمركي"),
+                fontSize: 13,
+                bold: true,
+                color: "#0F2544",
+                alignment: "center",
+                margin: [0, 0, 0, 3]
+            },
+            {
+                text: `${todayStr} : ${fixArabicPdf("تاريخ التصدير")}   |   ${results.length} : ${fixArabicPdf("عدد السجلات")}`,
+                fontSize: 8,
+                color: "#475569",
+                alignment: "center",
+                margin: [0, 0, 0, 8]
+            },
+            {
                 table: {
                     headerRows: 1,
-                    widths: Array(pdfCols.length).fill("*"),
+                    widths: colWidths,
                     body
                 },
                 layout: {
                     hLineWidth: () => 0.5,
                     vLineWidth: () => 0.5,
-                    hLineColor: () => "#D0D5DD",
-                    vLineColor: () => "#D0D5DD"
+                    hLineColor: () => "#CBD5E1",
+                    vLineColor: () => "#CBD5E1"
                 }
-            }]
-        };
+            }
+        ]
+    };
 
-        const base64 = await new Promise((resolve, reject) => {
+    const base64 = await new Promise((resolve, reject) => {
             try {
                 pdfMake.createPdf(docDef, null, customPdfFonts, customPdfVfs).getBase64(resolve);
             } catch (e) {
