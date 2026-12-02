@@ -2118,6 +2118,73 @@
     box-sizing: border-box !important;
   }
 </style>
+<style id="uls-activation-polish-final-css">
+  /* ضمان بقاء قاعدة الإغلاق الفوري سليمة */
+  .uls-unified-overlay[style*="display: none"],
+  .uls-unified-overlay[style*="display:none"] {
+    display: none !important;
+  }
+
+  /* توحيد لون عنواني "تفعيل تطبيق البحث الجمركي" و"تحديد مدة التفعيل" */
+  .uls-unified-overlay .uls-act-title,
+  .uls-unified-overlay h1,
+  .uls-unified-overlay h2,
+  .uls-unified-overlay h3 {
+    color: #196b73 !important;
+    font-size: 1.06rem !important;
+    font-weight: 800 !important;
+    margin: 8px 0 6px !important;
+  }
+
+  /* توحيد لون النص التوضيحي أسفل العنوان */
+  .uls-unified-overlay .uls-act-sub,
+  .uls-unified-overlay p {
+    color: #475569 !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    margin: 0 0 14px !important;
+  }
+
+  /* الحفاظ على أبعاد الحقل والزر والتباعد العمودي */
+  .uls-unified-overlay input[type="text"],
+  .uls-unified-overlay input[type="password"],
+  .uls-unified-overlay input[type="number"] {
+    width: 100% !important;
+    max-width: 305px !important;
+    height: 48px !important;
+    margin: 6px auto 18px !important;
+  }
+
+  .uls-unified-overlay button {
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: 225px !important;
+    height: 44px !important;
+    padding: 0 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 6px auto !important;
+  }
+
+  /* سطر التذييل الموحد أسفل الشاشتين مطابق لشاشة الدخول */
+  .uls-unified-overlay .uls-injected-footer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 2 !important;
+    padding: 10px 14px 24px !important;
+    text-align: center !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    pointer-events: none !important;
+    background: transparent !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -4697,6 +4764,38 @@
   const obs = new MutationObserver(tick);
   obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
   setInterval(tick, 900);
+})();
+</script>
+<script id="uls-activation-polish-final-js">
+(function () {
+  function polishActivationOverlays() {
+    document.querySelectorAll(".uls-unified-overlay").forEach((ov) => {
+      // 1) تطبيق كلاس العنوان والنص التوضيحي لضمان تجاوز أي لون أصفر مضمّن
+      ov.querySelectorAll("div, span, p, h1, h2, h3, label").forEach((el) => {
+        if (el.closest(".uls-injected-header, .uls-injected-footer, .uls-injected-decor")) return;
+        if (el.children.length > 0) return;
+        const t = (el.textContent || "").trim();
+        if (t === "تفعيل تطبيق البحث الجمركي" || t === "تحديد مدة التفعيل") {
+          el.classList.add("uls-act-title");
+        } else if (t.includes("أدخل كلمة السر لتشغيل التطبيق")) {
+          el.classList.add("uls-act-sub");
+        }
+      });
+
+      // 2) إضافة سطر التذييل الموحد مرة واحدة لكل نافذة
+      if (!ov.querySelector(".uls-injected-footer")) {
+        const ft = document.createElement("div");
+        ft.className = "uls-injected-footer";
+        ft.textContent = "مصلحة الضرائب والجمارك - الجمهورية اليمنية";
+        ov.appendChild(ft);
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", polishActivationOverlays);
+  const obs = new MutationObserver(polishActivationOverlays);
+  obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+  setInterval(polishActivationOverlays, 800);
 })();
 </script>
 </body>
