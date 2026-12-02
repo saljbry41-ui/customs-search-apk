@@ -2131,7 +2131,7 @@
     color: #0f2544 !important;
   }
 
-  /* 2) تنظيف الشريط العلوي (Header) وإزالة المربع الأسود/البني المحيط بالعنوان */
+  /* 2) تنظيف الشريط العلوي وإزالة الإطار الأسود/البني الداكن */
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) header,
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .header,
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .top-bar,
@@ -2153,7 +2153,7 @@
     padding: 6px 10px !important;
   }
 
-  /* 3) توحيد ارتفاع وشكل حقول البحث والإدخال (44px) */
+  /* 3) حقول البحث والإدخال بارتفاع موحد 44px */
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="text"],
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="search"],
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="number"],
@@ -2178,7 +2178,7 @@
     outline: none !important;
   }
 
-  /* 4) توحيد ارتفاع الأزرار في العمودين ومنع التفاف النص العشوائي */
+  /* 4) توحيد ارتفاع الأزرار ومنع التفاف النص */
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-primary,
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-filter,
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-outline,
@@ -2199,7 +2199,7 @@
     box-sizing: border-box !important;
   }
 
-  /* 5) تخصيص التدرج الكحلي–الفيروزي لزر "بحث" الرئيسي فقط */
+  /* 5) حصر التدرج الكحلي–الفيروزي الداكن في زر "بحث" الرئيسي */
   button.ui-btn-primary {
     background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
     color: #ffffff !important;
@@ -2209,7 +2209,7 @@
     box-shadow: 0 6px 16px rgba(15, 37, 68, 0.22) !important;
   }
 
-  /* 6) تخفيف أزرار الفلاتر والوصف لتظهر الأيقونات بوضوح وتعطي راحة بصرية */
+  /* 6) أزرار الفلاتر ووصف البضاعة بلون فيروزي فاتح مريح للعين */
   button.ui-btn-filter {
     background: #f0f9f8 !important;
     color: #0f2544 !important;
@@ -2217,15 +2217,25 @@
     box-shadow: 0 2px 6px rgba(15, 37, 68, 0.04) !important;
   }
 
-  /* 7) الأزرار الخدمية بنمط حدود فيروزية (Outline) */
-  button.ui-btn-outline {
+  /* 7) الأزرار الخدمية وأزرار "تفاصيل" بنمط حدود فيروزية نظيفة (Outline) */
+  button.ui-btn-outline,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table td button {
     background: #ffffff !important;
     color: #196b73 !important;
     border: 1.5px solid #196b73 !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
     box-shadow: 0 2px 6px rgba(25, 107, 115, 0.08) !important;
   }
 
-  /* 8) تمييز زر "مسح المعلومات" بلون أحمر هادئ فاتح */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table td button {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 14px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* 8) تمييز زر "مسح المعلومات" بأحمر فاتح هادئ */
   button.ui-btn-danger {
     background: #fef2f2 !important;
     color: #b91c1c !important;
@@ -2233,7 +2243,7 @@
     box-shadow: 0 2px 6px rgba(185, 28, 28, 0.06) !important;
   }
 
-  /* 9) توحيد لون زر الصعود للأعلى أسفل اليسار بالفيروزي الرسمي */
+  /* 9) توحيد زر الصعود للأعلى بالفيروزي الرسمي */
   #scrollTopBtn, #backToTop, .scroll-top, .back-to-top, button[onclick*="scrollTo"] {
     background: #196b73 !important;
     color: #ffffff !important;
@@ -3579,7 +3589,7 @@
                     let val = row[col] !== undefined && row[col] !== null ? row[col] : '-';
                     bodyHtml += `<td>${escapeHtml(val)}</td>`;
                 });
-                bodyHtml += `<td><button class="btn btn-primary" style="padding: 3px 8px; font-size: 0.72rem; width: auto; border-radius: 5px;" onclick="showDetails(${row.id})">${svgIcon('eye', '', 'svg-icon-sm')}<span>تفاصيل</span></button></td></tr>`;
+                bodyHtml += `<td><button class="btn btn-primary ui-btn-outline" style="padding: 3px 8px; font-size: 0.72rem; width: auto; border-radius: 5px;" onclick="showDetails(${row.id})">${svgIcon('eye', '', 'svg-icon-sm')}<span>تفاصيل</span></button></td></tr>`;
             });
             tableBody.innerHTML = bodyHtml;
             const scrollBox = document.querySelector('.results-window-body .table-container');
