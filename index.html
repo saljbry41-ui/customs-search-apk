@@ -2102,6 +2102,33 @@
     margin: 4px auto !important;
   }
 </style>
+<style id="inquiry-banner-brand-css">
+  .inquiry-banner-pill {
+    background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    border: none !important;
+    padding: 12px 24px !important;
+    text-align: center !important;
+    font-weight: 800 !important;
+    box-shadow: 0 6px 16px rgba(15, 37, 68, 0.22) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .inquiry-banner-pill,
+  .inquiry-banner-pill * {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -4681,6 +4708,24 @@
   const obs = new MutationObserver(tick);
   obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
   setInterval(tick, 900);
+})();
+</script>
+<script id="inquiry-banner-brand-js">
+(function () {
+  function styleInquiryBanner() {
+    const els = document.querySelectorAll("header, h1, h2, h3, div, section");
+    for (const el of els) {
+      if (el.closest("#user-login-screen, #uls-permissions-screen, .uls-unified-overlay")) continue;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt === "واجهة الاستعلام والبحث الجمركي" || (txt.includes("واجهة الاستعلام والبحث الجمركي") && txt.length < 60)) {
+        const target = el.closest("header, .header, .top-bar, .app-header, .title-box, .banner") || el;
+        target.classList.add("inquiry-banner-pill");
+        break;
+      }
+    }
+  }
+  window.addEventListener("DOMContentLoaded", styleInquiryBanner);
+  setTimeout(styleInquiryBanner, 300);
 })();
 </script>
 </body>
