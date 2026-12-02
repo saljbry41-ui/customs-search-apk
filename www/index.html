@@ -5703,7 +5703,7 @@
       }
     }
 
-    // إخفاء حقل كلمة المرور وزر الحفظ وإبقاء خيار التفعيل فقط
+    // 1) إخفاء حقل كلمة المرور وزر الحفظ وإبقاء خيار التفعيل فقط
     if (pwdInput) {
       pwdInput.style.setProperty('display', 'none', 'important');
       var pass = getAccPass();
@@ -5713,13 +5713,21 @@
       saveBtn.style.setProperty('display', 'none', 'important');
     }
 
-    // ربط زر التفعيل بالحفظ التلقائي باستخدام كلمة مرور الحساب
+    // إخفاء أي رسالة خطأ قديمة متعلقة بكتابة كلمة المرور
+    var msgNodes = sec.querySelectorAll('div, p, span');
+    for (var j = 0; j < msgNodes.length; j++) {
+      if ((msgNodes[j].textContent || '').indexOf('يرجى كتابة كلمة مرور قبل التفعيل') !== -1) {
+        msgNodes[j].textContent = '';
+      }
+    }
+
+    // 2) ربط زر التفعيل بالحفظ التلقائي باستخدام كلمة مرور الحساب
     if (chk && !chk.dataset.accSynced) {
       chk.dataset.accSynced = '1';
       chk.addEventListener('change', function () {
         if (pwdInput) {
-          var pass = getAccPass();
-          if (pass) pwdInput.value = pass;
+          var p = getAccPass();
+          if (p) pwdInput.value = p;
         }
         if (saveBtn) {
           setTimeout(function () { saveBtn.click(); }, 30);
@@ -5727,16 +5735,16 @@
       });
     }
 
+    // 3) المزامنة التلقائية عند تعديل كلمة المرور من بطاقة الحساب
     if (triggerSave && chk && chk.checked && pwdInput && saveBtn) {
-      var p = getAccPass();
-      if (p) {
-        pwdInput.value = p;
+      var updatedPass = getAccPass();
+      if (updatedPass) {
+        pwdInput.value = updatedPass;
         setTimeout(function () { saveBtn.click(); }, 50);
       }
     }
   }
 
-  // عند تعديل كلمة المرور من بطاقة الإعدادات، نحدّث حماية الدخول تلقائياً إذا كانت مفعّلة
   document.addEventListener('click', function (e) {
     if (e.target && e.target.id === 'acc-btn-save-edit') {
       setTimeout(function () { syncPwdBox(true); }, 150);
