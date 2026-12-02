@@ -2281,6 +2281,139 @@
     background-color: #f8fafc !important;
   }
 </style>
+<style id="phase2-perms-lock-style">
+  /* تنظيف الشريط العلوي وإزالة الخلفية البنية/السوداء */
+  .header-top-bar {
+    background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
+    border: none !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 18px rgba(15, 37, 68, 0.16) !important;
+  }
+
+  /* إخفاء نافذة الصلاحيات الممنوحة تلقائياً إلا عند فتحها بكلمة السر */
+  #uls-permissions-screen:not(.perm-unlocked-open) {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  #uls-permissions-screen.perm-unlocked-open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  /* زر نافذة الصلاحيات داخل الإعدادات */
+  #openPermsFromSettingsBtn {
+    width: 100%;
+    margin-top: 12px;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 37, 68, 0.18);
+  }
+
+  /* نافذة إدخال كلمة سر الصلاحيات */
+  #permPassPromptModal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(15, 37, 68, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  #permPassPromptModal.open {
+    display: flex;
+  }
+
+  .perm-pass-card {
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(15, 37, 68, 0.28);
+    direction: rtl;
+  }
+
+  .perm-pass-card h3 {
+    margin: 0 0 8px 0;
+    color: #0f2544;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  .perm-pass-card p {
+    margin: 0 0 14px 0;
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+
+  #permPassInput {
+    width: 100%;
+    height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    padding: 0 16px;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #0f2544;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  #permPassInput:focus {
+    border-color: #196b73;
+    box-shadow: 0 0 0 3px rgba(25, 107, 115, 0.15);
+  }
+
+  #permPassError {
+    color: #b91c1c;
+    font-size: 0.82rem;
+    margin-top: 8px;
+    min-height: 18px;
+    font-weight: 700;
+  }
+
+  .perm-pass-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .perm-pass-actions button {
+    flex: 1;
+    height: 42px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  #permPassConfirmBtn {
+    border: none;
+    background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%);
+    color: #ffffff;
+  }
+
+  #permPassCancelBtn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -4880,6 +5013,171 @@
   const obs = new MutationObserver(tick);
   obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
   setInterval(tick, 900);
+})();
+</script>
+<script id="phase2-perms-lock-js">
+(function () {
+  var STORAGE_KEY = 'customs_restricted_perms_v1';
+  var SECRET_PASS = '#fgffgf#';
+
+  function loadPerms() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { stats: false, pivot: false };
+      var parsed = JSON.parse(raw);
+      return {
+        stats: Boolean(parsed && parsed.stats),
+        pivot: Boolean(parsed && parsed.pivot)
+      };
+    } catch (e) {
+      return { stats: false, pivot: false };
+    }
+  }
+
+  function savePerms(perms) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(perms));
+    } catch (e) {}
+  }
+
+  function applyPerms() {
+    var perms = loadPerms();
+    var statsBtn = document.getElementById('btn_stats');
+    var pivotBtn = document.getElementById('btn_excel_pivot');
+
+    if (statsBtn) {
+      statsBtn.style.setProperty('display', perms.stats ? '' : 'none', 'important');
+    }
+    if (pivotBtn) {
+      pivotBtn.style.setProperty('display', perms.pivot ? '' : 'none', 'important');
+    }
+  }
+
+  function ensureRestrictedCheckboxes() {
+    var list = document.getElementById('uls-permissions-list');
+    if (!list) return;
+    var perms = loadPerms();
+
+    if (!document.getElementById('permToggleStats')) {
+      var row1 = document.createElement('label');
+      row1.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f2544;font-weight:700;cursor:pointer;';
+      row1.innerHTML = '<span>تفعيل زر إحصائيات النتائج</span><input type="checkbox" id="permToggleStats" style="width:18px;height:18px;accent-color:#196b73;">';
+      list.prepend(row1);
+    }
+
+    if (!document.getElementById('permTogglePivot')) {
+      var row2 = document.createElement('label');
+      row2.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f2544;font-weight:700;cursor:pointer;';
+      row2.innerHTML = '<span>تفعيل خيار محوري Excel (تصدير التقرير)</span><input type="checkbox" id="permTogglePivot" style="width:18px;height:18px;accent-color:#196b73;">';
+      list.prepend(row2);
+    }
+
+    var cbStats = document.getElementById('permToggleStats');
+    var cbPivot = document.getElementById('permTogglePivot');
+    if (cbStats) cbStats.checked = perms.stats;
+    if (cbPivot) cbPivot.checked = perms.pivot;
+  }
+
+  function createPassModal() {
+    if (document.getElementById('permPassPromptModal')) return;
+    var modal = document.createElement('div');
+    modal.id = 'permPassPromptModal';
+    modal.innerHTML =
+      '<div class="perm-pass-card">' +
+        '<h3>نافذة الصلاحيات الممنوحة</h3>' +
+        '<p>أدخل كلمة السر لفتح إعدادات الصلاحيات</p>' +
+        '<input type="password" id="permPassInput" placeholder="أدخل كلمة السر..." autocomplete="off">' +
+        '<div id="permPassError"></div>' +
+        '<div class="perm-pass-actions">' +
+          '<button type="button" id="permPassConfirmBtn">دخول</button>' +
+          '<button type="button" id="permPassCancelBtn">إلغاء</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    var input = document.getElementById('permPassInput');
+    var err = document.getElementById('permPassError');
+
+    function closePrompt() {
+      modal.classList.remove('open');
+      if (input) input.value = '';
+      if (err) err.textContent = '';
+    }
+
+    function verifyAndOpen() {
+      var val = (input ? input.value : '').trim();
+      if (val === SECRET_PASS) {
+        closePrompt();
+        var settingsModal = document.getElementById('dbSettingsModal');
+        if (settingsModal) settingsModal.style.display = 'none';
+        ensureRestrictedCheckboxes();
+        var permScreen = document.getElementById('uls-permissions-screen');
+        if (permScreen) permScreen.classList.add('perm-unlocked-open');
+      } else {
+        if (err) err.textContent = 'كلمة السر غير صحيحة';
+      }
+    }
+
+    document.getElementById('permPassConfirmBtn').addEventListener('click', verifyAndOpen);
+    document.getElementById('permPassCancelBtn').addEventListener('click', closePrompt);
+    if (input) {
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') verifyAndOpen();
+      });
+    }
+  }
+
+  function injectSettingsButton() {
+    var settingsModal = document.getElementById('dbSettingsModal');
+    if (!settingsModal || document.getElementById('openPermsFromSettingsBtn')) return;
+    var container = settingsModal.querySelector('.modal-content, .settings-card, .card, div') || settingsModal;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'openPermsFromSettingsBtn';
+    btn.textContent = '🔒 نافذة الصلاحيات';
+    btn.addEventListener('click', function () {
+      createPassModal();
+      var modal = document.getElementById('permPassPromptModal');
+      var input = document.getElementById('permPassInput');
+      var err = document.getElementById('permPassError');
+      if (err) err.textContent = '';
+      if (input) input.value = '';
+      if (modal) modal.classList.add('open');
+      if (input) setTimeout(function () { input.focus(); }, 60);
+    });
+    container.appendChild(btn);
+  }
+
+  function bindSaveButton() {
+    var saveBtn = document.getElementById('ulsPermSaveBtn');
+    if (!saveBtn || saveBtn.dataset.phase2Bound === '1') return;
+    saveBtn.dataset.phase2Bound = '1';
+    saveBtn.addEventListener('click', function () {
+      var cbStats = document.getElementById('permToggleStats');
+      var cbPivot = document.getElementById('permTogglePivot');
+      savePerms({
+        stats: cbStats ? cbStats.checked : false,
+        pivot: cbPivot ? cbPivot.checked : false
+      });
+      applyPerms();
+      var permScreen = document.getElementById('uls-permissions-screen');
+      if (permScreen) permScreen.classList.remove('perm-unlocked-open');
+    });
+  }
+
+  function initPhase2() {
+    applyPerms();
+    injectSettingsButton();
+    bindSaveButton();
+    var permScreen = document.getElementById('uls-permissions-screen');
+    if (permScreen) permScreen.classList.remove('perm-unlocked-open');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPhase2);
+  } else {
+    initPhase2();
+  }
 })();
 </script>
 </body>
