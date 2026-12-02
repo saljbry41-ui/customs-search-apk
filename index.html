@@ -2124,51 +2124,50 @@
     box-sizing: border-box !important;
   }
 </style>
-<style id="main-ui-brand-theme-css">
+<style id="main-ui-hierarchy-css">
   /* 1) الخلفية العامة النظيفة */
   html, body {
     background-color: #f8fafc !important;
     color: #0f2544 !important;
   }
 
-  /* 2) البطاقات والحاويات في الواجهة الرئيسية فقط (مع استثناء شاشات الدخول والتفعيل) */
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .card,
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .box,
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .panel,
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .container,
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) section {
-    background-color: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
+  /* 2) تنظيف الشريط العلوي (Header) وإزالة المربع الأسود/البني المحيط بالعنوان */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) header,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .header,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .top-bar,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) .app-header,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) div:has(> .customs-inquiry-title-pill) {
+    background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
+    border: none !important;
     border-radius: 18px !important;
-    box-shadow: 0 4px 16px rgba(15, 37, 68, 0.06) !important;
+    box-shadow: 0 6px 18px rgba(15, 37, 68, 0.16) !important;
+    padding: 8px 12px !important;
   }
 
-  /* 3) العناوين الرئيسية بالكحلي والفرعية بالفيروزي */
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h1:not(.customs-inquiry-title-pill),
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h2:not(.customs-inquiry-title-pill) {
-    color: #0f2544 !important;
+  .customs-inquiry-title-pill {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: #ffffff !important;
     font-weight: 800 !important;
+    padding: 6px 10px !important;
   }
 
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) h3,
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) label {
-    color: #196b73 !important;
-    font-weight: 700 !important;
-  }
-
-  /* 4) حقول البحث والإدخال بشكل كبسولي بحدود ناعمة */
+  /* 3) توحيد ارتفاع وشكل حقول البحث والإدخال (44px) */
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="text"],
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="search"],
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="number"],
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="password"],
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) input[type="date"],
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) select {
     background-color: #ffffff !important;
     color: #0f2544 !important;
     border: 1.5px solid #cbd5e1 !important;
     border-radius: 999px !important;
-    padding: 10px 18px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    font-size: 0.84rem !important;
+    padding: 0 16px !important;
     box-shadow: 0 2px 6px rgba(15, 37, 68, 0.04) !important;
-    outline: none !important;
     box-sizing: border-box !important;
   }
 
@@ -2176,25 +2175,73 @@
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) select:focus {
     border-color: #196b73 !important;
     box-shadow: 0 0 0 3px rgba(25, 107, 115, 0.14) !important;
+    outline: none !important;
   }
 
-  /* 5) الأزرار كبسولية بتدرج الهوية الأفقي */
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button {
+  /* 4) توحيد ارتفاع الأزرار في العمودين ومنع التفاف النص العشوائي */
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-primary,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-filter,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-outline,
+  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button.ui-btn-danger {
+    height: 44px !important;
+    min-height: 44px !important;
+    border-radius: 999px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    padding: 0 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 5) تخصيص التدرج الكحلي–الفيروزي لزر "بحث" الرئيسي فقط */
+  button.ui-btn-primary {
     background: linear-gradient(90deg, #0f2544 0%, #134e63 52%, #1e8271 100%) !important;
     color: #ffffff !important;
     border: none !important;
-    border-radius: 999px !important;
     font-weight: 800 !important;
-    padding: 10px 22px !important;
-    box-shadow: 0 6px 14px rgba(15, 37, 68, 0.18) !important;
-    cursor: pointer !important;
+    font-size: 0.92rem !important;
+    box-shadow: 0 6px 16px rgba(15, 37, 68, 0.22) !important;
   }
 
-  body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) button:active {
-    transform: scale(0.98) !important;
+  /* 6) تخفيف أزرار الفلاتر والوصف لتظهر الأيقونات بوضوح وتعطي راحة بصرية */
+  button.ui-btn-filter {
+    background: #f0f9f8 !important;
+    color: #0f2544 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 2px 6px rgba(15, 37, 68, 0.04) !important;
   }
 
-  /* 6) الجداول وترويستها المتدرجة */
+  /* 7) الأزرار الخدمية بنمط حدود فيروزية (Outline) */
+  button.ui-btn-outline {
+    background: #ffffff !important;
+    color: #196b73 !important;
+    border: 1.5px solid #196b73 !important;
+    box-shadow: 0 2px 6px rgba(25, 107, 115, 0.08) !important;
+  }
+
+  /* 8) تمييز زر "مسح المعلومات" بلون أحمر هادئ فاتح */
+  button.ui-btn-danger {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1.5px solid #fecaca !important;
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.06) !important;
+  }
+
+  /* 9) توحيد لون زر الصعود للأعلى أسفل اليسار بالفيروزي الرسمي */
+  #scrollTopBtn, #backToTop, .scroll-top, .back-to-top, button[onclick*="scrollTo"] {
+    background: #196b73 !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(25, 107, 115, 0.3) !important;
+  }
+
+  /* 10) ترويسة الجدول المتدرجة والصفوف النظيفة */
   body > *:not(#user-login-screen):not(#uls-permissions-screen):not(.uls-unified-overlay) table {
     width: 100% !important;
     border-collapse: separate !important;
@@ -2248,7 +2295,7 @@
         <div id="searchView">
             <div class="flat-filter-layout">
                 <div class="search-grid">
-                    <button type="button" id="descriptionBtn" onclick="openDescriptionModal()">ابحث بوصف البضاعة</button>
+                    <button type="button" id="descriptionBtn" onclick="openDescriptionModal()" class="ui-btn-filter">ابحث بوصف البضاعة</button>
                     <div class="input-icon-wrap">
                         <span class="input-leading-icon" data-icon="barcode"></span>
                         <input type="text" id="barcode" class="gray-input" placeholder="رقم الباركود...">
@@ -2289,25 +2336,25 @@
                 </div>
 
                 <div class="search-grid">
-                    <button type="button" id="chapterBtn" class="btn btn-orange" onclick="openChapterModal()">اختيار الفصول ()</button>
-                    <button type="button" id="rsImporterBtn" class="btn btn-rs-blue" onclick="openRsModal()">اختيار ر.ض.للمستورد</button>
+                    <button type="button" id="chapterBtn" class="btn btn-orange ui-btn-filter" onclick="openChapterModal()">اختيار الفصول ()</button>
+                    <button type="button" id="rsImporterBtn" class="btn btn-rs-blue ui-btn-filter" onclick="openRsModal()">اختيار ر.ض.للمستورد</button>
                 </div>
 
                 <div class="search-grid">
-                    <button type="button" id="importerBtn" class="btn btn-slate" onclick="openImporterModal()">اختيار المستورد</button>
-                    <button type="button" id="appraiserBtn" class="btn btn-slate" onclick="openAppraiserModal()">اختيار المثمن</button>
+                    <button type="button" id="importerBtn" class="btn btn-slate ui-btn-filter" onclick="openImporterModal()">اختيار المستورد</button>
+                    <button type="button" id="appraiserBtn" class="btn btn-slate ui-btn-filter" onclick="openAppraiserModal()">اختيار المثمن</button>
                 </div>
 
                 <div class="search-grid">
-                    <button type="button" id="originBtn" class="btn btn-slate" onclick="openOriginModal()">اختيار بلد المنشأ</button>
-                    <button type="button" id="centerBtn" class="btn btn-slate" onclick="openCenterModal()">اختيار المركز الجمركي</button>
+                    <button type="button" id="originBtn" class="btn btn-slate ui-btn-filter" onclick="openOriginModal()">اختيار بلد المنشأ</button>
+                    <button type="button" id="centerBtn" class="btn btn-slate ui-btn-filter" onclick="openCenterModal()">اختيار المركز الجمركي</button>
                 </div>
 
                 <div class="search-grid">
                     
-                    <button type="button" id="clearFieldsBtn" class="btn btn-red" onclick="clearFields()">مسح المعلومات</button>
+                    <button type="button" id="clearFieldsBtn" class="btn btn-red ui-btn-danger" onclick="clearFields()">مسح المعلومات</button>
 
-<button type="button" id="openImportModalBtn" class="btn" onclick="openImportModal()" style="background:#0f766e; color:#ffffff; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+<button type="button" id="openImportModalBtn" class="btn ui-btn-outline" onclick="openImportModal()" style="background:#0f766e; color:#ffffff; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
   <span>استيراد</span>
 </button>
@@ -2315,7 +2362,7 @@
                 </div>
 
                 <div class="bottom-actions" style="grid-template-columns: 1fr;">
-                    <button type="button" class="btn btn-primary" onclick="performSearch(1, true)" id="mainSearchBtn">بحث</button>
+                    <button type="button" class="btn btn-primary ui-btn-primary" onclick="performSearch(1, true)" id="mainSearchBtn">بحث</button>
                 </div>
             </div>
 
@@ -2325,11 +2372,11 @@
 
     
 <div id="mainResultsActionsRow" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0;">
-  <button type="button" class="btn-export-menu-toggle" onclick="toggleExportDrawer()" id="exportReportToggleBtn">
+  <button type="button" class="btn-export-menu-toggle ui-btn-outline" onclick="toggleExportDrawer()" id="exportReportToggleBtn">
                             <span id="exportDrawerIcon"></span>
                             <span>تصدير التقرير</span>
                         </button>
-  <button type="button" id="btn_stats" class="btn btn-stats" onclick="openStatsModal()">إحصائيات النتائج</button>
+  <button type="button" id="btn_stats" class="btn btn-stats ui-btn-outline" onclick="openStatsModal()">إحصائيات النتائج</button>
 </div>
 <div class="export-drawer-bar" id="exportDrawerBar">
                 <button id="btn_excel" class="btn btn-excel" onclick="openSavePopup('excel', 'single')">تصدير Excel</button>
@@ -2431,7 +2478,7 @@
             </div>
             <div class="desc-footer-actions">
                 <button type="button" class="btn-desc-apply" onclick="applyDescription()" id="applyDescBtn">تأكيد وحفظ</button>
-                <button type="button" class="btn-desc-clear" onclick="clearDescription()" id="clearDescBtn">مسح الكل</button>
+                <button type="button" class="btn-desc-clear ui-btn-danger" onclick="clearDescription()" id="clearDescBtn">مسح الكل</button>
             </div>
         </div>
     </div>
@@ -3762,11 +3809,11 @@
       <div id="importColumnMappingList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
-    <button type="button" id="runImportBtn" onclick="executeImportProcess()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:10px;">
+    <button type="button" id="runImportBtn" onclick="executeImportProcess()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:10px;" class="ui-btn-outline">
       ⚡ معالجة واستيراد الملف
     </button>
 
-    <button type="button" onclick="undoLastImport()" style="width:100%; padding:10px; background:#d97706; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:14px;">
+    <button type="button" onclick="undoLastImport()" style="width:100%; padding:10px; background:#d97706; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:14px;" class="ui-btn-outline">
       ↩️ تراجع عن آخر استيراد
     </button>
 
