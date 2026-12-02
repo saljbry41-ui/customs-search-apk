@@ -481,7 +481,7 @@
         headerRow.height = 28;
         headerRow.eachCell(cell => {
             cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF202124' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0EA5E9' } };
             cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
                 cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
         });
@@ -494,7 +494,7 @@
             });
             const r = ws.addRow(vals);
             r.height = 22;
-            const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF6F7F8';
+            const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF0F9FF';
             r.eachCell(cell => {
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
                 cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
@@ -531,7 +531,7 @@
             headerRow.height = 28;
             headerRow.eachCell(cell => {
                 cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF202124' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0EA5E9' } };
                 cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
                 cell.border = { top: { style: "thin", color: { argb: "FFD0D5DD" } }, left: { style: "thin", color: { argb: "FFD0D5DD" } }, bottom: { style: "thin", color: { argb: "FFD0D5DD" } }, right: { style: "thin", color: { argb: "FFD0D5DD" } } };
             });
@@ -543,7 +543,7 @@
                 });
                 const r = ws.addRow(vals);
                 r.height = 22;
-                const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF6F7F8';
+                const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF0F9FF';
                 r.eachCell(cell => {
                     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
                     cell.alignment = { horizontal: "center", vertical: "center", wrapText: true };
