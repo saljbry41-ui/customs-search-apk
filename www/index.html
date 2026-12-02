@@ -2413,6 +2413,19 @@
     background: #ffffff;
     color: #475569;
   }
+
+  /* إخفاء قاطع لزر إحصائيات النتائج ومحوري Excel عند عدم تفعيلهما */
+  body.perm-hide-stats #btn_stats,
+  body.perm-hide-stats button#btn_stats.ui-btn-outline {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.perm-hide-pivot #btn_excel_pivot,
+  body.perm-hide-pivot button#btn_excel_pivot {
+    display: none !important;
+    visibility: hidden !important;
+  }
 </style>
 </head>
 <body>
@@ -5042,9 +5055,12 @@
 
   function applyPerms() {
     var perms = loadPerms();
+    if (document.body) {
+      document.body.classList.toggle('perm-hide-stats', !perms.stats);
+      document.body.classList.toggle('perm-hide-pivot', !perms.pivot);
+    }
     var statsBtn = document.getElementById('btn_stats');
     var pivotBtn = document.getElementById('btn_excel_pivot');
-
     if (statsBtn) {
       statsBtn.style.setProperty('display', perms.stats ? '' : 'none', 'important');
     }
@@ -5160,6 +5176,7 @@
         pivot: cbPivot ? cbPivot.checked : false
       });
       applyPerms();
+      setTimeout(applyPerms, 50);
       var permScreen = document.getElementById('uls-permissions-screen');
       if (permScreen) permScreen.classList.remove('perm-unlocked-open');
     });
