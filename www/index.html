@@ -6513,10 +6513,15 @@
   function getDbPath() {
     if (window.CustomsTools && typeof window.CustomsTools.getDBPath === 'function') {
       var p = window.CustomsTools.getDBPath();
-      if (p) return p;
+      if (p && String(p).trim()) return String(p).trim();
     }
     var inp = document.getElementById('dbPathInput');
-    return (inp && inp.value) ? inp.value.trim() : '';
+    if (inp && inp.value && inp.value.trim()) return inp.value.trim();
+    try {
+      var saved = localStorage.getItem('customs_db_path') || localStorage.getItem('db_path') || '';
+      if (saved && saved.trim()) return saved.trim();
+    } catch (e) {}
+    return '/storage/emulated/0/Sakher2027/2027/costoms.db';
   }
 
   function extractRows(res) {
