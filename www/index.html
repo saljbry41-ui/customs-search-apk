@@ -6972,14 +6972,13 @@
       }
     }
 
+    var excludeSet = [accCard, ymBtn, ymPanel, permsBtn];
     var dbNodes = [];
-    if (dbInfoBox) dbNodes.push(dbInfoBox);
-    if (dbPathInput.previousElementSibling && dbPathInput.previousElementSibling.tagName === 'LABEL') {
-      dbNodes.push(dbPathInput.previousElementSibling);
-    }
-    dbNodes.push(dbPathInput);
-    if (dbPathInput.nextElementSibling && (dbPathInput.nextElementSibling.textContent || '').indexOf('حفظ المسار') !== -1) {
-      dbNodes.push(dbPathInput.nextElementSibling);
+    for (var d = 0; d < container.children.length; d++) {
+      var child = container.children[d];
+      if (!child || child.classList.contains('modal-header') || child.classList.contains('cfg-hidden-slot')) continue;
+      if (excludeSet.indexOf(child) !== -1) continue;
+      dbNodes.push(child);
     }
 
     var slotBin = document.createElement('div');
@@ -7053,6 +7052,21 @@
     if (dbParked.length) {
       addDrawerItem('💾', 'إعدادات قاعدة البيانات', function () {
         openSubModal('إعدادات قاعدة البيانات', dbParked);
+        try {
+          var inp = document.getElementById('dbPathInput');
+          var box = document.getElementById('dbInfoBox');
+          var curPath = '';
+          if (window.CustomsTools && typeof window.CustomsTools.getDBPath === 'function') {
+            curPath = window.CustomsTools.getDBPath() || '';
+          }
+          if (!curPath) {
+            curPath = localStorage.getItem('customs_db_path') || '/storage/emulated/0/Sakher2027/2027/costoms.db';
+          }
+          if (inp && !inp.value.trim()) inp.value = curPath;
+          if (box && window.CustomsTools) {
+            box.textContent = 'المسار الحالي: ' + curPath;
+          }
+        } catch (e) {}
       });
     }
 
