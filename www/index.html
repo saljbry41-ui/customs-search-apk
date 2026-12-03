@@ -5405,7 +5405,7 @@
         titleEl.textContent = 'إنشاء حساب';
             subEl.textContent = '';
             maskedRow.style.display = 'none';
-            input.placeholder = 'تحديد مدة التفعيل (1 إلى 12 شهر)';
+            input.placeholder = 'تحديد مدة التفعيل';
             btn.textContent = 'إنشاء حساب';
       } else if (stage === 'renewal') {
         titleEl.textContent = 'تجديد تفعيل التطبيق';
@@ -6834,7 +6834,7 @@
         }
 
         panel.innerHTML =
-          '<div class="ym-sub-bar"><span class="ym-sub-title">السجلات المرحّلة في customs.db (2023 - ' + years[0] + ')</span></div>' +
+          '<div class="ym-sub-bar"><span class="ym-sub-title">السجلات المرحّلة في customs.db</span></div>' +
           '<table class="ym-data-table">' +
             '<thead><tr><th>السنة</th><th>إجمالي السجلات</th><th>إظهار</th><th>حذف</th></tr></thead>' +
             '<tbody>' + rowsHtml + '</tbody>' +
@@ -7170,8 +7170,8 @@
     });
 
     if (ymParked.length) {
-      addDrawerItem('📊', 'السجلات المرحّلة (2023 – الآن)', function () {
-        openSubModal('السجلات المرحّلة (2023 – الآن)', ymParked);
+      addDrawerItem('📊', 'السجلات المرحّلة', function () {
+        openSubModal('السجلات المرحّلة', ymParked);
         if (ymPanel && ymPanel.style.display !== 'block') ymBtn.click();
       });
     }
