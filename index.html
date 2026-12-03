@@ -2818,6 +2818,50 @@
     transform: scale(0.98);
   }
 </style>
+<style id="imported-ym-stats-css">
+  #imported-ym-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.22);
+    text-align: center;
+  }
+  #imported-ym-panel {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0f2544;
+    font-size: 12.5px;
+    direction: rtl;
+    text-align: right;
+  }
+  .ym-stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px dashed #cbd5e1;
+    font-weight: 700;
+  }
+  .ym-stats-row:last-child {
+    border-bottom: none;
+  }
+  .ym-stats-val {
+    color: #0284c7;
+    font-weight: 900;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -6037,6 +6081,150 @@
   document.addEventListener('click', function () {
     setTimeout(patchImportErrors, 120);
   }, true);
+})();
+</script>
+<script id="imported-ym-stats-js">
+(function () {
+  var LOG_KEY = 'customs_imported_batches_v1';
+
+  function readBatches() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveBatches(list) {
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  // تسجيل أي دفعة استيراد/ترحيل جديدة تلقائياً عند النقر على زر معالجة واستيراد الملف
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (txt.indexOf('معالجة واستيراد الملف') !== -1) {
+      var modal = document.getElementById('dbSettingsModal') || document.body;
+      var fileInput = modal.querySelector('input[type="file"]');
+      var fname = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : '';
+      // محاولة استخراج تاريخ من اسم الملف مثل ASMT_all 01-11---15-11-2026.csv أو استخدام التاريخ الحالي
+      var dateStr = '';
+      var m = fname.match(/(\d{2})-(\d{2})-(\d{4})/);
+      if (m) {
+        dateStr = m[3] + '-' + m[2] + '-' + m[1];
+      } else {
+        dateStr = new Date().toISOString().slice(0, 10);
+      }
+
+      // تقدير عدد السجلات إن أمكن من ملف CSV المحدد
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        var f = fileInput.files[0];
+        if (/\.csv$/i.test(f.name)) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var lines = String(ev.target.result || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+            var count = lines.length > 1 ? (lines.length - 1) : lines.length;
+            var list = readBatches();
+            list.push({ date: dateStr, count: count, file: f.name });
+            saveBatches(list);
+          };
+          reader.readAsText(f);
+        }
+      }
+    }
+  }, true);
+
+  function computeYearMonthCounts() {
+    var now = new Date();
+    var curYear = String(now.getFullYear());
+    var curMonthKey = curYear + '-' + String(now.getMonth() + 1).padStart(2, '0');
+
+    var list = readBatches();
+    var yearTotal = 0;
+    var monthTotal = 0;
+    var byMonth = {};
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i] || {};
+      var c = parseInt(item.count || 0, 10) || 0;
+      var d = String(item.date || '');
+      var y = d.slice(0, 4);
+      var ym = d.slice(0, 7);
+      if (y === curYear) yearTotal += c;
+      if (ym === curMonthKey) monthTotal += c;
+      if (ym) byMonth[ym] = (byMonth[ym] || 0) + c;
+    }
+
+    return {
+      curYear: curYear,
+      curMonthKey: curMonthKey,
+      yearTotal: yearTotal,
+      monthTotal: monthTotal,
+      byMonth: byMonth
+    };
+  }
+
+  function renderPanelHtml() {
+    var st = computeYearMonthCounts();
+    var rows =
+      '<div class="ym-stats-row"><span>السنة الحالية (' + st.curYear + '):</span><span class="ym-stats-val">' + st.yearTotal + ' سجل</span></div>' +
+      '<div class="ym-stats-row"><span>الشهر الحالي (' + st.curMonthKey + '):</span><span class="ym-stats-val">' + st.monthTotal + ' سجل</span></div>';
+
+    var keys = Object.keys(st.byMonth).sort().reverse();
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === st.curMonthKey) continue;
+      rows += '<div class="ym-stats-row"><span>شهر ' + k + ':</span><span class="ym-stats-val">' + st.byMonth[k] + ' سجل</span></div>';
+    }
+
+    if (st.yearTotal === 0 && keys.length === 0) {
+      rows += '<div style="margin-top:6px;color:#64748b;font-size:11.5px;">سيتم احتساب السجلات المرحّلة تلقائياً عند استيراد الملفات الجديدة.</div>';
+    }
+    return rows;
+  }
+
+  function injectImportedYmButton() {
+    var modal = document.getElementById('dbSettingsModal');
+    if (!modal || document.getElementById('imported-ym-btn')) return;
+
+    var infoBox = document.getElementById('dbInfoBox') || modal.querySelector('.rs-modal-content') || modal;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'imported-ym-btn';
+    btn.textContent = '📊 السجلات المرحّلة (السنة والشهر)';
+
+    var panel = document.createElement('div');
+    panel.id = 'imported-ym-panel';
+
+    btn.onclick = function () {
+      var isOpen = panel.style.display === 'block';
+      if (isOpen) {
+        panel.style.display = 'none';
+      } else {
+        panel.innerHTML = renderPanelHtml();
+        panel.style.display = 'block';
+      }
+    };
+
+    if (infoBox.parentNode) {
+      infoBox.parentNode.insertBefore(btn, infoBox.nextSibling);
+      btn.parentNode.insertBefore(panel, btn.nextSibling);
+    } else {
+      modal.appendChild(btn);
+      modal.appendChild(panel);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', injectImportedYmButton);
+  window.addEventListener('load', injectImportedYmButton);
+  setInterval(function () {
+    var modal = document.getElementById('dbSettingsModal');
+    if (modal && window.getComputedStyle(modal).display !== 'none') {
+      injectImportedYmButton();
+    }
+  }, 500);
 })();
 </script>
 </body>
