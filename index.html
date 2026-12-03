@@ -5773,119 +5773,6 @@
   window.addEventListener('load', renderSettingsCard);
 })();
 </script>
-<script id="acc-pwd-sync-js">
-(function () {
-  var ACC_KEY = 'customs_user_account_v1';
-
-  function getAccPass() {
-    try {
-      var acc = JSON.parse(localStorage.getItem(ACC_KEY) || 'null');
-      return (acc && acc.password) ? String(acc.password) : '';
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function findPwdSection() {
-    var modal = document.getElementById('dbSettingsModal');
-    if (!modal) return null;
-    var nodes = modal.querySelectorAll('div, section');
-    var best = null;
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.id === 'dbSettingsModal' || el.classList.contains('rs-modal-content')) continue;
-      var txt = el.textContent || '';
-      if (txt.indexOf('حماية الدخول بكلمة مرور') !== -1 && el.querySelector('input[type="checkbox"]')) {
-        best = el;
-      }
-    }
-    return best;
-  }
-
-  function setNativeValue(input, val) {
-    input.value = val;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  function syncPwdBox(triggerSave) {
-    var sec = findPwdSection();
-    if (!sec) return;
-
-    var chk = sec.querySelector('input[type="checkbox"]');
-    var pwdInput = sec.querySelector('input[type="password"], input[type="text"]');
-    var saveBtn = null;
-    var btns = sec.querySelectorAll('button');
-    for (var i = 0; i < btns.length; i++) {
-      if ((btns[i].textContent || '').indexOf('حفظ إعدادات كلمة المرور') !== -1) {
-        saveBtn = btns[i];
-        break;
-      }
-    }
-
-    // إخفاء حقل كلمة المرور وزر الحفظ بشكل دائم
-    if (pwdInput) {
-      pwdInput.style.setProperty('display', 'none', 'important');
-      var p = getAccPass();
-      if (p && pwdInput.value !== p) setNativeValue(pwdInput, p);
-    }
-    if (saveBtn) {
-      saveBtn.style.setProperty('display', 'none', 'important');
-    }
-
-    // إخفاء رسالة الخطأ الحمراء
-    var allEls = sec.querySelectorAll('div, p, span, small');
-    for (var j = 0; j < allEls.length; j++) {
-      var t = (allEls[j].textContent || '').trim();
-      if (t.indexOf('يرجى كتابة كلمة مرور قبل التفعيل') !== -1) {
-        allEls[j].style.setProperty('display', 'none', 'important');
-      }
-    }
-
-    // ربط زر التفعيل بالحفظ التلقائي
-    if (chk && !chk.dataset.accSynced2) {
-      chk.dataset.accSynced2 = '1';
-      chk.addEventListener('change', function () {
-        if (pwdInput) {
-          var pass = getAccPass();
-          if (pass) setNativeValue(pwdInput, pass);
-        }
-        if (saveBtn) {
-          setTimeout(function () { saveBtn.click(); }, 40);
-        }
-      });
-    }
-
-    if (triggerSave && chk && chk.checked && pwdInput && saveBtn) {
-      var updated = getAccPass();
-      if (updated) {
-        setNativeValue(pwdInput, updated);
-        setTimeout(function () { saveBtn.click(); }, 60);
-      }
-    }
-  }
-
-  // تشغيل الفحص عند فتح الإعدادات أو النقر داخل التطبيق
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.id === 'acc-btn-save-edit') {
-      setTimeout(function () { syncPwdBox(true); }, 180);
-    } else {
-      setTimeout(function () { syncPwdBox(false); }, 60);
-    }
-  }, true);
-
-  // فحص خفيف يعمل فقط عندما تكون نافذة الإعدادات مفتوحة
-  setInterval(function () {
-    var modal = document.getElementById('dbSettingsModal');
-    if (modal && window.getComputedStyle(modal).display !== 'none') {
-      syncPwdBox(false);
-    }
-  }, 400);
-
-  document.addEventListener('DOMContentLoaded', function () { syncPwdBox(false); });
-  window.addEventListener('load', function () { syncPwdBox(false); });
-})();
-</script>
 <script id="acc-login-window-js">
 (function () {
   var ACC_KEY = 'customs_user_account_v1';
@@ -5960,6 +5847,80 @@
   }
 
   document.addEventListener('DOMContentLoaded', initLoginWindow);
+})();
+</script>
+<script id="remove-old-pwd-lock-js">
+(function () {
+  function disableAndHideOldPwdSection() {
+    var modal = document.getElementById('dbSettingsModal');
+    if (!modal) return;
+
+    var nodes = modal.querySelectorAll('div, section');
+    var target = null;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.id === 'dbSettingsModal' || el.classList.contains('rs-modal-content')) continue;
+      var txt = el.textContent || '';
+      if (txt.indexOf('حماية الدخول بكلمة مرور') !== -1 && el.querySelector('input[type="checkbox"]')) {
+        target = el;
+      }
+    }
+
+    if (target) {
+      // إلغاء تفعيل الحماية القديمة برمجياً قبل إخفاء القسم حتى لا تظهر نافذتها أبداً
+      var chk = target.querySelector('input[type="checkbox"]');
+      var btns = target.querySelectorAll('button');
+      var saveBtn = null;
+      for (var b = 0; b < btns.length; b++) {
+        if ((btns[b].textContent || '').indexOf('حفظ إعدادات كلمة المرور') !== -1) {
+          saveBtn = btns[b];
+          break;
+        }
+      }
+
+      if (chk && chk.checked) {
+        chk.checked = false;
+        chk.dispatchEvent(new Event('change', { bubbles: true }));
+        if (saveBtn) {
+          try { saveBtn.click(); } catch (e) {}
+        }
+      }
+
+      // إخفاء القسم بالكامل من نافذة الإعدادات
+      target.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  function hideOldPwdLockOverlay() {
+    // إخفاء أي نافذة قفل قديمة مرتبطة بكلمة مرور الدخول فقط (دون المساس بنافذة الدخول الجديدة أو التفعيل أو الصلاحيات)
+    var fixedEls = document.querySelectorAll('div, section');
+    for (var i = 0; i < fixedEls.length; i++) {
+      var el = fixedEls[i];
+      if (el.id === 'acc-login-overlay' || el.id === 'dbSettingsModal') continue;
+      var st = window.getComputedStyle(el);
+      if (st.position !== 'fixed' || st.display === 'none') continue;
+      var txt = el.textContent || '';
+      if (
+        (txt.indexOf('حماية الدخول') !== -1 || txt.indexOf('كلمة مرور الدخول') !== -1) &&
+        txt.indexOf('تفعيل التطبيق') === -1 &&
+        txt.indexOf('تحديد مدة التفعيل') === -1 &&
+        txt.indexOf('إنشاء حساب') === -1 &&
+        txt.indexOf('الصلاحيات') === -1
+      ) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
+
+  function runCleanup() {
+    disableAndHideOldPwdSection();
+    hideOldPwdLockOverlay();
+  }
+
+  document.addEventListener('DOMContentLoaded', runCleanup);
+  window.addEventListener('load', runCleanup);
+  document.addEventListener('click', function () { setTimeout(runCleanup, 50); }, true);
+  setInterval(runCleanup, 500);
 })();
 </script>
 </body>
