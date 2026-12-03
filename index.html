@@ -2837,29 +2837,136 @@
   #imported-ym-panel {
     display: none;
     margin-top: 8px;
-    padding: 10px 12px;
+    padding: 10px;
     border-radius: 12px;
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
     color: #0f2544;
-    font-size: 12.5px;
+    font-size: 12px;
     direction: rtl;
     text-align: right;
+    overflow-x: auto;
   }
-  .ym-stats-row {
+  .ym-sub-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px 0;
-    border-bottom: 1px dashed #cbd5e1;
-    font-weight: 700;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
   }
-  .ym-stats-row:last-child {
-    border-bottom: none;
+  .ym-sub-title {
+    font-weight: 800;
+    color: #0f2544;
+    font-size: 12.5px;
   }
-  .ym-stats-val {
+  .ym-back-btn {
+    border: 1px solid #0ea5e9;
+    background: #ffffff;
     color: #0284c7;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ym-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 11.5px;
+  }
+  .ym-data-table th {
+    background: #0ea5e9;
+    color: #ffffff;
+    font-weight: 800;
+    padding: 7px 6px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .ym-data-table td {
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+    color: #0f2544;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .ym-btn-show {
+    background: #0284c7;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ym-btn-del {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  #ym-records-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10010;
+    background: rgba(15, 37, 68, 0.65);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    direction: rtl;
+  }
+  .ym-records-box {
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 45px rgba(15, 37, 68, 0.35);
+    box-sizing: border-box;
+  }
+  .ym-records-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 10px;
+  }
+  .ym-records-title {
+    font-size: 14px;
     font-weight: 900;
+    color: #0f2544;
+  }
+  .ym-records-body {
+    overflow: auto;
+    flex: 1;
+  }
+  .ym-records-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 10px;
   }
 </style>
 </head>
@@ -6086,6 +6193,7 @@
 <script id="imported-ym-stats-js">
 (function () {
   var LOG_KEY = 'customs_imported_batches_v1';
+  var currentView = { level: 'years', year: null, monthKey: null };
 
   function readBatches() {
     try {
@@ -6100,7 +6208,23 @@
     try { localStorage.setItem(LOG_KEY, JSON.stringify(list)); } catch (e) {}
   }
 
-  // تسجيل أي دفعة استيراد/ترحيل جديدة تلقائياً عند النقر على زر معالجة واستيراد الملف
+  function parseCsvRows(text) {
+    var lines = String(text || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+    if (!lines.length) return { headers: [], records: [] };
+    var headers = lines[0].split(',').map(function (h) { return h.trim().replace(/^"|"$/g, ''); });
+    var records = [];
+    for (var i = 1; i < lines.length; i++) {
+      var cols = lines[i].split(',').map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
+      var rec = {};
+      for (var j = 0; j < headers.length; j++) {
+        rec[headers[j] || ('عمود ' + (j + 1))] = cols[j] || '';
+      }
+      records.push(rec);
+    }
+    return { headers: headers, records: records };
+  }
+
+  // تسجيل الدفعة وسجلاتها عند الضغط على معالجة واستيراد الملف
   document.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!btn) return;
@@ -6108,82 +6232,231 @@
     if (txt.indexOf('معالجة واستيراد الملف') !== -1) {
       var modal = document.getElementById('dbSettingsModal') || document.body;
       var fileInput = modal.querySelector('input[type="file"]');
-      var fname = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : '';
-      // محاولة استخراج تاريخ من اسم الملف مثل ASMT_all 01-11---15-11-2026.csv أو استخدام التاريخ الحالي
+      var f = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
+      if (!f) return;
+
       var dateStr = '';
-      var m = fname.match(/(\d{2})-(\d{2})-(\d{4})/);
+      var m = f.name.match(/(\d{2})-(\d{2})-(\d{4})/);
       if (m) {
         dateStr = m[3] + '-' + m[2] + '-' + m[1];
       } else {
         dateStr = new Date().toISOString().slice(0, 10);
       }
 
-      // تقدير عدد السجلات إن أمكن من ملف CSV المحدد
-      if (fileInput && fileInput.files && fileInput.files[0]) {
-        var f = fileInput.files[0];
-        if (/\.csv$/i.test(f.name)) {
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            var lines = String(ev.target.result || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
-            var count = lines.length > 1 ? (lines.length - 1) : lines.length;
-            var list = readBatches();
-            list.push({ date: dateStr, count: count, file: f.name });
-            saveBatches(list);
-          };
-          reader.readAsText(f);
-        }
+      if (/\.csv$/i.test(f.name)) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var parsed = parseCsvRows(ev.target.result || '');
+          var count = parsed.records.length;
+          var list = readBatches();
+          list.push({
+            id: 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: dateStr,
+            count: count,
+            file: f.name,
+            headers: parsed.headers,
+            records: parsed.records
+          });
+          saveBatches(list);
+          if (document.getElementById('imported-ym-panel') && document.getElementById('imported-ym-panel').style.display === 'block') {
+            renderPanel();
+          }
+        };
+        reader.readAsText(f);
       }
     }
   }, true);
 
-  function computeYearMonthCounts() {
-    var now = new Date();
-    var curYear = String(now.getFullYear());
-    var curMonthKey = curYear + '-' + String(now.getMonth() + 1).padStart(2, '0');
-
-    var list = readBatches();
-    var yearTotal = 0;
-    var monthTotal = 0;
-    var byMonth = {};
-
-    for (var i = 0; i < list.length; i++) {
-      var item = list[i] || {};
-      var c = parseInt(item.count || 0, 10) || 0;
-      var d = String(item.date || '');
-      var y = d.slice(0, 4);
-      var ym = d.slice(0, 7);
-      if (y === curYear) yearTotal += c;
-      if (ym === curMonthKey) monthTotal += c;
-      if (ym) byMonth[ym] = (byMonth[ym] || 0) + c;
+  function getYearsRange() {
+    var nowYear = Math.max(2026, new Date().getFullYear());
+    var years = [];
+    for (var y = nowYear; y >= 2023; y--) {
+      years.push(String(y));
     }
+    return years;
+  }
 
-    return {
-      curYear: curYear,
-      curMonthKey: curMonthKey,
-      yearTotal: yearTotal,
-      monthTotal: monthTotal,
-      byMonth: byMonth
+  function getYearTotal(yearStr) {
+    var list = readBatches();
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) {
+      var d = String((list[i] && list[i].date) || '');
+      if (d.slice(0, 4) === yearStr) {
+        sum += (parseInt(list[i].count || 0, 10) || 0);
+      }
+    }
+    return sum;
+  }
+
+  function getMonthsForYear(yearStr) {
+    var list = readBatches();
+    var map = {};
+    for (var i = 1; i <= 12; i++) {
+      var mk = yearStr + '-' + String(i).padStart(2, '0');
+      map[mk] = { monthKey: mk, count: 0, records: [], headers: [] };
+    }
+    for (var j = 0; j < list.length; j++) {
+      var item = list[j] || {};
+      var d = String(item.date || '');
+      if (d.slice(0, 4) === yearStr) {
+        var mk2 = d.slice(0, 7);
+        if (!map[mk2]) map[mk2] = { monthKey: mk2, count: 0, records: [], headers: [] };
+        map[mk2].count += (parseInt(item.count || 0, 10) || 0);
+        if (Array.isArray(item.records)) {
+          map[mk2].records = map[mk2].records.concat(item.records);
+        }
+        if (Array.isArray(item.headers) && item.headers.length > map[mk2].headers.length) {
+          map[mk2].headers = item.headers;
+        }
+      }
+    }
+    return Object.keys(map).sort().reverse().map(function (k) { return map[k]; });
+  }
+
+  function deleteByYear(yearStr) {
+    var list = readBatches().filter(function (item) {
+      return String((item && item.date) || '').slice(0, 4) !== yearStr;
+    });
+    saveBatches(list);
+  }
+
+  function deleteByMonth(monthKey) {
+    var list = readBatches().filter(function (item) {
+      return String((item && item.date) || '').slice(0, 7) !== monthKey;
+    });
+    saveBatches(list);
+  }
+
+  function ensureRecordsModal() {
+    if (document.getElementById('ym-records-modal')) return;
+    var m = document.createElement('div');
+    m.id = 'ym-records-modal';
+    m.innerHTML =
+      '<div class="ym-records-box">' +
+        '<div class="ym-records-head">' +
+          '<div class="ym-records-title" id="ym-records-title">البيانات المرحّلة</div>' +
+          '<button type="button" class="ym-back-btn" id="ym-records-close">إغلاق ✕</button>' +
+        '</div>' +
+        '<div class="ym-records-body" id="ym-records-body"></div>' +
+        '<div class="ym-records-foot">' +
+          '<span id="ym-records-count" style="font-weight:800;font-size:12px;color:#334155;"></span>' +
+          '<button type="button" class="ym-btn-del" id="ym-records-del-month">حذف السجلات المرحّلة لهذا الشهر</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    document.getElementById('ym-records-close').onclick = function () {
+      m.style.display = 'none';
     };
   }
 
-  function renderPanelHtml() {
-    var st = computeYearMonthCounts();
-    var rows =
-      '<div class="ym-stats-row"><span>السنة الحالية (' + st.curYear + '):</span><span class="ym-stats-val">' + st.yearTotal + ' سجل</span></div>' +
-      '<div class="ym-stats-row"><span>الشهر الحالي (' + st.curMonthKey + '):</span><span class="ym-stats-val">' + st.monthTotal + ' سجل</span></div>';
+  function openMonthRecordsModal(monthKey) {
+    ensureRecordsModal();
+    var months = getMonthsForYear(monthKey.slice(0, 4));
+    var target = null;
+    for (var i = 0; i < months.length; i++) {
+      if (months[i].monthKey === monthKey) { target = months[i]; break; }
+    }
+    var recs = (target && target.records) ? target.records : [];
+    var titleEl = document.getElementById('ym-records-title');
+    var bodyEl = document.getElementById('ym-records-body');
+    var countEl = document.getElementById('ym-records-count');
+    var delBtn = document.getElementById('ym-records-del-month');
 
-    var keys = Object.keys(st.byMonth).sort().reverse();
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      if (k === st.curMonthKey) continue;
-      rows += '<div class="ym-stats-row"><span>شهر ' + k + ':</span><span class="ym-stats-val">' + st.byMonth[k] + ' سجل</span></div>';
+    titleEl.textContent = 'جميع البيانات المرحّلة — شهر ' + monthKey;
+    countEl.textContent = 'إجمالي السجلات: ' + (target ? target.count : 0);
+
+    if (!recs.length) {
+      bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-weight:700;">لا توجد بيانات تفصيلية مسجلة لهذا الشهر.</div>';
+    } else {
+      var cols = Object.keys(recs[0]).slice(0, 6);
+      var thead = '<tr><th>#</th>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+      var tbody = recs.slice(0, 200).map(function (r, idx) {
+        return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) { return '<td>' + (r[c] || '') + '</td>'; }).join('') + '</tr>';
+      }).join('');
+      bodyEl.innerHTML = '<table class="ym-data-table"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>';
     }
 
-    if (st.yearTotal === 0 && keys.length === 0) {
-      rows += '<div style="margin-top:6px;color:#64748b;font-size:11.5px;">سيتم احتساب السجلات المرحّلة تلقائياً عند استيراد الملفات الجديدة.</div>';
-    }
-    return rows;
+    delBtn.onclick = function () {
+      if (!confirm('هل تريد حذف السجلات المرحّلة لشهر ' + monthKey + '؟')) return;
+      deleteByMonth(monthKey);
+      document.getElementById('ym-records-modal').style.display = 'none';
+      renderPanel();
+    };
+
+    document.getElementById('ym-records-modal').style.display = 'flex';
   }
+
+  function renderPanel() {
+    var panel = document.getElementById('imported-ym-panel');
+    if (!panel) return;
+
+    if (currentView.level === 'years') {
+      var years = getYearsRange();
+      var rowsHtml = years.map(function (yr) {
+        var total = getYearTotal(yr);
+        return '<tr>' +
+          '<td>' + yr + '</td>' +
+          '<td>' + total + '</td>' +
+          '<td><button type="button" class="ym-btn-show" data-ym-show-year="' + yr + '">إظهار</button></td>' +
+          '<td><button type="button" class="ym-btn-del" data-ym-del-year="' + yr + '">حذف السجلات المرحّلة</button></td>' +
+        '</tr>';
+      }).join('');
+
+      panel.innerHTML =
+        '<div class="ym-sub-bar"><span class="ym-sub-title">السجلات المرحّلة (2023 - ' + years[0] + ')</span></div>' +
+        '<table class="ym-data-table">' +
+          '<thead><tr><th>السنة</th><th>إجمالي السجلات</th><th>إظهار</th><th>حذف السجلات المرحّلة</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>';
+    } else if (currentView.level === 'months') {
+      var yr2 = currentView.year;
+      var mList = getMonthsForYear(yr2);
+      var mRows = mList.map(function (mObj) {
+        return '<tr>' +
+          '<td>' + mObj.monthKey + '</td>' +
+          '<td>' + mObj.count + '</td>' +
+          '<td><button type="button" class="ym-btn-show" data-ym-show-month="' + mObj.monthKey + '">إظهار</button></td>' +
+          '<td><button type="button" class="ym-btn-del" data-ym-del-month="' + mObj.monthKey + '">حذف السجلات المرحّلة</button></td>' +
+        '</tr>';
+      }).join('');
+
+      panel.innerHTML =
+        '<div class="ym-sub-bar">' +
+          '<span class="ym-sub-title">البيانات المرحّلة بحسب الشهر — سنة ' + yr2 + '</span>' +
+          '<button type="button" class="ym-back-btn" id="ym-back-years">← السنوات</button>' +
+        '</div>' +
+        '<table class="ym-data-table">' +
+          '<thead><tr><th>الشهر</th><th>إجمالي البيانات المرحلة</th><th>إظهار</th><th>حذف السجلات المرحّلة</th></tr></thead>' +
+          '<tbody>' + mRows + '</tbody>' +
+        '</table>';
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'ym-back-years') {
+      currentView = { level: 'years', year: null, monthKey: null };
+      renderPanel();
+    } else if (t.dataset && t.dataset.ymShowYear) {
+      currentView = { level: 'months', year: t.dataset.ymShowYear, monthKey: null };
+      renderPanel();
+    } else if (t.dataset && t.dataset.ymDelYear) {
+      var yr = t.dataset.ymDelYear;
+      if (confirm('هل تريد حذف السجلات المرحّلة لسنة ' + yr + '؟')) {
+        deleteByYear(yr);
+        renderPanel();
+      }
+    } else if (t.dataset && t.dataset.ymShowMonth) {
+      openMonthRecordsModal(t.dataset.ymShowMonth);
+    } else if (t.dataset && t.dataset.ymDelMonth) {
+      var mk = t.dataset.ymDelMonth;
+      if (confirm('هل تريد حذف السجلات المرحّلة لشهر ' + mk + '؟')) {
+        deleteByMonth(mk);
+        renderPanel();
+      }
+    }
+  });
 
   function injectImportedYmButton() {
     var modal = document.getElementById('dbSettingsModal');
@@ -6203,7 +6476,8 @@
       if (isOpen) {
         panel.style.display = 'none';
       } else {
-        panel.innerHTML = renderPanelHtml();
+        currentView = { level: 'years', year: null, monthKey: null };
+        renderPanel();
         panel.style.display = 'block';
       }
     };
