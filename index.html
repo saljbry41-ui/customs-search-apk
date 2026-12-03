@@ -2662,32 +2662,77 @@
     position: fixed;
     inset: 0;
     z-index: 9998;
-    background: linear-gradient(155deg, #0f2544 0%, #164e63 55%, #0ea5e9 100%);
+    background: #ffffff;
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 20px 18px;
     direction: rtl;
     font-family: inherit;
+    overflow-y: auto;
+  }
+  .acc-brand-decor-top {
+    position: fixed;
+    top: -90px;
+    left: -90px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, rgba(16, 185, 129, 0.03) 65%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .acc-brand-decor-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 195px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
   }
   .acc-login-card {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 360px;
-    background: rgba(255, 255, 255, 0.96);
-    border-radius: 24px;
-    padding: 28px 22px 24px 22px;
-    box-shadow: 0 20px 45px rgba(15, 37, 68, 0.35);
+    max-width: 340px;
+    background: transparent;
     text-align: center;
     box-sizing: border-box;
+    padding-bottom: 36px;
+  }
+  .acc-top-emblem {
+    width: 84px;
+    height: 62px;
+    margin: 0 auto 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .acc-org-ar {
+    font-size: 20px;
+    font-weight: 900;
+    color: #0f2544;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.2px;
+  }
+  .acc-org-en {
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin: 0 0 16px 0;
   }
   .acc-login-avatar {
-    width: 88px;
-    height: 88px;
+    width: 86px;
+    height: 86px;
     margin: 0 auto 12px auto;
-    border-radius: 22px;
-    background: #eef4fb;
-    border: 3px solid #0ea5e9;
-    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+    border-radius: 20px;
+    background: #f1f5f9;
+    border: 2px solid #38bdf8;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14), 0 8px 20px rgba(15, 37, 68, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2699,53 +2744,55 @@
     object-fit: cover;
   }
   .acc-login-title {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
     color: #0f2544;
     margin: 0 0 4px 0;
   }
   .acc-login-user {
-    font-size: 13.5px;
+    font-size: 14px;
     color: #475569;
     margin: 0 0 18px 0;
-    font-weight: 600;
+    font-weight: 700;
   }
   .acc-login-input-wrap {
     position: relative;
-    margin-bottom: 12px;
+    width: 86%;
+    margin: 0 auto 12px auto;
   }
   #acc-login-pass {
     width: 100%;
     height: 44px;
     box-sizing: border-box;
-    padding: 0 16px 0 44px;
-    border-radius: 999px;
+    padding: 0 16px 0 42px;
+    border-radius: 12px;
     border: 1.5px solid #cbd5e1;
-    background: #f8fafc;
+    background: #ffffff;
     color: #0f2544;
     font-size: 14px;
     font-family: inherit;
     text-align: right;
     outline: none;
+    box-shadow: 0 2px 8px rgba(15, 37, 68, 0.05);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   #acc-login-pass:focus {
     border-color: #0ea5e9;
-    background: #ffffff;
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
   }
   #acc-login-eye {
     position: absolute;
-    left: 12px;
+    left: 10px;
     top: 50%;
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #64748b;
+    color: #475569;
     cursor: pointer;
     padding: 4px;
-    font-size: 16px;
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   #acc-login-err {
     color: #dc2626;
@@ -2755,17 +2802,17 @@
     margin-bottom: 10px;
   }
   #acc-login-btn {
-    width: 100%;
+    width: 86%;
     height: 44px;
     border: none;
     border-radius: 999px;
-    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%);
+    background: linear-gradient(90deg, #0f2544 0%, #0b4f78 52%, #0284c7 100%);
     color: #ffffff;
     font-size: 15px;
     font-weight: 800;
     font-family: inherit;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.3);
+    box-shadow: 0 8px 18px rgba(15, 37, 68, 0.24);
   }
   #acc-login-btn:active {
     transform: scale(0.98);
@@ -5773,82 +5820,6 @@
   window.addEventListener('load', renderSettingsCard);
 })();
 </script>
-<script id="acc-login-window-js">
-(function () {
-  var ACC_KEY = 'customs_user_account_v1';
-
-  function getAcc() {
-    try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); }
-    catch (e) { return null; }
-  }
-
-  function silhouetteSvg() {
-    return '<svg width="46" height="46" viewBox="0 0 24 24" fill="#64748b"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
-  }
-
-  function initLoginWindow() {
-    var acc = getAcc();
-    if (!acc || !acc.password) return;
-    if (document.getElementById('acc-login-overlay')) return;
-
-    var overlay = document.createElement('div');
-    overlay.id = 'acc-login-overlay';
-
-    var avatarHtml = acc.avatar
-      ? '<img src="' + acc.avatar + '" alt="avatar">'
-      : silhouetteSvg();
-
-    overlay.innerHTML =
-      '<div class="acc-login-card">' +
-        '<div class="acc-login-avatar">' + avatarHtml + '</div>' +
-        '<h2 class="acc-login-title">تسجيل الدخول</h2>' +
-        '<div class="acc-login-user">' + (acc.username || 'مستخدم التطبيق') + '</div>' +
-        '<div class="acc-login-input-wrap">' +
-          '<input id="acc-login-pass" type="password" placeholder="أدخل كلمة المرور..." autocomplete="current-password">' +
-          '<button type="button" id="acc-login-eye" aria-label="إظهار كلمة المرور">👁</button>' +
-        '</div>' +
-        '<div id="acc-login-err"></div>' +
-        '<button type="button" id="acc-login-btn">تسجيل الدخول</button>' +
-      '</div>';
-
-    document.body.appendChild(overlay);
-    overlay.style.display = 'flex';
-
-    var passInput = document.getElementById('acc-login-pass');
-    var eyeBtn = document.getElementById('acc-login-eye');
-    var errEl = document.getElementById('acc-login-err');
-    var loginBtn = document.getElementById('acc-login-btn');
-
-    eyeBtn.onclick = function () {
-      passInput.type = (passInput.type === 'password') ? 'text' : 'password';
-    };
-
-    function attemptLogin() {
-      var curAcc = getAcc() || acc;
-      var entered = (passInput.value || '').trim();
-      if (!entered) {
-        errEl.textContent = 'يرجى إدخال كلمة المرور';
-        return;
-      }
-      if (entered === String(curAcc.password).trim()) {
-        errEl.textContent = '';
-        overlay.style.display = 'none';
-      } else {
-        errEl.textContent = 'كلمة المرور غير صحيحة';
-        passInput.value = '';
-        passInput.focus();
-      }
-    }
-
-    loginBtn.onclick = attemptLogin;
-    passInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') attemptLogin();
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', initLoginWindow);
-})();
-</script>
 <script id="remove-old-pwd-lock-js">
 (function () {
   function disableAndHideOldPwdSection() {
@@ -5921,6 +5892,133 @@
   window.addEventListener('load', runCleanup);
   document.addEventListener('click', function () { setTimeout(runCleanup, 50); }, true);
   setInterval(runCleanup, 500);
+})();
+</script>
+<script id="acc-login-window-js">
+(function () {
+  var ACC_KEY = 'customs_user_account_v1';
+
+  function getAcc() {
+    try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+
+  function silhouetteSvg() {
+    return '<svg width="44" height="44" viewBox="0 0 24 24" fill="#64748b"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+  }
+
+  function topEmblemSvg() {
+    return '<svg width="80" height="58" viewBox="0 0 120 86" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+        '<linearGradient id="tcgGrad1" x1="0" y1="0" x2="120" y2="86" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0%" stop-color="#10b981"/>' +
+          '<stop offset="100%" stop-color="#0284c7"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path d="M22 20h54l-10 12H12l10-12zm10 18h62l-10 12H22l10-12zm14 18h46l-10 12H36l10-12z" fill="url(#tcgGrad1)"/>' +
+      '<path d="M78 14l22 10-14 10-8-20z" fill="#0ea5e9" opacity="0.9"/>' +
+    '</svg>';
+  }
+
+  function bottomGeoSvg() {
+    return '<svg width="100%" height="100%" viewBox="0 0 420 195" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+        '<linearGradient id="botGreenBlue" x1="0" y1="1" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#10b981"/>' +
+          '<stop offset="55%" stop-color="#0d9488"/>' +
+          '<stop offset="100%" stop-color="#0f2544"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="botSoftMint" x1="0" y1="1" x2="0.6" y2="0">' +
+          '<stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.55"/>' +
+          '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<polygon points="0,195 135,195 45,115 0,145" fill="url(#botSoftMint)"/>' +
+      '<path d="M0 112 L96 112 L118 134 L0 134 Z" fill="#0d5c63"/>' +
+      '<path d="M0 144 L148 144 L265 42 L312 42 L162 195 L0 195 Z" fill="url(#botGreenBlue)"/>' +
+      '<path d="M368 195 A48 48 0 0 1 420 148 L420 195 Z" fill="#0f4c5c"/>' +
+    '</svg>';
+  }
+
+  function eyeIconSvg() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>' +
+      '<circle cx="12" cy="12" r="3"/>' +
+    '</svg>';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  function initLoginWindow() {
+    var acc = getAcc();
+    if (!acc || !acc.password) return;
+    if (document.getElementById('acc-login-overlay')) return;
+
+    var overlay = document.createElement('div');
+    overlay.id = 'acc-login-overlay';
+
+    var avatarHtml = acc.avatar
+      ? '<img src="' + acc.avatar + '" alt="avatar">'
+      : silhouetteSvg();
+
+    overlay.innerHTML =
+      '<div class="acc-brand-decor-top"></div>' +
+      '<div class="acc-brand-decor-bottom">' + bottomGeoSvg() + '</div>' +
+      '<div class="acc-login-card">' +
+        '<div class="acc-top-emblem">' + topEmblemSvg() + '</div>' +
+        '<h1 class="acc-org-ar">مصلحة الضرائب والجمارك</h1>' +
+        '<div class="acc-org-en">TAX &amp; CUSTOMS AUTHORITY</div>' +
+        '<div class="acc-login-avatar">' + avatarHtml + '</div>' +
+        '<h2 class="acc-login-title">تسجيل الدخول</h2>' +
+        '<div class="acc-login-user">' + escapeHtml(acc.username || 'مستخدم التطبيق') + '</div>' +
+        '<div class="acc-login-input-wrap">' +
+          '<input id="acc-login-pass" type="password" placeholder="أدخل كلمة المرور..." autocomplete="current-password">' +
+          '<button type="button" id="acc-login-eye" aria-label="إظهار أو إخفاء كلمة المرور">' + eyeIconSvg() + '</button>' +
+        '</div>' +
+        '<div id="acc-login-err"></div>' +
+        '<button type="button" id="acc-login-btn">تسجيل الدخول</button>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    overlay.style.display = 'flex';
+
+    var passInput = document.getElementById('acc-login-pass');
+    var eyeBtn = document.getElementById('acc-login-eye');
+    var errEl = document.getElementById('acc-login-err');
+    var loginBtn = document.getElementById('acc-login-btn');
+
+    eyeBtn.onclick = function () {
+      passInput.type = (passInput.type === 'password') ? 'text' : 'password';
+    };
+
+    function attemptLogin() {
+      var curAcc = getAcc() || acc;
+      var entered = (passInput.value || '').trim();
+      if (!entered) {
+        errEl.textContent = 'يرجى إدخال كلمة المرور';
+        return;
+      }
+      if (entered === String(curAcc.password).trim()) {
+        errEl.textContent = '';
+        overlay.style.display = 'none';
+      } else {
+        errEl.textContent = 'كلمة المرور غير صحيحة';
+        passInput.value = '';
+        passInput.focus();
+      }
+    }
+
+    loginBtn.onclick = attemptLogin;
+    passInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') attemptLogin();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initLoginWindow);
 })();
 </script>
 </body>
