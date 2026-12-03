@@ -2969,6 +2969,128 @@
     margin-top: 10px;
   }
 </style>
+<style id="grouped-settings-css">
+  #cfg-nav-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+    direction: rtl;
+  }
+  .cfg-main-group {
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(15, 37, 68, 0.06);
+  }
+  .cfg-main-header {
+    background: linear-gradient(90deg, #0f2544 0%, #0ea5e9 100%);
+    color: #ffffff;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cfg-main-body {
+    padding: 10px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cfg-sub-btn {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #bae6fd;
+    background: #ffffff;
+    color: #0f2544;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.08);
+  }
+  .cfg-sub-btn:active {
+    background: #f0f9ff;
+    border-color: #0ea5e9;
+    transform: scale(0.99);
+  }
+  .cfg-sub-badge {
+    background: #e0f2fe;
+    color: #0284c7;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  #cfg-submodal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10005;
+    background: rgba(15, 37, 68, 0.58);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+    font-family: inherit;
+  }
+  .cfg-submodal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86vh;
+    background: #ffffff;
+    border-radius: 22px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 22px 48px rgba(15, 37, 68, 0.32);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cfg-submodal-header {
+    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .cfg-submodal-title {
+    font-size: 14.5px;
+    font-weight: 900;
+    margin: 0;
+  }
+  .cfg-submodal-close {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .cfg-submodal-body {
+    padding: 14px;
+    overflow-y: auto;
+    background: #f8fafc;
+    flex: 1;
+  }
+  .cfg-hidden-slot {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -6499,6 +6621,202 @@
       injectImportedYmButton();
     }
   }, 500);
+})();
+</script>
+<script id="grouped-settings-js">
+(function () {
+  var activeRestoreList = [];
+
+  function ensureSubModal() {
+    var overlay = document.getElementById('cfg-submodal-overlay');
+    if (overlay) return overlay;
+
+    overlay = document.createElement('div');
+    overlay.id = 'cfg-submodal-overlay';
+    overlay.innerHTML =
+      '<div class="cfg-submodal-card">' +
+        '<div class="cfg-submodal-header">' +
+          '<h3 class="cfg-submodal-title" id="cfg-submodal-title"></h3>' +
+          '<button type="button" class="cfg-submodal-close" id="cfg-submodal-close">← رجوع</button>' +
+        '</div>' +
+        '<div class="cfg-submodal-body" id="cfg-submodal-body"></div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    document.getElementById('cfg-submodal-close').onclick = closeSubModal;
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeSubModal();
+    });
+    return overlay;
+  }
+
+  function closeSubModal() {
+    var overlay = document.getElementById('cfg-submodal-overlay');
+    if (!overlay) return;
+    while (activeRestoreList.length) {
+      var item = activeRestoreList.pop();
+      if (item.node && item.placeholder && item.placeholder.parentNode) {
+        item.placeholder.parentNode.insertBefore(item.node, item.placeholder);
+        item.placeholder.parentNode.removeChild(item.placeholder);
+      }
+    }
+    overlay.style.display = 'none';
+  }
+
+  function openSubModal(title, nodes) {
+    closeSubModal();
+    var overlay = ensureSubModal();
+    var titleEl = document.getElementById('cfg-submodal-title');
+    var bodyEl = document.getElementById('cfg-submodal-body');
+
+    titleEl.textContent = title;
+    bodyEl.innerHTML = '';
+
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || !n.parentNode) continue;
+      var ph = document.createComment('cfg-slot');
+      n.parentNode.insertBefore(ph, n);
+      activeRestoreList.push({ node: n, placeholder: ph });
+      bodyEl.appendChild(n);
+    }
+
+    overlay.style.display = 'flex';
+  }
+
+  function buildSettingsNavigation() {
+    var modal = document.getElementById('dbSettingsModal');
+    if (!modal || modal.dataset.cfgSubmodalsReady === '1') return;
+
+    var container = modal.querySelector('.rs-modal-content') || modal;
+    var accCard = null;
+    var ymBtn = document.getElementById('imported-ym-btn');
+    var ymPanel = document.getElementById('imported-ym-panel');
+    var dbBlock = null;
+    var permsBtn = null;
+
+    var allEls = container.querySelectorAll('div, button, input');
+    for (var i = 0; i < allEls.length; i++) {
+      var el = allEls[i];
+      var txt = (el.textContent || '').trim();
+
+      if (!accCard && (txt.indexOf('تعديل البيانات') !== -1 || txt.indexOf('مدة التفعيل') !== -1)) {
+        var p = el.closest ? el.closest('div') : null;
+        while (p && p.parentElement && p.parentElement !== container) {
+          var pt = p.textContent || '';
+          if (pt.indexOf('تعديل البيانات') !== -1 && pt.indexOf('تغيير الصورة') !== -1) {
+            accCard = p;
+            break;
+          }
+          p = p.parentElement;
+        }
+      }
+
+      if (!dbBlock && el.tagName === 'INPUT' && ((el.placeholder || '').indexOf('customs.db') !== -1 || (el.id || '').toLowerCase().indexOf('dbpath') !== -1)) {
+        var dp = el.closest ? el.closest('div') : el.parentElement;
+        while (dp && dp.parentElement && dp.parentElement !== container) {
+          if ((dp.textContent || '').indexOf('حفظ المسار') !== -1 || (dp.textContent || '').indexOf('المسار الافتراضي') !== -1) {
+            dbBlock = dp;
+            break;
+          }
+          dp = dp.parentElement;
+        }
+        if (!dbBlock) dbBlock = el.parentElement || el;
+      }
+
+      if (!permsBtn && el.tagName === 'BUTTON' && txt.indexOf('نافذة الصلاحيات') !== -1) {
+        permsBtn = el;
+      }
+    }
+
+    if (!accCard && !ymBtn && !dbBlock && !permsBtn) return;
+
+    var slotBin = document.createElement('div');
+    slotBin.className = 'cfg-hidden-slot';
+    container.appendChild(slotBin);
+
+    function parkNodes(nodes) {
+      var valid = [];
+      for (var k = 0; k < nodes.length; k++) {
+        if (nodes[k]) {
+          slotBin.appendChild(nodes[k]);
+          valid.push(nodes[k]);
+        }
+      }
+      return valid;
+    }
+
+    var accNodes = parkNodes([accCard]);
+    var ymNodes = parkNodes([ymBtn, ymPanel]);
+    var dbNodes = parkNodes([dbBlock]);
+    var permNodes = parkNodes([permsBtn]);
+
+    var navRoot = document.createElement('div');
+    navRoot.id = 'cfg-nav-root';
+
+    function createSubButton(label, badgeText, targetNodes, onOpenExtra) {
+      if (!targetNodes.length) return null;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cfg-sub-btn';
+      btn.innerHTML = '<span>' + label + '</span><span class="cfg-sub-badge">' + badgeText + '</span>';
+      btn.onclick = function () {
+        openSubModal(label, targetNodes);
+        if (typeof onOpenExtra === 'function') onOpenExtra();
+      };
+      return btn;
+    }
+
+    function createMainGroup(title, icon, buttons) {
+      var validBtns = buttons.filter(function (b) { return !!b; });
+      if (!validBtns.length) return null;
+      var grp = document.createElement('div');
+      grp.className = 'cfg-main-group';
+
+      var hdr = document.createElement('div');
+      hdr.className = 'cfg-main-header';
+      hdr.innerHTML = '<span>' + title + '</span><span>' + icon + '</span>';
+
+      var body = document.createElement('div');
+      body.className = 'cfg-main-body';
+      for (var j = 0; j < validBtns.length; j++) {
+        body.appendChild(validBtns[j]);
+      }
+
+      grp.appendChild(hdr);
+      grp.appendChild(body);
+      return grp;
+    }
+
+    var btnAccount = createSubButton('الحساب والصورة ومدة التفعيل', 'فتح', accNodes);
+    var btnImported = createSubButton('السجلات المرحّلة (2023 – الآن)', 'عرض الجدول', ymNodes, function () {
+      if (ymBtn && ymPanel && ymPanel.style.display !== 'block') {
+        ymBtn.click();
+      }
+    });
+    var btnDbPath = createSubButton('مسار قاعدة البيانات (customs.db)', 'إعداد المسار', dbNodes);
+    var btnPerms = createSubButton('نافذة الصلاحيات والأمان', 'الصلاحيات', permNodes);
+
+    var grp1 = createMainGroup('إدارة الحساب والسجلات المرحّلة', '👤', [btnAccount, btnImported]);
+    var grp2 = createMainGroup('قاعدة البيانات والصلاحيات', '⚙️', [btnDbPath, btnPerms]);
+
+    if (grp1) navRoot.appendChild(grp1);
+    if (grp2) navRoot.appendChild(grp2);
+
+    if (navRoot.children.length) {
+      container.appendChild(navRoot);
+      modal.dataset.cfgSubmodalsReady = '1';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', buildSettingsNavigation);
+  window.addEventListener('load', buildSettingsNavigation);
+  setInterval(function () {
+    var modal = document.getElementById('dbSettingsModal');
+    if (modal && window.getComputedStyle(modal).display !== 'none') {
+      buildSettingsNavigation();
+    }
+  }, 450);
 })();
 </script>
 </body>
