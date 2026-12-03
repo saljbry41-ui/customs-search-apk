@@ -7337,12 +7337,21 @@
   function injectDynamicDbBrowser() {
     var inp = document.getElementById('dbPathInput');
     if (!inp) return;
+    var subBody = document.getElementById('cfg-submodal-body');
+    if (!subBody || !subBody.contains(inp)) return;
+
     inp.readOnly = true;
     if (!inp.value.trim()) {
       inp.value = localStorage.getItem('customs_db_path') || DEFAULT_DB_PATH;
     }
 
-    if (document.getElementById('dyn-db-controls')) return;
+    var existing = document.getElementById('dyn-db-controls');
+    if (existing) {
+      if (!subBody.contains(existing) && inp.parentNode) {
+        inp.parentNode.insertBefore(existing, inp.nextSibling);
+      }
+      return;
+    }
 
     var wrap = document.createElement('div');
     wrap.id = 'dyn-db-controls';
