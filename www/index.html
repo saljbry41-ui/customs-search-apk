@@ -3199,6 +3199,82 @@
     transform: scale(0.97);
   }
 </style>
+<style id="flat-fullwidth-override-css">
+  #cfg-submodal-overlay {
+    background: #ffffff !important;
+  }
+  #cfg-submodal-body {
+    padding: 10px 8px !important;
+    background: #ffffff !important;
+  }
+  #cfg-submodal-body #imported-ym-btn {
+    display: none !important;
+  }
+  #imported-ym-panel {
+    margin-top: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .ym-sub-bar {
+    padding: 4px 4px 10px 4px !important;
+  }
+  .ym-data-table {
+    width: 100% !important;
+    border-radius: 0 !important;
+    font-size: 12px !important;
+  }
+  .ym-data-table th,
+  .ym-data-table td {
+    padding: 8px 4px !important;
+  }
+  .ym-btn-show,
+  .ym-btn-del {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  /* تحويل نافذة بيانات الشهر إلى شاشة كاملة مسطحة بدون حاوية منبثقة */
+  #ym-records-modal {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .ym-records-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .ym-records-head {
+    background: #1e294b !important;
+    color: #ffffff !important;
+    padding: 16px 14px !important;
+    margin-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+  .ym-records-title {
+    color: #ffffff !important;
+    font-size: 15px !important;
+  }
+  #ym-records-close {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+  }
+  .ym-records-body {
+    padding: 0 !important;
+  }
+  .ym-records-foot {
+    padding: 10px 14px !important;
+    margin-top: 0 !important;
+    background: #f8fafc !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -6790,9 +6866,7 @@
     var bodyEl = document.getElementById('cfg-submodal-body');
     bodyEl.innerHTML = '';
 
-    var card = document.createElement('div');
-    card.className = 'cfg-search-card';
-    bodyEl.appendChild(card);
+    
 
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
@@ -6800,7 +6874,7 @@
       var ph = document.createComment('cfg-slot');
       n.parentNode.insertBefore(ph, n);
       activeRestoreList.push({ node: n, placeholder: ph });
-      card.appendChild(n);
+      bodyEl.appendChild(n);
     }
 
     overlay.style.display = 'flex';
