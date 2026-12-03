@@ -2969,6 +2969,128 @@
     margin-top: 10px;
   }
 </style>
+<style id="grouped-settings-css">
+  #cfg-nav-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    direction: rtl;
+  }
+  .cfg-main-group {
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(15, 37, 68, 0.06);
+  }
+  .cfg-main-header {
+    background: linear-gradient(90deg, #0f2544 0%, #0ea5e9 100%);
+    color: #ffffff;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cfg-main-body {
+    padding: 10px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cfg-sub-btn {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #bae6fd;
+    background: #ffffff;
+    color: #0f2544;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.08);
+  }
+  .cfg-sub-btn:active {
+    background: #f0f9ff;
+    border-color: #0ea5e9;
+    transform: scale(0.99);
+  }
+  .cfg-sub-badge {
+    background: #e0f2fe;
+    color: #0284c7;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  #cfg-submodal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10005;
+    background: rgba(15, 37, 68, 0.58);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+    font-family: inherit;
+  }
+  .cfg-submodal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86vh;
+    background: #ffffff;
+    border-radius: 22px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 22px 48px rgba(15, 37, 68, 0.32);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cfg-submodal-header {
+    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .cfg-submodal-title {
+    font-size: 14.5px;
+    font-weight: 900;
+    margin: 0;
+  }
+  .cfg-submodal-close {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .cfg-submodal-body {
+    padding: 14px;
+    overflow-y: auto;
+    background: #f8fafc;
+    flex: 1;
+  }
+  .cfg-hidden-slot {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -6499,6 +6621,195 @@
       injectImportedYmButton();
     }
   }, 500);
+})();
+</script>
+<script id="grouped-settings-js">
+(function () {
+  var activeRestoreList = [];
+
+  function ensureSubModal() {
+    var overlay = document.getElementById('cfg-submodal-overlay');
+    if (overlay) return overlay;
+
+    overlay = document.createElement('div');
+    overlay.id = 'cfg-submodal-overlay';
+    overlay.innerHTML =
+      '<div class="cfg-submodal-card">' +
+        '<div class="cfg-submodal-header">' +
+          '<h3 class="cfg-submodal-title" id="cfg-submodal-title"></h3>' +
+          '<button type="button" class="cfg-submodal-close" id="cfg-submodal-close">← رجوع</button>' +
+        '</div>' +
+        '<div class="cfg-submodal-body" id="cfg-submodal-body"></div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    document.getElementById('cfg-submodal-close').onclick = closeSubModal;
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeSubModal();
+    });
+    return overlay;
+  }
+
+  function closeSubModal() {
+    var overlay = document.getElementById('cfg-submodal-overlay');
+    if (!overlay) return;
+    while (activeRestoreList.length) {
+      var item = activeRestoreList.pop();
+      if (item.node && item.placeholder && item.placeholder.parentNode) {
+        item.placeholder.parentNode.insertBefore(item.node, item.placeholder);
+        item.placeholder.parentNode.removeChild(item.placeholder);
+      }
+    }
+    overlay.style.display = 'none';
+  }
+
+  function openSubModal(title, nodes) {
+    closeSubModal();
+    var overlay = ensureSubModal();
+    var titleEl = document.getElementById('cfg-submodal-title');
+    var bodyEl = document.getElementById('cfg-submodal-body');
+
+    titleEl.textContent = title;
+    bodyEl.innerHTML = '';
+
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || !n.parentNode) continue;
+      var ph = document.createComment('cfg-slot');
+      n.parentNode.insertBefore(ph, n);
+      activeRestoreList.push({ node: n, placeholder: ph });
+      bodyEl.appendChild(n);
+    }
+
+    overlay.style.display = 'flex';
+  }
+
+  function buildSettingsNavigation() {
+    var modal = document.getElementById('dbSettingsModal');
+    if (!modal || modal.dataset.cfgCleanNav === '1') return;
+
+    var container = modal.querySelector('.rs-modal-content');
+    if (!container) return;
+
+    var dbInfoBox = document.getElementById('dbInfoBox');
+    var dbPathInput = document.getElementById('dbPathInput');
+    var ymBtn = document.getElementById('imported-ym-btn');
+    var ymPanel = document.getElementById('imported-ym-panel');
+    var permsBtn = document.getElementById('openPermsFromSettingsBtn');
+
+    // انتظر حتى تُحقن الأزرار الأساسية
+    if (!dbPathInput || !ymBtn || !permsBtn) return;
+
+    // البحث عن بطاقة الحساب كابن مباشر فقط داخل rs-modal-content
+    var accCard = null;
+    for (var i = 0; i < container.children.length; i++) {
+      var ch = container.children[i];
+      var t = ch.textContent || '';
+      if (t.indexOf('تعديل البيانات') !== -1 && t.indexOf('تغيير الصورة') !== -1) {
+        accCard = ch;
+        break;
+      }
+    }
+
+    // تجميع عناصر مسار قاعدة البيانات بدقة دون لمس أي عناصر أخرى
+    var dbNodes = [];
+    if (dbInfoBox) dbNodes.push(dbInfoBox);
+    if (dbPathInput.previousElementSibling && dbPathInput.previousElementSibling.tagName === 'LABEL') {
+      dbNodes.push(dbPathInput.previousElementSibling);
+    }
+    dbNodes.push(dbPathInput);
+    if (dbPathInput.nextElementSibling && (dbPathInput.nextElementSibling.textContent || '').indexOf('حفظ المسار') !== -1) {
+      dbNodes.push(dbPathInput.nextElementSibling);
+    }
+
+    var slotBin = document.createElement('div');
+    slotBin.className = 'cfg-hidden-slot';
+    container.appendChild(slotBin);
+
+    function park(list) {
+      var res = [];
+      for (var k = 0; k < list.length; k++) {
+        if (list[k]) {
+          slotBin.appendChild(list[k]);
+          res.push(list[k]);
+        }
+      }
+      return res;
+    }
+
+    var accParked = park([accCard]);
+    var ymParked = park([ymBtn, ymPanel]);
+    var dbParked = park(dbNodes);
+
+    // إخفاء زر الصلاحيات الأصلي فقط لأننا سنستدعيه مباشرة من العنوان الفرعي
+    permsBtn.style.setProperty('display', 'none', 'important');
+
+    var navRoot = document.createElement('div');
+    navRoot.id = 'cfg-nav-root';
+
+    function makeSubBtn(label, badge, onClickFn) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cfg-sub-btn';
+      btn.innerHTML = '<span>' + label + '</span><span class="cfg-sub-badge">' + badge + '</span>';
+      btn.onclick = onClickFn;
+      return btn;
+    }
+
+    function makeGroup(title, icon, buttons) {
+      var valid = buttons.filter(Boolean);
+      if (!valid.length) return null;
+      var grp = document.createElement('div');
+      grp.className = 'cfg-main-group';
+      grp.innerHTML = '<div class="cfg-main-header"><span>' + title + '</span><span>' + icon + '</span></div>';
+      var body = document.createElement('div');
+      body.className = 'cfg-main-body';
+      valid.forEach(function (b) { body.appendChild(b); });
+      grp.appendChild(body);
+      return grp;
+    }
+
+    var bAcc = accParked.length ? makeSubBtn('الحساب والصورة ومدة التفعيل', 'فتح', function () {
+      openSubModal('الحساب والصورة ومدة التفعيل', accParked);
+    }) : null;
+
+    var bYm = ymParked.length ? makeSubBtn('السجلات المرحّلة (2023 – الآن)', 'عرض الجدول', function () {
+      openSubModal('السجلات المرحّلة (2023 – الآن)', ymParked);
+      if (ymPanel && ymPanel.style.display !== 'block') ymBtn.click();
+    }) : null;
+
+    var bDb = dbParked.length ? makeSubBtn('مسار قاعدة البيانات (customs.db)', 'إعداد المسار', function () {
+      openSubModal('مسار قاعدة البيانات (customs.db)', dbParked);
+    }) : null;
+
+    var bPerms = makeSubBtn('نافذة الصلاحيات والأمان', 'فتح الصلاحيات', function () {
+      permsBtn.click();
+    });
+
+    var g1 = makeGroup('إدارة الحساب والسجلات المرحّلة', '👤', [bAcc, bYm]);
+    var g2 = makeGroup('قاعدة البيانات والصلاحيات', '⚙️', [bDb, bPerms]);
+
+    if (g1) navRoot.appendChild(g1);
+    if (g2) navRoot.appendChild(g2);
+
+    var header = container.querySelector('.modal-header');
+    if (header && header.nextSibling) {
+      container.insertBefore(navRoot, header.nextSibling);
+    } else {
+      container.appendChild(navRoot);
+    }
+
+    modal.dataset.cfgCleanNav = '1';
+  }
+
+  document.addEventListener('DOMContentLoaded', buildSettingsNavigation);
+  window.addEventListener('load', buildSettingsNavigation);
+  setInterval(function () {
+    var modal = document.getElementById('dbSettingsModal');
+    if (modal && window.getComputedStyle(modal).display !== 'none') {
+      buildSettingsNavigation();
+    }
+  }, 400);
 })();
 </script>
 </body>
