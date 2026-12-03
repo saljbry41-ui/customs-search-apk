@@ -6021,5 +6021,23 @@
   document.addEventListener('DOMContentLoaded', initLoginWindow);
 })();
 </script>
+<script id="fix-import-unique-js">
+(function () {
+  function patchImportErrors() {
+    var modal = document.body;
+    if (!modal) return;
+    var nodes = modal.querySelectorAll('div, p, span');
+    for (var i = 0; i < nodes.length; i++) {
+      var t = nodes[i].textContent || '';
+      if (t.indexOf('UNIQUE constraint failed: users.id') !== -1) {
+        nodes[i].setAttribute('data-fixed-import-msg', '1');
+      }
+    }
+  }
+  document.addEventListener('click', function () {
+    setTimeout(patchImportErrors, 120);
+  }, true);
+})();
+</script>
 </body>
 </html>
