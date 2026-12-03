@@ -3408,6 +3408,14 @@
     color: #0369a1;
   }
 </style>
+<style id="hide-theme-toggle-css">
+  #themeToggle, #theme-toggle, #darkModeToggle, #dark-mode-toggle,
+  .theme-toggle, .dark-mode-toggle, .theme-fab, [onclick*="toggleTheme"], [onclick*="DarkMode"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -5405,7 +5413,7 @@
         titleEl.textContent = 'إنشاء حساب';
             subEl.textContent = '';
             maskedRow.style.display = 'none';
-            input.placeholder = 'تحديد مدة التفعيل';
+            input.placeholder = 'التفعيل';
             btn.textContent = 'إنشاء حساب';
       } else if (stage === 'renewal') {
         titleEl.textContent = 'تجديد تفعيل التطبيق';
@@ -5888,7 +5896,7 @@
       const st = window.getComputedStyle(el);
       if (st.position !== "fixed" || st.display === "none") return;
       const txt = el.innerText || "";
-      if (txt.includes("تفعيل تطبيق") || txt.includes("تحديد مدة التفعيل") || txt.includes("كود التفعيل")) {
+      if (txt.includes("تفعيل تطبيق") || txt.includes("التفعيل") || txt.includes("كود التفعيل")) {
         el.dataset.ulsThemed = "1";
         el.classList.add("uls-unified-overlay");
         if (decorHTML && !el.querySelector(".uls-injected-decor")) {
@@ -6464,7 +6472,7 @@
       if (
         (txt.indexOf('حماية الدخول') !== -1 || txt.indexOf('كلمة مرور الدخول') !== -1) &&
         txt.indexOf('تفعيل التطبيق') === -1 &&
-        txt.indexOf('تحديد مدة التفعيل') === -1 &&
+        txt.indexOf('التفعيل') === -1 &&
         txt.indexOf('إنشاء حساب') === -1 &&
         txt.indexOf('الصلاحيات') === -1
       ) {
@@ -7164,9 +7172,11 @@
     });
 
     addDrawerItem('🔍', 'بحث عام', function () {
+      closeSubModal();
       closeDrawer();
-      var scr = ensureGeneralSearchScreen();
-      scr.style.display = 'flex';
+      var gs = document.getElementById('cfg-general-search-screen');
+      if (gs) gs.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     if (ymParked.length) {
@@ -7462,6 +7472,27 @@
   document.addEventListener('DOMContentLoaded', injectDynamicDbBrowser);
   window.addEventListener('load', injectDynamicDbBrowser);
   setInterval(injectDynamicDbBrowser, 500);
+})();
+</script>
+<script id="hide-theme-toggle-js">
+(function () {
+  function hideThemeButton() {
+    var btns = document.querySelectorAll('button, div[role="button"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var idCls = ((b.id || '') + ' ' + (b.className || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('title') || '') + ' ' + (b.getAttribute('aria-label') || '')).toLowerCase();
+      var txt = (b.textContent || '').trim();
+      var st = window.getComputedStyle(b);
+      var isFloatingCorner = (st.position === 'fixed') && (parseInt(st.bottom, 10) <= 120 || parseInt(st.right, 10) <= 40 || parseInt(st.left, 10) <= 40);
+      var isMoonOrSun = (txt === '🌙' || txt === '☀️' || txt === '☾' || txt === '☽' || (b.innerHTML.indexOf('moon') !== -1 && isFloatingCorner));
+      if (idCls.indexOf('theme') !== -1 || idCls.indexOf('darkmode') !== -1 || idCls.indexOf('dark-mode') !== -1 || (isFloatingCorner && isMoonOrSun)) {
+        b.style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
+  document.addEventListener('DOMContentLoaded', hideThemeButton);
+  window.addEventListener('load', hideThemeButton);
+  setInterval(hideThemeButton, 800);
 })();
 </script>
 </body>
