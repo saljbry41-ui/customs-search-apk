@@ -3275,6 +3275,138 @@
     background: #f8fafc !important;
   }
 </style>
+<style id="dynamic-db-browser-css">
+  #dbPathInput {
+    background: #f1f5f9 !important;
+    color: #0f2544 !important;
+    font-weight: 700 !important;
+    cursor: default !important;
+    pointer-events: none !important;
+  }
+  #dyn-db-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    direction: rtl;
+  }
+  .dyn-btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dyn-btn {
+    flex: 1;
+    min-width: 120px;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .dyn-btn-browse {
+    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%);
+    color: #ffffff;
+  }
+  .dyn-btn-mkdir {
+    background: #e0f2fe;
+    color: #0284c7;
+    border: 1px solid #7dd3fc;
+  }
+  .dyn-btn-select {
+    background: #0284c7;
+    color: #ffffff;
+  }
+  .dyn-btn-save {
+    background: #0f766e;
+    color: #ffffff;
+  }
+  #dyn-browser-box {
+    display: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .dyn-browser-bar {
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dyn-cur-path {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    direction: ltr;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .dyn-up-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f2544;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #dyn-mkdir-bar {
+    display: none;
+    padding: 8px 10px;
+    background: #f0f9ff;
+    border-bottom: 1px solid #bae6fd;
+    gap: 6px;
+    align-items: center;
+  }
+  #dyn-mkdir-input {
+    flex: 1;
+    height: 38px;
+    border: 1px solid #7dd3fc;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  #dyn-browser-list {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .dyn-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f2544;
+  }
+  .dyn-entry:last-child {
+    border-bottom: none;
+  }
+  .dyn-entry.is-selected {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -7100,6 +7232,227 @@
       buildDrawerNavigation();
     }
   }, 400);
+})();
+</script>
+<script id="dynamic-db-browser-js">
+(function () {
+  var currentDir = '/storage/emulated/0';
+  var selectedPath = '';
+
+  function getNative() {
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) || null;
+  }
+
+  async function listFolder(path) {
+    var native = getNative();
+    if (!native) throw new Error('متاح داخل تطبيق أندرويد فقط.');
+    var res = null;
+    if (typeof native.listDirectory === 'function') {
+      res = await native.listDirectory({ path: path });
+    } else if (typeof native.listDirs === 'function') {
+      res = await native.listDirs({ path: path });
+    }
+    if (!res) return [];
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res.items)) return res.items;
+    if (Array.isArray(res.entries)) return res.entries;
+    if (Array.isArray(res.files)) return res.files;
+    if (Array.isArray(res.dirs)) return res.dirs;
+    return [];
+  }
+
+  async function createNewFolder(parentPath, folderName) {
+    var native = getNative();
+    if (!native || typeof native.createDirectory !== 'function') {
+      throw new Error('دالة إنشاء المجلد غير متاحة.');
+    }
+    var fullPath = parentPath.replace(/\/+$/, '') + '/' + folderName;
+    await native.createDirectory({ path: fullPath, parentPath: parentPath, name: folderName });
+    return fullPath;
+  }
+
+  function normalizeEntry(item, baseDir) {
+    if (typeof item === 'string') {
+      var name = item.split('/').pop() || item;
+      var full = item.indexOf('/') === 0 ? item : (baseDir.replace(/\/+$/, '') + '/' + item);
+      var isDir = !/\.[a-zA-Z0-9]{1,5}$/.test(name);
+      return { name: name, path: full, isDir: isDir };
+    }
+    var n = item.name || (item.path ? item.path.split('/').pop() : '');
+    var p = item.path || (baseDir.replace(/\/+$/, '') + '/' + n);
+    var d = (typeof item.isDirectory === 'boolean') ? item.isDirectory
+          : (typeof item.isDir === 'boolean') ? item.isDir
+          : (item.type === 'dir' || item.type === 'directory');
+    return { name: n, path: p, isDir: !!d };
+  }
+
+  async function renderFolder(path) {
+    var listEl = document.getElementById('dyn-browser-list');
+    var pathEl = document.getElementById('dyn-cur-path');
+    if (!listEl || !pathEl) return;
+
+    currentDir = path || '/storage/emulated/0';
+    pathEl.textContent = currentDir;
+    listEl.innerHTML = '<div style="padding:14px;text-align:center;color:#0284c7;font-weight:700;">جاري تحميل المجلدات...</div>';
+
+    try {
+      var raw = await listFolder(currentDir);
+      var entries = raw.map(function (it) { return normalizeEntry(it, currentDir); })
+        .filter(function (it) { return it.isDir || /\.db$/i.test(it.name); })
+        .sort(function (a, b) {
+          if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+
+      if (!entries.length) {
+        listEl.innerHTML = '<div style="padding:14px;text-align:center;color:#64748b;font-weight:700;">لا توجد مجلدات فرعية أو ملفات قاعدة بيانات (.db) هنا.</div>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      entries.forEach(function (entry) {
+        var row = document.createElement('div');
+        row.className = 'dyn-entry' + (selectedPath === entry.path ? ' is-selected' : '');
+        row.innerHTML = '<span>' + (entry.isDir ? '📁 ' : '🗄️ ') + entry.name + '</span><span style="font-size:11px;color:#64748b;">' + (entry.isDir ? 'فتح' : 'ملف DB') + '</span>';
+        row.onclick = function () {
+          if (entry.isDir) {
+            selectedPath = entry.path;
+            renderFolder(entry.path);
+          } else {
+            selectedPath = entry.path;
+            var all = listEl.querySelectorAll('.dyn-entry');
+            for (var i = 0; i < all.length; i++) all[i].classList.remove('is-selected');
+            row.classList.add('is-selected');
+          }
+        };
+        listEl.appendChild(row);
+      });
+    } catch (err) {
+      listEl.innerHTML = '<div style="padding:14px;text-align:center;color:#dc2626;font-weight:700;">' + (err.message || err) + '</div>';
+    }
+  }
+
+  function injectDynamicDbBrowser() {
+    var inp = document.getElementById('dbPathInput');
+    if (!inp) return;
+    inp.readOnly = true;
+
+    if (document.getElementById('dyn-db-controls')) return;
+
+    var wrap = document.createElement('div');
+    wrap.id = 'dyn-db-controls';
+    wrap.innerHTML =
+      '<div class="dyn-btn-row">' +
+        '<button type="button" class="dyn-btn dyn-btn-browse" id="dyn-open-browser">📂 استعراض مجلدات الهاتف</button>' +
+        '<button type="button" class="dyn-btn dyn-btn-mkdir" id="dyn-toggle-mkdir">➕ إنشاء مجلد</button>' +
+      '</div>' +
+      '<div id="dyn-browser-box">' +
+        '<div class="dyn-browser-bar">' +
+          '<button type="button" class="dyn-up-btn" id="dyn-up-btn">⬆️ للخلف</button>' +
+          '<div class="dyn-cur-path" id="dyn-cur-path">/storage/emulated/0</div>' +
+        '</div>' +
+        '<div id="dyn-mkdir-bar">' +
+          '<input type="text" id="dyn-mkdir-input" placeholder="اكتب اسم المجلد الجديد...">' +
+          '<button type="button" class="dyn-up-btn" id="dyn-mkdir-confirm" style="background:#0284c7;color:#fff;border-color:#0284c7;">إنشاء</button>' +
+        '</div>' +
+        '<div id="dyn-browser-list"></div>' +
+      '</div>' +
+      '<div class="dyn-btn-row">' +
+        '<button type="button" class="dyn-btn dyn-btn-select" id="dyn-select-btn">✅ اختيار</button>' +
+        '<button type="button" class="dyn-btn dyn-btn-save" id="dyn-save-btn">💾 حفظ</button>' +
+      '</div>';
+
+    if (inp.parentNode) {
+      inp.parentNode.insertBefore(wrap, inp.nextSibling);
+    }
+
+    document.getElementById('dyn-open-browser').onclick = function () {
+      var box = document.getElementById('dyn-browser-box');
+      var isOpen = box.style.display === 'block';
+      if (isOpen) {
+        box.style.display = 'none';
+      } else {
+        box.style.display = 'block';
+        var cur = (inp.value || '').trim();
+        var startDir = cur ? cur.replace(/\/[^\/]+\.db$/i, '') : '/storage/emulated/0';
+        renderFolder(startDir || '/storage/emulated/0');
+      }
+    };
+
+    document.getElementById('dyn-up-btn').onclick = function () {
+      var parent = currentDir.replace(/\/+$/, '').replace(/\/[^\/]+$/, '') || '/storage/emulated/0';
+      if (parent.length < 19) parent = '/storage/emulated/0';
+      renderFolder(parent);
+    };
+
+    document.getElementById('dyn-toggle-mkdir').onclick = function () {
+      var box = document.getElementById('dyn-browser-box');
+      var bar = document.getElementById('dyn-mkdir-bar');
+      if (box.style.display !== 'block') {
+        box.style.display = 'block';
+        renderFolder(currentDir);
+      }
+      bar.style.display = (bar.style.display === 'flex') ? 'none' : 'flex';
+      if (bar.style.display === 'flex') {
+        document.getElementById('dyn-mkdir-input').focus();
+      }
+    };
+
+    document.getElementById('dyn-mkdir-confirm').onclick = async function () {
+      var nameInp = document.getElementById('dyn-mkdir-input');
+      var folderName = (nameInp.value || '').trim().replace(/[\/\\:*?"<>|]/g, '');
+      if (!folderName) return;
+      try {
+        var createdPath = await createNewFolder(currentDir, folderName);
+        nameInp.value = '';
+        document.getElementById('dyn-mkdir-bar').style.display = 'none';
+        selectedPath = createdPath;
+        renderFolder(createdPath);
+      } catch (err) {
+        alert('تعذر إنشاء المجلد: ' + (err.message || err));
+      }
+    };
+
+    document.getElementById('dyn-select-btn').onclick = function () {
+      var chosen = selectedPath || currentDir;
+      if (!/\.db$/i.test(chosen)) {
+        chosen = chosen.replace(/\/+$/, '') + '/costoms.db';
+      }
+      inp.value = chosen;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      var info = document.getElementById('dbInfoBox');
+      if (info) info.textContent = 'تم اختيار المسار: ' + chosen + ' (اضغط حفظ للتثبيت)';
+    };
+
+    document.getElementById('dyn-save-btn').onclick = function () {
+      var val = (inp.value || '').trim();
+      if (!val) {
+        alert('الرجاء اختيار مجلد أو ملف قاعدة بيانات أولاً.');
+        return;
+      }
+      try { localStorage.setItem('customs_db_path', val); } catch (e) {}
+      // تشغيل زر حفظ المسار الأصلي إن وجد
+      var btns = document.querySelectorAll('button');
+      var clicked = false;
+      for (var i = 0; i < btns.length; i++) {
+        if ((btns[i].textContent || '').trim() === 'حفظ المسار') {
+          btns[i].click();
+          clicked = true;
+          break;
+        }
+      }
+      if (!clicked && window.CustomsTools && typeof window.CustomsTools.setDBPath === 'function') {
+        window.CustomsTools.setDBPath(val);
+      }
+      var info = document.getElementById('dbInfoBox');
+      if (info) info.textContent = 'تم حفظ المسار بنجاح: ' + val;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', injectDynamicDbBrowser);
+  window.addEventListener('load', injectDynamicDbBrowser);
+  setInterval(injectDynamicDbBrowser, 500);
 })();
 </script>
 </body>
