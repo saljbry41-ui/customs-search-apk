@@ -3282,6 +3282,7 @@
     font-weight: 700 !important;
     cursor: default !important;
     pointer-events: none !important;
+    height: 44px !important;
   }
   #dyn-db-controls {
     display: flex;
@@ -3359,7 +3360,7 @@
     background: #ffffff;
     color: #0f2544;
     border-radius: 8px;
-    padding: 4px 10px;
+    padding: 5px 10px;
     font-size: 11.5px;
     font-weight: 800;
     font-family: inherit;
@@ -3376,7 +3377,7 @@
   }
   #dyn-mkdir-input {
     flex: 1;
-    height: 38px;
+    height: 40px;
     border: 1px solid #7dd3fc;
     border-radius: 8px;
     padding: 0 10px;
@@ -7236,6 +7237,7 @@
 </script>
 <script id="dynamic-db-browser-js">
 (function () {
+  var DEFAULT_DB_PATH = '/storage/emulated/0/Sakher2027/2027/costoms.db';
   var currentDir = '/storage/emulated/0';
   var selectedPath = '';
 
@@ -7264,7 +7266,7 @@
   async function createNewFolder(parentPath, folderName) {
     var native = getNative();
     if (!native || typeof native.createDirectory !== 'function') {
-      throw new Error('دالة إنشاء المجلد غير متاحة.');
+      throw new Error('دالة إنشاء المجلد (createDirectory) غير متاحة.');
     }
     var fullPath = parentPath.replace(/\/+$/, '') + '/' + folderName;
     await native.createDirectory({ path: fullPath, parentPath: parentPath, name: folderName });
@@ -7336,6 +7338,9 @@
     var inp = document.getElementById('dbPathInput');
     if (!inp) return;
     inp.readOnly = true;
+    if (!inp.value.trim()) {
+      inp.value = localStorage.getItem('customs_db_path') || DEFAULT_DB_PATH;
+    }
 
     if (document.getElementById('dyn-db-controls')) return;
 
@@ -7344,11 +7349,11 @@
     wrap.innerHTML =
       '<div class="dyn-btn-row">' +
         '<button type="button" class="dyn-btn dyn-btn-browse" id="dyn-open-browser">📂 استعراض مجلدات الهاتف</button>' +
-        '<button type="button" class="dyn-btn dyn-btn-mkdir" id="dyn-toggle-mkdir">➕ إنشاء مجلد</button>' +
+        '<button type="button" class="dyn-btn dyn-btn-mkdir" id="dyn-toggle-mkdir">➕ إنشاء مجلد جديد</button>' +
       '</div>' +
       '<div id="dyn-browser-box">' +
         '<div class="dyn-browser-bar">' +
-          '<button type="button" class="dyn-up-btn" id="dyn-up-btn">⬆️ للخلف</button>' +
+          '<button type="button" class="dyn-up-btn" id="dyn-up-btn">⬆️ للمجلد الأعلى</button>' +
           '<div class="dyn-cur-path" id="dyn-cur-path">/storage/emulated/0</div>' +
         '</div>' +
         '<div id="dyn-mkdir-bar">' +
@@ -7426,13 +7431,8 @@
     };
 
     document.getElementById('dyn-save-btn').onclick = function () {
-      var val = (inp.value || '').trim();
-      if (!val) {
-        alert('الرجاء اختيار مجلد أو ملف قاعدة بيانات أولاً.');
-        return;
-      }
+      var val = (inp.value || '').trim() || DEFAULT_DB_PATH;
       try { localStorage.setItem('customs_db_path', val); } catch (e) {}
-      // تشغيل زر حفظ المسار الأصلي إن وجد
       var btns = document.querySelectorAll('button');
       var clicked = false;
       for (var i = 0; i < btns.length; i++) {
