@@ -3972,6 +3972,69 @@
 .header-top-bar button {
 }
 /* end-transparent-header-override */
+
+/* acc-login-slider-override */
+#acc-login-btn { display: none !important; }
+#acc-login-slider-wrap {
+  width: 100%;
+  max-width: 305px;
+  margin: 8px auto 14px;
+  direction: ltr;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#acc-login-slider-track {
+  position: relative;
+  height: 50px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  border: 1.5px solid rgba(14, 116, 144, 0.35);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+#acc-login-slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: linear-gradient(90deg, #0ea5e9, #0d9488);
+  border-radius: 999px;
+  pointer-events: none;
+}
+#acc-login-slider-text {
+  position: relative;
+  z-index: 1;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1E293B;
+  pointer-events: none;
+  padding-left: 34px;
+}
+#acc-login-slider-thumb {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: grab;
+  z-index: 2;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+  touch-action: none;
+}
+#acc-login-slider-thumb:active { cursor: grabbing; }
+/* end-acc-login-slider-override */
 </style>
 </head>
 <body>
@@ -6362,6 +6425,84 @@
       eyeBtn.onclick = function() {
         input.type = input.type === 'password' ? 'text' : 'password';
       };
+
+            /* acc-login-slider-js */
+            (function initLoginMode() {
+                var inputWrap = overlay.querySelector('.acc-login-input-wrap');
+                var sliderWrap = document.getElementById('acc-login-slider-wrap');
+                var track = document.getElementById('acc-login-slider-track');
+                var fill = document.getElementById('acc-login-slider-fill');
+                var thumb = document.getElementById('acc-login-slider-thumb');
+                var curAccInit = (typeof getAcc === 'function' ? getAcc() : null) || acc;
+                var hasPass = !!(curAccInit && curAccInit.password && String(curAccInit.password).trim());
+
+                if (hasPass) {
+                    if (inputWrap) inputWrap.style.display = '';
+                    if (sliderWrap) sliderWrap.style.display = 'none';
+                    if (passInput) {
+                        passInput.addEventListener('input', function () {
+                            if (errEl) errEl.textContent = '';
+                            var c = (typeof getAcc === 'function' ? getAcc() : null) || acc;
+                            if (c && c.password && passInput.value === c.password) {
+                                attemptLogin();
+                            }
+                        });
+                        passInput.addEventListener('keydown', function (e) {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                attemptLogin();
+                            }
+                        });
+                    }
+                } else {
+                    if (inputWrap) inputWrap.style.display = 'none';
+                    if (sliderWrap) sliderWrap.style.display = 'block';
+                    if (track && thumb && fill) {
+                        var dragging = false;
+                        var startX = 0;
+                        var currentX = 0;
+                        function getMaxX() { return Math.max(1, track.clientWidth - thumb.offsetWidth - 8); }
+                        function setPos(x) {
+                            var maxX = getMaxX();
+                            currentX = Math.max(0, Math.min(x, maxX));
+                            thumb.style.transform = 'translateX(' + currentX + 'px)';
+                            fill.style.width = (currentX + thumb.offsetWidth + 4) + 'px';
+                        }
+                        function onStart(clientX) {
+                            dragging = true;
+                            startX = clientX - currentX;
+                            thumb.style.transition = 'none';
+                            fill.style.transition = 'none';
+                        }
+                        function onMove(clientX) {
+                            if (!dragging) return;
+                            setPos(clientX - startX);
+                        }
+                        function onEnd() {
+                            if (!dragging) return;
+                            dragging = false;
+                            var maxX = getMaxX();
+                            if (currentX >= maxX * 0.8) {
+                                setPos(maxX);
+                                if (passInput) passInput.value = '';
+                                setTimeout(function () { attemptLogin(); }, 120);
+                            } else {
+                                thumb.style.transition = 'transform 0.25s ease';
+                                fill.style.transition = 'width 0.25s ease';
+                                setPos(0);
+                            }
+                        }
+                        thumb.addEventListener('touchstart', function (e) { onStart(e.touches[0].clientX); }, { passive: true });
+                        window.addEventListener('touchmove', function (e) { if (dragging) onMove(e.touches[0].clientX); }, { passive: true });
+                        window.addEventListener('touchend', onEnd);
+                        thumb.addEventListener('mousedown', function (e) { e.preventDefault(); onStart(e.clientX); });
+                        window.addEventListener('mousemove', function (e) { if (dragging) onMove(e.clientX); });
+                        window.addEventListener('mouseup', onEnd);
+                    }
+                }
+            })();
+            /* end-acc-login-slider-js */
+
     }
 
     function verifyLogin() {
@@ -7135,7 +7276,8 @@
           '<button type="button" id="acc-login-eye" aria-label="إظهار أو إخفاء كلمة المرور">' + eyeIconSvg() + '</button>' +
         '</div>' +
         '<div id="acc-login-err"></div>' +
-        '<button type="button" id="acc-login-btn">تسجيل الدخول</button>' +
+        '<div id="acc-login-slider-wrap" style="display:none;"><div id="acc-login-slider-track"><div id="acc-login-slider-fill"></div><span id="acc-login-slider-text">اسحب لليمين للدخول</span><div id="acc-login-slider-thumb">&#10140;</div></div></div>' +
+                    '<button type="button" id="acc-login-btn" style="display:none !important;">تسجيل الدخول</button>' +
       '</div>';
 
     document.body.appendChild(overlay);
