@@ -785,6 +785,36 @@
         const rows = (info && info.rows) || [];
         const cols = rows.map(r => r.name).filter(c => c && c.toLowerCase() !== 'id');
         const maxRes = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tbl}`, []);
+            const nativePlugin = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) || window.CustomsNative;
+            if (nativePlugin && typeof nativePlugin.bulkInsert === 'function' && Array.isArray(preparedRows) && preparedRows.length > 0) {
+              const dbPath = (typeof getDbPath === 'function' ? getDbPath() : '') || '/storage/emulated/0/Sakher2027/2027/costoms.db';
+              const colInfo = await runSql(`PRAGMA table_info(${tbl})`, []);
+              const validCols = ((colInfo && colInfo.rows) || []).map(r => r.name).filter(n => n && n !== 'id');
+              if (validCols.length > 0) {
+                const colListSql = validCols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(', ');
+                const placeholders = validCols.map(() => '?').join(', ');
+                const insertSql = `INSERT INTO ${tbl} (${colListSql}) VALUES (${placeholders})`;
+                const chunkSize = 2000;
+                let insertedTotal = 0;
+                for (let i = 0; i < preparedRows.length; i += chunkSize) {
+                  const slice = preparedRows.slice(i, i + chunkSize);
+                  const batchRows = slice.map(row => validCols.map(col => {
+                    const v = row[col];
+                    return (v === undefined || v === null || v === '') ? null : String(v);
+                  }));
+                  const resBulk = await nativePlugin.bulkInsert({ dbPath, sql: insertSql, rows: batchRows });
+                  insertedTotal += Number((resBulk && resBulk.inserted) || batchRows.length);
+                }
+                const afterRes = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tbl}`, []);
+                const afterFirst = (afterRes && afterRes.rows && afterRes.rows[0]) || {};
+                return {
+                  success: true,
+                  inserted: insertedTotal,
+                  lastId: Number(afterFirst.max_id) || 0,
+                  totalCount: Number(afterFirst.total_count) || 0
+                };
+              }
+            }
         const first = (maxRes && maxRes.rows && maxRes.rows[0]) || {};
         return {
           success: true,

@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteStatement;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -386,5 +387,59 @@ public class CustomsNativePlugin extends Plugin {
         }
     }
     // --- DYNAMIC_FILE_BROWSER_END ---
+
+
+    @PluginMethod
+    public void bulkInsert(PluginCall call) {
+        String dbPath = call.getString("dbPath");
+        String sql = call.getString("sql");
+        JSArray rowsArr = call.getArray("rows", new JSArray());
+
+        if (dbPath == null || dbPath.trim().isEmpty() || sql == null || sql.trim().isEmpty()) {
+            call.reject("dbPath and sql are required");
+            return;
+        }
+
+        SQLiteDatabase database = null;
+        SQLiteStatement stmt = null;
+        boolean txStarted = false;
+        int inserted = 0;
+
+        try {
+            database = getDatabase(dbPath);
+            database.beginTransaction();
+            txStarted = true;
+            stmt = database.compileStatement(sql);
+
+            for (int r = 0; r < rowsArr.length(); r++) {
+                JSONArray rowParams = rowsArr.getJSONArray(r);
+                stmt.clearBindings();
+                for (int c = 0; c < rowParams.length(); c++) {
+                    if (rowParams.isNull(c)) {
+                        stmt.bindNull(c + 1);
+                    } else {
+                        stmt.bindString(c + 1, String.valueOf(rowParams.get(c)));
+                    }
+                }
+                stmt.executeInsert();
+                inserted++;
+            }
+
+            database.setTransactionSuccessful();
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            ret.put("inserted", inserted);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("bulkInsert failed: " + e.getMessage(), e);
+        } finally {
+            if (stmt != null) {
+                try { stmt.close(); } catch (Exception ignored) {}
+            }
+            if (txStarted && database != null) {
+                try { database.endTransaction(); } catch (Exception ignored) {}
+            }
+        }
+    }
 
 }
