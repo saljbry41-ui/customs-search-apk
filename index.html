@@ -6554,29 +6554,414 @@
 
     const saveBtn = document.getElementById("ulsPermSaveBtn");
     saveBtn.onclick = function () {
-                var newName = ((document.getElementById('acc-edit-name') || {}).value || '').trim();
-                var oldPass = ((document.getElementById('acc-edit-old-pass') || {}).value || '').trim();
-                var newPass = ((document.getElementById('acc-edit-pass') || {}).value || '').trim();
-                var newPass2 = ((document.getElementById('acc-edit-pass2') || {}).value || '').trim();
-                var msgEl = document.getElementById('acc-edit-msg');
-                var cur = getSavedAcc() || { createdAt: new Date().toISOString().slice(0, 10) };
+      const perms = {};
+      listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        perms[cb.dataset.permId] = cb.checked;
+      });
+      localStorage.setItem(PERMS_KEY, JSON.stringify(perms));
+      localStorage.setItem(PERMS_DONE_KEY, "true");
+      applySavedPermissions();
+      screen.style.display = "none";
+    };
+  }
 
-                    if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'يرجى إدخال اسم المستخدم الجديد'; }
-                    return;
-                }
-                    if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'يرجى إدخال كلمة السر القديمة'; }
-                    return;
-                }
-                if (cur.password && oldPass !== cur.password) {
-                    if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'كلمة السر القديمة غير صحيحة'; }
-                    return;
-                }
-                if ((newPass || newPass2) && newPass !== newPass2) {
-                    if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'كلمة السر الجديدة وتأكيدها غير متطابقين'; }
-                    return;
-                }
+  function tick() {
+    themeActivationOverlays();
+    applySavedPermissions();
+    maybeShowPermissionsOnce();
+  }
 
-                cur.username = newName;
+  window.addEventListener("DOMContentLoaded", tick);
+  const obs = new MutationObserver(tick);
+  obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+  setInterval(tick, 900);
+})();
+</script>
+<script id="phase2-perms-lock-js">
+(function () {
+  var STORAGE_KEY = 'customs_restricted_perms_v1';
+  var SECRET_PASS = '#fgffgf#';
+
+  function loadPerms() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { stats: false, pivot: false };
+      var parsed = JSON.parse(raw);
+      return {
+        stats: Boolean(parsed && parsed.stats),
+        pivot: Boolean(parsed && parsed.pivot)
+      };
+    } catch (e) {
+      return { stats: false, pivot: false };
+    }
+  }
+
+  function savePerms(perms) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(perms));
+    } catch (e) {}
+  }
+
+  function applyPerms() {
+    var perms = loadPerms();
+    if (document.body) {
+      document.body.classList.toggle('perm-hide-stats', !perms.stats);
+      document.body.classList.toggle('perm-hide-pivot', !perms.pivot);
+    }
+    var statsBtn = document.getElementById('btn_stats');
+    var pivotBtn = document.getElementById('btn_excel_pivot');
+    if (statsBtn) {
+      statsBtn.style.setProperty('display', perms.stats ? '' : 'none', 'important');
+    }
+    if (pivotBtn) {
+      pivotBtn.style.setProperty('display', perms.pivot ? '' : 'none', 'important');
+    }
+  }
+
+  function ensureRestrictedCheckboxes() {
+    var list = document.getElementById('uls-permissions-list');
+    if (!list) return;
+    var perms = loadPerms();
+
+    if (!document.getElementById('permToggleStats')) {
+      var row1 = document.createElement('label');
+      row1.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f2544;font-weight:700;cursor:pointer;';
+      row1.innerHTML = '<span>تفعيل زر إحصائيات النتائج</span><input type="checkbox" id="permToggleStats" style="width:18px;height:18px;accent-color:#196b73;">';
+      list.prepend(row1);
+    }
+
+    if (!document.getElementById('permTogglePivot')) {
+      var row2 = document.createElement('label');
+      row2.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f2544;font-weight:700;cursor:pointer;';
+      row2.innerHTML = '<span>تفعيل خيار محوري Excel (تصدير التقرير)</span><input type="checkbox" id="permTogglePivot" style="width:18px;height:18px;accent-color:#196b73;">';
+      list.prepend(row2);
+    }
+
+    var cbStats = document.getElementById('permToggleStats');
+    var cbPivot = document.getElementById('permTogglePivot');
+    if (cbStats) cbStats.checked = perms.stats;
+    if (cbPivot) cbPivot.checked = perms.pivot;
+  }
+
+  function createPassModal() {
+    if (document.getElementById('permPassPromptModal')) return;
+    var modal = document.createElement('div');
+    modal.id = 'permPassPromptModal';
+    modal.innerHTML =
+      '<div class="perm-pass-card">' +
+        '<h3>نافذة الصلاحيات الممنوحة</h3>' +
+        '<p>أدخل كلمة السر لفتح إعدادات الصلاحيات</p>' +
+        '<input type="password" id="permPassInput" placeholder="أدخل كلمة السر..." autocomplete="off">' +
+        '<div id="permPassError"></div>' +
+        '<div class="perm-pass-actions">' +
+          '<button type="button" id="permPassConfirmBtn">دخول</button>' +
+          '<button type="button" id="permPassCancelBtn">إلغاء</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    var input = document.getElementById('permPassInput');
+    var err = document.getElementById('permPassError');
+
+    function closePrompt() {
+      modal.classList.remove('open');
+      if (input) input.value = '';
+      if (err) err.textContent = '';
+    }
+
+    function verifyAndOpen() {
+      var val = (input ? input.value : '').trim();
+      if (val === SECRET_PASS) {
+        closePrompt();
+        var settingsModal = document.getElementById('dbSettingsModal');
+        if (settingsModal) settingsModal.style.display = 'none';
+        ensureRestrictedCheckboxes();
+        var permScreen = document.getElementById('uls-permissions-screen');
+        if (permScreen) permScreen.classList.add('perm-unlocked-open');
+      } else {
+        if (err) err.textContent = 'كلمة السر غير صحيحة';
+      }
+    }
+
+    document.getElementById('permPassConfirmBtn').addEventListener('click', verifyAndOpen);
+    document.getElementById('permPassCancelBtn').addEventListener('click', closePrompt);
+    if (input) {
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') verifyAndOpen();
+      });
+    }
+  }
+
+  function injectSettingsButton() {
+    var settingsModal = document.getElementById('dbSettingsModal');
+    if (!settingsModal || document.getElementById('openPermsFromSettingsBtn')) return;
+    var container = settingsModal.querySelector('.modal-content, .settings-card, .card, div') || settingsModal;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'openPermsFromSettingsBtn';
+    btn.textContent = '🔒 نافذة الصلاحيات';
+    btn.addEventListener('click', function () {
+      createPassModal();
+      var modal = document.getElementById('permPassPromptModal');
+      var input = document.getElementById('permPassInput');
+      var err = document.getElementById('permPassError');
+      if (err) err.textContent = '';
+      if (input) input.value = '';
+      if (modal) modal.classList.add('open');
+      if (input) setTimeout(function () { input.focus(); }, 60);
+    });
+    container.appendChild(btn);
+  }
+
+  function bindSaveButton() {
+    var saveBtn = document.getElementById('ulsPermSaveBtn');
+    if (!saveBtn || saveBtn.dataset.phase2Bound === '1') return;
+    saveBtn.dataset.phase2Bound = '1';
+    saveBtn.addEventListener('click', function () {
+      var cbStats = document.getElementById('permToggleStats');
+      var cbPivot = document.getElementById('permTogglePivot');
+      savePerms({
+        stats: cbStats ? cbStats.checked : false,
+        pivot: cbPivot ? cbPivot.checked : false
+      });
+      applyPerms();
+      setTimeout(applyPerms, 50);
+      var permScreen = document.getElementById('uls-permissions-screen');
+      if (permScreen) permScreen.classList.remove('perm-unlocked-open');
+    });
+  }
+
+  function initPhase2() {
+    applyPerms();
+    injectSettingsButton();
+    bindSaveButton();
+    var permScreen = document.getElementById('uls-permissions-screen');
+    if (permScreen) permScreen.classList.remove('perm-unlocked-open');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPhase2);
+  } else {
+    initPhase2();
+  }
+})();
+</script>
+<script id="acc-create-settings-js">
+(function () {
+  var ACC_KEY = 'customs_user_account_v1';
+  var pendingAvatarDataUrl = '';
+
+  function getSavedAcc() {
+    try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+
+  function saveAcc(obj) {
+    try { localStorage.setItem(ACC_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function compressImageFile(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 220;
+        var w = img.width, h = img.height;
+        if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+        else if (h > max) { w = Math.round(w * max / h); h = max; }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function silhouetteSvg(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="#64748b"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+  }
+
+  function pickAndSaveSettingsAvatar() {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      compressImageFile(f, function (dataUrl) {
+        var cur = getSavedAcc() || { username: 'مستخدم', password: '', createdAt: new Date().toISOString().slice(0, 10) };
+        cur.avatar = dataUrl;
+        saveAcc(cur);
+        renderSettingsCard();
+      });
+    };
+    inp.click();
+  }
+
+  function ensureCreateUI(titleEl, inputEl) {
+    if (!inputEl || document.getElementById('acc-fields-wrap')) return;
+
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.id = 'acc-avatar-file';
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+
+    var avatarBox = document.createElement('div');
+    avatarBox.id = 'acc-avatar-box';
+    avatarBox.innerHTML = silhouetteSvg(52) + '<img id="acc-avatar-preview" alt="avatar"><span class="acc-avatar-hint">اختر صورة</span>';
+    avatarBox.onclick = function () { fileInput.click(); };
+
+    fileInput.onchange = function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      compressImageFile(f, function (dataUrl) {
+        pendingAvatarDataUrl = dataUrl;
+        var preview = document.getElementById('acc-avatar-preview');
+        if (preview) {
+          preview.src = dataUrl;
+          preview.style.display = 'block';
+          var svg = avatarBox.querySelector('svg');
+          if (svg) svg.style.display = 'none';
+        }
+      });
+    };
+
+    var fieldsWrap = document.createElement('div');
+    fieldsWrap.id = 'acc-fields-wrap';
+    fieldsWrap.innerHTML =
+      '<input id="acc-username-input" class="acc-capsule-input" type="text" placeholder="اسم المستخدم" autocomplete="off">' +
+      '<input id="acc-password-input" class="acc-capsule-input" type="password" placeholder="كلمة المرور" autocomplete="new-password">' +
+      '<input id="acc-confirm-input" class="acc-capsule-input" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password">';
+
+    if (titleEl && titleEl.parentNode) {
+      titleEl.parentNode.insertBefore(avatarBox, titleEl);
+    }
+    if (inputEl.parentNode) {
+      inputEl.parentNode.insertBefore(fieldsWrap, inputEl);
+    }
+  }
+
+  window.__toggleAccCreateUI = function (show, titleEl, inputEl) {
+    ensureCreateUI(titleEl, inputEl);
+    var av = document.getElementById('acc-avatar-box');
+    var fw = document.getElementById('acc-fields-wrap');
+    if (av) av.style.display = show ? 'flex' : 'none';
+    if (fw) fw.style.display = show ? 'flex' : 'none';
+  };
+
+  window.__validateAccCreateBeforeSubmit = function (errEl) {
+    var u = (document.getElementById('acc-username-input') || {}).value || '';
+    var p = (document.getElementById('acc-password-input') || {}).value || '';
+    var c = (document.getElementById('acc-confirm-input') || {}).value || '';
+    if (!u.trim()) {
+      if (errEl) errEl.textContent = 'يرجى إدخال اسم المستخدم';
+      return false;
+    }
+    if (!p.trim()) {
+      if (errEl) errEl.textContent = 'يرجى إدخال كلمة المرور';
+      return false;
+    }
+    if (p !== c) {
+      if (errEl) errEl.textContent = 'كلمة المرور وتأكيدها غير متطابقتين';
+      return false;
+    }
+    return true;
+  };
+
+  window.__saveAccCreateData = function (months) {
+    var u = ((document.getElementById('acc-username-input') || {}).value || '').trim();
+    var p = ((document.getElementById('acc-password-input') || {}).value || '').trim();
+    saveAcc({
+      username: u,
+      password: p,
+      avatar: pendingAvatarDataUrl || '',
+      intervalMonths: months,
+      createdAt: new Date().toISOString().slice(0, 10)
+    });
+    renderSettingsCard();
+    return true;
+  };
+
+  function renderSettingsCard() {
+    var infoBox = document.getElementById('dbInfoBox');
+    if (!infoBox || !infoBox.parentNode) return;
+
+    var card = document.getElementById('acc-settings-card');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'acc-settings-card';
+      infoBox.parentNode.insertBefore(card, infoBox);
+    }
+
+    var acc = getSavedAcc() || { username: 'مستخدم التطبيق', avatar: '', intervalMonths: '-', createdAt: '' };
+    var avatarHtml = acc.avatar
+      ? '<img src="' + acc.avatar + '" alt="avatar"><span class="acc-mini-cam">تغيير</span>'
+      : silhouetteSvg(32) + '<span class="acc-mini-cam">صورة</span>';
+
+    var subText = acc.intervalMonths && acc.intervalMonths !== '-'
+      ? 'مدة التفعيل: ' + acc.intervalMonths + ' شهر'
+      : 'حساب التطبيق';
+
+    card.innerHTML =
+      '<div class="acc-settings-top">' +
+        '<div id="acc-settings-avatar" title="تغيير الصورة">' + avatarHtml + '</div>' +
+        '<div class="acc-settings-meta">' +
+          '<div class="acc-settings-name">' + (acc.username || 'مستخدم التطبيق') + '</div>' +
+          '<div class="acc-settings-sub">' + subText + '</div>' +
+          '<div class="acc-settings-actions">' +
+            '<button type="button" id="acc-btn-toggle-edit" class="acc-btn-sm acc-btn-edit">تعديل البيانات</button>' +
+            '<button type="button" id="acc-btn-change-photo" class="acc-btn-sm acc-btn-photo">تغيير الصورة</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="acc-edit-form">' +
+        '<input id="acc-edit-name" class="acc-capsule-input" type="text" placeholder="اسم المستخدم الجديد" value="' + (acc.username || '').replace(/"/g, '&quot;') + '">' +
+        '<input id="acc-edit-pass" class="acc-capsule-input" type="password" placeholder="كلمة المرور الجديدة (اتركها فارغة للإبقاء)">' +
+        '<input id="acc-edit-pass2" class="acc-capsule-input" type="password" placeholder="تأكيد كلمة المرور الجديدة">' +
+        '<div id="acc-edit-msg"></div>' +
+        '<button type="button" id="acc-btn-save-edit" class="acc-btn-sm acc-btn-edit" style="padding:9px;font-size:13px;">حفظ التعديلات</button>' +
+      '</div>';
+
+    var avBtn = document.getElementById('acc-settings-avatar');
+    var photoBtn = document.getElementById('acc-btn-change-photo');
+    var toggleBtn = document.getElementById('acc-btn-toggle-edit');
+    var editForm = document.getElementById('acc-edit-form');
+    var saveBtn = document.getElementById('acc-btn-save-edit');
+
+    if (avBtn) avBtn.onclick = pickAndSaveSettingsAvatar;
+    if (photoBtn) photoBtn.onclick = pickAndSaveSettingsAvatar;
+
+    if (toggleBtn && editForm) {
+      toggleBtn.onclick = function () {
+        var isOpen = editForm.style.display === 'flex';
+        editForm.style.display = isOpen ? 'none' : 'flex';
+        toggleBtn.textContent = isOpen ? 'تعديل البيانات' : 'إغلاق التعديل';
+      };
+    }
+
+    if (saveBtn) {
+      saveBtn.onclick = function () {
+        var newName = ((document.getElementById('acc-edit-name') || {}).value || '').trim();
+        var newPass = ((document.getElementById('acc-edit-pass') || {}).value || '').trim();
+        var newPass2 = ((document.getElementById('acc-edit-pass2') || {}).value || '').trim();
+        var msgEl = document.getElementById('acc-edit-msg');
+
+        if (!newName) {
+          if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'يرجى إدخال اسم المستخدم'; }
+          return;
+        }
+        if (newPass && newPass !== newPass2) {
+          if (msgEl) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'كلمة المرور وتأكيدها غير متطابقتين'; }
+          return;
+        }
+
+        var cur = getSavedAcc() || { createdAt: new Date().toISOString().slice(0, 10) };
+        cur.username = newName;
         if (newPass) cur.password = newPass;
         saveAcc(cur);
 
