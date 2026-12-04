@@ -3983,7 +3983,7 @@
 /* end-transparent-header-override */
 
 /* acc-login-slider-override */
-#acc-login-btn { display: none !important; }
+
 #acc-login-slider-wrap {
   width: 100%;
   max-width: 305px;
@@ -4058,6 +4058,31 @@ body::-webkit-scrollbar,
   height: 0 !important;
 }
 /* end-hide-scrollbars-override */
+
+/* compact-login-btn-fix */
+#acc-login-btn {
+  display: none !important;
+  width: 145px !important;
+  min-width: 135px !important;
+  max-width: 160px !important;
+  height: 39px !important;
+  margin: 12px auto 0 !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+  color: #ffffff !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+#acc-login-btn.show-compact {
+  display: flex !important;
+}
+/* end-compact-login-btn-fix */
 </style>
 </head>
 <body>
@@ -6462,7 +6487,7 @@ body::-webkit-scrollbar,
                 if (hasPass) {
                     if (inputWrap) inputWrap.style.display = '';
                     if (sliderWrap) sliderWrap.style.display = 'none';
-                    if (loginBtn) { loginBtn.textContent = 'دخول'; loginBtn.classList.add('show-compact'); }
+                    if (loginBtn) { loginBtn.textContent = 'دخول'; loginBtn.classList.add('show-compact'); loginBtn.style.setProperty('display', 'flex', 'important'); }
                     if (passInput) {
                         passInput.addEventListener('input', function () {
                             if (errEl) errEl.textContent = '';
@@ -6481,7 +6506,7 @@ body::-webkit-scrollbar,
                 } else {
                     if (inputWrap) inputWrap.style.display = 'none';
                     if (sliderWrap) sliderWrap.style.display = 'block';
-                    if (loginBtn) { loginBtn.classList.remove('show-compact'); }
+                    if (loginBtn) { loginBtn.classList.remove('show-compact'); loginBtn.style.setProperty('display', 'none', 'important'); }
                     if (track && thumb && fill) {
                         var dragging = false;
                         var startX = 0;
