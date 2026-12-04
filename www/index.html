@@ -7339,12 +7339,106 @@
       if (!recs.length) {
         bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-weight:700;">لا توجد سجلات لهذا الشهر.</div>';
       } else {
-        var cols = Object.keys(recs[0]).slice(0, 6);
-        var thead = '<tr><th>#</th>' + cols.map(function (c) { return '<th>' + escapeHtml(c) + '</th>'; }).join('') + '</tr>';
+        var preferredCols = [
+          "id",
+          "ن.الترسيم",
+          "رسوم و عوائد الصنف",
+          "سعر الطرد",
+          "سعر الطن",
+          "القيمة اساس الاحتساب",
+          "العملة",
+          "القيمة بالاجنبي",
+          "الوحدة الوصف",
+          "الوحدة",
+          "عدد الوحدات السعرية",
+          "الوحدة.1",
+          "الوحدات الاضافية",
+          "الوحدة.2",
+          "الوزن القائم",
+          "الوزن الصافي",
+          "الطرود",
+          "المنشأ",
+          "الاجراء الموسع",
+          "الاجراء الاصافي",
+          "الباركود",
+          "الماركة",
+          "الفئة",
+          "وصف البضاعه",
+          "البند التعريفي",
+          "ر.ص",
+          "ع.ص",
+          "الحقل 13",
+          "المصفي",
+          "المثمن",
+          "المعاين الباركود",
+          "المعاين الاسيكود",
+          "وسيلة النقل",
+          "المخلص",
+          "ر.ض.للمخلص",
+          "المستورد",
+          "ر.ض.للمستورد",
+          "تاريخ الايصال",
+          "رقم الايصال",
+          "تاريخ التصفية",
+          "رقم التصفية",
+          "ن.البيان",
+          "تاريخ البيان",
+          "رقم البيان",
+          "المركز",
+          "رمز المركز",
+          "م",
+          "نوع البيان",
+          "ر#البيان",
+          "ت#البيان",
+          "ر#المستورد",
+          "اسم الشركة",
+          "ر#المصرح",
+          "اسم المصرح",
+          "ر#الصنف",
+          "الفصل",
+          "البند التغريفي",
+          "وصف السلعة",
+          "الماركة ",
+          "سعر الكيلو",
+          "سعر الوحدات السعرية",
+          "سعر الوحدات الاضافة",
+          "ر#الاضافي",
+          "عدد الطرود",
+          "الوحدات الأضافية",
+          "الوحدات السعرية",
+          "وصف الوحدة",
+          "ر#المنشا",
+          "اتفاقية",
+          "منفذ الدخول",
+          "قيمه الصنف بالاجنبي ",
+          "رمز العملة",
+          "قيمه الصنف بالاجنبي بادولار",
+          "معدل التحويل",
+          "سعر الصرف",
+          "قيمة الصنف بالريال كاملة"
+        ];
+        var recordKeys = Object.keys(recs[0]);
+        var trimmedMap = {};
+        recordKeys.forEach(function (k) {
+          if (trimmedMap[k.trim()] === undefined) trimmedMap[k.trim()] = k;
+        });
+        var cols = [];
+        preferredCols.forEach(function (pc) {
+          if (pc === "#") return;
+          var actualKey = recordKeys.indexOf(pc) !== -1 ? pc : trimmedMap[pc.trim()];
+          if (actualKey && cols.indexOf(actualKey) === -1) cols.push(actualKey);
+        });
+        recordKeys.forEach(function (rk) {
+          if (cols.indexOf(rk) === -1) cols.push(rk);
+        });
+        var thead = '<tr><th>#</th>' + cols.map(function (c) { return '<th style="white-space:nowrap;">' + escapeHtml(c.trim()) + '</th>'; }).join('') + '</tr>';
         var tbody = recs.map(function (r, idx) {
-          return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) { return '<td>' + escapeHtml(r[c]) + '</td>'; }).join('') + '</tr>';
+          return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) {
+            var val = r[c] !== undefined ? r[c] : r[c.trim()];
+            return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
+          }).join('') + '</tr>';
         }).join('');
-        bodyEl.innerHTML = '<table class="ym-data-table"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>';
+        bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>';
       }
 
       delBtn.onclick = async function () {
