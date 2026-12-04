@@ -3416,69 +3416,6 @@
     pointer-events: none !important;
   }
 </style>
-<style id="user-guide-pdf-css">
-  #cfg-user-guide-screen {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 10008;
-    background: #f8fafc;
-    flex-direction: column;
-    direction: rtl;
-    font-family: inherit;
-  }
-  .ug-actions-bar {
-    display: flex;
-    gap: 8px;
-    padding: 12px 14px 4px 14px;
-    background: #f8fafc;
-  }
-  .ug-pdf-btn {
-    flex: 1;
-    height: 44px;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%);
-    color: #ffffff;
-    font-size: 13.5px;
-    font-weight: 800;
-    font-family: inherit;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
-  }
-  .ug-content-wrap {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px 14px 28px 14px;
-  }
-  .ug-section {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(15, 37, 68, 0.04);
-  }
-  .ug-section h4 {
-    margin: 0 0 8px 0;
-    color: #0f2544;
-    font-size: 14.5px;
-    font-weight: 900;
-    border-bottom: 2px solid #e0f2fe;
-    padding-bottom: 6px;
-  }
-  .ug-section p, .ug-section li {
-    margin: 0 0 6px 0;
-    color: #334155;
-    font-size: 13px;
-    line-height: 1.75;
-    font-weight: 600;
-  }
-  .ug-section ul {
-    margin: 0;
-    padding-right: 18px;
-  }
-</style>
 <style id="unified-modern-ui-fix-css">
   /* 1. الرأس العلوي الموحّد لجميع الشاشات الفرعية بدون أي تداخل */
   #cfg-submodal-overlay,
@@ -3678,46 +3615,38 @@
     margin: 0 !important;
   }
 </style>
-<style id="user-guide-redesign-css">
-  /* إعادة تصميم وتخطيط واجهة دليل المستخدم فقط */
+<style id="user-guide-pdf-css">
   #cfg-user-guide-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10008;
     background: #f1f5f9 !important;
+    flex-direction: column !important;
     direction: rtl !important;
+    font-family: inherit !important;
   }
-  #cfg-user-guide-screen .cfg-curved-header {
+  /* الجزء العلوي: مربع الصورة الشخصية وعنوان دليل المستخدم */
+  #cfg-user-guide-screen .ug-top-hero {
     background: linear-gradient(135deg, #0f2544 0%, #1e8271 100%) !important;
-    background-image: linear-gradient(135deg, #0f2544 0%, #1e8271 100%) !important;
-    min-height: 68px !important;
-    height: auto !important;
-    padding: 16px 56px 20px 56px !important;
-    border-bottom-left-radius: 26px !important;
-    border-bottom-right-radius: 26px !important;
+    padding: 18px 16px 20px 16px !important;
+    border-bottom-left-radius: 28px !important;
+    border-bottom-right-radius: 28px !important;
     display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     position: relative !important;
-    box-shadow: 0 6px 18px rgba(15, 37, 68, 0.18) !important;
-    overflow: hidden !important;
+    box-shadow: 0 6px 18px rgba(15, 37, 68, 0.2) !important;
+    flex-shrink: 0 !important;
   }
-  #cfg-user-guide-screen .cfg-curved-header::before,
-  #cfg-user-guide-screen .cfg-curved-header::after {
+  #cfg-user-guide-screen .ug-top-hero > :not(#ug-back-btn):not(.ug-avatar-box):not(.ug-hero-title) {
     display: none !important;
-    content: none !important;
-  }
-  #cfg-user-guide-screen .cfg-curved-title {
-    color: #ffffff !important;
-    font-size: 17px !important;
-    font-weight: 900 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    text-align: center !important;
-    line-height: 1.3 !important;
   }
   #cfg-user-guide-screen #ug-back-btn {
     position: absolute !important;
     right: 14px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
+    top: 16px !important;
     width: 38px !important;
     min-width: 38px !important;
     max-width: 38px !important;
@@ -3733,36 +3662,40 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    cursor: pointer !important;
     box-shadow: none !important;
   }
-  #cfg-user-guide-screen .ug-actions-bar {
-    padding: 14px 14px 6px 14px !important;
-    background: #f1f5f9 !important;
-    display: flex !important;
-    justify-content: center !important;
-  }
-  #cfg-user-guide-screen #ug-export-pdf-btn {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    height: 46px !important;
-    padding: 0 16px !important;
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 14px !important;
-    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%) !important;
-    color: #ffffff !important;
-    font-size: 13.5px !important;
-    font-weight: 800 !important;
-    white-space: nowrap !important;
+  #cfg-user-guide-screen .ug-avatar-box {
+    width: 82px !important;
+    height: 82px !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    border: 2.5px solid #38bdf8 !important;
+    overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
-    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24) !important;
+    margin-bottom: 10px !important;
   }
+  #cfg-user-guide-screen .ug-avatar-box img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+  #cfg-user-guide-screen .ug-hero-title {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+  }
+  /* الجزء السفلي: نافذة دليل المستخدم */
   #cfg-user-guide-screen .ug-content-wrap {
-    padding: 10px 14px 28px 14px !important;
+    flex: 1 !important;
+    overflow-y: auto !important;
+    padding: 14px 14px 28px 14px !important;
     background: #f1f5f9 !important;
   }
   #cfg-user-guide-screen .ug-section {
@@ -7880,6 +7813,16 @@
 </script>
 <script id="user-guide-pdf-js">
 (function () {
+  function getSavedAvatarHtml() {
+    try {
+      var acc = JSON.parse(localStorage.getItem('customs_user_account_v1') || 'null') || {};
+      if (acc.avatar) {
+        return '<img src="' + acc.avatar + '" alt="صورة المستخدم">';
+      }
+    } catch (e) {}
+    return '<span style="font-size:38px;color:#64748b;">👤</span>';
+  }
+
   function getGuideBodyHtml() {
     return (
       '<div class="ug-section">' +
@@ -7925,81 +7868,47 @@
     );
   }
 
-  function buildPrintablePdfHtml() {
-    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">' +
-      '<title>دليل المستخدم - واجهة الاستعلام والبحث الجمركي</title>' +
-      '<style>' +
-        'body{font-family:sans-serif;direction:rtl;color:#0f2544;padding:24px;line-height:1.75;}' +
-        '.hdr{background:#0f2544;color:#fff;padding:18px;border-radius:12px;text-align:center;margin-bottom:18px;}' +
-        '.hdr h1{margin:0 0 6px 0;font-size:20px;}' +
-        '.hdr p{margin:0;font-size:13px;color:#bae6fd;}' +
-        '.ug-section{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:12px;page-break-inside:avoid;}' +
-        '.ug-section h4{margin:0 0 8px 0;color:#0284c7;font-size:15px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;}' +
-        '.ug-section p,.ug-section li{font-size:13px;color:#1e293b;margin:0 0 5px 0;}' +
-        '.ug-section ul{margin:0;padding-right:20px;}' +
-      '</style></head><body>' +
-      '<div class="hdr"><h1>دليل المستخدم — واجهة الاستعلام والبحث الجمركي</h1>' +
-      '<p>الجمهورية اليمنية - وزارة المالية | مصلحة الضرائب والجمارك</p></div>' +
-      getGuideBodyHtml() +
-      '</body></html>';
-  }
-
-  async function exportGuideToPdf() {
-    var pdfHtml = buildPrintablePdfHtml();
-    try {
-      var native = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative;
-      if (native && typeof native.printHtmlToPdf === 'function') {
-        await native.printHtmlToPdf({ html: pdfHtml, fileName: 'دليل_المستخدم_الاستعلام_الجمركي.pdf' });
-        return;
-      }
-    } catch (e) {
-      alert('تعذر إنشاء ملف PDF عبر الإضافة: ' + (e.message || e));
-      return;
-    }
-    var w = window.open('', '_blank');
-    if (w) {
-      w.document.write(pdfHtml);
-      w.document.close();
-      w.print();
-    } else {
-      window.print();
-    }
-  }
-
   function ensureUserGuideScreen() {
     var scr = document.getElementById('cfg-user-guide-screen');
-    if (scr) return scr;
+    if (!scr) {
+      scr = document.createElement('div');
+      scr.id = 'cfg-user-guide-screen';
+      scr.innerHTML =
+        '<div class="ug-top-hero">' +
+          '<button type="button" id="ug-back-btn" aria-label="رجوع">→</button>' +
+          '<div class="ug-avatar-box" id="ug-avatar-box"></div>' +
+          '<h3 class="ug-hero-title">دليل المستخدم</h3>' +
+        '</div>' +
+        '<div class="ug-content-wrap">' + getGuideBodyHtml() + '</div>';
 
-    scr = document.createElement('div');
-    scr.id = 'cfg-user-guide-screen';
-    scr.innerHTML =
-      '<div class="cfg-curved-header">' +
-        '<button type="button" class="cfg-curved-back" id="ug-back-btn" aria-label="رجوع">→</button>' +
-        '<h3 class="cfg-curved-title">دليل المستخدم</h3>' +
-      '</div>' +
-      '<div class="ug-actions-bar">' +
-        '<button type="button" class="ug-pdf-btn" id="ug-export-pdf-btn">📄 حفظ / طباعة الدليل كملف PDF</button>' +
-      '</div>' +
-      '<div class="ug-content-wrap">' + getGuideBodyHtml() + '</div>';
+      document.body.appendChild(scr);
 
-    document.body.appendChild(scr);
+      document.getElementById('ug-back-btn').onclick = function () {
+        scr.style.display = 'none';
+      };
+    }
 
-    document.getElementById('ug-back-btn').onclick = function () {
-      scr.style.display = 'none';
-    };
-    document.getElementById('ug-export-pdf-btn').onclick = exportGuideToPdf;
+    var avatarBox = document.getElementById('ug-avatar-box');
+    if (avatarBox) avatarBox.innerHTML = getSavedAvatarHtml();
     return scr;
   }
 
   function injectDrawerUserGuideItem() {
     var list = document.querySelector('#dbSettingsModal .cfg-drawer-list');
-    if (!list || document.getElementById('cfg-drawer-user-guide-btn')) return;
+    if (!list) return;
+
+    var existing = document.getElementById('cfg-drawer-user-guide-btn');
+    if (existing) {
+      var lbl = existing.querySelector('span:last-child');
+      if (lbl && lbl.textContent !== 'دليل المستخدم') lbl.textContent = 'دليل المستخدم';
+      return;
+    }
 
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'cfg-drawer-user-guide-btn';
     btn.className = 'cfg-drawer-item';
-    btn.innerHTML = '<span class="cfg-drawer-icon">📖</span><span>دليل المستخدم (PDF)</span>';
+    btn.innerHTML = '<span class="cfg-drawer-icon">📖</span><span>دليل المستخدم</span>';
     btn.onclick = function () {
       var modal = document.getElementById('dbSettingsModal');
       if (modal) modal.style.display = 'none';
@@ -8007,7 +7916,6 @@
       scr.style.display = 'flex';
     };
 
-    // إدراجه قبل زر الخروج مباشرة
     var lastItem = list.lastElementChild;
     if (lastItem) {
       list.insertBefore(btn, lastItem);
