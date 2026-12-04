@@ -2802,18 +2802,27 @@
     margin-bottom: 10px;
   }
   #acc-login-btn {
-    width: 86%;
-    height: 44px;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #0f2544 0%, #0b4f78 52%, #0284c7 100%);
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 800;
-    font-family: inherit;
-    cursor: pointer;
-    box-shadow: 0 8px 18px rgba(15, 37, 68, 0.24);
-  }
+  display: none !important;
+  width: 145px !important;
+  min-width: 135px !important;
+  max-width: 160px !important;
+  height: 39px !important;
+  margin: 10px auto 0 !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+  color: #ffffff !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+#acc-login-btn.show-compact {
+  display: flex !important;
+}
   #acc-login-btn:active {
     transform: scale(0.98);
   }
@@ -6453,6 +6462,7 @@ body::-webkit-scrollbar,
                 if (hasPass) {
                     if (inputWrap) inputWrap.style.display = '';
                     if (sliderWrap) sliderWrap.style.display = 'none';
+                    if (loginBtn) { loginBtn.textContent = 'دخول'; loginBtn.classList.add('show-compact'); }
                     if (passInput) {
                         passInput.addEventListener('input', function () {
                             if (errEl) errEl.textContent = '';
@@ -6471,6 +6481,7 @@ body::-webkit-scrollbar,
                 } else {
                     if (inputWrap) inputWrap.style.display = 'none';
                     if (sliderWrap) sliderWrap.style.display = 'block';
+                    if (loginBtn) { loginBtn.classList.remove('show-compact'); }
                     if (track && thumb && fill) {
                         var dragging = false;
                         var startX = 0;
@@ -7291,7 +7302,7 @@ body::-webkit-scrollbar,
         '</div>' +
         '<div id="acc-login-err"></div>' +
         '<div id="acc-login-slider-wrap" style="display:none;"><div id="acc-login-slider-track"><div id="acc-login-slider-fill"></div><span id="acc-login-slider-text">اسحب لليمين للدخول</span><div id="acc-login-slider-thumb">&#10140;</div></div></div>' +
-                    '<button type="button" id="acc-login-btn" style="display:none !important;">تسجيل الدخول</button>' +
+                    '<button type="button" id="acc-login-btn">دخول</button>' +
       '</div>';
 
     document.body.appendChild(overlay);
