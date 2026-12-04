@@ -3732,6 +3732,81 @@
     padding-left: 0 !important;
   }
 </style>
+<style id="acc-settings-split-css">
+  /* تنسيق خاص بنافذة إعدادات الحساب فقط */
+  #cfg-submodal-overlay.acc-split-mode {
+    background: #f1f5f9 !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode .cfg-curved-header {
+    background: linear-gradient(135deg, #0f2544 0%, #1e8271 100%) !important;
+    padding: 18px 16px 20px 16px !important;
+    min-height: auto !important;
+    height: auto !important;
+    border-bottom-left-radius: 28px !important;
+    border-bottom-right-radius: 28px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    box-shadow: 0 6px 18px rgba(15, 37, 68, 0.2) !important;
+  }
+  /* إخفاء أي شعار محقون تلقائياً داخل رأس إعدادات الحساب فقط */
+  #cfg-submodal-overlay.acc-split-mode .cfg-curved-header > :not(#cfg-submodal-close):not(#acc-hero-avatar-box):not(#cfg-submodal-title) {
+    display: none !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-close {
+    position: absolute !important;
+    right: 14px !important;
+    top: 16px !important;
+    transform: none !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    color: #ffffff !important;
+    font-size: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #acc-hero-avatar-box {
+    display: none;
+    width: 82px !important;
+    height: 82px !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    border: 2.5px solid #38bdf8 !important;
+    overflow: hidden !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24) !important;
+    margin-bottom: 10px !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #acc-hero-avatar-box {
+    display: flex !important;
+  }
+  #acc-hero-avatar-box img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-title {
+    color: #ffffff !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-body {
+    padding: 18px 14px 28px 14px !important;
+    background: #f1f5f9 !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -7927,6 +8002,73 @@
   document.addEventListener('DOMContentLoaded', injectDrawerUserGuideItem);
   window.addEventListener('load', injectDrawerUserGuideItem);
   setInterval(injectDrawerUserGuideItem, 500);
+})();
+</script>
+<script id="acc-settings-split-js">
+(function () {
+  function getSavedAvatarHtml() {
+    try {
+      var acc = JSON.parse(localStorage.getItem('customs_user_account_v1') || 'null') || {};
+      if (acc.avatar) {
+        return '<img src="' + acc.avatar + '" alt="صورة المستخدم">';
+      }
+    } catch (e) {}
+    return '<span style="font-size:38px;color:#64748b;">👤</span>';
+  }
+
+  function hideActivationDurationInBody(bodyEl) {
+    if (!bodyEl) return;
+    var nodes = bodyEl.querySelectorAll('div, p, span, small, label');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || '').trim();
+      if (txt.indexOf('مدة التفعيل') !== -1) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
+
+  function syncAccountSplitView() {
+    var overlay = document.getElementById('cfg-submodal-overlay');
+    if (!overlay) return;
+
+    var titleEl = document.getElementById('cfg-submodal-title');
+    var bodyEl = document.getElementById('cfg-submodal-body');
+    var headerEl = overlay.querySelector('.cfg-curved-header');
+    if (!titleEl || !bodyEl || !headerEl) return;
+
+    var isVisible = window.getComputedStyle(overlay).display !== 'none';
+    var titleTxt = (titleEl.textContent || '').trim();
+    var isAccountScreen = isVisible && (titleTxt.indexOf('الحساب') !== -1 || titleTxt.indexOf('كلمة السر') !== -1);
+
+    if (isAccountScreen) {
+      overlay.classList.add('acc-split-mode');
+      if (titleTxt !== 'إعدادات الحساب') {
+        titleEl.textContent = 'إعدادات الحساب';
+      }
+
+      var avatarBox = document.getElementById('acc-hero-avatar-box');
+      if (!avatarBox) {
+        avatarBox = document.createElement('div');
+        avatarBox.id = 'acc-hero-avatar-box';
+        headerEl.insertBefore(avatarBox, titleEl);
+      }
+      var newAvatarHtml = getSavedAvatarHtml();
+      if (avatarBox.dataset.lastHtml !== newAvatarHtml) {
+        avatarBox.innerHTML = newAvatarHtml;
+        avatarBox.dataset.lastHtml = newAvatarHtml;
+      }
+
+      hideActivationDurationInBody(bodyEl);
+    } else {
+      overlay.classList.remove('acc-split-mode');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', syncAccountSplitView);
+  window.addEventListener('load', syncAccountSplitView);
+  setInterval(syncAccountSplitView, 300);
 })();
 </script>
 </body>
