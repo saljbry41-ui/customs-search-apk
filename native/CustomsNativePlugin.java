@@ -393,11 +393,14 @@ public class CustomsNativePlugin extends Plugin {
     public void bulkInsert(PluginCall call) {
         String dbPath = call.getString("dbPath");
         String sql = call.getString("sql");
-        JSArray rowsArr = call.getArray("rows", new JSArray());
+        org.json.JSONArray rowsArr = call.getData().optJSONArray("rows");
 
         if (dbPath == null || dbPath.trim().isEmpty() || sql == null || sql.trim().isEmpty()) {
             call.reject("dbPath and sql are required");
             return;
+        }
+        if (rowsArr == null) {
+            rowsArr = new org.json.JSONArray();
         }
 
         SQLiteDatabase database = null;
@@ -412,13 +415,14 @@ public class CustomsNativePlugin extends Plugin {
             stmt = database.compileStatement(sql);
 
             for (int r = 0; r < rowsArr.length(); r++) {
-                JSONArray rowParams = rowsArr.getJSONArray(r);
+                org.json.JSONArray rowParams = rowsArr.optJSONArray(r);
+                if (rowParams == null) continue;
                 stmt.clearBindings();
                 for (int c = 0; c < rowParams.length(); c++) {
                     if (rowParams.isNull(c)) {
                         stmt.bindNull(c + 1);
                     } else {
-                        stmt.bindString(c + 1, String.valueOf(rowParams.get(c)));
+                        stmt.bindString(c + 1, String.valueOf(rowParams.opt(c)));
                     }
                 }
                 stmt.executeInsert();
