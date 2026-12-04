@@ -6136,7 +6136,7 @@
     }
 
     // 2) إضافة مستعرض الملفات الديناميكي لحقل مسار قاعدة البيانات
-    const pathInput = modalContent.querySelector('input[type="text"], input:not([type])');
+    const pathInput = modalContent.querySelector('#dbPathInput');
     if (pathInput && !document.getElementById('dynamicFileBrowser')) {
       const browser = document.createElement('div');
       browser.id = 'dynamicFileBrowser';
