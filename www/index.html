@@ -3807,6 +3807,159 @@
     background: #f1f5f9 !important;
   }
 </style>
+<style id="pro-ui-polish-css">
+  /* 1. القائمة الجانبية: أيقونات SVG موحّدة + زر خروج مميّز + تذييل */
+  #dbSettingsModal .cfg-drawer-icon {
+    border: 1.5px solid #cbd5e1 !important;
+    background: #f0f9ff !important;
+    color: #0f2544 !important;
+  }
+  #dbSettingsModal .cfg-drawer-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #dbSettingsModal .cfg-drawer-item.cfg-logout-item {
+    margin-top: auto !important;
+    border-top: 1px solid #fee2e2 !important;
+    border-bottom: none !important;
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+  }
+  #dbSettingsModal .cfg-drawer-item.cfg-logout-item .cfg-drawer-icon {
+    border-color: #fecaca !important;
+    background: #ffffff !important;
+    color: #dc2626 !important;
+  }
+  .cfg-drawer-footer {
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: #475569;
+  }
+  .cfg-drawer-ver {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* 2. إعدادات الحساب: تكبير الصورة داخل البطاقة + كاميرا بالرأس + موازنة البطاقة */
+  #acc-hero-avatar-box {
+    position: relative !important;
+    overflow: visible !important;
+    cursor: pointer !important;
+  }
+  #acc-hero-avatar-box img {
+    border-radius: 16px !important;
+  }
+  .acc-hero-cam-badge {
+    position: absolute;
+    bottom: -6px;
+    left: -6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0ea5e9;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(15, 37, 68, 0.28);
+    pointer-events: none;
+  }
+  .acc-hero-cam-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-body .acc-balanced-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 12px !important;
+    padding: 20px 16px !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-body .acc-balanced-card button {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-body .acc-card-avatar-large {
+    width: 112px !important;
+    height: 112px !important;
+    min-width: 112px !important;
+    min-height: 112px !important;
+    border-radius: 20px !important;
+    border: 2.5px solid #0ea5e9 !important;
+    overflow: hidden !important;
+    margin: 4px auto 8px auto !important;
+    box-shadow: 0 6px 16px rgba(15, 37, 68, 0.14) !important;
+    position: relative !important;
+  }
+  #cfg-submodal-overlay.acc-split-mode #cfg-submodal-body .acc-card-avatar-large img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  /* 3. دليل المستخدم: سطر فرعي + أقسام قابلة للطي (Accordion) */
+  #cfg-user-guide-screen .ug-hero-sub {
+    margin: 4px 0 0 0 !important;
+    color: #bae6fd !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+  }
+  #cfg-user-guide-screen .ug-section.ug-acc-item {
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  #cfg-user-guide-screen .ug-section.ug-acc-item h4 {
+    margin: 0 !important;
+    padding: 14px 16px !important;
+    border-bottom: none !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    user-select: none !important;
+  }
+  #cfg-user-guide-screen .ug-acc-chevron {
+    font-size: 12px;
+    color: #0ea5e9;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+  #cfg-user-guide-screen .ug-section.ug-acc-item.is-open .ug-acc-chevron {
+    transform: rotate(180deg);
+  }
+  #cfg-user-guide-screen .ug-acc-body {
+    display: none;
+    padding: 10px 16px 14px 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+  #cfg-user-guide-screen .ug-section.ug-acc-item.is-open .ug-acc-body {
+    display: block;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -8069,6 +8222,160 @@
   document.addEventListener('DOMContentLoaded', syncAccountSplitView);
   window.addEventListener('load', syncAccountSplitView);
   setInterval(syncAccountSplitView, 300);
+})();
+</script>
+<script id="pro-ui-polish-js">
+(function () {
+  var SVGS = {
+    home: '<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+    chart: '<svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    db: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    logout: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+    camera: '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'
+  };
+
+  function getAccName() {
+    try {
+      var acc = JSON.parse(localStorage.getItem('customs_user_account_v1') || 'null') || {};
+      return acc.username || acc.name || 'مستخدم النظام';
+    } catch (e) { return 'مستخدم النظام'; }
+  }
+
+  function polishDrawer() {
+    var list = document.querySelector('#dbSettingsModal .cfg-drawer-list');
+    if (!list) return;
+
+    var items = list.querySelectorAll('.cfg-drawer-item');
+    items.forEach(function (btn) {
+      var txt = (btn.textContent || '').trim();
+      var iconEl = btn.querySelector('.cfg-drawer-icon');
+      if (!iconEl) return;
+
+      var svg = null;
+      if (txt.indexOf('الرئيسية') !== -1) svg = SVGS.home;
+      else if (txt.indexOf('بحث عام') !== -1) svg = SVGS.search;
+      else if (txt.indexOf('السجلات') !== -1) svg = SVGS.chart;
+      else if (txt.indexOf('كلمة السر') !== -1 || txt.indexOf('الحساب') !== -1) svg = SVGS.lock;
+      else if (txt.indexOf('قاعدة البيانات') !== -1) svg = SVGS.db;
+      else if (txt.indexOf('الصلاحيات') !== -1) svg = SVGS.shield;
+      else if (txt.indexOf('دليل المستخدم') !== -1) svg = SVGS.book;
+      else if (txt.indexOf('الخروج') !== -1) {
+        svg = SVGS.logout;
+        btn.classList.add('cfg-logout-item');
+      }
+
+      if (svg && iconEl.dataset.svgApplied !== '1') {
+        iconEl.innerHTML = svg;
+        iconEl.dataset.svgApplied = '1';
+      }
+    });
+
+    var container = document.querySelector('#dbSettingsModal > .rs-modal-content');
+    if (container) {
+      var footer = container.querySelector('.cfg-drawer-footer');
+      if (!footer) {
+        footer = document.createElement('div');
+        footer.className = 'cfg-drawer-footer';
+        container.appendChild(footer);
+      }
+      var name = getAccName();
+      if (footer.dataset.lastUser !== name) {
+        footer.innerHTML = '<span>👤 ' + name + '</span><span class="cfg-drawer-ver">v1.0</span>';
+        footer.dataset.lastUser = name;
+      }
+    }
+  }
+
+  function polishAccountScreen() {
+    var overlay = document.getElementById('cfg-submodal-overlay');
+    if (!overlay || !overlay.classList.contains('acc-split-mode')) return;
+
+    var heroBox = document.getElementById('acc-hero-avatar-box');
+    if (heroBox && !heroBox.querySelector('.acc-hero-cam-badge')) {
+      var badge = document.createElement('span');
+      badge.className = 'acc-hero-cam-badge';
+      badge.innerHTML = SVGS.camera;
+      heroBox.appendChild(badge);
+      heroBox.onclick = function () {
+        var btns = overlay.querySelectorAll('#cfg-submodal-body button');
+        for (var i = 0; i < btns.length; i++) {
+          if ((btns[i].textContent || '').indexOf('تغيير الصورة') !== -1) {
+            btns[i].click();
+            break;
+          }
+        }
+      };
+    }
+
+    var bodyEl = document.getElementById('cfg-submodal-body');
+    if (!bodyEl) return;
+    var card = bodyEl.firstElementChild;
+    if (!card) return;
+    card.classList.add('acc-balanced-card');
+
+    var imgs = card.querySelectorAll('img');
+    imgs.forEach(function (img) {
+      var holder = img.parentElement;
+      if (holder && holder !== card) {
+        holder.style.removeProperty('display');
+        holder.classList.add('acc-card-avatar-large');
+      }
+    });
+  }
+
+  function polishUserGuide() {
+    var scr = document.getElementById('cfg-user-guide-screen');
+    if (!scr) return;
+
+    var hero = scr.querySelector('.ug-top-hero');
+    if (hero && !hero.querySelector('.ug-hero-sub')) {
+      var sub = document.createElement('p');
+      sub.className = 'ug-hero-sub';
+      sub.textContent = 'واجهة الاستعلام والبحث الجمركي';
+      hero.appendChild(sub);
+    }
+
+    var sections = scr.querySelectorAll('.ug-section');
+    sections.forEach(function (sec, idx) {
+      if (sec.dataset.accReady === '1') return;
+      var h4 = sec.querySelector('h4');
+      if (!h4) return;
+
+      var bodyWrap = document.createElement('div');
+      bodyWrap.className = 'ug-acc-body';
+      while (h4.nextSibling) {
+        bodyWrap.appendChild(h4.nextSibling);
+      }
+      sec.appendChild(bodyWrap);
+      sec.classList.add('ug-acc-item');
+      if (idx === 0) sec.classList.add('is-open');
+
+      var chev = document.createElement('span');
+      chev.className = 'ug-acc-chevron';
+      chev.textContent = '▼';
+      h4.appendChild(chev);
+
+      h4.onclick = function () {
+        sec.classList.toggle('is-open');
+      };
+
+      sec.dataset.accReady = '1';
+    });
+  }
+
+  function runAll() {
+    polishDrawer();
+    polishAccountScreen();
+    polishUserGuide();
+  }
+
+  document.addEventListener('DOMContentLoaded', runAll);
+  window.addEventListener('load', runAll);
+  setInterval(runAll, 450);
 })();
 </script>
 </body>
