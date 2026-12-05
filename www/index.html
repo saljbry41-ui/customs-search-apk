@@ -4440,6 +4440,322 @@ body::-webkit-scrollbar,
   z-index: 10025 !important;
 }
 /* end-anti-flash-fix-css */
+
+/* customs-audit-module-css */
+.ahs-audit-card {
+  width: 100%;
+  border: none;
+  border-radius: 20px;
+  padding: 18px 18px;
+  background: linear-gradient(135deg, #0b4a6f 0%, #0d9488 65%, #0284c7 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(13, 148, 136, 0.24);
+  text-align: right;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ahs-audit-card:active {
+  transform: scale(0.98);
+}
+
+#customs-audit-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: #f3f6fa;
+  color: #0f172a;
+  display: none;
+  flex-direction: column;
+  direction: rtl;
+  font-family: inherit;
+  overflow-y: auto;
+}
+#customs-audit-screen.open {
+  display: flex;
+}
+.aud-container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 12px 32px;
+}
+.aud-container.full-bleed {
+  max-width: 100%;
+  padding: 0;
+}
+.aud-view { display: none; }
+.aud-view.active { display: block; }
+.aud-hero {
+  background: linear-gradient(145deg, #0f2544 0%, #0b4a6f 65%, #0d9488 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 16px 14px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 20px rgba(15, 37, 68, 0.18);
+}
+.aud-hero h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.aud-hero p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+.aud-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.aud-kpi-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 6px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+.aud-kpi-num { font-size: 1.25rem; font-weight: 800; }
+.aud-kpi-lbl { font-size: 0.72rem; color: #475569; margin-top: 4px; font-weight: 700; }
+.aud-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.aud-card-btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 16px 10px;
+  min-height: 92px;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: inherit;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+}
+.aud-card-btn:active { transform: scale(0.97); }
+.aud-card-btn.blue { background: linear-gradient(135deg, #1d4ed8, #0284c7); }
+.aud-card-btn.teal { background: linear-gradient(135deg, #0f766e, #0d9488); }
+.aud-card-btn.slate { background: linear-gradient(135deg, #0f2544, #1e293b); }
+.aud-card-btn.amber { background: linear-gradient(135deg, #b45309, #d97706); }
+.aud-card-btn.red { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+.aud-card-btn .t { font-size: 0.92rem; font-weight: 800; }
+.aud-card-btn .s { font-size: 0.7rem; color: rgba(255,255,255,0.88); }
+.aud-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.aud-btn.green { background: #16a34a; }
+.aud-btn.teal { background: #0d9488; }
+.aud-btn.blue { background: #0284c7; }
+.aud-btn.slate { background: #475569; }
+.aud-btn.dark { background: #1e293b; }
+.aud-btn.red { background: #dc2626; }
+.aud-btn.amber { background: #d97706; }
+.aud-btn.full { width: 100%; padding: 12px; }
+.aud-panel-top {
+  background: #0f2544;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.aud-banner {
+  background: #1e293b;
+  color: #fde047;
+  text-align: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.84rem;
+}
+.aud-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 0.85fr;
+  gap: 6px;
+}
+.aud-search-row {
+  display: flex;
+  gap: 5px;
+  background: #1e293b;
+  padding: 5px;
+  border-radius: 8px;
+  align-items: center;
+}
+.aud-search-row input {
+  flex: 1;
+  min-width: 90px;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 8px;
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+.aud-search-row select {
+  background: #334155;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 6px;
+  font-size: 0.76rem;
+  font-family: inherit;
+}
+.aud-table-wrap {
+  overflow: auto;
+  max-height: calc(100vh - 230px);
+  background: #fff;
+  border-top: 1px solid #cbd5e1;
+}
+.aud-table-wrap table { width: 100%; border-collapse: collapse; }
+.aud-table-wrap th, .aud-table-wrap td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 8px;
+  text-align: center;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.aud-table-wrap th {
+  background: #0ea5e9;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-weight: 800;
+}
+.aud-table-wrap tbody tr.clickable:hover td { background: #eff6ff; cursor: pointer; }
+.aud-chk-btn {
+  width: 30px;
+  height: 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 800;
+  cursor: pointer;
+}
+.aud-chk-btn.checked { background: #16a34a; border-color: #16a34a; color: #fff; }
+.aud-pag-bar {
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+  background: #e2e8f0;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+}
+.aud-white-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.aud-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  z-index: 10010;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.aud-modal-bg.open { display: flex; }
+.aud-modal {
+  background: #1e293b;
+  color: #fff;
+  width: 100%;
+  max-width: 440px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 14px;
+  gap: 10px;
+  direction: rtl;
+}
+.aud-modal-title {
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fde047;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+  padding-bottom: 8px;
+}
+.aud-modal-body {
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aud-row { display: flex; align-items: center; gap: 8px; }
+.aud-input {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #fff;
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.aud-chk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #334155;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+.aud-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f2544;
+  color: #fde047;
+  border: 1px solid #38bdf8;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  z-index: 10050;
+  display: none;
+  max-width: 90vw;
+  text-align: center;
+}
+/* end-customs-audit-module-css */
 </style>
 </head>
 <body>
@@ -9406,6 +9722,974 @@ body::-webkit-scrollbar,
       elevateDrawerLayer();
       injectDrawerPassToggle();
     }, 180);
+  });
+})();
+</script>
+
+<script id="customs-audit-module-js">
+(function () {
+  var DB_NAME = 'CustomsAuditDB_v1';
+  var DB_VER = 1;
+  var DATE_CANDIDATES = ['تاريخ البيان', 'تاريخ التسجيل', 'تاريخ الإيصال', 'تاريخ التصفية', 'تاريخه', 'أول ايصال', 'تاريخ'];
+  var INTERNAL_COLS = { id: 1, 'تاريخ_الترحيل_النظام': 1 };
+
+  var audState = {
+    groups: [],
+    reports: [],
+    activeReport: null,
+    fullRows: [],
+    filteredRows: [],
+    groupingCols: [],
+    displayCols: [],
+    page: 1,
+    pageSize: 20,
+    selectedKeys: new Set(),
+    migTargetGroup: '',
+    cfgGroup: '',
+    cfgSchema: [],
+    cfgData: { grouping: [], details: [], filter_col: '', filter_vals: [] },
+    checklistMode: '',
+    pendingStageRow: null,
+    rawRows: [],
+    rawCols: [],
+    rawTitle: ''
+  };
+
+  // ==================== طبقة IndexedDB المحلية ====================
+  function openAuditDB() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = function (e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains('groups')) {
+          db.createObjectStore('groups', { keyPath: 'group_name' });
+        }
+        if (!db.objectStoreNames.contains('raw_tables')) {
+          db.createObjectStore('raw_tables', { keyPath: 'table_name' });
+        }
+        if (!db.objectStoreNames.contains('reports')) {
+          db.createObjectStore('reports', { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains('settings')) {
+          db.createObjectStore('settings', { keyPath: 'group_name' });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function idbAll(storeName) {
+    return openAuditDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, 'readonly');
+        var req = tx.objectStore(storeName).getAll();
+        req.onsuccess = function () { resolve(req.result || []); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function idbGet(storeName, key) {
+    return openAuditDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, 'readonly');
+        var req = tx.objectStore(storeName).get(key);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function idbPut(storeName, obj) {
+    return openAuditDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, 'readwrite');
+        var req = tx.objectStore(storeName).put(obj);
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function idbDel(storeName, key) {
+    return openAuditDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, 'readwrite');
+        var req = tx.objectStore(storeName).delete(key);
+        req.onsuccess = function () { resolve(true); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function idbClear(storeName) {
+    return openAuditDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, 'readwrite');
+        var req = tx.objectStore(storeName).clear();
+        req.onsuccess = function () { resolve(true); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  async function ensureDefaultGroups() {
+    var gs = await idbAll('groups');
+    if (!gs.length) {
+      await idbPut('groups', { group_name: 'المجموعة الأولى', is_locked: 0 });
+      await idbPut('groups', { group_name: 'المجموعة الثانية', is_locked: 0 });
+    }
+  }
+
+  // ==================== دوال تنسيق البيانات والتواريخ ====================
+  function isTariffCol(col) {
+    if (!col) return false;
+    var s = String(col).trim();
+    return s === 'البند التعريفي' || s.indexOf('البند التعريفي') !== -1;
+  }
+
+  function formatTariff(val) {
+    if (val === null || val === undefined) return '-';
+    var s = String(val).trim();
+    if (!s || s === '-' || s.toLowerCase() === 'nan' || s.toLowerCase() === 'none') return '-';
+    s = s.replace(/\.0+$/, '');
+    var digits = s.replace(/\D/g, '');
+    if (!digits) return '-';
+    while (digits.length < 8) digits = '0' + digits;
+    return digits;
+  }
+
+  function cleanVal(val, col) {
+    if (isTariffCol(col)) return formatTariff(val);
+    if (val === null || val === undefined) return '-';
+    var s = String(val).trim();
+    if (!s || s.toLowerCase() === 'nan' || s.toLowerCase() === 'none') return '-';
+    return s;
+  }
+
+  function detectDateCol(cols) {
+    for (var i = 0; i < DATE_CANDIDATES.length; i++) {
+      var cand = DATE_CANDIDATES[i].replace(/_/g, ' ');
+      for (var j = 0; j < cols.length; j++) {
+        var cClean = String(cols[j]).trim().replace(/_/g, ' ');
+        if (cClean === cand || cClean.indexOf(cand) !== -1) return cols[j];
+      }
+    }
+    for (var k = 0; k < cols.length; k++) {
+      if (String(cols[k]).indexOf('تاريخ') !== -1) return cols[k];
+    }
+    return null;
+  }
+
+  function parseDateVal(val) {
+    if (val === null || val === undefined || val === '' || val === '-') return null;
+    if (val instanceof Date && !isNaN(val.getTime())) return val;
+    if (typeof val === 'number' && val > 20000 && val < 80000) {
+      return new Date(Math.round((val - 25569) * 86400 * 1000));
+    }
+    var s = String(val).trim().replace(/\./g, '/').replace(/-/g, '/');
+    var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) {
+      var d1 = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+      if (!isNaN(d1.getTime())) return d1;
+    }
+    var m2 = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+    if (m2) {
+      var d2 = new Date(parseInt(m2[1], 10), parseInt(m2[2], 10) - 1, parseInt(m2[3], 10));
+      if (!isNaN(d2.getTime())) return d2;
+    }
+    var d3 = new Date(val);
+    return isNaN(d3.getTime()) ? null : d3;
+  }
+
+  function fmtDate(dt) {
+    if (!dt) return '-';
+    var y = dt.getFullYear();
+    var m = String(dt.getMonth() + 1).padStart(2, '0');
+    var d = String(dt.getDate()).padStart(2, '0');
+    return y + '/' + m + '/' + d;
+  }
+
+  function notify(msg) {
+    var t = document.getElementById('aud-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._audToastT);
+    window._audToastT = setTimeout(function () { t.style.display = 'none'; }, 2800);
+  }
+
+  function openAudModal(id) {
+    var m = document.getElementById(id);
+    if (m) m.classList.add('open');
+  }
+  function closeAudModal(id) {
+    var m = document.getElementById(id);
+    if (m) m.classList.remove('open');
+  }
+
+  function showAudView(name) {
+    var views = document.querySelectorAll('#customs-audit-screen .aud-view');
+    for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
+    var target = document.getElementById('aud-view-' + name);
+    if (target) target.classList.add('active');
+    if (name === 'home') refreshAuditKPIs();
+    if (name === 'migration') refreshMigrationView();
+    if (name === 'analytics' && !audState.activeReport) loadLatestAuditReport();
+  }
+
+  // ==================== إنشاء واجهة الوحدة ====================
+  function ensureAuditScreen() {
+    var scr = document.getElementById('customs-audit-screen');
+    if (scr) return scr;
+
+    scr = document.createElement('div');
+    scr.id = 'customs-audit-screen';
+    scr.innerHTML =
+      '<input type="file" id="aud-file-input" accept=".xlsx,.xls,.csv" style="display:none" />' +
+
+      /* 1. الرئيسية */
+      '<section id="aud-view-home" class="aud-view active">' +
+        '<div class="aud-container">' +
+          '<div class="aud-hero">' +
+            '<h2>نظام تدقيق وتحليل البيانات الجمركية الآلية</h2>' +
+            '<p>لوحة المؤشرات والرقابة — معمارية التجميع الزمني (يعمل محلياً داخل التطبيق)</p>' +
+          '</div>' +
+          '<div class="aud-kpi-row">' +
+            '<div class="aud-kpi-card"><div id="aud-kpi-rec" class="aud-kpi-num" style="color:#0284c7">0</div><div class="aud-kpi-lbl">إجمالي السجلات</div></div>' +
+            '<div class="aud-kpi-card"><div id="aud-kpi-grp" class="aud-kpi-num" style="color:#0d9488">0</div><div class="aud-kpi-lbl">عدد المجموعات</div></div>' +
+            '<div class="aud-kpi-card"><div id="aud-kpi-rep" class="aud-kpi-num" style="color:#d97706">0</div><div class="aud-kpi-lbl">التقارير المجهزة</div></div>' +
+          '</div>' +
+          '<div class="aud-grid-2x2">' +
+            '<button type="button" class="aud-card-btn blue" data-aud-nav="analytics"><div class="t">التحليل والتجميع</div><div class="s">استعراض التقارير والمراحل الزمنية</div></button>' +
+            '<button type="button" class="aud-card-btn teal" data-aud-nav="migration"><div class="t">ترحيل وفهرسة</div><div class="s">استيراد ملفات Excel / CSV</div></button>' +
+            '<button type="button" class="aud-card-btn slate" data-aud-nav="settings"><div class="t">تخصيص الأعمدة</div><div class="s">إعدادات الحقول والمجموعات</div></button>' +
+            '<button type="button" class="aud-card-btn red" id="aud-exit-to-home"><div class="t">الرئيسية</div><div class="s">العودة للواجهة الرئيسية للتطبيق</div></button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+
+      /* 2. التحليل والتجميع */
+      '<section id="aud-view-analytics" class="aud-view">' +
+        '<div class="aud-container full-bleed">' +
+          '<div class="aud-panel-top">' +
+            '<div id="aud-ana-title" class="aud-banner">لم يتم اختيار تقرير</div>' +
+            '<div class="aud-row-3">' +
+              '<button type="button" class="aud-btn green" id="aud-btn-exp-grp">تصدير Excel</button>' +
+              '<button type="button" class="aud-btn teal" id="aud-btn-pick-rep">اختيار التقرير</button>' +
+              '<button type="button" class="aud-btn slate" data-aud-nav="home">لوحة التدقيق</button>' +
+            '</div>' +
+            '<div class="aud-search-row">' +
+              '<select id="aud-search-col"><option value="">الكل</option></select>' +
+              '<input id="aud-search-inp" type="text" placeholder="ابحث بالبند أو الصنف..." />' +
+              '<button type="button" class="aud-btn slate" id="aud-search-clear">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="aud-table-wrap"><table><thead id="aud-ana-thead"></thead><tbody id="aud-ana-tbody"></tbody></table></div>' +
+          '<div class="aud-pag-bar">' +
+            '<button type="button" class="aud-btn dark" id="aud-pag-prev">السابق</button>' +
+            '<span id="aud-pag-info" style="font-size:0.8rem;font-weight:800;color:#0f2544">1 / 1</span>' +
+            '<button type="button" class="aud-btn dark" id="aud-pag-next">التالي</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+
+      /* 3. الترحيل والفهرسة */
+      '<section id="aud-view-migration" class="aud-view">' +
+        '<div class="aud-container">' +
+          '<div class="aud-hero"><h2>ترحيل وفهرسة البيانات الجمركية</h2><p>استيراد ملفات Excel وCSV وتخزينها محلياً في المجموعات</p></div>' +
+          '<div class="aud-white-card">' +
+            '<div style="font-weight:800;font-size:0.85rem;margin-bottom:8px;text-align:center;color:#0f2544">ملخص المجموعات وعدد السجلات</div>' +
+            '<div class="aud-table-wrap" style="max-height:220px"><table><thead><tr><th>اسم المجموعة</th><th>عدد السجلات</th></tr></thead><tbody id="aud-mig-tbody"></tbody></table></div>' +
+          '</div>' +
+          '<div class="aud-grid-2x2">' +
+            '<button type="button" class="aud-card-btn teal" id="aud-btn-mig-pick"><div class="t">اختيار وترحيل ملف</div><div class="s">استيراد Excel / CSV للمجموعة</div></button>' +
+            '<button type="button" class="aud-card-btn blue" data-aud-nav="analytics"><div class="t">الانتقال للتحليل</div><div class="s">فتح شاشة الاستعراض والتجميع</div></button>' +
+          '</div>' +
+          '<button type="button" class="aud-btn slate full" data-aud-nav="home">العودة للوحة التدقيق</button>' +
+        '</div>' +
+      '</section>' +
+
+      /* 4. الإعدادات وتخصيص الأعمدة */
+      '<section id="aud-view-settings" class="aud-view">' +
+        '<div class="aud-container">' +
+          '<div class="aud-hero"><h2>الإعدادات وتخصيص الأعمدة والصلاحيات</h2></div>' +
+          '<div class="aud-grid-2x2">' +
+            '<button type="button" class="aud-card-btn teal" id="aud-btn-open-cfg"><div class="t">إعدادات الشاشة</div><div class="s">تخصيص وتوليد التقارير المجمعة</div></button>' +
+            '<button type="button" class="aud-card-btn amber" id="aud-btn-open-locks"><div class="t">إدارة وصلاحيات</div><div class="s">قفل وفتح المجموعات المتاحة</div></button>' +
+            '<button type="button" class="aud-card-btn slate" id="aud-btn-reset-cache"><div class="t">إعادة ضبط الكاش</div><div class="s">مسح إعدادات الأعمدة المحفوظة</div></button>' +
+            '<button type="button" class="aud-card-btn red" id="aud-btn-open-tables"><div class="t">استعراض أو حذف</div><div class="s">إدارة الجداول والتقارير</div></button>' +
+          '</div>' +
+          '<button type="button" class="aud-btn slate full" data-aud-nav="home">العودة للوحة التدقيق</button>' +
+        '</div>' +
+      '</section>' +
+
+      /* 5. السجلات الخام */
+      '<section id="aud-view-raw" class="aud-view">' +
+        '<div class="aud-container full-bleed">' +
+          '<div class="aud-panel-top" style="flex-direction:row;align-items:center;justify-content:space-between">' +
+            '<button type="button" class="aud-btn green" id="aud-btn-exp-raw">تصدير Excel</button>' +
+            '<strong id="aud-raw-title" style="color:#fde047;font-size:0.82rem;text-align:center;flex:1">السجلات الخام</strong>' +
+            '<button type="button" class="aud-btn slate" data-aud-nav="analytics">عودة للتحليل</button>' +
+          '</div>' +
+          '<div class="aud-table-wrap" style="max-height:calc(100vh - 70px)"><table><thead id="aud-raw-thead"></thead><tbody id="aud-raw-tbody"></tbody></table></div>' +
+        '</div>' +
+      '</section>' +
+
+      /* النوافذ المنبثقة */
+      '<div id="aud-modal-mig" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">اختر المجموعة للترحيل إليها</div><div id="aud-mig-grp-list" class="aud-modal-body"></div><button type="button" class="aud-btn blue" id="aud-btn-add-grp">+ إضافة مجموعة جديدة</button><button type="button" class="aud-btn slate" data-aud-close="aud-modal-mig">إغلاق</button></div></div>' +
+      '<div id="aud-modal-cfg" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">تخصيص الأعمدة وتوليد التقرير</div><div class="aud-row"><span style="font-size:0.8rem">المجموعة:</span><select id="aud-cfg-grp-sel" class="aud-input" style="flex:1"></select></div><button type="button" class="aud-btn teal" id="aud-btn-pick-gcols">1. اختيار أعمدة التجميع</button><button type="button" class="aud-btn blue" id="aud-btn-pick-dcols">2. اختيار أعمدة التفاصيل</button><div class="aud-row"><button type="button" class="aud-btn dark" id="aud-btn-pick-fcol" style="flex:1">عمود الفلترة</button><button type="button" class="aud-btn teal" id="aud-btn-pick-fvals" style="flex:1">قيم الفلترة</button></div><button type="button" class="aud-btn green" id="aud-btn-gen-rep">حفظ وتوليد التقرير</button><button type="button" class="aud-btn slate" data-aud-close="aud-modal-cfg">إغلاق</button></div></div>' +
+      '<div id="aud-modal-chk" class="aud-modal-bg"><div class="aud-modal"><div id="aud-chk-title" class="aud-modal-title">اختيار</div><input id="aud-chk-search" class="aud-input" placeholder="بحث..." /><div class="aud-row"><button type="button" class="aud-btn teal" id="aud-chk-all" style="flex:1">تحديد الكل</button><button type="button" class="aud-btn red" id="aud-chk-none" style="flex:1">إلغاء الكل</button></div><div id="aud-chk-list" class="aud-modal-body"></div><button type="button" class="aud-btn green" id="aud-chk-save">حفظ</button></div></div>' +
+      '<div id="aud-modal-reps" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">التقارير المجهزة مسبقاً</div><div id="aud-reps-list" class="aud-modal-body"></div><button type="button" class="aud-btn red" data-aud-close="aud-modal-reps">إغلاق</button></div></div>' +
+      '<div id="aud-modal-locks" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">إدارة وصلاحيات القفل</div><div id="aud-locks-list" class="aud-modal-body"></div><button type="button" class="aud-btn slate" data-aud-close="aud-modal-locks">إغلاق</button></div></div>' +
+      '<div id="aud-modal-tables" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">استعراض وحذف الجداول والتقارير</div><div id="aud-tables-list" class="aud-modal-body"></div><button type="button" class="aud-btn slate" data-aud-close="aud-modal-tables">إغلاق</button></div></div>' +
+      '<div id="aud-modal-stage" class="aud-modal-bg"><div class="aud-modal" style="max-width:340px"><div id="aud-stage-txt" class="aud-modal-title">تفاصيل المرحلة</div><button type="button" class="aud-btn teal" id="aud-btn-open-raw">استعراض السجلات الخام لهذه المرحلة</button><button type="button" class="aud-btn slate" data-aud-close="aud-modal-stage">إغلاق</button></div></div>' +
+      '<div id="aud-toast" class="aud-toast"></div>';
+
+    document.body.appendChild(scr);
+    wireAuditEvents(scr);
+    return scr;
+  }
+
+  // ==================== ربط الأحداث والمنطق ====================
+  async function refreshAuditKPIs() {
+    await ensureDefaultGroups();
+    var groups = await idbAll('groups');
+    var tables = await idbAll('raw_tables');
+    var reports = await idbAll('reports');
+    var totalRec = 0;
+    tables.forEach(function (t) { totalRec += (t.rows ? t.rows.length : 0); });
+    document.getElementById('aud-kpi-rec').textContent = totalRec;
+    document.getElementById('aud-kpi-grp').textContent = groups.length;
+    document.getElementById('aud-kpi-rep').textContent = reports.length;
+  }
+
+  async function refreshMigrationView() {
+    await ensureDefaultGroups();
+    var groups = await idbAll('groups');
+    var tables = await idbAll('raw_tables');
+    var tb = document.getElementById('aud-mig-tbody');
+    tb.innerHTML = groups.map(function (g) {
+      var cnt = 0;
+      tables.forEach(function (t) { if (t.group_name === g.group_name && t.rows) cnt += t.rows.length; });
+      return '<tr><td style="font-weight:700">' + g.group_name + '</td><td style="font-weight:800;color:#0d9488">' + cnt + '</td></tr>';
+    }).join('');
+  }
+
+  async function openMigrationGroupPicker() {
+    await ensureDefaultGroups();
+    var groups = await idbAll('groups');
+    var box = document.getElementById('aud-mig-grp-list');
+    box.innerHTML = '';
+    groups.filter(function (g) { return !g.is_locked; }).forEach(function (g) {
+      var row = document.createElement('div');
+      row.className = 'aud-row';
+      var b1 = document.createElement('button');
+      b1.className = 'aud-btn dark'; b1.style.flex = '1';
+      b1.textContent = 'ترحيل إلى: ' + g.group_name;
+      b1.onclick = function () {
+        audState.migTargetGroup = g.group_name;
+        closeAudModal('aud-modal-mig');
+        var fi = document.getElementById('aud-file-input');
+        fi.value = '';
+        fi.click();
+      };
+      var b2 = document.createElement('button');
+      b2.className = 'aud-btn teal'; b2.textContent = 'تعديل';
+      b2.onclick = async function () {
+        var nw = prompt('الاسم الجديد للمجموعة:', g.group_name);
+        if (!nw || !nw.trim() || nw.trim() === g.group_name) return;
+        nw = nw.trim();
+        await idbDel('groups', g.group_name);
+        await idbPut('groups', { group_name: nw, is_locked: g.is_locked });
+        var tables = await idbAll('raw_tables');
+        for (var i = 0; i < tables.length; i++) {
+          if (tables[i].group_name === g.group_name) {
+            tables[i].group_name = nw;
+            await idbPut('raw_tables', tables[i]);
+          }
+        }
+        notify('تم تعديل اسم المجموعة');
+        openMigrationGroupPicker();
+        refreshMigrationView();
+      };
+      var b3 = document.createElement('button');
+      b3.className = 'aud-btn red'; b3.textContent = 'حذف';
+      b3.onclick = async function () {
+        if (!confirm('حذف المجموعة [' + g.group_name + '] وبياناتها نهائياً؟')) return;
+        await idbDel('groups', g.group_name);
+        var tables = await idbAll('raw_tables');
+        for (var i = 0; i < tables.length; i++) {
+          if (tables[i].group_name === g.group_name) await idbDel('raw_tables', tables[i].table_name);
+        }
+        notify('تم حذف المجموعة');
+        openMigrationGroupPicker();
+        refreshMigrationView();
+      };
+      row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+      box.appendChild(row);
+    });
+    openAudModal('aud-modal-mig');
+  }
+
+  async function handleFileImport(file) {
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+      notify('مكتبة SheetJS (XLSX) غير متوفرة حالياً');
+      return;
+    }
+    notify('جاري قراءة وترحيل الملف...');
+    try {
+      var buf = await file.arrayBuffer();
+      var wb = XLSX.read(buf, { type: 'array' });
+      var sheetName = wb.SheetNames.indexOf('Data') !== -1 ? 'Data' : wb.SheetNames[0];
+      var ws = wb.Sheets[sheetName];
+      var rawRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      if (!rawRows.length) { notify('الملف فارغ'); return; }
+
+      var cleanedRows = rawRows.map(function (r, idx) {
+        var obj = {};
+        Object.keys(r).forEach(function (k) {
+          var ck = String(k).trim();
+          obj[ck] = isTariffCol(ck) ? formatTariff(r[k]) : r[k];
+        });
+        obj.id = 'ID_' + (Date.now() + idx);
+        return obj;
+      });
+
+      var tblName = audState.migTargetGroup + '__' + file.name.replace(/\.[^.]+$/, '');
+      await idbPut('raw_tables', {
+        table_name: tblName,
+        group_name: audState.migTargetGroup,
+        file_name: file.name,
+        rows: cleanedRows,
+        created_at: new Date().toISOString()
+      });
+      notify('تم ترحيل ' + cleanedRows.length + ' سجل بنجاح إلى ' + audState.migTargetGroup);
+      refreshMigrationView();
+      refreshAuditKPIs();
+    } catch (err) {
+      notify('خطأ أثناء قراءة الملف: ' + err.message);
+    }
+  }
+
+  async function getGroupSchema(groupName) {
+    var tables = await idbAll('raw_tables');
+    for (var i = 0; i < tables.length; i++) {
+      if (tables[i].group_name === groupName && tables[i].rows && tables[i].rows.length) {
+        return Object.keys(tables[i].rows[0]).filter(function (c) { return !INTERNAL_COLS[c]; });
+      }
+    }
+    return ['البند التعريفي', 'الفئة', 'المنشأ', 'رقم البيان', 'تاريخ البيان', 'الشركة', 'القيمة الجمركية'];
+  }
+
+  async function loadGroupCfg(groupName) {
+    audState.cfgGroup = groupName;
+    audState.cfgSchema = await getGroupSchema(groupName);
+    var saved = await idbGet('settings', groupName);
+    if (saved && saved.grouping && saved.grouping.length) {
+      audState.cfgData = {
+        grouping: saved.grouping.filter(function (c) { return audState.cfgSchema.indexOf(c) !== -1; }),
+        details: (saved.details || []).filter(function (c) { return audState.cfgSchema.indexOf(c) !== -1; }),
+        filter_col: saved.filter_col || '',
+        filter_vals: saved.filter_vals || []
+      };
+    } else {
+      audState.cfgData = {
+        grouping: audState.cfgSchema.slice(0, Math.min(3, audState.cfgSchema.length)),
+        details: audState.cfgSchema.slice(0, Math.min(12, audState.cfgSchema.length)),
+        filter_col: '',
+        filter_vals: []
+      };
+    }
+    document.getElementById('aud-btn-pick-fcol').textContent = audState.cfgData.filter_col || 'عمود الفلترة';
+    document.getElementById('aud-btn-pick-fvals').textContent = audState.cfgData.filter_vals.length
+      ? ('القيم (' + audState.cfgData.filter_vals.length + ')') : 'قيم الفلترة';
+  }
+
+  function openChecklist(mode, title, items, selectedArr) {
+    audState.checklistMode = mode;
+    document.getElementById('aud-chk-title').textContent = title;
+    document.getElementById('aud-chk-search').value = '';
+    var selSet = new Set(selectedArr || []);
+    var box = document.getElementById('aud-chk-list');
+    if (mode === 'filter_col') {
+      box.innerHTML = items.map(function (c) {
+        return '<button type="button" class="aud-btn ' + (c === audState.cfgData.filter_col ? 'blue' : 'dark') + '" data-fcol="' + c.replace(/"/g, '&quot;') + '">' + c + '</button>';
+      }).join('');
+      box.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () {
+          audState.cfgData.filter_col = b.getAttribute('data-fcol');
+          audState.cfgData.filter_vals = [];
+          document.getElementById('aud-btn-pick-fcol').textContent = audState.cfgData.filter_col;
+          document.getElementById('aud-btn-pick-fvals').textContent = 'قيم الفلترة';
+          closeAudModal('aud-modal-chk');
+        };
+      });
+    } else {
+      box.innerHTML = items.map(function (v) {
+        var sv = String(v);
+        return '<label class="aud-chk-row" data-lbl="' + sv.toLowerCase().replace(/"/g, '') + '"><input type="checkbox" value="' + sv.replace(/"/g, '&quot;') + '" ' + (selSet.has(sv) ? 'checked' : '') + ' /><span>' + sv + '</span></label>';
+      }).join('');
+    }
+    openAudModal('aud-modal-chk');
+  }
+
+  async function generateReportNow() {
+    var title = prompt('أدخل عنوان التقرير:', 'تقرير_' + new Date().toISOString().slice(0, 10));
+    if (!title || !title.trim()) return;
+    var tables = await idbAll('raw_tables');
+    var allRows = [];
+    tables.forEach(function (t) {
+      if (t.group_name === audState.cfgGroup && t.rows) allRows = allRows.concat(t.rows);
+    });
+    if (!allRows.length) { notify('لا توجد سجلات خام في هذه المجموعة'); return; }
+
+    var fCol = audState.cfgData.filter_col;
+    var fVals = audState.cfgData.filter_vals || [];
+    if (fCol && fVals.length) {
+      var fSet = new Set(fVals.map(function (v) { return cleanVal(v, fCol); }));
+      allRows = allRows.filter(function (r) { return fSet.has(cleanVal(r[fCol], fCol)); });
+      if (!allRows.length) { notify('لا توجد سجلات مطابقة للفلترة'); return; }
+    }
+
+    var gCols = audState.cfgData.grouping.length ? audState.cfgData.grouping : audState.cfgSchema.slice(0, 3);
+    var dCol = detectDateCol(audState.cfgSchema);
+
+    var prepared = allRows.map(function (r) {
+      var dt = dCol ? parseDateVal(r[dCol]) : null;
+      return { raw: r, dt: dt, ts: dt ? dt.getTime() : 0, keyParts: gCols.map(function (c) { return cleanVal(r[c], c); }) };
+    });
+
+    prepared.sort(function (a, b) {
+      for (var i = 0; i < gCols.length; i++) {
+        if (a.keyParts[i] < b.keyParts[i]) return -1;
+        if (a.keyParts[i] > b.keyParts[i]) return 1;
+      }
+      return a.ts - b.ts;
+    });
+
+    var blocks = [];
+    for (var i = 0; i < prepared.length; i++) {
+      var cur = prepared[i];
+      var prev = blocks.length ? blocks[blocks.length - 1] : null;
+      var same = prev && prev.keyParts.every(function (v, idx) { return v === cur.keyParts[idx]; });
+      if (!same) {
+        blocks.push({ keyParts: cur.keyParts, minDt: cur.dt, maxDt: cur.dt, count: 1 });
+      } else {
+        prev.count++;
+        if (cur.dt) {
+          if (!prev.minDt || cur.dt < prev.minDt) prev.minDt = cur.dt;
+          if (!prev.maxDt || cur.dt > prev.maxDt) prev.maxDt = cur.dt;
+        }
+      }
+    }
+
+    var tariffIdx = 0;
+    for (var ti = 0; ti < gCols.length; ti++) { if (isTariffCol(gCols[ti])) { tariffIdx = ti; break; } }
+    var tariffTotals = {};
+    blocks.forEach(function (b) {
+      var tk = b.keyParts[tariffIdx];
+      tariffTotals[tk] = (tariffTotals[tk] || 0) + b.count;
+    });
+
+    var outRows = blocks.map(function (b) {
+      var obj = {};
+      gCols.forEach(function (c, idx) { obj[c] = b.keyParts[idx]; });
+      obj['من_تاريخ'] = fmtDate(b.minDt);
+      obj['إلى_تاريخ'] = fmtDate(b.maxDt);
+      obj['العدد_التكرار'] = b.count;
+      obj['إجمالي حالات البند'] = tariffTotals[b.keyParts[tariffIdx]] || b.count;
+      return obj;
+    });
+
+    var dispCols = gCols.concat(['من_تاريخ', 'إلى_تاريخ', 'العدد_التكرار', 'إجمالي حالات البند']);
+    await idbPut('settings', Object.assign({ group_name: audState.cfgGroup }, audState.cfgData));
+    await idbPut('reports', {
+      report_title: title.trim(),
+      group_name: audState.cfgGroup,
+      grouping_cols: gCols,
+      columns: dispCols,
+      rows: outRows,
+      record_count: outRows.length,
+      created_at: new Date().toISOString()
+    });
+    closeAudModal('aud-modal-cfg');
+    notify('تم توليد التقرير بنجاح (' + outRows.length + ' مرحلة)');
+    refreshAuditKPIs();
+  }
+
+  // ==================== عرض جدول التحليل والدمج ====================
+  async function loadLatestAuditReport() {
+    var reps = await idbAll('reports');
+    audState.reports = reps.reverse();
+    if (audState.reports.length) loadReportMeta(audState.reports[0]);
+  }
+
+  function loadReportMeta(rep) {
+    audState.activeReport = rep;
+    audState.groupingCols = rep.grouping_cols || [];
+    audState.displayCols = rep.columns || [];
+    audState.fullRows = rep.rows || [];
+    audState.filteredRows = audState.fullRows.slice();
+    audState.selectedKeys.clear();
+    audState.page = 1;
+
+    document.getElementById('aud-ana-title').textContent = rep.report_title;
+    var sel = document.getElementById('aud-search-col');
+    sel.innerHTML = '<option value="">الكل</option>' + audState.groupingCols.map(function (c) {
+      return '<option value="' + c.replace(/"/g, '&quot;') + '">' + c + '</option>';
+    }).join('');
+    renderAnalyticsTable();
+  }
+
+  function rowKey(r) {
+    return audState.groupingCols.map(function (c) { return r[c] || ''; }).join('||') + '||' + (r['من_تاريخ'] || '') + '||' + (r['إلى_تاريخ'] || '');
+  }
+
+  function renderAnalyticsTable() {
+    var cols = audState.displayCols;
+    var totalPages = Math.max(1, Math.ceil(audState.filteredRows.length / audState.pageSize));
+    if (audState.page > totalPages) audState.page = totalPages;
+    var start = (audState.page - 1) * audState.pageSize;
+    var pageRows = audState.filteredRows.slice(start, start + audState.pageSize);
+
+    var thead = document.getElementById('aud-ana-thead');
+    var tbody = document.getElementById('aud-ana-tbody');
+    thead.innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th>تصدير</th></tr>';
+
+    var spans = {};
+    audState.groupingCols.forEach(function (col, cIdx) {
+      spans[col] = new Array(pageRows.length).fill(1);
+      var r = 0;
+      while (r < pageRows.length) {
+        var end = r;
+        while (end + 1 < pageRows.length) {
+          var same = String(pageRows[end + 1][col] || '-') === String(pageRows[r][col] || '-');
+          var anc = true;
+          for (var p = 0; p < cIdx; p++) {
+            var pc = audState.groupingCols[p];
+            if (String(pageRows[end + 1][pc] || '-') !== String(pageRows[r][pc] || '-')) { anc = false; break; }
+          }
+          if (same && anc) end++; else break;
+        }
+        spans[col][r] = end - r + 1;
+        for (var k = r + 1; k <= end; k++) spans[col][k] = 0;
+        r = end + 1;
+      }
+    });
+    if (audState.groupingCols[0] && cols.indexOf('إجمالي حالات البند') !== -1) {
+      spans['إجمالي حالات البند'] = spans[audState.groupingCols[0]].slice();
+    }
+
+    tbody.innerHTML = '';
+    pageRows.forEach(function (row, rIdx) {
+      var tr = document.createElement('tr');
+      tr.className = 'clickable';
+      var rk = rowKey(row);
+      var isSel = audState.selectedKeys.has(rk);
+      var html = '';
+      cols.forEach(function (c) {
+        if (spans[c]) {
+          var sp = spans[c][rIdx];
+          if (sp === 0) return;
+          html += '<td rowspan="' + sp + '" style="font-weight:700" data-ridx="' + (start + rIdx) + '">' + (row[c] !== undefined ? row[c] : '-') + '</td>';
+        } else {
+          html += '<td data-ridx="' + (start + rIdx) + '">' + (row[c] !== undefined ? row[c] : '-') + '</td>';
+        }
+      });
+      html += '<td><button type="button" class="aud-chk-btn ' + (isSel ? 'checked' : '') + '" data-selkey="' + rk.replace(/"/g, '&quot;') + '">' + (isSel ? '✓' : '') + '</button></td>';
+      tr.innerHTML = html;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('aud-pag-info').textContent = audState.page + ' / ' + totalPages;
+  }
+
+  async function openRawStageView() {
+    closeAudModal('aud-modal-stage');
+    if (!audState.activeReport || !audState.pendingStageRow) return;
+    var rep = audState.activeReport;
+    var stage = audState.pendingStageRow;
+    var tables = await idbAll('raw_tables');
+    var matched = [];
+    tables.forEach(function (t) {
+      if (t.group_name !== rep.group_name || !t.rows) return;
+      t.rows.forEach(function (r) {
+        var ok = audState.groupingCols.every(function (c) {
+          return cleanVal(r[c], c) === String(stage[c] || '-');
+        });
+        if (ok) matched.push(r);
+      });
+    });
+
+    var cfg = await idbGet('settings', rep.group_name);
+    var cols = (cfg && cfg.details && cfg.details.length) ? cfg.details : (matched.length ? Object.keys(matched[0]).filter(function (c) { return !INTERNAL_COLS[c]; }).slice(0, 10) : []);
+    audState.rawRows = matched;
+    audState.rawCols = cols;
+    audState.rawTitle = rep.report_title + ' (' + matched.length + ' سجل خام)';
+    document.getElementById('aud-raw-title').textContent = audState.rawTitle;
+    document.getElementById('aud-raw-thead').innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+    document.getElementById('aud-raw-tbody').innerHTML = matched.slice(0, 300).map(function (r) {
+      return '<tr>' + cols.map(function (c) { return '<td>' + cleanVal(r[c], c) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    showAudView('raw');
+  }
+
+  function exportToExcel(filename, cols, rows) {
+    if (typeof XLSX === 'undefined') { notify('مكتبة SheetJS غير محمّلة'); return; }
+    var data = [cols];
+    rows.forEach(function (r) {
+      data.push(cols.map(function (c) { return r[c] !== undefined ? r[c] : '-'; }));
+    });
+    var ws = XLSX.utils.aoa_to_sheet(data);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Report');
+    XLSX.writeFile(wb, filename);
+    notify('تم تصدير الملف: ' + filename);
+  }
+
+  function wireAuditEvents(scr) {
+    scr.addEventListener('click', function (e) {
+      var nav = e.target.closest('[data-aud-nav]');
+      if (nav) { showAudView(nav.getAttribute('data-aud-nav')); return; }
+      var cl = e.target.closest('[data-aud-close]');
+      if (cl) { closeAudModal(cl.getAttribute('data-aud-close')); return; }
+      var selBtn = e.target.closest('[data-selkey]');
+      if (selBtn) {
+        var k = selBtn.getAttribute('data-selkey');
+        if (audState.selectedKeys.has(k)) audState.selectedKeys.delete(k);
+        else audState.selectedKeys.add(k);
+        renderAnalyticsTable();
+        return;
+      }
+      var td = e.target.closest('td[data-ridx]');
+      if (td) {
+        var idx = parseInt(td.getAttribute('data-ridx'), 10);
+        audState.pendingStageRow = audState.filteredRows[idx];
+        if (audState.pendingStageRow) {
+          document.getElementById('aud-stage-txt').textContent = 'العدد في هذه المرحلة: ' + (audState.pendingStageRow['العدد_التكرار'] || 0);
+          openAudModal('aud-modal-stage');
+        }
+      }
+    });
+
+    document.getElementById('aud-exit-to-home').onclick = function () {
+      scr.classList.remove('open');
+      if (typeof window.__openAppHomeScreen === 'function') window.__openAppHomeScreen();
+    };
+    document.getElementById('aud-file-input').onchange = function (e) {
+      if (e.target.files && e.target.files[0]) handleFileImport(e.target.files[0]);
+    };
+    document.getElementById('aud-btn-mig-pick').onclick = openMigrationGroupPicker;
+    document.getElementById('aud-btn-add-grp').onclick = async function () {
+      var nm = prompt('أدخل اسم المجموعة الجديدة:');
+      if (!nm || !nm.trim()) return;
+      await idbPut('groups', { group_name: nm.trim(), is_locked: 0 });
+      notify('تمت إضافة المجموعة');
+      openMigrationGroupPicker();
+      refreshMigrationView();
+    };
+    document.getElementById('aud-btn-open-cfg').onclick = async function () {
+      await ensureDefaultGroups();
+      var groups = await idbAll('groups');
+      var sel = document.getElementById('aud-cfg-grp-sel');
+      sel.innerHTML = groups.map(function (g) { return '<option value="' + g.group_name + '">' + g.group_name + '</option>'; }).join('');
+      await loadGroupCfg(sel.value);
+      openAudModal('aud-modal-cfg');
+    };
+    document.getElementById('aud-cfg-grp-sel').onchange = function (e) { loadGroupCfg(e.target.value); };
+    document.getElementById('aud-btn-pick-gcols').onclick = function () {
+      openChecklist('grouping', 'أعمدة التجميع', audState.cfgSchema, audState.cfgData.grouping);
+    };
+    document.getElementById('aud-btn-pick-dcols').onclick = function () {
+      openChecklist('details', 'أعمدة التفاصيل', audState.cfgSchema, audState.cfgData.details);
+    };
+    document.getElementById('aud-btn-pick-fcol').onclick = function () {
+      openChecklist('filter_col', 'اختر عمود الفلترة', audState.cfgSchema, []);
+    };
+    document.getElementById('aud-btn-pick-fvals').onclick = async function () {
+      if (!audState.cfgData.filter_col) { notify('اختر عمود الفلترة أولاً'); return; }
+      var tables = await idbAll('raw_tables');
+      var valsSet = new Set();
+      tables.forEach(function (t) {
+        if (t.group_name === audState.cfgGroup && t.rows) {
+          t.rows.forEach(function (r) { valsSet.add(cleanVal(r[audState.cfgData.filter_col], audState.cfgData.filter_col)); });
+        }
+      });
+      var vals = Array.from(valsSet).sort().slice(0, 250);
+      openChecklist('filter_vals', 'قيم الفلترة: ' + audState.cfgData.filter_col, vals, audState.cfgData.filter_vals.length ? audState.cfgData.filter_vals : vals);
+    };
+    document.getElementById('aud-chk-search').oninput = function (e) {
+      var q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('#aud-chk-list > *').forEach(function (el) {
+        var lbl = (el.getAttribute('data-lbl') || el.textContent || '').toLowerCase();
+        el.style.display = (!q || lbl.indexOf(q) !== -1) ? '' : 'none';
+      });
+    };
+    document.getElementById('aud-chk-all').onclick = function () {
+      document.querySelectorAll('#aud-chk-list input[type="checkbox"]').forEach(function (c) { c.checked = true; });
+    };
+    document.getElementById('aud-chk-none').onclick = function () {
+      document.querySelectorAll('#aud-chk-list input[type="checkbox"]').forEach(function (c) { c.checked = false; });
+    };
+    document.getElementById('aud-chk-save').onclick = function () {
+      if (audState.checklistMode !== 'filter_col') {
+        var vals = [];
+        document.querySelectorAll('#aud-chk-list input[type="checkbox"]:checked').forEach(function (c) { vals.push(c.value); });
+        audState.cfgData[audState.checklistMode] = vals;
+        if (audState.checklistMode === 'filter_vals') {
+          document.getElementById('aud-btn-pick-fvals').textContent = vals.length ? ('القيم (' + vals.length + ')') : 'قيم الفلترة';
+        }
+      }
+      closeAudModal('aud-modal-chk');
+    };
+    document.getElementById('aud-btn-gen-rep').onclick = generateReportNow;
+
+    document.getElementById('aud-btn-pick-rep').onclick = async function () {
+      var reps = (await idbAll('reports')).reverse();
+      var box = document.getElementById('aud-reps-list');
+      box.innerHTML = reps.length ? '' : '<div style="text-align:center;color:#fde047">لا توجد تقارير بعد</div>';
+      reps.forEach(function (r) {
+        var b = document.createElement('button');
+        b.className = 'aud-btn dark';
+        b.textContent = r.report_title + ' (' + r.record_count + ')';
+        b.onclick = function () { closeAudModal('aud-modal-reps'); loadReportMeta(r); };
+        box.appendChild(b);
+      });
+      openAudModal('aud-modal-reps');
+    };
+    document.getElementById('aud-search-inp').oninput = applyAuditSearch;
+    document.getElementById('aud-search-col').onchange = applyAuditSearch;
+    document.getElementById('aud-search-clear').onclick = function () {
+      document.getElementById('aud-search-inp').value = '';
+      applyAuditSearch();
+    };
+    document.getElementById('aud-pag-prev').onclick = function () { if (audState.page > 1) { audState.page--; renderAnalyticsTable(); } };
+    document.getElementById('aud-pag-next').onclick = function () {
+      var tp = Math.max(1, Math.ceil(audState.filteredRows.length / audState.pageSize));
+      if (audState.page < tp) { audState.page++; renderAnalyticsTable(); }
+    };
+    document.getElementById('aud-btn-open-raw').onclick = openRawStageView;
+    document.getElementById('aud-btn-exp-grp').onclick = function () {
+      if (!audState.activeReport) { notify('لا يوجد تقرير محدد'); return; }
+      var rows = audState.selectedKeys.size
+        ? audState.filteredRows.filter(function (r) { return audState.selectedKeys.has(rowKey(r)); })
+        : audState.filteredRows;
+      exportToExcel('Audit_' + audState.activeReport.report_title + '.xlsx', audState.displayCols, rows);
+    };
+    document.getElementById('aud-btn-exp-raw').onclick = function () {
+      if (!audState.rawRows.length) { notify('لا توجد سجلات'); return; }
+      exportToExcel('Raw_Audit_Records.xlsx', audState.rawCols, audState.rawRows);
+    };
+    document.getElementById('aud-btn-open-locks').onclick = async function () {
+      var groups = await idbAll('groups');
+      var box = document.getElementById('aud-locks-list');
+      box.innerHTML = '';
+      groups.forEach(function (g) {
+        var row = document.createElement('div');
+        row.className = 'aud-row';
+        row.innerHTML = '<span style="flex:1;font-size:0.84rem">' + g.group_name + ' (' + (g.is_locked ? 'مقفلة' : 'مفتوحة') + ')</span>';
+        var b = document.createElement('button');
+        b.className = 'aud-btn ' + (g.is_locked ? 'teal' : 'red');
+        b.textContent = g.is_locked ? 'فتح' : 'قفل';
+        b.onclick = async function () {
+          g.is_locked = g.is_locked ? 0 : 1;
+          await idbPut('groups', g);
+          document.getElementById('aud-btn-open-locks').click();
+        };
+        row.appendChild(b);
+        box.appendChild(row);
+      });
+      openAudModal('aud-modal-locks');
+    };
+    document.getElementById('aud-btn-reset-cache').onclick = async function () {
+      await idbClear('settings');
+      notify('تم مسح إعدادات الأعمدة المحفوظة');
+    };
+    document.getElementById('aud-btn-open-tables').onclick = async function () {
+      var tables = await idbAll('raw_tables');
+      var reps = await idbAll('reports');
+      var box = document.getElementById('aud-tables-list');
+      box.innerHTML = '';
+      tables.forEach(function (t) {
+        var row = document.createElement('div');
+        row.className = 'aud-row';
+        row.innerHTML = '<span style="flex:1;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis">' + t.table_name + '</span>';
+        var b = document.createElement('button'); b.className = 'aud-btn red'; b.textContent = 'حذف';
+        b.onclick = async function () {
+          await idbDel('raw_tables', t.table_name);
+          document.getElementById('aud-btn-open-tables').click();
+        };
+        row.appendChild(b); box.appendChild(row);
+      });
+      reps.forEach(function (r) {
+        var row = document.createElement('div');
+        row.className = 'aud-row';
+        row.innerHTML = '<span style="flex:1;font-size:0.78rem;color:#fde047">تقرير: ' + r.report_title + '</span>';
+        var b = document.createElement('button'); b.className = 'aud-btn red'; b.textContent = 'حذف';
+        b.onclick = async function () {
+          await idbDel('reports', r.id);
+          document.getElementById('aud-btn-open-tables').click();
+        };
+        row.appendChild(b); box.appendChild(row);
+      });
+      openAudModal('aud-modal-tables');
+    };
+  }
+
+  function applyAuditSearch() {
+    var q = (document.getElementById('aud-search-inp').value || '').trim().toLowerCase();
+    var col = document.getElementById('aud-search-col').value;
+    if (!q) {
+      audState.filteredRows = audState.fullRows.slice();
+    } else {
+      var cols = col ? [col] : audState.groupingCols;
+      audState.filteredRows = audState.fullRows.filter(function (r) {
+        return cols.some(function (c) { return String(r[c] || '').toLowerCase().indexOf(q) !== -1; });
+      });
+    }
+    audState.page = 1;
+    renderAnalyticsTable();
+  }
+
+  window.__openCustomsAuditScreen = function () {
+    var scr = ensureAuditScreen();
+    scr.classList.add('open');
+    showAudView('home');
+  };
+
+  // حقن زر "تدقيق وتحليل البيانات" في الواجهة الرئيسية أسفل "بحث عام"
+  function injectAuditHomeButton() {
+    if (document.getElementById('ahsAuditBtn')) return;
+    var searchBtn = document.getElementById('ahsSearchBtn');
+    if (!searchBtn) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'ahsAuditBtn';
+    btn.className = 'ahs-audit-card';
+    btn.innerHTML =
+      '<span class="ahs-card-left">' +
+        '<span class="ahs-card-icon">' +
+          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 13v2m3-4v4m3-6v6"/></svg>' +
+        '</span>' +
+        '<span class="ahs-card-texts">' +
+          '<span class="ahs-card-title">تدقيق وتحليل البيانات</span>' +
+          '<span class="ahs-card-sub">الترحيل، التجميع الزمني، وتقارير التدقيق الآلي</span>' +
+        '</span>' +
+      '</span>' +
+      '<span class="ahs-card-arrow">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+      '</span>';
+    btn.addEventListener('click', function () {
+      window.__openCustomsAuditScreen();
+    });
+    searchBtn.insertAdjacentElement('afterend', btn);
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(injectAuditHomeButton, 120);
+    setTimeout(injectAuditHomeButton, 450);
   });
 })();
 </script>
