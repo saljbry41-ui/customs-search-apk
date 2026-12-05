@@ -4431,6 +4431,15 @@ body::-webkit-scrollbar,
   transform: translateX(21px);
 }
 /* end-app-home-and-pass-toggle-css */
+
+/* anti-flash-fix-css */
+#cfg-submodal-overlay {
+  z-index: 10020 !important;
+}
+#cfg-user-guide-screen {
+  z-index: 10025 !important;
+}
+/* end-anti-flash-fix-css */
 </style>
 </head>
 <body>
@@ -4809,7 +4818,7 @@ body::-webkit-scrollbar,
     </div>
 
     
-    <div class="modal" id="dbSettingsModal">
+    <div class="modal" id="dbSettingsModal" style="display:none;">
         <div class="rs-modal-content">
             <div class="modal-header">
                 <span>⚙️ إعدادات قاعدة البيانات</span>
@@ -8203,6 +8212,7 @@ body::-webkit-scrollbar,
   }
 
   function openSubModal(title, nodes) {
+    var _dbm = document.getElementById('dbSettingsModal'); if (_dbm) _dbm.style.display = 'none';
     closeSubModal();
     closeDrawer();
     var overlay = ensureSubModal();
