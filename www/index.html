@@ -4085,10 +4085,17 @@ body::-webkit-scrollbar,
 /* end-compact-login-btn-fix */
 
 /* app-home-and-pass-toggle-css */
+/* إزالة مربع واجهة الاستعلام والبحث الجمركي بالكامل من شاشة البحث العام */
+.header-top-bar .header-title,
+.customs-inquiry-title-pill,
+#headerBrandIcon {
+  display: none !important;
+}
+
 #app-home-screen {
   position: fixed;
   inset: 0;
-  z-index: 9990;
+  z-index: 1500;
   background: linear-gradient(180deg, #f8fafc 0%, #eef6f9 100%);
   display: none;
   flex-direction: column;
@@ -4106,8 +4113,8 @@ body::-webkit-scrollbar,
   padding: 14px 18px 8px;
 }
 .ahs-menu-btn {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   border: 1px solid rgba(15, 23, 42, 0.1);
   background: #ffffff;
@@ -4168,11 +4175,11 @@ body::-webkit-scrollbar,
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .ahs-action-btn {
   width: 100%;
-  min-height: 54px;
+  min-height: 56px;
   border-radius: 15px;
   border: 1px solid rgba(15, 23, 42, 0.08);
   background: #f8fafc;
@@ -4205,33 +4212,40 @@ body::-webkit-scrollbar,
   align-items: center;
   gap: 12px;
 }
-.acc-pass-toggle-card {
+
+/* بطاقة تفعيل كلمة المرور داخل القائمة الجانبية أسفل دليل المستخدم */
+.drawer-pass-toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   background: #f0f9ff;
-  border: 1px solid rgba(2, 132, 199, 0.22);
+  border: 1px solid rgba(2, 132, 199, 0.2);
   border-radius: 14px;
-  padding: 12px 14px;
-  margin: 0 0 14px;
+  padding: 11px 14px;
+  margin: 8px 12px;
   direction: rtl;
 }
-.acc-pass-toggle-title {
-  font-size: 0.9rem;
+.drawer-pass-toggle-text {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+.drawer-pass-toggle-title {
+  font-size: 0.88rem;
   font-weight: 800;
   color: #0f172a;
 }
-.acc-pass-toggle-sub {
-  font-size: 0.76rem;
+.drawer-pass-toggle-sub {
+  font-size: 0.74rem;
   color: #475569;
   margin-top: 2px;
 }
 .acc-switch {
   position: relative;
   display: inline-block;
-  width: 48px;
-  height: 26px;
+  width: 46px;
+  height: 25px;
   flex-shrink: 0;
 }
 .acc-switch input {
@@ -4250,8 +4264,8 @@ body::-webkit-scrollbar,
 .acc-switch-slider:before {
   content: "";
   position: absolute;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   left: 3px;
   top: 3px;
   background: #ffffff;
@@ -4263,7 +4277,7 @@ body::-webkit-scrollbar,
   background: linear-gradient(135deg, #0d9488, #0284c7);
 }
 .acc-switch input:checked + .acc-switch-slider:before {
-  transform: translateX(22px);
+  transform: translateX(21px);
 }
 /* end-app-home-and-pass-toggle-css */
 </style>
@@ -8893,6 +8907,22 @@ body::-webkit-scrollbar,
     return hasPwd && acc.passEnabled !== false;
   }
 
+  function closeDrawerIfOpen() {
+    var closeBtn = document.getElementById('cfg-drawer-close-x') || document.getElementById('cfg-drawer-close');
+    if (closeBtn) closeBtn.click();
+  }
+
+  function openSettingsDrawer() {
+    if (typeof window.openDbSettingsModal === 'function') {
+      window.openDbSettingsModal();
+    } else {
+      var trigger = document.querySelector('button[onclick*="openDbSettingsModal"]');
+      if (trigger) trigger.click();
+    }
+    setTimeout(injectDrawerPassToggle, 80);
+    setTimeout(injectDrawerPassToggle, 250);
+  }
+
   window.__refreshAccLoginMode = function () {
     var overlay = document.getElementById('acc-login-overlay');
     if (!overlay) return;
@@ -8930,6 +8960,7 @@ body::-webkit-scrollbar,
   };
 
   window.__showAccLoginScreen = function () {
+    closeDrawerIfOpen();
     var home = document.getElementById('app-home-screen');
     if (home) home.classList.remove('open');
     var overlay = document.getElementById('acc-login-overlay');
@@ -8948,10 +8979,10 @@ body::-webkit-scrollbar,
       el.id = 'app-home-screen';
       el.innerHTML =
         '<div class="ahs-top-bar">' +
-          '<button type="button" class="ahs-menu-btn" id="ahsMenuBtn" aria-label="القائمة">' +
+          '<button type="button" class="ahs-menu-btn" id="ahsMenuBtn" aria-label="الإعدادات">' +
             '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
           '</button>' +
-          '<div style="width:40px;"></div>' +
+          '<div style="width:42px;"></div>' +
         '</div>' +
         '<div class="ahs-body">' +
           '<div class="ahs-half">' +
@@ -8962,10 +8993,6 @@ body::-webkit-scrollbar,
             '<div class="ahs-actions">' +
               '<button type="button" class="ahs-action-btn primary" id="ahsSearchBtn">' +
                 '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>بحث عام</span></span>' +
-                '<span>&#8249;</span>' +
-              '</button>' +
-              '<button type="button" class="ahs-action-btn" id="ahsSettingsBtn">' +
-                '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>الإعدادات</span></span>' +
                 '<span>&#8249;</span>' +
               '</button>' +
               '<button type="button" class="ahs-action-btn danger" id="ahsLogoutBtn">' +
@@ -8980,13 +9007,8 @@ body::-webkit-scrollbar,
       document.getElementById('ahsSearchBtn').addEventListener('click', function () {
         el.classList.remove('open');
       });
-      document.getElementById('ahsSettingsBtn').addEventListener('click', function () {
-        var menuTrigger = document.getElementById('cfg-drawer-open') || document.querySelector('[id*="drawer"], .menu-btn, #settingsBtn');
-        if (menuTrigger) menuTrigger.click();
-      });
       document.getElementById('ahsMenuBtn').addEventListener('click', function () {
-        var menuTrigger = document.getElementById('cfg-drawer-open') || document.querySelector('[id*="drawer"], .menu-btn, #settingsBtn');
-        if (menuTrigger) menuTrigger.click();
+        openSettingsDrawer();
       });
       document.getElementById('ahsLogoutBtn').addEventListener('click', function () {
         window.__showAccLoginScreen();
@@ -9010,88 +9032,73 @@ body::-webkit-scrollbar,
     el.classList.add('open');
   };
 
-  // إخفاء مربع وعنوان "واجهة الاستعلام والبحث الجمركي" من شاشة البحث العام
-  function hideSearchPageTitleBox() {
-    var nodes = document.querySelectorAll('h1, h2, h3, .header-title, .app-title, .search-header, header, div');
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (n.closest('#app-home-screen') || n.closest('#acc-login-overlay')) continue;
-      if (n.children.length <= 2) {
-        var txt = (n.textContent || '').trim();
-        if (txt === 'واجهة الاستعلام والبحث الجمركي') {
-          var box = n.closest('.search-header-box, .title-box, .header-card') || n;
-          box.style.display = 'none';
-        }
-      }
-    }
-  }
-
-  // حقن مفتاح تفعيل/تعطيل كلمة المرور بأمان بدون MutationObserver
-  function injectPassToggleSafely() {
-    if (document.getElementById('accPassLockToggleCard')) {
-      var existingChk = document.getElementById('accPassLockToggleChk');
-      var existingSub = document.getElementById('accPassToggleSub');
-      var accNow = readAcc() || {};
-      var activeNow = isPassLockActive(accNow);
-      if (existingChk) existingChk.checked = activeNow;
-      if (existingSub) existingSub.textContent = activeNow ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
+  // حقن زر تفعيل كلمة المرور داخل القائمة الجانبية أسفل "دليل المستخدم" مباشرة
+  function injectDrawerPassToggle() {
+    var existing = document.getElementById('drawerPassLockToggleRow');
+    var acc = readAcc() || {};
+    var active = isPassLockActive(acc);
+    if (existing) {
+      var eChk = document.getElementById('drawerPassLockChk');
+      var eSub = document.getElementById('drawerPassLockSub');
+      if (eChk) eChk.checked = active;
+      if (eSub) eSub.textContent = active ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
       return;
     }
-    var modalTitles = document.querySelectorAll('h2, h3, .modal-title, [class*="title"]');
-    for (var i = 0; i < modalTitles.length; i++) {
-      var t = modalTitles[i];
-      if ((t.textContent || '').indexOf('تغيير كلمة السر والحساب') !== -1) {
-        var container = t.closest('.sub-modal, .modal-content, [id*="modal"], [class*="modal"]') || t.parentElement;
-        if (!container) continue;
-        var card = document.createElement('div');
-        card.id = 'accPassLockToggleCard';
-        card.className = 'acc-pass-toggle-card';
-        var acc = readAcc() || {};
-        var checked = isPassLockActive(acc);
-        card.innerHTML =
-          '<div>' +
-            '<div class="acc-pass-toggle-title">تفعيل كلمة المرور عند الدخول</div>' +
-            '<div class="acc-pass-toggle-sub" id="accPassToggleSub">' + (checked ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)') + '</div>' +
-          '</div>' +
-          '<label class="acc-switch">' +
-            '<input type="checkbox" id="accPassLockToggleChk" ' + (checked ? 'checked' : '') + '>' +
-            '<span class="acc-switch-slider"></span>' +
-          '</label>';
-        var bodyTarget = container.querySelector('.sub-modal-body, .modal-body') || t.parentElement;
-        if (bodyTarget === t.parentElement && t.nextSibling) {
-          bodyTarget.insertBefore(card, t.nextSibling);
-        } else {
-          bodyTarget.insertBefore(card, bodyTarget.firstChild);
-        }
-        var chk = card.querySelector('#accPassLockToggleChk');
-        var sub = card.querySelector('#accPassToggleSub');
-        chk.addEventListener('change', function () {
-          var cur = readAcc() || {};
-          if (chk.checked && !(cur.password && String(cur.password).trim())) {
-            chk.checked = false;
-            if (sub) sub.textContent = 'يرجى تعيين كلمة مرور أولاً ثم التفعيل';
-            return;
-          }
-          cur.passEnabled = !!chk.checked;
-          writeAcc(cur);
-          if (sub) sub.textContent = cur.passEnabled ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
-          window.__refreshAccLoginMode();
-        });
+
+    var hero = document.querySelector('.cfg-drawer-hero');
+    if (!hero || !hero.parentElement) return;
+    var drawerRoot = hero.parentElement;
+    var items = drawerRoot.querySelectorAll('button, .cfg-drawer-item, [role="button"], div');
+    var guideItem = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.children.length <= 3 && (it.textContent || '').trim() === 'دليل المستخدم') {
+        guideItem = it.closest('button, .cfg-drawer-item') || it;
         break;
       }
     }
+    if (!guideItem) return;
+
+    var row = document.createElement('div');
+    row.id = 'drawerPassLockToggleRow';
+    row.className = 'drawer-pass-toggle-row';
+    row.innerHTML =
+      '<div class="drawer-pass-toggle-text">' +
+        '<div class="drawer-pass-toggle-title">تفعيل كلمة المرور عند الدخول</div>' +
+        '<div class="drawer-pass-toggle-sub" id="drawerPassLockSub">' + (active ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)') + '</div>' +
+      '</div>' +
+      '<label class="acc-switch">' +
+        '<input type="checkbox" id="drawerPassLockChk" ' + (active ? 'checked' : '') + '>' +
+        '<span class="acc-switch-slider"></span>' +
+      '</label>';
+
+    guideItem.insertAdjacentElement('afterend', row);
+
+    var chk = row.querySelector('#drawerPassLockChk');
+    var sub = row.querySelector('#drawerPassLockSub');
+    chk.addEventListener('change', function () {
+      var cur = readAcc() || {};
+      if (chk.checked && !(cur.password && String(cur.password).trim())) {
+        chk.checked = false;
+        if (sub) sub.textContent = 'يرجى تعيين كلمة مرور أولاً ثم التفعيل';
+        return;
+      }
+      cur.passEnabled = !!chk.checked;
+      writeAcc(cur);
+      if (sub) sub.textContent = cur.passEnabled ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
+      window.__refreshAccLoginMode();
+    });
   }
 
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('button, .drawer-item, [role="button"], li, a');
+    var btn = e.target.closest('button, .cfg-drawer-item, .drawer-item, [role="button"], li, a');
     if (!btn) return;
-    if (btn.closest('#app-home-screen')) return;
+    if (btn.closest('#app-home-screen') || btn.closest('#drawerPassLockToggleRow')) return;
     var txt = (btn.textContent || '').trim();
     if (txt === 'الرئيسية') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      var closeBtn = document.getElementById('cfg-drawer-close');
-      if (closeBtn) closeBtn.click();
+      closeDrawerIfOpen();
       window.__openAppHomeScreen();
     } else if (txt === 'بحث عام') {
       var home = document.getElementById('app-home-screen');
@@ -9099,19 +9106,14 @@ body::-webkit-scrollbar,
     } else if (txt === 'الخروج') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      var closeBtn2 = document.getElementById('cfg-drawer-close');
-      if (closeBtn2) closeBtn2.click();
       window.__showAccLoginScreen();
-    } else if (txt.indexOf('تغيير كلمة السر والحساب') !== -1) {
-      setTimeout(injectPassToggleSafely, 120);
-      setTimeout(injectPassToggleSafely, 350);
     }
   }, true);
 
   window.addEventListener('DOMContentLoaded', function () {
-    hideSearchPageTitleBox();
     window.__openAppHomeScreen();
     setTimeout(window.__refreshAccLoginMode, 150);
+    setTimeout(injectDrawerPassToggle, 300);
   });
 })();
 </script>
