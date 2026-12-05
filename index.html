@@ -4118,11 +4118,6 @@ body::-webkit-scrollbar,
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
-.ahs-brand {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #0f172a;
-}
 .ahs-body {
   flex: 1;
   display: flex;
@@ -4153,23 +4148,21 @@ body::-webkit-scrollbar,
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 20px rgba(2, 132, 199, 0.16);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .ahs-avatar-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.ahs-user-name {
-  font-size: 1.15rem;
+.ahs-main-title {
+  font-size: 1.08rem;
   font-weight: 800;
   color: #0f172a;
-  margin: 0 0 4px;
-}
-.ahs-user-sub {
-  font-size: 0.82rem;
-  color: #64748b;
-  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0 8px;
 }
 .ahs-actions {
   width: 100%;
@@ -8900,7 +8893,6 @@ body::-webkit-scrollbar,
     return hasPwd && acc.passEnabled !== false;
   }
 
-  // 1. تحديث واجهة الدخول وإظهارها عند الخروج
   window.__refreshAccLoginMode = function () {
     var overlay = document.getElementById('acc-login-overlay');
     if (!overlay) return;
@@ -8949,7 +8941,6 @@ body::-webkit-scrollbar,
     }
   };
 
-  // 2. إنشاء شاشة الرئيسية المستقلة من قسمين متساويين
   function ensureHomeScreen() {
     var el = document.getElementById('app-home-screen');
     if (!el) {
@@ -8960,14 +8951,12 @@ body::-webkit-scrollbar,
           '<button type="button" class="ahs-menu-btn" id="ahsMenuBtn" aria-label="القائمة">' +
             '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
           '</button>' +
-          '<div class="ahs-brand">مصلحة الضرائب والجمارك</div>' +
           '<div style="width:40px;"></div>' +
         '</div>' +
         '<div class="ahs-body">' +
           '<div class="ahs-half">' +
             '<div class="ahs-avatar-box" id="ahsAvatarBox"></div>' +
-            '<h3 class="ahs-user-name" id="ahsUserName">مستخدم التطبيق</h3>' +
-            '<div class="ahs-user-sub">الواجهة الرئيسية</div>' +
+            '<h3 class="ahs-main-title">الواجهة الرئيسية للاستعلام والبحث الجمركي</h3>' +
           '</div>' +
           '<div class="ahs-half">' +
             '<div class="ahs-actions">' +
@@ -9006,8 +8995,6 @@ body::-webkit-scrollbar,
 
     var acc = readAcc() || {};
     var avatarBox = document.getElementById('ahsAvatarBox');
-    var nameEl = document.getElementById('ahsUserName');
-    if (nameEl) nameEl.textContent = acc.username || 'مستخدم التطبيق';
     if (avatarBox) {
       if (acc.avatar) {
         avatarBox.innerHTML = '<img src="' + acc.avatar + '" alt="الصورة الشخصية">';
@@ -9023,13 +9010,39 @@ body::-webkit-scrollbar,
     el.classList.add('open');
   };
 
-  // 3. حقن مفتاح تفعيل/تعطيل كلمة المرور داخل نافذة تغيير كلمة السر والحساب
-  function injectPassToggleIfNeeded() {
+  // إخفاء مربع وعنوان "واجهة الاستعلام والبحث الجمركي" من شاشة البحث العام
+  function hideSearchPageTitleBox() {
+    var nodes = document.querySelectorAll('h1, h2, h3, .header-title, .app-title, .search-header, header, div');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.closest('#app-home-screen') || n.closest('#acc-login-overlay')) continue;
+      if (n.children.length <= 2) {
+        var txt = (n.textContent || '').trim();
+        if (txt === 'واجهة الاستعلام والبحث الجمركي') {
+          var box = n.closest('.search-header-box, .title-box, .header-card') || n;
+          box.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  // حقن مفتاح تفعيل/تعطيل كلمة المرور بأمان بدون MutationObserver
+  function injectPassToggleSafely() {
+    if (document.getElementById('accPassLockToggleCard')) {
+      var existingChk = document.getElementById('accPassLockToggleChk');
+      var existingSub = document.getElementById('accPassToggleSub');
+      var accNow = readAcc() || {};
+      var activeNow = isPassLockActive(accNow);
+      if (existingChk) existingChk.checked = activeNow;
+      if (existingSub) existingSub.textContent = activeNow ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
+      return;
+    }
     var modalTitles = document.querySelectorAll('h2, h3, .modal-title, [class*="title"]');
-    modalTitles.forEach(function (t) {
+    for (var i = 0; i < modalTitles.length; i++) {
+      var t = modalTitles[i];
       if ((t.textContent || '').indexOf('تغيير كلمة السر والحساب') !== -1) {
-        var container = t.closest('.modal-content, .sub-modal, [id*="modal"], [class*="modal"]') || t.parentElement;
-        if (!container || container.querySelector('#accPassLockToggleCard')) return;
+        var container = t.closest('.sub-modal, .modal-content, [id*="modal"], [class*="modal"]') || t.parentElement;
+        if (!container) continue;
         var card = document.createElement('div');
         card.id = 'accPassLockToggleCard';
         card.className = 'acc-pass-toggle-card';
@@ -9064,11 +9077,11 @@ body::-webkit-scrollbar,
           if (sub) sub.textContent = cur.passEnabled ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
           window.__refreshAccLoginMode();
         });
+        break;
       }
-    });
+    }
   }
 
-  // 4. اعتراض نقرات أزرار القائمة الجانبية (الرئيسية / بحث عام / الخروج)
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('button, .drawer-item, [role="button"], li, a');
     if (!btn) return;
@@ -9089,15 +9102,15 @@ body::-webkit-scrollbar,
       var closeBtn2 = document.getElementById('cfg-drawer-close');
       if (closeBtn2) closeBtn2.click();
       window.__showAccLoginScreen();
+    } else if (txt.indexOf('تغيير كلمة السر والحساب') !== -1) {
+      setTimeout(injectPassToggleSafely, 120);
+      setTimeout(injectPassToggleSafely, 350);
     }
   }, true);
 
-  var obs = new MutationObserver(function () {
-    injectPassToggleIfNeeded();
-  });
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-
   window.addEventListener('DOMContentLoaded', function () {
+    hideSearchPageTitleBox();
+    window.__openAppHomeScreen();
     setTimeout(window.__refreshAccLoginMode, 150);
   });
 })();
