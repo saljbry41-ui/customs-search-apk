@@ -4092,10 +4092,14 @@ body::-webkit-scrollbar,
   display: none !important;
 }
 
+/* ضبط ترتيب الطبقات لضمان فتح القائمة الجانبية فوق الواجهة الرئيسية وبقاء شاشة الدخول في الأعلى */
+#acc-login-overlay {
+  z-index: 99999 !important;
+}
 #app-home-screen {
   position: fixed;
   inset: 0;
-  z-index: 1500;
+  z-index: 800;
   background: linear-gradient(180deg, #f8fafc 0%, #eef6f9 100%);
   display: none;
   flex-direction: column;
@@ -4106,6 +4110,27 @@ body::-webkit-scrollbar,
 #app-home-screen.open {
   display: flex;
 }
+#dbSettingsModal,
+.cfg-drawer-backdrop,
+#cfg-submodal,
+#cfg-user-guide-screen {
+  z-index: 10005 !important;
+}
+
+/* ضمان استجابة زر السحاب للمس والسحب دون تداخل مع تمرير الشاشة */
+#acc-login-slider-wrap,
+#acc-login-slider-track,
+#acc-login-slider-thumb {
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+#acc-login-slider-thumb {
+  cursor: grab !important;
+  z-index: 5 !important;
+  will-change: transform;
+}
+
 .ahs-top-bar {
   display: flex;
   align-items: center;
@@ -4213,7 +4238,6 @@ body::-webkit-scrollbar,
   gap: 12px;
 }
 
-/* بطاقة تفعيل كلمة المرور داخل القائمة الجانبية أسفل دليل المستخدم */
 .drawer-pass-toggle-row {
   display: flex;
   align-items: center;
@@ -8912,6 +8936,22 @@ body::-webkit-scrollbar,
     if (closeBtn) closeBtn.click();
   }
 
+  function elevateDrawerLayer() {
+    var hero = document.querySelector('.cfg-drawer-hero');
+    if (hero) {
+      var p = hero.parentElement;
+      while (p && p !== document.body) {
+        var pos = window.getComputedStyle(p).position;
+        if (pos === 'fixed' || pos === 'absolute') {
+          p.style.setProperty('z-index', '10005', 'important');
+        }
+        p = p.parentElement;
+      }
+    }
+    var dbModal = document.getElementById('dbSettingsModal');
+    if (dbModal) dbModal.style.setProperty('z-index', '10005', 'important');
+  }
+
   function openSettingsDrawer() {
     if (typeof window.openDbSettingsModal === 'function') {
       window.openDbSettingsModal();
@@ -8919,8 +8959,104 @@ body::-webkit-scrollbar,
       var trigger = document.querySelector('button[onclick*="openDbSettingsModal"]');
       if (trigger) trigger.click();
     }
-    setTimeout(injectDrawerPassToggle, 80);
-    setTimeout(injectDrawerPassToggle, 250);
+    setTimeout(function () {
+      elevateDrawerLayer();
+      injectDrawerPassToggle();
+    }, 60);
+    setTimeout(function () {
+      elevateDrawerLayer();
+      injectDrawerPassToggle();
+    }, 220);
+  }
+
+  // تفعيل زر السحاب (اسحب لليمين للدخول) بأحداث اللمس والماوس
+  function bindSlideToUnlock() {
+    var wrap = document.getElementById('acc-login-slider-wrap');
+    var thumb = document.getElementById('acc-login-slider-thumb');
+    if (!wrap || !thumb) return;
+    if (thumb.getAttribute('data-slider-v2') === '1') return;
+
+    // استبدال المقبض بنسخة نظيفة لإزالة أي مستمعات قديمة معطّلة
+    var cleanThumb = thumb.cloneNode(true);
+    cleanThumb.setAttribute('data-slider-v2', '1');
+    thumb.parentNode.replaceChild(cleanThumb, thumb);
+    thumb = cleanThumb;
+
+    var track = document.getElementById('acc-login-slider-track') || thumb.parentElement || wrap;
+    var fill = document.getElementById('acc-login-slider-fill');
+    var dragging = false;
+    var startX = 0;
+    var currentX = 0;
+    var maxDist = 180;
+
+    function getClientX(ev) {
+      if (ev.touches && ev.touches.length) return ev.touches[0].clientX;
+      if (ev.changedTouches && ev.changedTouches.length) return ev.changedTouches[0].clientX;
+      return ev.clientX;
+    }
+
+    function resetSlider() {
+      thumb.style.transition = 'transform 0.22s ease';
+      thumb.style.transform = 'translateX(0px)';
+      if (fill) {
+        fill.style.transition = 'width 0.22s ease';
+        fill.style.width = '0px';
+      }
+      currentX = 0;
+    }
+
+    function completeUnlock() {
+      dragging = false;
+      var overlay = document.getElementById('acc-login-overlay');
+      if (overlay) overlay.style.display = 'none';
+      window.__openAppHomeScreen();
+      setTimeout(resetSlider, 250);
+    }
+
+    function onStart(ev) {
+      dragging = true;
+      startX = getClientX(ev);
+      currentX = 0;
+      var trackW = track.getBoundingClientRect().width || track.clientWidth || 260;
+      var thumbW = thumb.getBoundingClientRect().width || thumb.offsetWidth || 46;
+      maxDist = Math.max(trackW - thumbW - 10, 100);
+      thumb.style.transition = 'none';
+      if (fill) fill.style.transition = 'none';
+      if (ev.cancelable) ev.preventDefault();
+    }
+
+    function onMove(ev) {
+      if (!dragging) return;
+      var dx = getClientX(ev) - startX;
+      if (dx < 0) dx = 0;
+      if (dx > maxDist) dx = maxDist;
+      currentX = dx;
+      thumb.style.transform = 'translateX(' + dx + 'px)';
+      if (fill) fill.style.width = (dx + 24) + 'px';
+      if (ev.cancelable) ev.preventDefault();
+      if (dx >= maxDist * 0.88) {
+        completeUnlock();
+      }
+    }
+
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      if (currentX >= maxDist * 0.65) {
+        completeUnlock();
+      } else {
+        resetSlider();
+      }
+    }
+
+    thumb.addEventListener('touchstart', onStart, { passive: false });
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onEnd);
+    window.addEventListener('touchcancel', onEnd);
+
+    thumb.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
   }
 
   window.__refreshAccLoginMode = function () {
@@ -8956,6 +9092,7 @@ body::-webkit-scrollbar,
         loginBtn.classList.remove('show-compact');
         loginBtn.style.setProperty('display', 'none', 'important');
       }
+      bindSlideToUnlock();
     }
   };
 
@@ -9032,7 +9169,6 @@ body::-webkit-scrollbar,
     el.classList.add('open');
   };
 
-  // حقن زر تفعيل كلمة المرور داخل القائمة الجانبية أسفل "دليل المستخدم" مباشرة
   function injectDrawerPassToggle() {
     var existing = document.getElementById('drawerPassLockToggleRow');
     var acc = readAcc() || {};
@@ -9112,8 +9248,12 @@ body::-webkit-scrollbar,
 
   window.addEventListener('DOMContentLoaded', function () {
     window.__openAppHomeScreen();
-    setTimeout(window.__refreshAccLoginMode, 150);
-    setTimeout(injectDrawerPassToggle, 300);
+    setTimeout(function () {
+      window.__refreshAccLoginMode();
+      bindSlideToUnlock();
+      elevateDrawerLayer();
+      injectDrawerPassToggle();
+    }, 180);
   });
 })();
 </script>
