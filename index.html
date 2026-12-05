@@ -4083,6 +4083,196 @@ body::-webkit-scrollbar,
   display: flex !important;
 }
 /* end-compact-login-btn-fix */
+
+/* app-home-and-pass-toggle-css */
+#app-home-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef6f9 100%);
+  display: none;
+  flex-direction: column;
+  direction: rtl;
+  font-family: inherit;
+  overflow-y: auto;
+}
+#app-home-screen.open {
+  display: flex;
+}
+.ahs-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 8px;
+}
+.ahs-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.ahs-brand {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ahs-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px 26px;
+  gap: 18px;
+}
+.ahs-half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 20px;
+  border: 1px solid rgba(14, 116, 144, 0.14);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+.ahs-avatar-box {
+  width: 120px;
+  height: 120px;
+  border-radius: 22px;
+  border: 2.5px solid #38bdf8;
+  background: #f1f5f9;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.16);
+  margin-bottom: 14px;
+}
+.ahs-avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ahs-user-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 4px;
+}
+.ahs-user-sub {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 600;
+}
+.ahs-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ahs-action-btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 15px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.ahs-action-btn:active {
+  transform: scale(0.98);
+}
+.ahs-action-btn.primary {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
+}
+.ahs-action-btn.danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+.ahs-action-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.acc-pass-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f0f9ff;
+  border: 1px solid rgba(2, 132, 199, 0.22);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  direction: rtl;
+}
+.acc-pass-toggle-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.acc-pass-toggle-sub {
+  font-size: 0.76rem;
+  color: #475569;
+  margin-top: 2px;
+}
+.acc-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.acc-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.acc-switch-slider {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 999px;
+  transition: 0.22s;
+  cursor: pointer;
+}
+.acc-switch-slider:before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: 0.22s;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+.acc-switch input:checked + .acc-switch-slider {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+}
+.acc-switch input:checked + .acc-switch-slider:before {
+  transform: translateX(22px);
+}
+/* end-app-home-and-pass-toggle-css */
 </style>
 </head>
 <body>
@@ -6494,7 +6684,7 @@ body::-webkit-scrollbar,
                 var fill = document.getElementById('acc-login-slider-fill');
                 var thumb = document.getElementById('acc-login-slider-thumb');
                 var curAccInit = (typeof getAcc === 'function' ? getAcc() : null) || acc;
-                var hasPass = !!(curAccInit && curAccInit.password && String(curAccInit.password).trim());
+                var hasPass = !!(curAccInit && curAccInit.password && String(curAccInit.password).trim() && curAccInit.passEnabled !== false);
 
                 if (hasPass) {
                     if (inputWrap) inputWrap.style.display = '';
@@ -8687,6 +8877,229 @@ body::-webkit-scrollbar,
   document.addEventListener('DOMContentLoaded', runAll);
   window.addEventListener('load', runAll);
   setInterval(runAll, 1000);
+})();
+</script>
+
+<script id="app-home-and-pass-toggle-js">
+(function () {
+  var ACC_KEY = 'customs_user_account_v1';
+
+  function readAcc() {
+    try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+
+  function writeAcc(obj) {
+    try { localStorage.setItem(ACC_KEY, JSON.stringify(obj)); }
+    catch (e) {}
+  }
+
+  function isPassLockActive(acc) {
+    if (!acc) return false;
+    var hasPwd = !!(acc.password && String(acc.password).trim());
+    return hasPwd && acc.passEnabled !== false;
+  }
+
+  // 1. تحديث واجهة الدخول وإظهارها عند الخروج
+  window.__refreshAccLoginMode = function () {
+    var overlay = document.getElementById('acc-login-overlay');
+    if (!overlay) return;
+    var acc = readAcc();
+    var active = isPassLockActive(acc);
+    var inputWrap = overlay.querySelector('.acc-login-input-wrap');
+    var sliderWrap = document.getElementById('acc-login-slider-wrap');
+    var loginBtn = document.getElementById('acc-login-btn');
+    var passInput = document.getElementById('acc-login-pass');
+    var errEl = document.getElementById('acc-login-err');
+    var thumb = document.getElementById('acc-login-slider-thumb');
+    var fill = document.getElementById('acc-login-slider-fill');
+
+    if (passInput) passInput.value = '';
+    if (errEl) errEl.textContent = '';
+    if (thumb) thumb.style.transform = 'translateX(0px)';
+    if (fill) fill.style.width = '0px';
+
+    if (active) {
+      if (inputWrap) inputWrap.style.display = '';
+      if (sliderWrap) sliderWrap.style.display = 'none';
+      if (loginBtn) {
+        loginBtn.textContent = 'دخول';
+        loginBtn.classList.add('show-compact');
+        loginBtn.style.setProperty('display', 'flex', 'important');
+      }
+    } else {
+      if (inputWrap) inputWrap.style.display = 'none';
+      if (sliderWrap) sliderWrap.style.display = 'block';
+      if (loginBtn) {
+        loginBtn.classList.remove('show-compact');
+        loginBtn.style.setProperty('display', 'none', 'important');
+      }
+    }
+  };
+
+  window.__showAccLoginScreen = function () {
+    var home = document.getElementById('app-home-screen');
+    if (home) home.classList.remove('open');
+    var overlay = document.getElementById('acc-login-overlay');
+    if (overlay) {
+      window.__refreshAccLoginMode();
+      overlay.style.display = 'flex';
+    } else {
+      window.location.reload();
+    }
+  };
+
+  // 2. إنشاء شاشة الرئيسية المستقلة من قسمين متساويين
+  function ensureHomeScreen() {
+    var el = document.getElementById('app-home-screen');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'app-home-screen';
+      el.innerHTML =
+        '<div class="ahs-top-bar">' +
+          '<button type="button" class="ahs-menu-btn" id="ahsMenuBtn" aria-label="القائمة">' +
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
+          '</button>' +
+          '<div class="ahs-brand">مصلحة الضرائب والجمارك</div>' +
+          '<div style="width:40px;"></div>' +
+        '</div>' +
+        '<div class="ahs-body">' +
+          '<div class="ahs-half">' +
+            '<div class="ahs-avatar-box" id="ahsAvatarBox"></div>' +
+            '<h3 class="ahs-user-name" id="ahsUserName">مستخدم التطبيق</h3>' +
+            '<div class="ahs-user-sub">الواجهة الرئيسية</div>' +
+          '</div>' +
+          '<div class="ahs-half">' +
+            '<div class="ahs-actions">' +
+              '<button type="button" class="ahs-action-btn primary" id="ahsSearchBtn">' +
+                '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>بحث عام</span></span>' +
+                '<span>&#8249;</span>' +
+              '</button>' +
+              '<button type="button" class="ahs-action-btn" id="ahsSettingsBtn">' +
+                '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>الإعدادات</span></span>' +
+                '<span>&#8249;</span>' +
+              '</button>' +
+              '<button type="button" class="ahs-action-btn danger" id="ahsLogoutBtn">' +
+                '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>الخروج</span></span>' +
+                '<span>&#8249;</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(el);
+
+      document.getElementById('ahsSearchBtn').addEventListener('click', function () {
+        el.classList.remove('open');
+      });
+      document.getElementById('ahsSettingsBtn').addEventListener('click', function () {
+        var menuTrigger = document.getElementById('cfg-drawer-open') || document.querySelector('[id*="drawer"], .menu-btn, #settingsBtn');
+        if (menuTrigger) menuTrigger.click();
+      });
+      document.getElementById('ahsMenuBtn').addEventListener('click', function () {
+        var menuTrigger = document.getElementById('cfg-drawer-open') || document.querySelector('[id*="drawer"], .menu-btn, #settingsBtn');
+        if (menuTrigger) menuTrigger.click();
+      });
+      document.getElementById('ahsLogoutBtn').addEventListener('click', function () {
+        window.__showAccLoginScreen();
+      });
+    }
+
+    var acc = readAcc() || {};
+    var avatarBox = document.getElementById('ahsAvatarBox');
+    var nameEl = document.getElementById('ahsUserName');
+    if (nameEl) nameEl.textContent = acc.username || 'مستخدم التطبيق';
+    if (avatarBox) {
+      if (acc.avatar) {
+        avatarBox.innerHTML = '<img src="' + acc.avatar + '" alt="الصورة الشخصية">';
+      } else {
+        avatarBox.innerHTML = '<svg width="56" height="56" viewBox="0 0 24 24" fill="#64748b"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+      }
+    }
+    return el;
+  }
+
+  window.__openAppHomeScreen = function () {
+    var el = ensureHomeScreen();
+    el.classList.add('open');
+  };
+
+  // 3. حقن مفتاح تفعيل/تعطيل كلمة المرور داخل نافذة تغيير كلمة السر والحساب
+  function injectPassToggleIfNeeded() {
+    var modalTitles = document.querySelectorAll('h2, h3, .modal-title, [class*="title"]');
+    modalTitles.forEach(function (t) {
+      if ((t.textContent || '').indexOf('تغيير كلمة السر والحساب') !== -1) {
+        var container = t.closest('.modal-content, .sub-modal, [id*="modal"], [class*="modal"]') || t.parentElement;
+        if (!container || container.querySelector('#accPassLockToggleCard')) return;
+        var card = document.createElement('div');
+        card.id = 'accPassLockToggleCard';
+        card.className = 'acc-pass-toggle-card';
+        var acc = readAcc() || {};
+        var checked = isPassLockActive(acc);
+        card.innerHTML =
+          '<div>' +
+            '<div class="acc-pass-toggle-title">تفعيل كلمة المرور عند الدخول</div>' +
+            '<div class="acc-pass-toggle-sub" id="accPassToggleSub">' + (checked ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)') + '</div>' +
+          '</div>' +
+          '<label class="acc-switch">' +
+            '<input type="checkbox" id="accPassLockToggleChk" ' + (checked ? 'checked' : '') + '>' +
+            '<span class="acc-switch-slider"></span>' +
+          '</label>';
+        var bodyTarget = container.querySelector('.sub-modal-body, .modal-body') || t.parentElement;
+        if (bodyTarget === t.parentElement && t.nextSibling) {
+          bodyTarget.insertBefore(card, t.nextSibling);
+        } else {
+          bodyTarget.insertBefore(card, bodyTarget.firstChild);
+        }
+        var chk = card.querySelector('#accPassLockToggleChk');
+        var sub = card.querySelector('#accPassToggleSub');
+        chk.addEventListener('change', function () {
+          var cur = readAcc() || {};
+          if (chk.checked && !(cur.password && String(cur.password).trim())) {
+            chk.checked = false;
+            if (sub) sub.textContent = 'يرجى تعيين كلمة مرور أولاً ثم التفعيل';
+            return;
+          }
+          cur.passEnabled = !!chk.checked;
+          writeAcc(cur);
+          if (sub) sub.textContent = cur.passEnabled ? 'مفعّلة (تُطلب كلمة المرور)' : 'معطّلة (دخول عبر السحاب)';
+          window.__refreshAccLoginMode();
+        });
+      }
+    });
+  }
+
+  // 4. اعتراض نقرات أزرار القائمة الجانبية (الرئيسية / بحث عام / الخروج)
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button, .drawer-item, [role="button"], li, a');
+    if (!btn) return;
+    if (btn.closest('#app-home-screen')) return;
+    var txt = (btn.textContent || '').trim();
+    if (txt === 'الرئيسية') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var closeBtn = document.getElementById('cfg-drawer-close');
+      if (closeBtn) closeBtn.click();
+      window.__openAppHomeScreen();
+    } else if (txt === 'بحث عام') {
+      var home = document.getElementById('app-home-screen');
+      if (home) home.classList.remove('open');
+    } else if (txt === 'الخروج') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var closeBtn2 = document.getElementById('cfg-drawer-close');
+      if (closeBtn2) closeBtn2.click();
+      window.__showAccLoginScreen();
+    }
+  }, true);
+
+  var obs = new MutationObserver(function () {
+    injectPassToggleIfNeeded();
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(window.__refreshAccLoginMode, 150);
+  });
 })();
 </script>
 </body>
