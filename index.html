@@ -9728,13 +9728,14 @@ body::-webkit-scrollbar,
 
 <script id="customs-audit-module-js">
 (function () {
-  var DB_NAME = 'CustomsAuditDB_v1';
-  var DB_VER = 1;
+  var AUDIT_DB_PATH = localStorage.getItem('audit_db_path_v1') || '/storage/emulated/0/Sakher2027/2027/dynamic_report.db';
+  var CFG_STORAGE_KEY = 'audit_col_cfg_v1';
   var DATE_CANDIDATES = ['تاريخ البيان', 'تاريخ التسجيل', 'تاريخ الإيصال', 'تاريخ التصفية', 'تاريخه', 'أول ايصال', 'تاريخ'];
   var INTERNAL_COLS = { id: 1, 'تاريخ_الترحيل_النظام': 1 };
+  var RESERVED_REPORT_COLS = { 'من_تاريخ': 1, 'إلى_تاريخ': 1, 'العدد_التكرار': 1, 'إجمالي حالات البند': 1 };
 
   var audState = {
-    groups: [],
+    groupsSummary: [],
     reports: [],
     activeReport: null,
     fullRows: [],
@@ -9755,91 +9756,61 @@ body::-webkit-scrollbar,
     rawTitle: ''
   };
 
-  // ==================== طبقة IndexedDB المحلية ====================
-  function openAuditDB() {
-    return new Promise(function (resolve, reject) {
-      var req = indexedDB.open(DB_NAME, DB_VER);
-      req.onupgradeneeded = function (e) {
-        var db = e.target.result;
-        if (!db.objectStoreNames.contains('groups')) {
-          db.createObjectStore('groups', { keyPath: 'group_name' });
-        }
-        if (!db.objectStoreNames.contains('raw_tables')) {
-          db.createObjectStore('raw_tables', { keyPath: 'table_name' });
-        }
-        if (!db.objectStoreNames.contains('reports')) {
-          db.createObjectStore('reports', { keyPath: 'id', autoIncrement: true });
-        }
-        if (!db.objectStoreNames.contains('settings')) {
-          db.createObjectStore('settings', { keyPath: 'group_name' });
-        }
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-
-  function idbAll(storeName) {
-    return openAuditDB().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(storeName, 'readonly');
-        var req = tx.objectStore(storeName).getAll();
-        req.onsuccess = function () { resolve(req.result || []); };
-        req.onerror = function () { reject(req.error); };
-      });
-    });
-  }
-
-  function idbGet(storeName, key) {
-    return openAuditDB().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(storeName, 'readonly');
-        var req = tx.objectStore(storeName).get(key);
-        req.onsuccess = function () { resolve(req.result || null); };
-        req.onerror = function () { reject(req.error); };
-      });
-    });
-  }
-
-  function idbPut(storeName, obj) {
-    return openAuditDB().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(storeName, 'readwrite');
-        var req = tx.objectStore(storeName).put(obj);
-        req.onsuccess = function () { resolve(req.result); };
-        req.onerror = function () { reject(req.error); };
-      });
-    });
-  }
-
-  function idbDel(storeName, key) {
-    return openAuditDB().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(storeName, 'readwrite');
-        var req = tx.objectStore(storeName).delete(key);
-        req.onsuccess = function () { resolve(true); };
-        req.onerror = function () { reject(req.error); };
-      });
-    });
-  }
-
-  function idbClear(storeName) {
-    return openAuditDB().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(storeName, 'readwrite');
-        var req = tx.objectStore(storeName).clear();
-        req.onsuccess = function () { resolve(true); };
-        req.onerror = function () { reject(req.error); };
-      });
-    });
-  }
-
-  async function ensureDefaultGroups() {
-    var gs = await idbAll('groups');
-    if (!gs.length) {
-      await idbPut('groups', { group_name: 'المجموعة الأولى', is_locked: 0 });
-      await idbPut('groups', { group_name: 'المجموعة الثانية', is_locked: 0 });
+  // ==================== الاتصال المباشر بملف dynamic_report.db ====================
+  function getAuditNative() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) {
+      return window.Capacitor.Plugins.CustomsNative;
     }
+    return null;
+  }
+
+  async function auditSql(sql, params) {
+    var native = getAuditNative();
+    if (!native) {
+      throw new Error('قراءة dynamic_report.db متاحة داخل تطبيق الأندرويد فقط.');
+    }
+    var res = await native.executeSql({
+      dbPath: AUDIT_DB_PATH,
+      sql: sql,
+      params: params || []
+    });
+    if (res && res.error) throw new Error(res.error);
+    return (res && (res.rows || res.data)) ? (res.rows || res.data) : [];
+  }
+
+  function groupPrefix(gName) {
+    return String(gName || '').replace(/[^a-zA-Z0-9؀-ۿ]/g, '_');
+  }
+
+  async function ensureAuditTables() {
+    await auditSql('CREATE TABLE IF NOT EXISTS system_groups (group_name TEXT PRIMARY KEY, is_locked INTEGER DEFAULT 0);');
+    await auditSql("INSERT OR IGNORE INTO system_groups (group_name, is_locked) VALUES ('المجموعة الأولى', 0);");
+    await auditSql("INSERT OR IGNORE INTO system_groups (group_name, is_locked) VALUES ('المجموعة الثانية', 0);");
+    await auditSql('CREATE TABLE IF NOT EXISTS custom_reports_registry (id INTEGER PRIMARY KEY AUTOINCREMENT, report_title TEXT, table_name TEXT UNIQUE, group_name TEXT, grouping_cols TEXT, created_at TEXT, record_count INTEGER);');
+  }
+
+  async function getMatchingTables(groupName) {
+    var pref = groupPrefix(groupName);
+    var rows = await auditSql(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'system_groups' AND name != 'custom_reports_registry' AND name NOT LIKE 'rpt_%';"
+    );
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var name = rows[i].name;
+      if (name && (name.indexOf(pref + '__') === 0 || name === pref)) {
+        out.push(name);
+      }
+    }
+    return out;
+  }
+
+  function loadAllCfg() {
+    try { return JSON.parse(localStorage.getItem(CFG_STORAGE_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function saveAllCfg(obj) {
+    try { localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(obj)); }
+    catch (e) {}
   }
 
   // ==================== دوال تنسيق البيانات والتواريخ ====================
@@ -9917,7 +9888,7 @@ body::-webkit-scrollbar,
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(window._audToastT);
-    window._audToastT = setTimeout(function () { t.style.display = 'none'; }, 2800);
+    window._audToastT = setTimeout(function () { t.style.display = 'none'; }, 3000);
   }
 
   function openAudModal(id) {
@@ -9949,17 +9920,16 @@ body::-webkit-scrollbar,
     scr.innerHTML =
       '<input type="file" id="aud-file-input" accept=".xlsx,.xls,.csv" style="display:none" />' +
 
-      /* 1. الرئيسية */
       '<section id="aud-view-home" class="aud-view active">' +
         '<div class="aud-container">' +
           '<div class="aud-hero">' +
             '<h2>نظام تدقيق وتحليل البيانات الجمركية الآلية</h2>' +
-            '<p>لوحة المؤشرات والرقابة — معمارية التجميع الزمني (يعمل محلياً داخل التطبيق)</p>' +
+            '<p>متصل بقاعدة البيانات: dynamic_report.db</p>' +
           '</div>' +
           '<div class="aud-kpi-row">' +
-            '<div class="aud-kpi-card"><div id="aud-kpi-rec" class="aud-kpi-num" style="color:#0284c7">0</div><div class="aud-kpi-lbl">إجمالي السجلات</div></div>' +
-            '<div class="aud-kpi-card"><div id="aud-kpi-grp" class="aud-kpi-num" style="color:#0d9488">0</div><div class="aud-kpi-lbl">عدد المجموعات</div></div>' +
-            '<div class="aud-kpi-card"><div id="aud-kpi-rep" class="aud-kpi-num" style="color:#d97706">0</div><div class="aud-kpi-lbl">التقارير المجهزة</div></div>' +
+            '<div class="aud-kpi-card"><div id="aud-kpi-rec" class="aud-kpi-num" style="color:#0284c7">...</div><div class="aud-kpi-lbl">إجمالي السجلات</div></div>' +
+            '<div class="aud-kpi-card"><div id="aud-kpi-grp" class="aud-kpi-num" style="color:#0d9488">...</div><div class="aud-kpi-lbl">عدد المجموعات</div></div>' +
+            '<div class="aud-kpi-card"><div id="aud-kpi-rep" class="aud-kpi-num" style="color:#d97706">...</div><div class="aud-kpi-lbl">التقارير المجهزة</div></div>' +
           '</div>' +
           '<div class="aud-grid-2x2">' +
             '<button type="button" class="aud-card-btn blue" data-aud-nav="analytics"><div class="t">التحليل والتجميع</div><div class="s">استعراض التقارير والمراحل الزمنية</div></button>' +
@@ -9970,7 +9940,6 @@ body::-webkit-scrollbar,
         '</div>' +
       '</section>' +
 
-      /* 2. التحليل والتجميع */
       '<section id="aud-view-analytics" class="aud-view">' +
         '<div class="aud-container full-bleed">' +
           '<div class="aud-panel-top">' +
@@ -9995,10 +9964,9 @@ body::-webkit-scrollbar,
         '</div>' +
       '</section>' +
 
-      /* 3. الترحيل والفهرسة */
       '<section id="aud-view-migration" class="aud-view">' +
         '<div class="aud-container">' +
-          '<div class="aud-hero"><h2>ترحيل وفهرسة البيانات الجمركية</h2><p>استيراد ملفات Excel وCSV وتخزينها محلياً في المجموعات</p></div>' +
+          '<div class="aud-hero"><h2>ترحيل وفهرسة البيانات الجمركية</h2><p>استيراد ملفات Excel وCSV إلى dynamic_report.db</p></div>' +
           '<div class="aud-white-card">' +
             '<div style="font-weight:800;font-size:0.85rem;margin-bottom:8px;text-align:center;color:#0f2544">ملخص المجموعات وعدد السجلات</div>' +
             '<div class="aud-table-wrap" style="max-height:220px"><table><thead><tr><th>اسم المجموعة</th><th>عدد السجلات</th></tr></thead><tbody id="aud-mig-tbody"></tbody></table></div>' +
@@ -10011,7 +9979,6 @@ body::-webkit-scrollbar,
         '</div>' +
       '</section>' +
 
-      /* 4. الإعدادات وتخصيص الأعمدة */
       '<section id="aud-view-settings" class="aud-view">' +
         '<div class="aud-container">' +
           '<div class="aud-hero"><h2>الإعدادات وتخصيص الأعمدة والصلاحيات</h2></div>' +
@@ -10025,7 +9992,6 @@ body::-webkit-scrollbar,
         '</div>' +
       '</section>' +
 
-      /* 5. السجلات الخام */
       '<section id="aud-view-raw" class="aud-view">' +
         '<div class="aud-container full-bleed">' +
           '<div class="aud-panel-top" style="flex-direction:row;align-items:center;justify-content:space-between">' +
@@ -10037,7 +10003,6 @@ body::-webkit-scrollbar,
         '</div>' +
       '</section>' +
 
-      /* النوافذ المنبثقة */
       '<div id="aud-modal-mig" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">اختر المجموعة للترحيل إليها</div><div id="aud-mig-grp-list" class="aud-modal-body"></div><button type="button" class="aud-btn blue" id="aud-btn-add-grp">+ إضافة مجموعة جديدة</button><button type="button" class="aud-btn slate" data-aud-close="aud-modal-mig">إغلاق</button></div></div>' +
       '<div id="aud-modal-cfg" class="aud-modal-bg"><div class="aud-modal"><div class="aud-modal-title">تخصيص الأعمدة وتوليد التقرير</div><div class="aud-row"><span style="font-size:0.8rem">المجموعة:</span><select id="aud-cfg-grp-sel" class="aud-input" style="flex:1"></select></div><button type="button" class="aud-btn teal" id="aud-btn-pick-gcols">1. اختيار أعمدة التجميع</button><button type="button" class="aud-btn blue" id="aud-btn-pick-dcols">2. اختيار أعمدة التفاصيل</button><div class="aud-row"><button type="button" class="aud-btn dark" id="aud-btn-pick-fcol" style="flex:1">عمود الفلترة</button><button type="button" class="aud-btn teal" id="aud-btn-pick-fvals" style="flex:1">قيم الفلترة</button></div><button type="button" class="aud-btn green" id="aud-btn-gen-rep">حفظ وتوليد التقرير</button><button type="button" class="aud-btn slate" data-aud-close="aud-modal-cfg">إغلاق</button></div></div>' +
       '<div id="aud-modal-chk" class="aud-modal-bg"><div class="aud-modal"><div id="aud-chk-title" class="aud-modal-title">اختيار</div><input id="aud-chk-search" class="aud-input" placeholder="بحث..." /><div class="aud-row"><button type="button" class="aud-btn teal" id="aud-chk-all" style="flex:1">تحديد الكل</button><button type="button" class="aud-btn red" id="aud-chk-none" style="flex:1">إلغاء الكل</button></div><div id="aud-chk-list" class="aud-modal-body"></div><button type="button" class="aud-btn green" id="aud-chk-save">حفظ</button></div></div>' +
@@ -10052,134 +10017,188 @@ body::-webkit-scrollbar,
     return scr;
   }
 
-  // ==================== ربط الأحداث والمنطق ====================
+  // ==================== المؤشرات والملخصات من dynamic_report.db ====================
+  async function fetchKPIsFromDB() {
+    await ensureAuditTables();
+    var groups = await auditSql('SELECT group_name, is_locked FROM system_groups ORDER BY group_name;');
+    var rawTables = await auditSql(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'system_groups' AND name != 'custom_reports_registry' AND name NOT LIKE 'rpt_%';"
+    );
+    var tableCounts = {};
+    var totalRecords = 0;
+    for (var i = 0; i < rawTables.length; i++) {
+      var tn = rawTables[i].name;
+      try {
+        var cRes = await auditSql('SELECT COUNT(*) AS cnt FROM [' + tn + '];');
+        var cnt = (cRes[0] && Number(cRes[0].cnt)) ? Number(cRes[0].cnt) : 0;
+        tableCounts[tn] = cnt;
+        totalRecords += cnt;
+      } catch (e) {}
+    }
+
+    var summary = [];
+    for (var g = 0; g < groups.length; g++) {
+      var gn = groups[g].group_name;
+      var pref = groupPrefix(gn);
+      var gCnt = 0;
+      Object.keys(tableCounts).forEach(function (tn) {
+        if (tn.indexOf(pref + '__') === 0 || tn === pref) gCnt += tableCounts[tn];
+      });
+      summary.push({
+        group_name: gn,
+        is_locked: Number(groups[g].is_locked || 0),
+        records_count: gCnt
+      });
+    }
+
+    var repRes = await auditSql('SELECT COUNT(*) AS cnt FROM custom_reports_registry;');
+    var repCount = (repRes[0] && Number(repRes[0].cnt)) ? Number(repRes[0].cnt) : 0;
+
+    audState.groupsSummary = summary;
+    return {
+      total_records: totalRecords,
+      groups_count: groups.length,
+      reports_count: repCount,
+      groups_summary: summary
+    };
+  }
+
   async function refreshAuditKPIs() {
-    await ensureDefaultGroups();
-    var groups = await idbAll('groups');
-    var tables = await idbAll('raw_tables');
-    var reports = await idbAll('reports');
-    var totalRec = 0;
-    tables.forEach(function (t) { totalRec += (t.rows ? t.rows.length : 0); });
-    document.getElementById('aud-kpi-rec').textContent = totalRec;
-    document.getElementById('aud-kpi-grp').textContent = groups.length;
-    document.getElementById('aud-kpi-rep').textContent = reports.length;
+    try {
+      var k = await fetchKPIsFromDB();
+      document.getElementById('aud-kpi-rec').textContent = k.total_records.toLocaleString('en-US');
+      document.getElementById('aud-kpi-grp').textContent = k.groups_count;
+      document.getElementById('aud-kpi-rep').textContent = k.reports_count;
+    } catch (err) {
+      document.getElementById('aud-kpi-rec').textContent = '0';
+      document.getElementById('aud-kpi-grp').textContent = '0';
+      document.getElementById('aud-kpi-rep').textContent = '0';
+      notify(err.message);
+    }
   }
 
   async function refreshMigrationView() {
-    await ensureDefaultGroups();
-    var groups = await idbAll('groups');
-    var tables = await idbAll('raw_tables');
-    var tb = document.getElementById('aud-mig-tbody');
-    tb.innerHTML = groups.map(function (g) {
-      var cnt = 0;
-      tables.forEach(function (t) { if (t.group_name === g.group_name && t.rows) cnt += t.rows.length; });
-      return '<tr><td style="font-weight:700">' + g.group_name + '</td><td style="font-weight:800;color:#0d9488">' + cnt + '</td></tr>';
-    }).join('');
+    try {
+      var k = await fetchKPIsFromDB();
+      var tb = document.getElementById('aud-mig-tbody');
+      tb.innerHTML = k.groups_summary.map(function (g) {
+        return '<tr><td style="font-weight:700">' + g.group_name + '</td><td style="font-weight:800;color:#0d9488">' + g.records_count.toLocaleString('en-US') + '</td></tr>';
+      }).join('');
+    } catch (err) {
+      notify(err.message);
+    }
   }
 
   async function openMigrationGroupPicker() {
-    await ensureDefaultGroups();
-    var groups = await idbAll('groups');
-    var box = document.getElementById('aud-mig-grp-list');
-    box.innerHTML = '';
-    groups.filter(function (g) { return !g.is_locked; }).forEach(function (g) {
-      var row = document.createElement('div');
-      row.className = 'aud-row';
-      var b1 = document.createElement('button');
-      b1.className = 'aud-btn dark'; b1.style.flex = '1';
-      b1.textContent = 'ترحيل إلى: ' + g.group_name;
-      b1.onclick = function () {
-        audState.migTargetGroup = g.group_name;
-        closeAudModal('aud-modal-mig');
-        var fi = document.getElementById('aud-file-input');
-        fi.value = '';
-        fi.click();
-      };
-      var b2 = document.createElement('button');
-      b2.className = 'aud-btn teal'; b2.textContent = 'تعديل';
-      b2.onclick = async function () {
-        var nw = prompt('الاسم الجديد للمجموعة:', g.group_name);
-        if (!nw || !nw.trim() || nw.trim() === g.group_name) return;
-        nw = nw.trim();
-        await idbDel('groups', g.group_name);
-        await idbPut('groups', { group_name: nw, is_locked: g.is_locked });
-        var tables = await idbAll('raw_tables');
-        for (var i = 0; i < tables.length; i++) {
-          if (tables[i].group_name === g.group_name) {
-            tables[i].group_name = nw;
-            await idbPut('raw_tables', tables[i]);
+    try {
+      var k = await fetchKPIsFromDB();
+      var box = document.getElementById('aud-mig-grp-list');
+      box.innerHTML = '';
+      k.groups_summary.filter(function (g) { return !g.is_locked; }).forEach(function (g) {
+        var row = document.createElement('div');
+        row.className = 'aud-row';
+        var b1 = document.createElement('button');
+        b1.className = 'aud-btn dark'; b1.style.flex = '1';
+        b1.textContent = 'ترحيل إلى: ' + g.group_name;
+        b1.onclick = function () {
+          audState.migTargetGroup = g.group_name;
+          closeAudModal('aud-modal-mig');
+          var fi = document.getElementById('aud-file-input');
+          fi.value = '';
+          fi.click();
+        };
+        var b2 = document.createElement('button');
+        b2.className = 'aud-btn teal'; b2.textContent = 'تعديل';
+        b2.onclick = async function () {
+          var nw = prompt('الاسم الجديد للمجموعة:', g.group_name);
+          if (!nw || !nw.trim() || nw.trim() === g.group_name) return;
+          nw = nw.trim();
+          await auditSql('UPDATE system_groups SET group_name = ? WHERE group_name = ?;', [nw, g.group_name]);
+          await auditSql('UPDATE custom_reports_registry SET group_name = ? WHERE group_name = ?;', [nw, g.group_name]);
+          var oldPref = groupPrefix(g.group_name);
+          var newPref = groupPrefix(nw);
+          var mTables = await getMatchingTables(g.group_name);
+          for (var i = 0; i < mTables.length; i++) {
+            var oldT = mTables[i];
+            var newT = (oldT === oldPref) ? newPref : (newPref + oldT.slice(oldPref.length));
+            await auditSql('ALTER TABLE [' + oldT + '] RENAME TO [' + newT + '];');
           }
-        }
-        notify('تم تعديل اسم المجموعة');
-        openMigrationGroupPicker();
-        refreshMigrationView();
-      };
-      var b3 = document.createElement('button');
-      b3.className = 'aud-btn red'; b3.textContent = 'حذف';
-      b3.onclick = async function () {
-        if (!confirm('حذف المجموعة [' + g.group_name + '] وبياناتها نهائياً؟')) return;
-        await idbDel('groups', g.group_name);
-        var tables = await idbAll('raw_tables');
-        for (var i = 0; i < tables.length; i++) {
-          if (tables[i].group_name === g.group_name) await idbDel('raw_tables', tables[i].table_name);
-        }
-        notify('تم حذف المجموعة');
-        openMigrationGroupPicker();
-        refreshMigrationView();
-      };
-      row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
-      box.appendChild(row);
-    });
-    openAudModal('aud-modal-mig');
+          notify('تم تعديل اسم المجموعة');
+          openMigrationGroupPicker();
+          refreshMigrationView();
+        };
+        var b3 = document.createElement('button');
+        b3.className = 'aud-btn red'; b3.textContent = 'حذف';
+        b3.onclick = async function () {
+          if (!confirm('حذف المجموعة [' + g.group_name + '] وبياناتها نهائياً؟')) return;
+          var mTables = await getMatchingTables(g.group_name);
+          for (var i = 0; i < mTables.length; i++) {
+            await auditSql('DROP TABLE IF EXISTS [' + mTables[i] + '];');
+          }
+          var reps = await auditSql('SELECT table_name FROM custom_reports_registry WHERE group_name = ?;', [g.group_name]);
+          for (var r = 0; r < reps.length; r++) {
+            await auditSql('DROP TABLE IF EXISTS [' + reps[r].table_name + '];');
+          }
+          await auditSql('DELETE FROM custom_reports_registry WHERE group_name = ?;', [g.group_name]);
+          await auditSql('DELETE FROM system_groups WHERE group_name = ?;', [g.group_name]);
+          notify('تم حذف المجموعة');
+          openMigrationGroupPicker();
+          refreshMigrationView();
+        };
+        row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+        box.appendChild(row);
+      });
+      openAudModal('aud-modal-mig');
+    } catch (err) {
+      notify(err.message);
+    }
   }
 
   async function handleFileImport(file) {
     if (!file) return;
-    if (typeof XLSX === 'undefined') {
-      notify('مكتبة SheetJS (XLSX) غير متوفرة حالياً');
-      return;
-    }
-    notify('جاري قراءة وترحيل الملف...');
+    if (typeof XLSX === 'undefined') { notify('مكتبة SheetJS (XLSX) غير متوفرة'); return; }
+    notify('جاري قراءة وترحيل الملف إلى dynamic_report.db...');
     try {
       var buf = await file.arrayBuffer();
       var wb = XLSX.read(buf, { type: 'array' });
       var sheetName = wb.SheetNames.indexOf('Data') !== -1 ? 'Data' : wb.SheetNames[0];
-      var ws = wb.Sheets[sheetName];
-      var rawRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      var rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
       if (!rawRows.length) { notify('الملف فارغ'); return; }
 
-      var cleanedRows = rawRows.map(function (r, idx) {
-        var obj = {};
-        Object.keys(r).forEach(function (k) {
-          var ck = String(k).trim();
-          obj[ck] = isTariffCol(ck) ? formatTariff(r[k]) : r[k];
-        });
-        obj.id = 'ID_' + (Date.now() + idx);
-        return obj;
-      });
+      var cols = Object.keys(rawRows[0]).map(function (c) { return String(c).trim(); });
+      var tblName = groupPrefix(audState.migTargetGroup) + '__' + groupPrefix(file.name.replace(/\.[^.]+$/, ''));
+      var colDefs = cols.map(function (c) { return '[' + c + '] TEXT'; }).concat(['[id] TEXT', '[تاريخ_الترحيل_النظام] TEXT']);
+      await auditSql('CREATE TABLE IF NOT EXISTS [' + tblName + '] (' + colDefs.join(', ') + ');');
 
-      var tblName = audState.migTargetGroup + '__' + file.name.replace(/\.[^.]+$/, '');
-      await idbPut('raw_tables', {
-        table_name: tblName,
-        group_name: audState.migTargetGroup,
-        file_name: file.name,
-        rows: cleanedRows,
-        created_at: new Date().toISOString()
-      });
-      notify('تم ترحيل ' + cleanedRows.length + ' سجل بنجاح إلى ' + audState.migTargetGroup);
+      var allCols = cols.concat(['id', 'تاريخ_الترحيل_النظام']);
+      var placeholders = allCols.map(function () { return '?'; }).join(', ');
+      var insSql = 'INSERT INTO [' + tblName + '] (' + allCols.map(function (c) { return '[' + c + ']'; }).join(', ') + ') VALUES (' + placeholders + ');';
+      var nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+      for (var i = 0; i < rawRows.length; i++) {
+        var r = rawRows[i];
+        var vals = cols.map(function (c) {
+          var v = r[c];
+          return isTariffCol(c) ? formatTariff(v) : (v === null || v === undefined ? '' : String(v));
+        });
+        vals.push('ID_' + (Date.now() + i));
+        vals.push(nowStr);
+        await auditSql(insSql, vals);
+      }
+      notify('تم ترحيل ' + rawRows.length + ' سجل إلى dynamic_report.db');
       refreshMigrationView();
       refreshAuditKPIs();
     } catch (err) {
-      notify('خطأ أثناء قراءة الملف: ' + err.message);
+      notify('خطأ في الترحيل: ' + err.message);
     }
   }
 
   async function getGroupSchema(groupName) {
-    var tables = await idbAll('raw_tables');
-    for (var i = 0; i < tables.length; i++) {
-      if (tables[i].group_name === groupName && tables[i].rows && tables[i].rows.length) {
-        return Object.keys(tables[i].rows[0]).filter(function (c) { return !INTERNAL_COLS[c]; });
-      }
+    var tables = await getMatchingTables(groupName);
+    if (tables.length) {
+      var info = await auditSql('PRAGMA table_info([' + tables[0] + ']);');
+      var cols = info.map(function (r) { return String(r.name).trim(); }).filter(function (c) { return !INTERNAL_COLS[c]; });
+      if (cols.length) return cols;
     }
     return ['البند التعريفي', 'الفئة', 'المنشأ', 'رقم البيان', 'تاريخ البيان', 'الشركة', 'القيمة الجمركية'];
   }
@@ -10187,7 +10206,8 @@ body::-webkit-scrollbar,
   async function loadGroupCfg(groupName) {
     audState.cfgGroup = groupName;
     audState.cfgSchema = await getGroupSchema(groupName);
-    var saved = await idbGet('settings', groupName);
+    var allCfg = loadAllCfg();
+    var saved = allCfg[groupName];
     if (saved && saved.grouping && saved.grouping.length) {
       audState.cfgData = {
         grouping: saved.grouping.filter(function (c) { return audState.cfgSchema.indexOf(c) !== -1; }),
@@ -10237,111 +10257,140 @@ body::-webkit-scrollbar,
   }
 
   async function generateReportNow() {
-    var title = prompt('أدخل عنوان التقرير:', 'تقرير_' + new Date().toISOString().slice(0, 10));
+    var title = prompt('أدخل عنوان التقرير:', 'Report_' + new Date().toISOString().slice(0, 10));
     if (!title || !title.trim()) return;
-    var tables = await idbAll('raw_tables');
-    var allRows = [];
-    tables.forEach(function (t) {
-      if (t.group_name === audState.cfgGroup && t.rows) allRows = allRows.concat(t.rows);
-    });
-    if (!allRows.length) { notify('لا توجد سجلات خام في هذه المجموعة'); return; }
+    notify('جاري التجميع الزمني وحفظ التقرير في dynamic_report.db...');
+    try {
+      var tables = await getMatchingTables(audState.cfgGroup);
+      if (!tables.length) { notify('لا توجد جداول في هذه المجموعة'); return; }
+      var gCols = audState.cfgData.grouping.length ? audState.cfgData.grouping : audState.cfgSchema.slice(0, 3);
+      var dCol = detectDateCol(audState.cfgSchema);
+      var fCol = audState.cfgData.filter_col;
+      var fVals = audState.cfgData.filter_vals || [];
 
-    var fCol = audState.cfgData.filter_col;
-    var fVals = audState.cfgData.filter_vals || [];
-    if (fCol && fVals.length) {
-      var fSet = new Set(fVals.map(function (v) { return cleanVal(v, fCol); }));
-      allRows = allRows.filter(function (r) { return fSet.has(cleanVal(r[fCol], fCol)); });
-      if (!allRows.length) { notify('لا توجد سجلات مطابقة للفلترة'); return; }
-    }
+      var selectCols = gCols.slice();
+      if (dCol && selectCols.indexOf(dCol) === -1) selectCols.push(dCol);
+      if (fCol && selectCols.indexOf(fCol) === -1) selectCols.push(fCol);
+      var selSql = selectCols.map(function (c) { return '[' + c + ']'; }).join(', ');
 
-    var gCols = audState.cfgData.grouping.length ? audState.cfgData.grouping : audState.cfgSchema.slice(0, 3);
-    var dCol = detectDateCol(audState.cfgSchema);
-
-    var prepared = allRows.map(function (r) {
-      var dt = dCol ? parseDateVal(r[dCol]) : null;
-      return { raw: r, dt: dt, ts: dt ? dt.getTime() : 0, keyParts: gCols.map(function (c) { return cleanVal(r[c], c); }) };
-    });
-
-    prepared.sort(function (a, b) {
-      for (var i = 0; i < gCols.length; i++) {
-        if (a.keyParts[i] < b.keyParts[i]) return -1;
-        if (a.keyParts[i] > b.keyParts[i]) return 1;
+      var allRows = [];
+      for (var t = 0; t < tables.length; t++) {
+        var rPart = await auditSql('SELECT ' + selSql + ' FROM [' + tables[t] + '];');
+        allRows = allRows.concat(rPart);
       }
-      return a.ts - b.ts;
-    });
+      if (!allRows.length) { notify('لا توجد سجلات خام'); return; }
 
-    var blocks = [];
-    for (var i = 0; i < prepared.length; i++) {
-      var cur = prepared[i];
-      var prev = blocks.length ? blocks[blocks.length - 1] : null;
-      var same = prev && prev.keyParts.every(function (v, idx) { return v === cur.keyParts[idx]; });
-      if (!same) {
-        blocks.push({ keyParts: cur.keyParts, minDt: cur.dt, maxDt: cur.dt, count: 1 });
-      } else {
-        prev.count++;
-        if (cur.dt) {
-          if (!prev.minDt || cur.dt < prev.minDt) prev.minDt = cur.dt;
-          if (!prev.maxDt || cur.dt > prev.maxDt) prev.maxDt = cur.dt;
+      if (fCol && fVals.length) {
+        var fSet = new Set(fVals.map(function (v) { return cleanVal(v, fCol); }));
+        allRows = allRows.filter(function (r) { return fSet.has(cleanVal(r[fCol], fCol)); });
+        if (!allRows.length) { notify('لا توجد سجلات مطابقة للفلترة'); return; }
+      }
+
+      var prepared = allRows.map(function (r) {
+        var dt = dCol ? parseDateVal(r[dCol]) : null;
+        return { dt: dt, ts: dt ? dt.getTime() : 0, keyParts: gCols.map(function (c) { return cleanVal(r[c], c); }) };
+      });
+      prepared.sort(function (a, b) {
+        for (var i = 0; i < gCols.length; i++) {
+          if (a.keyParts[i] < b.keyParts[i]) return -1;
+          if (a.keyParts[i] > b.keyParts[i]) return 1;
+        }
+        return a.ts - b.ts;
+      });
+
+      var blocks = [];
+      for (var i = 0; i < prepared.length; i++) {
+        var cur = prepared[i];
+        var prev = blocks.length ? blocks[blocks.length - 1] : null;
+        var same = prev && prev.keyParts.every(function (v, idx) { return v === cur.keyParts[idx]; });
+        if (!same) {
+          blocks.push({ keyParts: cur.keyParts, minDt: cur.dt, maxDt: cur.dt, count: 1 });
+        } else {
+          prev.count++;
+          if (cur.dt) {
+            if (!prev.minDt || cur.dt < prev.minDt) prev.minDt = cur.dt;
+            if (!prev.maxDt || cur.dt > prev.maxDt) prev.maxDt = cur.dt;
+          }
         }
       }
+
+      var tariffIdx = 0;
+      for (var ti = 0; ti < gCols.length; ti++) { if (isTariffCol(gCols[ti])) { tariffIdx = ti; break; } }
+      var tariffTotals = {};
+      blocks.forEach(function (b) {
+        var tk = b.keyParts[tariffIdx];
+        tariffTotals[tk] = (tariffTotals[tk] || 0) + b.count;
+      });
+
+      var tblName = 'rpt_' + new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
+      var dispCols = gCols.concat(['من_تاريخ', 'إلى_تاريخ', 'العدد_التكرار', 'إجمالي حالات البند']);
+      await auditSql('CREATE TABLE IF NOT EXISTS [' + tblName + '] (' + dispCols.map(function (c) { return '[' + c + '] TEXT'; }).join(', ') + ');');
+      var ph = dispCols.map(function () { return '?'; }).join(', ');
+      var insSql = 'INSERT INTO [' + tblName + '] (' + dispCols.map(function (c) { return '[' + c + ']'; }).join(', ') + ') VALUES (' + ph + ');';
+
+      for (var bIdx = 0; bIdx < blocks.length; bIdx++) {
+        var b = blocks[bIdx];
+        var rowVals = b.keyParts.concat([fmtDate(b.minDt), fmtDate(b.maxDt), String(b.count), String(tariffTotals[b.keyParts[tariffIdx]] || b.count)]);
+        await auditSql(insSql, rowVals);
+      }
+
+      var nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      await auditSql(
+        'INSERT OR REPLACE INTO custom_reports_registry (report_title, table_name, group_name, grouping_cols, created_at, record_count) VALUES (?, ?, ?, ?, ?, ?);',
+        [title.trim(), tblName, audState.cfgGroup, JSON.stringify(gCols), nowStr, blocks.length]
+      );
+      var allCfg = loadAllCfg();
+      allCfg[audState.cfgGroup] = audState.cfgData;
+      saveAllCfg(allCfg);
+
+      closeAudModal('aud-modal-cfg');
+      notify('تم توليد التقرير وحفظه (' + blocks.length + ' مرحلة)');
+      refreshAuditKPIs();
+    } catch (err) {
+      notify('خطأ: ' + err.message);
     }
-
-    var tariffIdx = 0;
-    for (var ti = 0; ti < gCols.length; ti++) { if (isTariffCol(gCols[ti])) { tariffIdx = ti; break; } }
-    var tariffTotals = {};
-    blocks.forEach(function (b) {
-      var tk = b.keyParts[tariffIdx];
-      tariffTotals[tk] = (tariffTotals[tk] || 0) + b.count;
-    });
-
-    var outRows = blocks.map(function (b) {
-      var obj = {};
-      gCols.forEach(function (c, idx) { obj[c] = b.keyParts[idx]; });
-      obj['من_تاريخ'] = fmtDate(b.minDt);
-      obj['إلى_تاريخ'] = fmtDate(b.maxDt);
-      obj['العدد_التكرار'] = b.count;
-      obj['إجمالي حالات البند'] = tariffTotals[b.keyParts[tariffIdx]] || b.count;
-      return obj;
-    });
-
-    var dispCols = gCols.concat(['من_تاريخ', 'إلى_تاريخ', 'العدد_التكرار', 'إجمالي حالات البند']);
-    await idbPut('settings', Object.assign({ group_name: audState.cfgGroup }, audState.cfgData));
-    await idbPut('reports', {
-      report_title: title.trim(),
-      group_name: audState.cfgGroup,
-      grouping_cols: gCols,
-      columns: dispCols,
-      rows: outRows,
-      record_count: outRows.length,
-      created_at: new Date().toISOString()
-    });
-    closeAudModal('aud-modal-cfg');
-    notify('تم توليد التقرير بنجاح (' + outRows.length + ' مرحلة)');
-    refreshAuditKPIs();
   }
 
-  // ==================== عرض جدول التحليل والدمج ====================
+  // ==================== عرض التقارير وجدول التحليل ====================
   async function loadLatestAuditReport() {
-    var reps = await idbAll('reports');
-    audState.reports = reps.reverse();
-    if (audState.reports.length) loadReportMeta(audState.reports[0]);
+    try {
+      await ensureAuditTables();
+      var reps = await auditSql('SELECT id, report_title, table_name, group_name, grouping_cols, created_at, record_count FROM custom_reports_registry ORDER BY id DESC;');
+      audState.reports = reps;
+      if (reps.length) await loadReportMeta(reps[0]);
+    } catch (err) {
+      notify(err.message);
+    }
   }
 
-  function loadReportMeta(rep) {
+  async function loadReportMeta(rep) {
     audState.activeReport = rep;
-    audState.groupingCols = rep.grouping_cols || [];
-    audState.displayCols = rep.columns || [];
-    audState.fullRows = rep.rows || [];
-    audState.filteredRows = audState.fullRows.slice();
     audState.selectedKeys.clear();
     audState.page = 1;
+    try {
+      var rows = await auditSql('SELECT * FROM [' + rep.table_name + '];');
+      var allCols = rows.length ? Object.keys(rows[0]) : [];
+      var gCols = allCols.filter(function (c) { return !RESERVED_REPORT_COLS[c]; });
+      var dispCols = gCols.concat(['من_تاريخ', 'إلى_تاريخ', 'العدد_التكرار', 'إجمالي حالات البند'].filter(function (c) { return allCols.indexOf(c) !== -1; }));
 
-    document.getElementById('aud-ana-title').textContent = rep.report_title;
-    var sel = document.getElementById('aud-search-col');
-    sel.innerHTML = '<option value="">الكل</option>' + audState.groupingCols.map(function (c) {
-      return '<option value="' + c.replace(/"/g, '&quot;') + '">' + c + '</option>';
-    }).join('');
-    renderAnalyticsTable();
+      audState.groupingCols = gCols;
+      audState.displayCols = dispCols;
+      audState.fullRows = rows.map(function (r) {
+        var o = {};
+        dispCols.forEach(function (c) { o[c] = cleanVal(r[c], c); });
+        return o;
+      });
+      audState.filteredRows = audState.fullRows.slice();
+
+      document.getElementById('aud-ana-title').textContent = rep.report_title;
+      var sel = document.getElementById('aud-search-col');
+      sel.innerHTML = '<option value="">الكل</option>' + gCols.map(function (c) {
+        return '<option value="' + c.replace(/"/g, '&quot;') + '">' + c + '</option>';
+      }).join('');
+      renderAnalyticsTable();
+    } catch (err) {
+      notify('خطأ في تحميل التقرير: ' + err.message);
+    }
   }
 
   function rowKey(r) {
@@ -10409,38 +10458,64 @@ body::-webkit-scrollbar,
   async function openRawStageView() {
     closeAudModal('aud-modal-stage');
     if (!audState.activeReport || !audState.pendingStageRow) return;
-    var rep = audState.activeReport;
-    var stage = audState.pendingStageRow;
-    var tables = await idbAll('raw_tables');
-    var matched = [];
-    tables.forEach(function (t) {
-      if (t.group_name !== rep.group_name || !t.rows) return;
-      t.rows.forEach(function (r) {
-        var ok = audState.groupingCols.every(function (c) {
-          return cleanVal(r[c], c) === String(stage[c] || '-');
-        });
-        if (ok) matched.push(r);
-      });
-    });
+    notify('جاري جلب السجلات الخام من dynamic_report.db...');
+    try {
+      var rep = audState.activeReport;
+      var stage = audState.pendingStageRow;
+      var tables = await getMatchingTables(rep.group_name);
+      var whereParts = [];
+      var params = [];
 
-    var cfg = await idbGet('settings', rep.group_name);
-    var cols = (cfg && cfg.details && cfg.details.length) ? cfg.details : (matched.length ? Object.keys(matched[0]).filter(function (c) { return !INTERNAL_COLS[c]; }).slice(0, 10) : []);
-    audState.rawRows = matched;
-    audState.rawCols = cols;
-    audState.rawTitle = rep.report_title + ' (' + matched.length + ' سجل خام)';
-    document.getElementById('aud-raw-title').textContent = audState.rawTitle;
-    document.getElementById('aud-raw-thead').innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
-    document.getElementById('aud-raw-tbody').innerHTML = matched.slice(0, 300).map(function (r) {
-      return '<tr>' + cols.map(function (c) { return '<td>' + cleanVal(r[c], c) + '</td>'; }).join('') + '</tr>';
-    }).join('');
-    showAudView('raw');
+      audState.groupingCols.forEach(function (col) {
+        var val = String(stage[col] || '').trim();
+        if (val && val !== '-') {
+          if (isTariffCol(col)) {
+            var padded = formatTariff(val);
+            var stripped = padded.replace(/^0+/, '') || '0';
+            whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ?)');
+            params.push(padded, stripped, stripped + '.0');
+          } else {
+            whereParts.push('TRIM(CAST([' + col + '] AS TEXT)) = ?');
+            params.push(val);
+          }
+        }
+      });
+
+      var whereSql = whereParts.length ? (' WHERE ' + whereParts.join(' AND ')) : '';
+      var matched = [];
+      for (var i = 0; i < tables.length; i++) {
+        var part = await auditSql('SELECT * FROM [' + tables[i] + ']' + whereSql + ' LIMIT 300;', params);
+        matched = matched.concat(part);
+        if (matched.length >= 300) break;
+      }
+
+      var allCfg = loadAllCfg();
+      var cfg = allCfg[rep.group_name];
+      var allCols = matched.length ? Object.keys(matched[0]).filter(function (c) { return !INTERNAL_COLS[c]; }) : [];
+      var cols = (cfg && cfg.details && cfg.details.length)
+        ? cfg.details.filter(function (c) { return allCols.indexOf(c) !== -1; })
+        : allCols.slice(0, 10);
+      if (!cols.length) cols = allCols.slice(0, 10);
+
+      audState.rawRows = matched;
+      audState.rawCols = cols;
+      audState.rawTitle = rep.report_title + ' (' + matched.length + ' سجل خام)';
+      document.getElementById('aud-raw-title').textContent = audState.rawTitle;
+      document.getElementById('aud-raw-thead').innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+      document.getElementById('aud-raw-tbody').innerHTML = matched.map(function (r) {
+        return '<tr>' + cols.map(function (c) { return '<td>' + cleanVal(r[c], c) + '</td>'; }).join('') + '</tr>';
+      }).join('');
+      showAudView('raw');
+    } catch (err) {
+      notify('خطأ: ' + err.message);
+    }
   }
 
   function exportToExcel(filename, cols, rows) {
     if (typeof XLSX === 'undefined') { notify('مكتبة SheetJS غير محمّلة'); return; }
     var data = [cols];
     rows.forEach(function (r) {
-      data.push(cols.map(function (c) { return r[c] !== undefined ? r[c] : '-'; }));
+      data.push(cols.map(function (c) { return r[c] !== undefined ? cleanVal(r[c], c) : '-'; }));
     });
     var ws = XLSX.utils.aoa_to_sheet(data);
     var wb = XLSX.utils.book_new();
@@ -10485,18 +10560,19 @@ body::-webkit-scrollbar,
     document.getElementById('aud-btn-add-grp').onclick = async function () {
       var nm = prompt('أدخل اسم المجموعة الجديدة:');
       if (!nm || !nm.trim()) return;
-      await idbPut('groups', { group_name: nm.trim(), is_locked: 0 });
+      await auditSql('INSERT OR IGNORE INTO system_groups (group_name, is_locked) VALUES (?, 0);', [nm.trim()]);
       notify('تمت إضافة المجموعة');
       openMigrationGroupPicker();
       refreshMigrationView();
     };
     document.getElementById('aud-btn-open-cfg').onclick = async function () {
-      await ensureDefaultGroups();
-      var groups = await idbAll('groups');
-      var sel = document.getElementById('aud-cfg-grp-sel');
-      sel.innerHTML = groups.map(function (g) { return '<option value="' + g.group_name + '">' + g.group_name + '</option>'; }).join('');
-      await loadGroupCfg(sel.value);
-      openAudModal('aud-modal-cfg');
+      try {
+        var k = await fetchKPIsFromDB();
+        var sel = document.getElementById('aud-cfg-grp-sel');
+        sel.innerHTML = k.groups_summary.map(function (g) { return '<option value="' + g.group_name + '">' + g.group_name + '</option>'; }).join('');
+        await loadGroupCfg(sel.value);
+        openAudModal('aud-modal-cfg');
+      } catch (err) { notify(err.message); }
     };
     document.getElementById('aud-cfg-grp-sel').onchange = function (e) { loadGroupCfg(e.target.value); };
     document.getElementById('aud-btn-pick-gcols').onclick = function () {
@@ -10510,15 +10586,17 @@ body::-webkit-scrollbar,
     };
     document.getElementById('aud-btn-pick-fvals').onclick = async function () {
       if (!audState.cfgData.filter_col) { notify('اختر عمود الفلترة أولاً'); return; }
-      var tables = await idbAll('raw_tables');
-      var valsSet = new Set();
-      tables.forEach(function (t) {
-        if (t.group_name === audState.cfgGroup && t.rows) {
-          t.rows.forEach(function (r) { valsSet.add(cleanVal(r[audState.cfgData.filter_col], audState.cfgData.filter_col)); });
+      try {
+        var tables = await getMatchingTables(audState.cfgGroup);
+        var valsSet = new Set();
+        var col = audState.cfgData.filter_col;
+        for (var i = 0; i < tables.length; i++) {
+          var res = await auditSql('SELECT DISTINCT [' + col + '] AS v FROM [' + tables[i] + '] WHERE [' + col + '] IS NOT NULL LIMIT 250;');
+          res.forEach(function (r) { valsSet.add(cleanVal(r.v, col)); });
         }
-      });
-      var vals = Array.from(valsSet).sort().slice(0, 250);
-      openChecklist('filter_vals', 'قيم الفلترة: ' + audState.cfgData.filter_col, vals, audState.cfgData.filter_vals.length ? audState.cfgData.filter_vals : vals);
+        var vals = Array.from(valsSet).sort().slice(0, 250);
+        openChecklist('filter_vals', 'قيم الفلترة: ' + col, vals, audState.cfgData.filter_vals.length ? audState.cfgData.filter_vals : vals);
+      } catch (err) { notify(err.message); }
     };
     document.getElementById('aud-chk-search').oninput = function (e) {
       var q = e.target.value.trim().toLowerCase();
@@ -10547,17 +10625,19 @@ body::-webkit-scrollbar,
     document.getElementById('aud-btn-gen-rep').onclick = generateReportNow;
 
     document.getElementById('aud-btn-pick-rep').onclick = async function () {
-      var reps = (await idbAll('reports')).reverse();
-      var box = document.getElementById('aud-reps-list');
-      box.innerHTML = reps.length ? '' : '<div style="text-align:center;color:#fde047">لا توجد تقارير بعد</div>';
-      reps.forEach(function (r) {
-        var b = document.createElement('button');
-        b.className = 'aud-btn dark';
-        b.textContent = r.report_title + ' (' + r.record_count + ')';
-        b.onclick = function () { closeAudModal('aud-modal-reps'); loadReportMeta(r); };
-        box.appendChild(b);
-      });
-      openAudModal('aud-modal-reps');
+      try {
+        var reps = await auditSql('SELECT id, report_title, table_name, group_name, grouping_cols, created_at, record_count FROM custom_reports_registry ORDER BY id DESC;');
+        var box = document.getElementById('aud-reps-list');
+        box.innerHTML = reps.length ? '' : '<div style="text-align:center;color:#fde047">لا توجد تقارير بعد</div>';
+        reps.forEach(function (r) {
+          var b = document.createElement('button');
+          b.className = 'aud-btn dark';
+          b.textContent = r.report_title + ' (' + r.record_count + ')';
+          b.onclick = function () { closeAudModal('aud-modal-reps'); loadReportMeta(r); };
+          box.appendChild(b);
+        });
+        openAudModal('aud-modal-reps');
+      } catch (err) { notify(err.message); }
     };
     document.getElementById('aud-search-inp').oninput = applyAuditSearch;
     document.getElementById('aud-search-col').onchange = applyAuditSearch;
@@ -10583,58 +10663,54 @@ body::-webkit-scrollbar,
       exportToExcel('Raw_Audit_Records.xlsx', audState.rawCols, audState.rawRows);
     };
     document.getElementById('aud-btn-open-locks').onclick = async function () {
-      var groups = await idbAll('groups');
-      var box = document.getElementById('aud-locks-list');
-      box.innerHTML = '';
-      groups.forEach(function (g) {
-        var row = document.createElement('div');
-        row.className = 'aud-row';
-        row.innerHTML = '<span style="flex:1;font-size:0.84rem">' + g.group_name + ' (' + (g.is_locked ? 'مقفلة' : 'مفتوحة') + ')</span>';
-        var b = document.createElement('button');
-        b.className = 'aud-btn ' + (g.is_locked ? 'teal' : 'red');
-        b.textContent = g.is_locked ? 'فتح' : 'قفل';
-        b.onclick = async function () {
-          g.is_locked = g.is_locked ? 0 : 1;
-          await idbPut('groups', g);
-          document.getElementById('aud-btn-open-locks').click();
-        };
-        row.appendChild(b);
-        box.appendChild(row);
-      });
-      openAudModal('aud-modal-locks');
+      try {
+        var k = await fetchKPIsFromDB();
+        var box = document.getElementById('aud-locks-list');
+        box.innerHTML = '';
+        k.groups_summary.forEach(function (g) {
+          var row = document.createElement('div');
+          row.className = 'aud-row';
+          row.innerHTML = '<span style="flex:1;font-size:0.84rem">' + g.group_name + ' (' + (g.is_locked ? 'مقفلة' : 'مفتوحة') + ')</span>';
+          var b = document.createElement('button');
+          b.className = 'aud-btn ' + (g.is_locked ? 'teal' : 'red');
+          b.textContent = g.is_locked ? 'فتح' : 'قفل';
+          b.onclick = async function () {
+            var ns = g.is_locked ? 0 : 1;
+            await auditSql('UPDATE system_groups SET is_locked = ? WHERE group_name = ?;', [ns, g.group_name]);
+            document.getElementById('aud-btn-open-locks').click();
+          };
+          row.appendChild(b);
+          box.appendChild(row);
+        });
+        openAudModal('aud-modal-locks');
+      } catch (err) { notify(err.message); }
     };
-    document.getElementById('aud-btn-reset-cache').onclick = async function () {
-      await idbClear('settings');
+    document.getElementById('aud-btn-reset-cache').onclick = function () {
+      localStorage.removeItem(CFG_STORAGE_KEY);
       notify('تم مسح إعدادات الأعمدة المحفوظة');
     };
     document.getElementById('aud-btn-open-tables').onclick = async function () {
-      var tables = await idbAll('raw_tables');
-      var reps = await idbAll('reports');
-      var box = document.getElementById('aud-tables-list');
-      box.innerHTML = '';
-      tables.forEach(function (t) {
-        var row = document.createElement('div');
-        row.className = 'aud-row';
-        row.innerHTML = '<span style="flex:1;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis">' + t.table_name + '</span>';
-        var b = document.createElement('button'); b.className = 'aud-btn red'; b.textContent = 'حذف';
-        b.onclick = async function () {
-          await idbDel('raw_tables', t.table_name);
-          document.getElementById('aud-btn-open-tables').click();
-        };
-        row.appendChild(b); box.appendChild(row);
-      });
-      reps.forEach(function (r) {
-        var row = document.createElement('div');
-        row.className = 'aud-row';
-        row.innerHTML = '<span style="flex:1;font-size:0.78rem;color:#fde047">تقرير: ' + r.report_title + '</span>';
-        var b = document.createElement('button'); b.className = 'aud-btn red'; b.textContent = 'حذف';
-        b.onclick = async function () {
-          await idbDel('reports', r.id);
-          document.getElementById('aud-btn-open-tables').click();
-        };
-        row.appendChild(b); box.appendChild(row);
-      });
-      openAudModal('aud-modal-tables');
+      try {
+        var tables = await auditSql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'system_groups' ORDER BY name;");
+        var box = document.getElementById('aud-tables-list');
+        box.innerHTML = '';
+        tables.forEach(function (t) {
+          var row = document.createElement('div');
+          row.className = 'aud-row';
+          row.innerHTML = '<span style="flex:1;font-size:0.78rem;overflow:hidden;text-overflow:ellipsis">' + t.name + '</span>';
+          var b = document.createElement('button'); b.className = 'aud-btn red'; b.textContent = 'حذف';
+          b.onclick = async function () {
+            if (!confirm('حذف الجدول [' + t.name + ']؟')) return;
+            await auditSql('DROP TABLE IF EXISTS [' + t.name + '];');
+            if (t.name !== 'custom_reports_registry') {
+              await auditSql('DELETE FROM custom_reports_registry WHERE table_name = ?;', [t.name]);
+            }
+            document.getElementById('aud-btn-open-tables').click();
+          };
+          row.appendChild(b); box.appendChild(row);
+        });
+        openAudModal('aud-modal-tables');
+      } catch (err) { notify(err.message); }
     };
   }
 
@@ -10659,7 +10735,6 @@ body::-webkit-scrollbar,
     showAudView('home');
   };
 
-  // حقن زر "تدقيق وتحليل البيانات" في الواجهة الرئيسية أسفل "بحث عام"
   function injectAuditHomeButton() {
     if (document.getElementById('ahsAuditBtn')) return;
     var searchBtn = document.getElementById('ahsSearchBtn');
