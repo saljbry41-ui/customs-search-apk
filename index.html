@@ -4096,20 +4096,6 @@ body::-webkit-scrollbar,
 #acc-login-overlay {
   z-index: 99999 !important;
 }
-#app-home-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 800;
-  background: linear-gradient(180deg, #f8fafc 0%, #eef6f9 100%);
-  display: none;
-  flex-direction: column;
-  direction: rtl;
-  font-family: inherit;
-  overflow-y: auto;
-}
-#app-home-screen.open {
-  display: flex;
-}
 #dbSettingsModal,
 .cfg-drawer-backdrop,
 #cfg-submodal,
@@ -4131,113 +4117,254 @@ body::-webkit-scrollbar,
   will-change: transform;
 }
 
+/* التصميم العصري للواجهة الرئيسية */
+#app-home-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background: #f4f7fb;
+  display: none;
+  flex-direction: column;
+  direction: rtl;
+  font-family: inherit;
+  overflow-y: auto;
+}
+#app-home-screen.open {
+  display: flex;
+}
+.ahs-hero {
+  position: relative;
+  background: linear-gradient(145deg, #0f2544 0%, #0b4a6f 58%, #0d9488 100%);
+  min-height: 178px;
+  padding: 18px 18px 0;
+  border-bottom-left-radius: 34px;
+  border-bottom-right-radius: 34px;
+  box-shadow: 0 10px 28px rgba(15, 37, 68, 0.18);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ahs-hero::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+  top: -65px;
+  left: -45px;
+  pointer-events: none;
+}
+.ahs-hero::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.2) 0%, rgba(20, 184, 166, 0) 70%);
+  bottom: -60px;
+  right: -30px;
+  pointer-events: none;
+}
 .ahs-top-bar {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px 8px;
+  justify-content: flex-start;
 }
 .ahs-menu-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  background: #ffffff;
-  color: #0f172a;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  transition: transform 0.15s ease, background 0.15s ease;
 }
-.ahs-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 10px 20px 26px;
-  gap: 18px;
+.ahs-menu-btn:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.24);
 }
-.ahs-half {
-  flex: 1;
+.ahs-profile-block {
+  position: relative;
+  z-index: 3;
+  margin-top: -62px;
+  padding: 0 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  border-radius: 22px;
-  padding: 20px;
-  border: 1px solid rgba(14, 116, 144, 0.14);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 .ahs-avatar-box {
-  width: 120px;
-  height: 120px;
-  border-radius: 22px;
-  border: 2.5px solid #38bdf8;
-  background: #f1f5f9;
+  width: 118px;
+  height: 118px;
+  border-radius: 26px;
+  padding: 4px;
+  background: #ffffff;
+  border: 2px solid rgba(14, 165, 233, 0.55);
+  box-shadow: 0 14px 30px rgba(15, 37, 68, 0.16), 0 0 0 5px rgba(255, 255, 255, 0.72);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.16);
   margin-bottom: 16px;
 }
 .ahs-avatar-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 20px;
 }
 .ahs-main-title {
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #0f2544;
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 10px;
 }
-.ahs-actions {
-  width: 100%;
+.ahs-divider {
+  width: 56px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0d9488, #0284c7);
+  margin: 14px auto 0;
+  opacity: 0.9;
+}
+.ahs-actions-wrap {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  padding: 26px 20px 18px;
   gap: 14px;
 }
-.ahs-action-btn {
+.ahs-search-card {
   width: 100%;
-  min-height: 56px;
-  border-radius: 15px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: #f8fafc;
-  color: #0f172a;
+  border: none;
+  border-radius: 20px;
+  padding: 18px 18px;
+  background: linear-gradient(135deg, #0f2544 0%, #0284c7 62%, #0d9488 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(2, 132, 199, 0.26);
+  text-align: right;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ahs-search-card:active {
+  transform: scale(0.98);
+}
+.ahs-card-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ahs-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ahs-card-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ahs-card-title {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+.ahs-card-sub {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.4;
+}
+.ahs-card-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ahs-logout-btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 16px;
+  border: 1px solid rgba(220, 38, 38, 0.18);
+  background: #ffffff;
+  color: #b91c1c;
   padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.ahs-action-btn:active {
+.ahs-logout-btn:active {
   transform: scale(0.98);
-}
-.ahs-action-btn.primary {
-  background: linear-gradient(135deg, #0d9488, #0284c7);
-  color: #ffffff;
-  border: none;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
-}
-.ahs-action-btn.danger {
   background: #fef2f2;
-  color: #dc2626;
-  border-color: rgba(220, 38, 38, 0.2);
 }
-.ahs-action-left {
+.ahs-logout-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+.ahs-logout-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #fef2f2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ahs-footer {
+  padding: 12px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ahs-footer-bar {
+  width: 72px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(15, 37, 68, 0.18), rgba(13, 148, 136, 0.45), rgba(15, 37, 68, 0.18));
+}
+.ahs-footer-text {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.3px;
+}
 
+/* بطاقة تفعيل كلمة المرور داخل القائمة الجانبية أسفل دليل المستخدم */
 .drawer-pass-toggle-row {
   display: flex;
   align-items: center;
@@ -8969,14 +9096,12 @@ body::-webkit-scrollbar,
     }, 220);
   }
 
-  // تفعيل زر السحاب (اسحب لليمين للدخول) بأحداث اللمس والماوس
   function bindSlideToUnlock() {
     var wrap = document.getElementById('acc-login-slider-wrap');
     var thumb = document.getElementById('acc-login-slider-thumb');
     if (!wrap || !thumb) return;
     if (thumb.getAttribute('data-slider-v2') === '1') return;
 
-    // استبدال المقبض بنسخة نظيفة لإزالة أي مستمعات قديمة معطّلة
     var cleanThumb = thumb.cloneNode(true);
     cleanThumb.setAttribute('data-slider-v2', '1');
     thumb.parentNode.replaceChild(cleanThumb, thumb);
@@ -9115,29 +9240,46 @@ body::-webkit-scrollbar,
       el = document.createElement('div');
       el.id = 'app-home-screen';
       el.innerHTML =
-        '<div class="ahs-top-bar">' +
-          '<button type="button" class="ahs-menu-btn" id="ahsMenuBtn" aria-label="الإعدادات">' +
-            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
-          '</button>' +
-          '<div style="width:42px;"></div>' +
+        '<div class="ahs-hero">' +
+          '<div class="ahs-top-bar">' +
+            '<button type="button" class="ahs-menu-btn" id="ahsMenuBtn" aria-label="الإعدادات">' +
+              '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
+            '</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="ahs-body">' +
-          '<div class="ahs-half">' +
-            '<div class="ahs-avatar-box" id="ahsAvatarBox"></div>' +
-            '<h3 class="ahs-main-title">الواجهة الرئيسية للاستعلام والبحث الجمركي</h3>' +
-          '</div>' +
-          '<div class="ahs-half">' +
-            '<div class="ahs-actions">' +
-              '<button type="button" class="ahs-action-btn primary" id="ahsSearchBtn">' +
-                '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>بحث عام</span></span>' +
-                '<span>&#8249;</span>' +
-              '</button>' +
-              '<button type="button" class="ahs-action-btn danger" id="ahsLogoutBtn">' +
-                '<span class="ahs-action-left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>الخروج</span></span>' +
-                '<span>&#8249;</span>' +
-              '</button>' +
-            '</div>' +
-          '</div>' +
+        '<div class="ahs-profile-block">' +
+          '<div class="ahs-avatar-box" id="ahsAvatarBox"></div>' +
+          '<h3 class="ahs-main-title">الواجهة الرئيسية للاستعلام والبحث الجمركي</h3>' +
+          '<div class="ahs-divider"></div>' +
+        '</div>' +
+        '<div class="ahs-actions-wrap">' +
+          '<button type="button" class="ahs-search-card" id="ahsSearchBtn">' +
+            '<span class="ahs-card-left">' +
+              '<span class="ahs-card-icon">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '</span>' +
+              '<span class="ahs-card-texts">' +
+                '<span class="ahs-card-title">بحث عام</span>' +
+                '<span class="ahs-card-sub">البحث الفوري في السجلات والبيانات الجمركية</span>' +
+              '</span>' +
+            '</span>' +
+            '<span class="ahs-card-arrow">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+            '</span>' +
+          '</button>' +
+          '<button type="button" class="ahs-logout-btn" id="ahsLogoutBtn">' +
+            '<span class="ahs-logout-left">' +
+              '<span class="ahs-logout-icon">' +
+                '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+              '</span>' +
+              '<span>الخروج</span>' +
+            '</span>' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="ahs-footer">' +
+          '<div class="ahs-footer-bar"></div>' +
+          '<div class="ahs-footer-text">نظام الاستعلام الجمركي &bull; v1.0</div>' +
         '</div>';
       document.body.appendChild(el);
 
@@ -9158,7 +9300,7 @@ body::-webkit-scrollbar,
       if (acc.avatar) {
         avatarBox.innerHTML = '<img src="' + acc.avatar + '" alt="الصورة الشخصية">';
       } else {
-        avatarBox.innerHTML = '<svg width="56" height="56" viewBox="0 0 24 24" fill="#64748b"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+        avatarBox.innerHTML = '<svg width="54" height="54" viewBox="0 0 24 24" fill="#64748b"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
       }
     }
     return el;
