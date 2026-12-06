@@ -5036,36 +5036,33 @@ body.app-theme-dark #acc-login-overlay {
   display: none !important;
 }
 
-/* زر العودة العائم إلى الواجهة الرئيسية (يظهر في شاشة بحث عام فقط لكونه أسفل طبقة الرئيسية 800 والتدقيق 900) */
+/* زر العودة العائم الدائري المتناظر مع زر الصعود للأعلى (↑) */
 #gs-floating-home-btn {
   position: fixed;
-  bottom: 74px;
-  left: 16px;
+  bottom: 20px;
+  right: 16px;
+  left: auto;
   z-index: 750;
+  width: 44px;
   height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: linear-gradient(135deg, var(--app-primary, #0f2544) 0%, var(--app-secondary, #0d9488) 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(15, 37, 68, 0.28);
+  box-shadow: 0 6px 18px rgba(15, 37, 68, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
-  direction: rtl;
 }
 #gs-floating-home-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.93);
 }
 #gs-floating-home-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 /* end-general-search-fab-css */
@@ -11300,23 +11297,54 @@ body.app-theme-dark #acc-login-overlay {
 
 <script id="general-search-fab-js">
 (function () {
-  function ensureFloatingHomeBtn() {
-    if (document.getElementById('gs-floating-home-btn')) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'gs-floating-home-btn';
-    btn.setAttribute('aria-label', 'العودة إلى الواجهة الرئيسية');
-    btn.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/>' +
-      '</svg>' +
-      '<span>الرئيسية</span>';
-    btn.addEventListener('click', function () {
-      if (typeof window.__openAppHomeScreen === 'function') {
-        window.__openAppHomeScreen();
+  function syncWithScrollTopBtn(homeBtn) {
+    var candidates = document.querySelectorAll('button, [role="button"], #scrollTopBtn, #scrollToTopBtn, .scroll-top-btn');
+    var topBtn = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el === homeBtn) continue;
+      var txt = (el.textContent || '').trim();
+      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      if (txt === '↑' || txt === '⬆' || idCls.indexOf('scrolltop') !== -1 || idCls.indexOf('scroll-top') !== -1 || idCls.indexOf('backtotop') !== -1) {
+        topBtn = el;
+        break;
       }
-    });
-    document.body.appendChild(btn);
+    }
+    if (!topBtn) return;
+    var cs = window.getComputedStyle(topBtn);
+    if (cs.width && parseFloat(cs.width) >= 36 && parseFloat(cs.width) <= 64) {
+      homeBtn.style.width = cs.width;
+      homeBtn.style.height = cs.width;
+    }
+    if (cs.bottom && cs.bottom !== 'auto') {
+      homeBtn.style.bottom = cs.bottom;
+    }
+    if (cs.left && cs.left !== 'auto' && parseFloat(cs.left) < 120) {
+      homeBtn.style.right = cs.left;
+      homeBtn.style.left = 'auto';
+    }
+  }
+
+  function ensureFloatingHomeBtn() {
+    var btn = document.getElementById('gs-floating-home-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'gs-floating-home-btn';
+      btn.setAttribute('aria-label', 'العودة إلى الواجهة الرئيسية');
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/>' +
+        '</svg>';
+      btn.addEventListener('click', function () {
+        if (typeof window.__openAppHomeScreen === 'function') {
+          window.__openAppHomeScreen();
+        }
+      });
+      document.body.appendChild(btn);
+    }
+    syncWithScrollTopBtn(btn);
+    setTimeout(function () { syncWithScrollTopBtn(btn); }, 400);
   }
 
   window.addEventListener('DOMContentLoaded', function () {
