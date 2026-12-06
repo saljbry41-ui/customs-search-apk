@@ -4756,6 +4756,42 @@ body::-webkit-scrollbar,
   text-align: center;
 }
 /* end-customs-audit-module-css */
+/* general-search-fab-css */
+/* إزالة الشريط العلوي المتدرج بالكامل من شاشة بحث عام بما فيه زر الإعدادات */
+.header-top-bar {
+  display: none !important;
+}
+
+/* زر العودة العائم الدائري المتناظر مع زر الصعود للأعلى (↑) */
+#gs-floating-home-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 16px;
+  left: auto;
+  z-index: 750;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, var(--app-primary, #0f2544) 0%, var(--app-secondary, #0d9488) 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(15, 37, 68, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
+}
+#gs-floating-home-btn:active {
+  transform: scale(0.93);
+}
+#gs-floating-home-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+/* end-general-search-fab-css */
 
 /* app-theme-colors-css */
 :root {
@@ -4765,7 +4801,6 @@ body::-webkit-scrollbar,
   --app-table-head: #0ea5e9;
 }
 
-/* تطبيق الألوان الموحدة عند تفعيل ثيم مخصص */
 body.app-custom-theme {
   background-color: var(--app-bg) !important;
 }
@@ -4807,7 +4842,6 @@ body.app-custom-theme #acc-login-btn {
   background: linear-gradient(135deg, var(--app-primary), var(--app-secondary)) !important;
 }
 
-/* تعديلات الوضع الداكن/الليلي لضمان وضوح النصوص والبطاقات */
 body.app-theme-dark {
   color: #e2e8f0 !important;
 }
@@ -4833,7 +4867,6 @@ body.app-theme-dark #acc-login-overlay {
   color: #f1f5f9 !important;
 }
 
-/* زر إعدادات الألوان داخل القائمة الجانبية */
 .drawer-color-settings-btn {
   width: calc(100% - 24px);
   display: flex;
@@ -4883,7 +4916,6 @@ body.app-theme-dark #acc-login-overlay {
   margin-top: 1px;
 }
 
-/* نافذة إعدادات الألوان */
 #app-theme-modal {
   position: fixed;
   inset: 0;
@@ -4984,24 +5016,47 @@ body.app-theme-dark #acc-login-overlay {
   gap: 9px;
 }
 .atm-picker-row {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   font-size: 0.82rem;
   font-weight: 700;
   color: #1e293b;
-}
-.atm-picker-row input[type="color"] {
-  width: 42px;
-  height: 30px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
   cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.atm-picker-row:active {
+  background: #eff6ff;
+  border-color: #0284c7;
+}
+.atm-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 4px 8px;
+}
+.atm-color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  flex-shrink: 0;
+}
+.atm-color-hex {
+  font-size: 0.72rem;
+  font-family: monospace;
+  font-weight: 700;
+  color: #475569;
+  direction: ltr;
 }
 .atm-actions {
   display: flex;
@@ -5028,44 +5083,157 @@ body.app-theme-dark #acc-login-overlay {
   color: #334155;
   border: 1px solid #cbd5e1;
 }
-/* end-app-theme-colors-css */
 
-/* general-search-fab-css */
-/* إزالة الشريط العلوي المتدرج بالكامل من شاشة بحث عام بما فيه زر الإعدادات */
-.header-top-bar {
-  display: none !important;
-}
-
-/* زر العودة العائم الدائري المتناظر مع زر الصعود للأعلى (↑) */
-#gs-floating-home-btn {
+/* منتقي الألوان المفتوح المخصص */
+#atm-custom-picker {
   position: fixed;
-  bottom: 20px;
-  right: 16px;
-  left: auto;
-  z-index: 750;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: linear-gradient(135deg, var(--app-primary, #0f2544) 0%, var(--app-secondary, #0d9488) 100%);
-  color: #ffffff;
-  display: inline-flex;
+  inset: 0;
+  z-index: 10055;
+  background: rgba(15, 23, 42, 0.76);
+  display: none;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(15, 37, 68, 0.28);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
+  padding: 16px;
+  direction: rtl;
+  font-family: inherit;
 }
-#gs-floating-home-btn:active {
-  transform: scale(0.93);
+#atm-custom-picker.open {
+  display: flex;
 }
-#gs-floating-home-btn svg {
-  width: 20px;
-  height: 20px;
+.acp-card {
+  width: 100%;
+  max-width: 390px;
+  max-height: 90vh;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.42);
+}
+.acp-head {
+  background: #0f2544;
+  color: #ffffff;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.acp-head h4 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+.acp-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acp-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.acp-preview-box {
+  width: 54px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
   flex-shrink: 0;
 }
-/* end-general-search-fab-css */
+.acp-hex-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0 10px;
+  height: 40px;
+}
+.acp-hex-wrap span {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #64748b;
+}
+.acp-hex-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: monospace;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  direction: ltr;
+  text-align: left;
+  outline: none;
+}
+.acp-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.acp-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.acp-slider-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+}
+.acp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  outline: none;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+.acp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #0f2544;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+.acp-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.acp-swatch-item {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  border: 2px solid rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.acp-swatch-item:active {
+  transform: scale(0.92);
+}
+.acp-swatch-item.active {
+  border-color: #0f2544;
+  box-shadow: 0 0 0 2px #38bdf8;
+}
+.acp-footer {
+  padding: 10px 16px 14px;
+  border-top: 1px solid #e2e8f0;
+}
+/* end-app-theme-colors-css */
 </style>
 </head>
 <body>
@@ -11078,223 +11246,6 @@ body.app-theme-dark #acc-login-overlay {
   });
 })();
 </script>
-
-<script id="app-theme-colors-js">
-(function () {
-  var THEME_KEY = 'app_theme_colors_v1';
-
-  var DEFAULT_THEME = {
-    id: 'default',
-    primary: '#0f2544',
-    secondary: '#0d9488',
-    bg: '#f4f7fb',
-    tableHead: '#0ea5e9',
-    isDark: false
-  };
-
-  var PRESETS = [
-    { id: 'default',  name: 'الهوية الافتراضية', primary: '#0f2544', secondary: '#0d9488', bg: '#f4f7fb', tableHead: '#0ea5e9', isDark: false },
-    { id: 'ocean',    name: 'السماوي العصري',    primary: '#0c4a6e', secondary: '#06b6d4', bg: '#f0f9ff', tableHead: '#0284c7', isDark: false },
-    { id: 'indigo',   name: 'البنفسجي التقني',   primary: '#312e81', secondary: '#6366f1', bg: '#eef2ff', tableHead: '#4f46e5', isDark: false },
-    { id: 'royal',    name: 'الأزرق الملكي',     primary: '#1e3a8a', secondary: '#2563eb', bg: '#f0f5ff', tableHead: '#1d4ed8', isDark: false },
-    { id: 'emerald',  name: 'الأخضر الزمردي',    primary: '#064e3b', secondary: '#059669', bg: '#f0fdf4', tableHead: '#047857', isDark: false },
-    { id: 'graphite', name: 'الجرافيتي الأنيق',  primary: '#1f2937', secondary: '#4b5563', bg: '#f3f4f6', tableHead: '#374151', isDark: false },
-    { id: 'amber',    name: 'العنبري الدافئ',    primary: '#451a03', secondary: '#d97706', bg: '#fffbeb', tableHead: '#b45309', isDark: false },
-    { id: 'burgundy', name: 'العنابي الرسمي',    primary: '#4c0519', secondary: '#be123c', bg: '#fff1f2', tableHead: '#9f1239', isDark: false },
-    { id: 'dark',     name: 'الوضع الداكن',      primary: '#0f172a', secondary: '#0284c7', bg: '#0b1120', tableHead: '#1e293b', isDark: true },
-    { id: 'midnight', name: 'الليلي البنفسجي',   primary: '#1e1b4b', secondary: '#7c3aed', bg: '#0f0c29', tableHead: '#312e81', isDark: true }
-  ];
-
-  function readSavedTheme() {
-    try {
-      var raw = localStorage.getItem(THEME_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch (e) { return null; }
-  }
-
-  function applyTheme(cfg, saveIt) {
-    var root = document.documentElement;
-    if (!cfg || cfg.id === 'default_reset') {
-      root.style.setProperty('--app-primary', DEFAULT_THEME.primary);
-      root.style.setProperty('--app-secondary', DEFAULT_THEME.secondary);
-      root.style.setProperty('--app-bg', DEFAULT_THEME.bg);
-      root.style.setProperty('--app-table-head', DEFAULT_THEME.tableHead);
-      document.body.classList.remove('app-custom-theme');
-      document.body.classList.remove('app-theme-dark');
-      if (saveIt) localStorage.removeItem(THEME_KEY);
-      return;
-    }
-
-    root.style.setProperty('--app-primary', cfg.primary || DEFAULT_THEME.primary);
-    root.style.setProperty('--app-secondary', cfg.secondary || DEFAULT_THEME.secondary);
-    root.style.setProperty('--app-bg', cfg.bg || DEFAULT_THEME.bg);
-    root.style.setProperty('--app-table-head', cfg.tableHead || DEFAULT_THEME.tableHead);
-    document.body.classList.add('app-custom-theme');
-    if (cfg.isDark) document.body.classList.add('app-theme-dark');
-    else document.body.classList.remove('app-theme-dark');
-
-    if (saveIt) {
-      try { localStorage.setItem(THEME_KEY, JSON.stringify(cfg)); } catch (e) {}
-    }
-  }
-
-  function ensureThemeModal() {
-    var modal = document.getElementById('app-theme-modal');
-    if (modal) return modal;
-
-    modal = document.createElement('div');
-    modal.id = 'app-theme-modal';
-    var presetsHtml = PRESETS.map(function (p) {
-      return '<button type="button" class="atm-preset-btn" data-preset="' + p.id + '">' +
-        '<span class="atm-swatch" style="background:linear-gradient(135deg,' + p.primary + ',' + p.secondary + ')"></span>' +
-        '<span>' + p.name + '</span>' +
-      '</button>';
-    }).join('');
-
-    modal.innerHTML =
-      '<div class="atm-card">' +
-        '<div class="atm-head">' +
-          '<h3>إعدادات الألوان والمظهر</h3>' +
-          '<button type="button" class="atm-close" id="atmCloseBtn">✕</button>' +
-        '</div>' +
-        '<div class="atm-body">' +
-          '<div>' +
-            '<div class="atm-sec-title">قوالب ألوان جاهزة</div>' +
-            '<div class="atm-presets" id="atmPresetsWrap">' + presetsHtml + '</div>' +
-          '</div>' +
-          '<div>' +
-            '<div class="atm-sec-title">تخصيص الألوان يدوياً</div>' +
-            '<div class="atm-pickers">' +
-              '<label class="atm-picker-row"><span>اللون الأساسي (الرؤوس والهيدرات)</span><input type="color" id="atmColPrimary" value="#0f2544"></label>' +
-              '<label class="atm-picker-row"><span>اللون الثانوي (التدرجات والأزرار)</span><input type="color" id="atmColSecondary" value="#0d9488"></label>' +
-              '<label class="atm-picker-row"><span>لون الخلفية العامة</span><input type="color" id="atmColBg" value="#f4f7fb"></label>' +
-              '<label class="atm-picker-row"><span>لون رؤوس الجداول</span><input type="color" id="atmColTable" value="#0ea5e9"></label>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="atm-actions">' +
-          '<button type="button" class="atm-btn save" id="atmSaveBtn">حفظ وإغلاق</button>' +
-          '<button type="button" class="atm-btn reset" id="atmResetBtn">استعادة الافتراضي</button>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(modal);
-
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) modal.classList.remove('open');
-    });
-    document.getElementById('atmCloseBtn').onclick = function () { modal.classList.remove('open'); };
-
-    function readInputs(isDarkFlag, presetId) {
-      return {
-        id: presetId || 'custom',
-        primary: document.getElementById('atmColPrimary').value,
-        secondary: document.getElementById('atmColSecondary').value,
-        bg: document.getElementById('atmColBg').value,
-        tableHead: document.getElementById('atmColTable').value,
-        isDark: !!isDarkFlag
-      };
-    }
-
-    function syncModalInputs(cfg) {
-      var cur = cfg || DEFAULT_THEME;
-      document.getElementById('atmColPrimary').value = cur.primary || DEFAULT_THEME.primary;
-      document.getElementById('atmColSecondary').value = cur.secondary || DEFAULT_THEME.secondary;
-      document.getElementById('atmColBg').value = cur.bg || DEFAULT_THEME.bg;
-      document.getElementById('atmColTable').value = cur.tableHead || DEFAULT_THEME.tableHead;
-      modal.querySelectorAll('.atm-preset-btn').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-preset') === (cur.id || 'default'));
-      });
-    }
-
-    modal.querySelectorAll('.atm-preset-btn').forEach(function (btn) {
-      btn.onclick = function () {
-        var pid = btn.getAttribute('data-preset');
-        var found = PRESETS.find(function (p) { return p.id === pid; }) || DEFAULT_THEME;
-        syncModalInputs(found);
-        applyTheme(found, true);
-      };
-    });
-
-    ['atmColPrimary', 'atmColSecondary', 'atmColBg', 'atmColTable'].forEach(function (id) {
-      document.getElementById(id).addEventListener('input', function () {
-        var bgHex = document.getElementById('atmColBg').value;
-        var isDark = (bgHex.toLowerCase() === '#0b1120' || bgHex.toLowerCase() === '#0f172a' || bgHex.toLowerCase() === '#000000');
-        var cfg = readInputs(isDark, 'custom');
-        applyTheme(cfg, true);
-        modal.querySelectorAll('.atm-preset-btn').forEach(function (b) { b.classList.remove('active'); });
-      });
-    });
-
-    document.getElementById('atmSaveBtn').onclick = function () {
-      var saved = readSavedTheme();
-      var cfg = readInputs(saved ? saved.isDark : false, saved ? saved.id : 'custom');
-      applyTheme(cfg, true);
-      modal.classList.remove('open');
-    };
-
-    document.getElementById('atmResetBtn').onclick = function () {
-      applyTheme({ id: 'default_reset' }, true);
-      syncModalInputs(DEFAULT_THEME);
-    };
-
-    modal.__sync = syncModalInputs;
-    return modal;
-  }
-
-  window.__openAppThemeModal = function () {
-    var closeBtn = document.getElementById('cfg-drawer-close-x') || document.getElementById('cfg-drawer-close');
-    if (closeBtn) closeBtn.click();
-    var m = ensureThemeModal();
-    if (m.__sync) m.__sync(readSavedTheme() || DEFAULT_THEME);
-    m.classList.add('open');
-  };
-
-  function injectDrawerColorBtn() {
-    if (document.getElementById('drawerColorSettingsBtn')) return;
-    var anchor = document.getElementById('drawerPassLockToggleRow');
-    if (!anchor) return;
-
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'drawerColorSettingsBtn';
-    btn.className = 'drawer-color-settings-btn';
-    btn.innerHTML =
-      '<span class="drawer-color-btn-left">' +
-        '<span class="drawer-color-btn-ico">' +
-          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>' +
-        '</span>' +
-        '<span>' +
-          '<div class="drawer-color-btn-title">إعدادات الألوان</div>' +
-          '<div class="drawer-color-btn-sub">تخصيص ألوان وثيمات جميع الشاشات</div>' +
-        '</span>' +
-      '</span>' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
-
-    btn.addEventListener('click', function () {
-      window.__openAppThemeModal();
-    });
-    anchor.insertAdjacentElement('afterend', btn);
-  }
-
-  // تطبيق الثيم المحفوظ فور التحميل ومراقبة فتح القائمة الجانبية لحقن الزر
-  window.addEventListener('DOMContentLoaded', function () {
-    var saved = readSavedTheme();
-    if (saved) applyTheme(saved, false);
-    setTimeout(injectDrawerColorBtn, 250);
-    setTimeout(injectDrawerColorBtn, 600);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('#ahsMenuBtn') || e.target.closest('button[onclick*="openDbSettingsModal"]')) {
-      setTimeout(injectDrawerColorBtn, 120);
-      setTimeout(injectDrawerColorBtn, 320);
-    }
-  });
-})();
-</script>
-
 <script id="general-search-fab-js">
 (function () {
   function syncWithScrollTopBtn(homeBtn) {
@@ -11349,6 +11300,411 @@ body.app-theme-dark #acc-login-overlay {
 
   window.addEventListener('DOMContentLoaded', function () {
     ensureFloatingHomeBtn();
+  });
+})();
+</script>
+
+<script id="app-theme-colors-js">
+(function () {
+  var THEME_KEY = 'app_theme_colors_v1';
+
+  var DEFAULT_THEME = {
+    id: 'default',
+    primary: '#0f2544',
+    secondary: '#0d9488',
+    bg: '#f4f7fb',
+    tableHead: '#0ea5e9',
+    isDark: false
+  };
+
+  var PRESETS = [
+    { id: 'default',  name: 'الهوية الافتراضية', primary: '#0f2544', secondary: '#0d9488', bg: '#f4f7fb', tableHead: '#0ea5e9', isDark: false },
+    { id: 'ocean',    name: 'السماوي العصري',    primary: '#0c4a6e', secondary: '#06b6d4', bg: '#f0f9ff', tableHead: '#0284c7', isDark: false },
+    { id: 'indigo',   name: 'البنفسجي التقني',   primary: '#312e81', secondary: '#6366f1', bg: '#eef2ff', tableHead: '#4f46e5', isDark: false },
+    { id: 'royal',    name: 'الأزرق الملكي',     primary: '#1e3a8a', secondary: '#2563eb', bg: '#f0f5ff', tableHead: '#1d4ed8', isDark: false },
+    { id: 'emerald',  name: 'الأخضر الزمردي',    primary: '#064e3b', secondary: '#059669', bg: '#f0fdf4', tableHead: '#047857', isDark: false },
+    { id: 'graphite', name: 'الجرافيتي الأنيق',  primary: '#1f2937', secondary: '#4b5563', bg: '#f3f4f6', tableHead: '#374151', isDark: false },
+    { id: 'amber',    name: 'العنبري الدافئ',    primary: '#451a03', secondary: '#d97706', bg: '#fffbeb', tableHead: '#b45309', isDark: false },
+    { id: 'burgundy', name: 'العنابي الرسمي',    primary: '#4c0519', secondary: '#be123c', bg: '#fff1f2', tableHead: '#9f1239', isDark: false },
+    { id: 'dark',     name: 'الوضع الداكن',      primary: '#0f172a', secondary: '#0284c7', bg: '#0b1120', tableHead: '#1e293b', isDark: true },
+    { id: 'midnight', name: 'الليلي البنفسجي',   primary: '#1e1b4b', secondary: '#7c3aed', bg: '#0f0c29', tableHead: '#312e81', isDark: true }
+  ];
+
+  var MODERN_SWATCHES = [
+    '#0f2544', '#1e3a8a', '#0c4a6e', '#0284c7', '#06b6d4', '#0ea5e9',
+    '#064e3b', '#047857', '#0d9488', '#10b981', '#312e81', '#6366f1',
+    '#7c3aed', '#9333ea', '#be123c', '#e11d48', '#b45309', '#d97706',
+    '#1f2937', '#334155', '#0b1120', '#f4f7fb', '#f0f9ff', '#ffffff'
+  ];
+
+  var FIELD_LABELS = {
+    primary: 'اللون الأساسي (الرؤوس والهيدرات)',
+    secondary: 'اللون الثانوي (التدرجات والأزرار)',
+    bg: 'لون الخلفية العامة',
+    tableHead: 'لون رؤوس الجداول'
+  };
+
+  var currentCfg = Object.assign({}, DEFAULT_THEME);
+  var activePickerField = 'primary';
+
+  function hexToHsl(hex) {
+    hex = String(hex || '#0f2544').replace('#', '').trim();
+    if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(hex)) return { h: 215, s: 64, l: 16 };
+    var r = parseInt(hex.slice(0, 2), 16) / 255;
+    var g = parseInt(hex.slice(2, 4), 16) / 255;
+    var b = parseInt(hex.slice(4, 6), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+
+  function hslToHex(h, s, l) {
+    h = ((Number(h) % 360) + 360) % 360;
+    s = Math.max(0, Math.min(100, Number(s))) / 100;
+    l = Math.max(0, Math.min(100, Number(l))) / 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    function toHex(v) {
+      return Math.round((v + m) * 255).toString(16).padStart(2, '0');
+    }
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function readSavedTheme() {
+    try {
+      var raw = localStorage.getItem(THEME_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+
+  function applyTheme(cfg, saveIt) {
+    var root = document.documentElement;
+    if (!cfg || cfg.id === 'default_reset') {
+      currentCfg = Object.assign({}, DEFAULT_THEME);
+      root.style.setProperty('--app-primary', DEFAULT_THEME.primary);
+      root.style.setProperty('--app-secondary', DEFAULT_THEME.secondary);
+      root.style.setProperty('--app-bg', DEFAULT_THEME.bg);
+      root.style.setProperty('--app-table-head', DEFAULT_THEME.tableHead);
+      document.body.classList.remove('app-custom-theme');
+      document.body.classList.remove('app-theme-dark');
+      if (saveIt) localStorage.removeItem(THEME_KEY);
+      return;
+    }
+
+    currentCfg = Object.assign({}, DEFAULT_THEME, cfg);
+    var bgHsl = hexToHsl(currentCfg.bg);
+    currentCfg.isDark = (cfg.isDark !== undefined) ? !!cfg.isDark : (bgHsl.l < 35);
+
+    root.style.setProperty('--app-primary', currentCfg.primary);
+    root.style.setProperty('--app-secondary', currentCfg.secondary);
+    root.style.setProperty('--app-bg', currentCfg.bg);
+    root.style.setProperty('--app-table-head', currentCfg.tableHead);
+    document.body.classList.add('app-custom-theme');
+    if (currentCfg.isDark) document.body.classList.add('app-theme-dark');
+    else document.body.classList.remove('app-theme-dark');
+
+    if (saveIt) {
+      try { localStorage.setItem(THEME_KEY, JSON.stringify(currentCfg)); } catch (e) {}
+    }
+  }
+
+  function ensureCustomPicker() {
+    var pModal = document.getElementById('atm-custom-picker');
+    if (pModal) return pModal;
+
+    pModal = document.createElement('div');
+    pModal.id = 'atm-custom-picker';
+    var swatchesHtml = MODERN_SWATCHES.map(function (hex) {
+      return '<button type="button" class="acp-swatch-item" data-hex="' + hex + '" style="background:' + hex + '" aria-label="' + hex + '"></button>';
+    }).join('');
+
+    pModal.innerHTML =
+      '<div class="acp-card">' +
+        '<div class="acp-head">' +
+          '<h4 id="acpTitle">اختيار اللون</h4>' +
+          '<button type="button" class="atm-close" id="acpCloseBtn">✕</button>' +
+        '</div>' +
+        '<div class="acp-body">' +
+          '<div class="acp-preview-row">' +
+            '<div class="acp-preview-box" id="acpPreviewBox"></div>' +
+            '<div class="acp-hex-wrap">' +
+              '<span>HEX</span>' +
+              '<input type="text" id="acpHexInput" class="acp-hex-input" maxlength="7" placeholder="#0f2544" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="acp-slider-group">' +
+            '<div class="acp-slider-item">' +
+              '<div class="acp-slider-lbl"><span>درجة اللون (الطيف الكامل)</span><span id="acpHueVal">215°</span></div>' +
+              '<input type="range" id="acpHue" class="acp-range" min="0" max="360" value="215" style="background:linear-gradient(to left,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)" />' +
+            '</div>' +
+            '<div class="acp-slider-item">' +
+              '<div class="acp-slider-lbl"><span>التشبّع اللوني</span><span id="acpSatVal">64%</span></div>' +
+              '<input type="range" id="acpSat" class="acp-range" min="0" max="100" value="64" />' +
+            '</div>' +
+            '<div class="acp-slider-item">' +
+              '<div class="acp-slider-lbl"><span>الإضاءة / السطوع</span><span id="acpLightVal">16%</span></div>' +
+              '<input type="range" id="acpLight" class="acp-range" min="4" max="98" value="16" />' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="atm-sec-title" style="margin-bottom:6px">ألوان عصرية جاهزة</div>' +
+            '<div class="acp-palette-grid" id="acpPaletteGrid">' + swatchesHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="acp-footer">' +
+          '<button type="button" class="atm-btn save" id="acpDoneBtn" style="width:100%">اعتماد اللون</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(pModal);
+
+    var hueEl = document.getElementById('acpHue');
+    var satEl = document.getElementById('acpSat');
+    var lightEl = document.getElementById('acpLight');
+    var hexEl = document.getElementById('acpHexInput');
+    var prevEl = document.getElementById('acpPreviewBox');
+
+    function updateSliderTracks(h, s, l) {
+      satEl.style.background = 'linear-gradient(to left, ' + hslToHex(h, 0, l) + ', ' + hslToHex(h, 100, l) + ')';
+      lightEl.style.background = 'linear-gradient(to left, #000000, ' + hslToHex(h, s, 50) + ', #ffffff)';
+      document.getElementById('acpHueVal').textContent = h + '°';
+      document.getElementById('acpSatVal').textContent = s + '%';
+      document.getElementById('acpLightVal').textContent = l + '%';
+    }
+
+    function commitHex(hex) {
+      prevEl.style.background = hex;
+      hexEl.value = hex.toUpperCase();
+      pModal.querySelectorAll('.acp-swatch-item').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-hex').toLowerCase() === hex.toLowerCase());
+      });
+      var next = Object.assign({}, currentCfg, { id: 'custom' });
+      next[activePickerField] = hex;
+      if (activePickerField === 'bg') {
+        next.isDark = hexToHsl(hex).l < 35;
+      }
+      applyTheme(next, true);
+      var mainModal = document.getElementById('app-theme-modal');
+      if (mainModal && mainModal.__sync) mainModal.__sync(currentCfg);
+    }
+
+    function onSliderChange() {
+      var h = Number(hueEl.value), s = Number(satEl.value), l = Number(lightEl.value);
+      updateSliderTracks(h, s, l);
+      commitHex(hslToHex(h, s, l));
+    }
+
+    hueEl.addEventListener('input', onSliderChange);
+    satEl.addEventListener('input', onSliderChange);
+    lightEl.addEventListener('input', onSliderChange);
+
+    hexEl.addEventListener('input', function () {
+      var v = hexEl.value.trim();
+      if (v && v[0] !== '#') v = '#' + v;
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        var hsl = hexToHsl(v);
+        hueEl.value = hsl.h; satEl.value = hsl.s; lightEl.value = hsl.l;
+        updateSliderTracks(hsl.h, hsl.s, hsl.l);
+        commitHex(v.toLowerCase());
+      }
+    });
+
+    pModal.querySelectorAll('.acp-swatch-item').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var hex = btn.getAttribute('data-hex');
+        var hsl = hexToHsl(hex);
+        hueEl.value = hsl.h; satEl.value = hsl.s; lightEl.value = hsl.l;
+        updateSliderTracks(hsl.h, hsl.s, hsl.l);
+        commitHex(hex);
+      });
+    });
+
+    function closePicker() { pModal.classList.remove('open'); }
+    document.getElementById('acpCloseBtn').onclick = closePicker;
+    document.getElementById('acpDoneBtn').onclick = closePicker;
+    pModal.addEventListener('click', function (e) { if (e.target === pModal) closePicker(); });
+
+    pModal.__openFor = function (field) {
+      activePickerField = field;
+      document.getElementById('acpTitle').textContent = FIELD_LABELS[field] || 'اختيار اللون';
+      var hex = currentCfg[field] || DEFAULT_THEME[field];
+      var hsl = hexToHsl(hex);
+      hueEl.value = hsl.h; satEl.value = hsl.s; lightEl.value = hsl.l;
+      updateSliderTracks(hsl.h, hsl.s, hsl.l);
+      prevEl.style.background = hex;
+      hexEl.value = hex.toUpperCase();
+      pModal.querySelectorAll('.acp-swatch-item').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-hex').toLowerCase() === hex.toLowerCase());
+      });
+      pModal.classList.add('open');
+    };
+
+    return pModal;
+  }
+
+  function ensureThemeModal() {
+    var modal = document.getElementById('app-theme-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'app-theme-modal';
+    var presetsHtml = PRESETS.map(function (p) {
+      return '<button type="button" class="atm-preset-btn" data-preset="' + p.id + '">' +
+        '<span class="atm-swatch" style="background:linear-gradient(135deg,' + p.primary + ',' + p.secondary + ')"></span>' +
+        '<span>' + p.name + '</span>' +
+      '</button>';
+    }).join('');
+
+    var pickersHtml = ['primary', 'secondary', 'bg', 'tableHead'].map(function (f) {
+      return '<button type="button" class="atm-picker-row" data-pick-field="' + f + '">' +
+        '<span>' + FIELD_LABELS[f] + '</span>' +
+        '<span class="atm-color-pill">' +
+          '<span class="atm-color-hex" id="atmHex_' + f + '"></span>' +
+          '<span class="atm-color-dot" id="atmDot_' + f + '"></span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+
+    modal.innerHTML =
+      '<div class="atm-card">' +
+        '<div class="atm-head">' +
+          '<h3>إعدادات الألوان والمظهر</h3>' +
+          '<button type="button" class="atm-close" id="atmCloseBtn">✕</button>' +
+        '</div>' +
+        '<div class="atm-body">' +
+          '<div>' +
+            '<div class="atm-sec-title">قوالب ألوان جاهزة</div>' +
+            '<div class="atm-presets" id="atmPresetsWrap">' + presetsHtml + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="atm-sec-title">تخصيص الألوان يدوياً (اختيار مفتوح)</div>' +
+            '<div class="atm-pickers">' + pickersHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="atm-actions">' +
+          '<button type="button" class="atm-btn save" id="atmSaveBtn">حفظ وإغلاق</button>' +
+          '<button type="button" class="atm-btn reset" id="atmResetBtn">استعادة الافتراضي</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+    document.getElementById('atmCloseBtn').onclick = function () { modal.classList.remove('open'); };
+
+    function syncModalUI(cfg) {
+      var cur = cfg || DEFAULT_THEME;
+      ['primary', 'secondary', 'bg', 'tableHead'].forEach(function (f) {
+        var hex = cur[f] || DEFAULT_THEME[f];
+        var dot = document.getElementById('atmDot_' + f);
+        var txt = document.getElementById('atmHex_' + f);
+        if (dot) dot.style.background = hex;
+        if (txt) txt.textContent = hex.toUpperCase();
+      });
+      modal.querySelectorAll('.atm-preset-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-preset') === (cur.id || 'default'));
+      });
+    }
+
+    modal.querySelectorAll('.atm-preset-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var pid = btn.getAttribute('data-preset');
+        var found = PRESETS.find(function (p) { return p.id === pid; }) || DEFAULT_THEME;
+        applyTheme(found, true);
+        syncModalUI(currentCfg);
+      };
+    });
+
+    modal.querySelectorAll('[data-pick-field]').forEach(function (btn) {
+      btn.onclick = function () {
+        var field = btn.getAttribute('data-pick-field');
+        var picker = ensureCustomPicker();
+        picker.__openFor(field);
+      };
+    });
+
+    document.getElementById('atmSaveBtn').onclick = function () {
+      applyTheme(currentCfg, true);
+      modal.classList.remove('open');
+    };
+
+    document.getElementById('atmResetBtn').onclick = function () {
+      applyTheme({ id: 'default_reset' }, true);
+      syncModalUI(DEFAULT_THEME);
+    };
+
+    modal.__sync = syncModalUI;
+    return modal;
+  }
+
+  window.__openAppThemeModal = function () {
+    var closeBtn = document.getElementById('cfg-drawer-close-x') || document.getElementById('cfg-drawer-close');
+    if (closeBtn) closeBtn.click();
+    var m = ensureThemeModal();
+    if (m.__sync) m.__sync(readSavedTheme() || DEFAULT_THEME);
+    m.classList.add('open');
+  };
+
+  function injectDrawerColorBtn() {
+    if (document.getElementById('drawerColorSettingsBtn')) return;
+    var anchor = document.getElementById('drawerPassLockToggleRow');
+    if (!anchor) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'drawerColorSettingsBtn';
+    btn.className = 'drawer-color-settings-btn';
+    btn.innerHTML =
+      '<span class="drawer-color-btn-left">' +
+        '<span class="drawer-color-btn-ico">' +
+          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>' +
+        '</span>' +
+        '<span>' +
+          '<div class="drawer-color-btn-title">إعدادات الألوان</div>' +
+          '<div class="drawer-color-btn-sub">تخصيص ألوان وثيمات جميع الشاشات</div>' +
+        '</span>' +
+      '</span>' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+
+    btn.addEventListener('click', function () {
+      window.__openAppThemeModal();
+    });
+    anchor.insertAdjacentElement('afterend', btn);
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    var saved = readSavedTheme();
+    if (saved) applyTheme(saved, false);
+    setTimeout(injectDrawerColorBtn, 250);
+    setTimeout(injectDrawerColorBtn, 600);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#ahsMenuBtn') || e.target.closest('button[onclick*="openDbSettingsModal"]')) {
+      setTimeout(injectDrawerColorBtn, 120);
+      setTimeout(injectDrawerColorBtn, 320);
+    }
   });
 })();
 </script>
