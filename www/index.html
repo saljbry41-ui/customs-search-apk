@@ -10950,11 +10950,24 @@ body.app-theme-dark #acc-login-overlay {
           if (isTariffCol(col)) {
             var padded = formatTariff(val);
             var stripped = padded.replace(/^0+/, '') || '0';
-            whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ?)');
-            params.push(padded, stripped, stripped + '.0');
+            var numT = Number(stripped);
+            if (!isNaN(numT)) {
+              whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR CAST([' + col + '] AS REAL) = ?)');
+              params.push(padded, stripped, stripped + '.0', numT);
+            } else {
+              whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ?)');
+              params.push(padded, stripped);
+            }
           } else {
-            whereParts.push('TRIM(CAST([' + col + '] AS TEXT)) = ?');
-            params.push(val);
+            var numVal = Number(val);
+            if (!isNaN(numVal) && val !== '') {
+              var intStr = Number.isInteger(numVal) ? String(numVal) : val;
+              whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR CAST([' + col + '] AS REAL) = ?)');
+              params.push(val, intStr, intStr + '.0', numVal);
+            } else {
+              whereParts.push('TRIM(CAST([' + col + '] AS TEXT)) = ?');
+              params.push(val);
+            }
           }
         }
       });
