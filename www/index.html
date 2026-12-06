@@ -4756,6 +4756,279 @@ body::-webkit-scrollbar,
   text-align: center;
 }
 /* end-customs-audit-module-css */
+
+/* app-theme-colors-css */
+:root {
+  --app-primary: #0f2544;
+  --app-secondary: #0d9488;
+  --app-bg: #f4f7fb;
+  --app-table-head: #0ea5e9;
+}
+
+/* تطبيق الألوان الموحدة عند تفعيل ثيم مخصص */
+body.app-custom-theme {
+  background-color: var(--app-bg) !important;
+}
+body.app-custom-theme #app-home-screen,
+body.app-custom-theme #customs-audit-screen,
+body.app-custom-theme #cfg-submodal-overlay,
+body.app-custom-theme #cfg-user-guide-screen {
+  background: var(--app-bg) !important;
+}
+body.app-custom-theme .ahs-hero,
+body.app-custom-theme .aud-hero,
+body.app-custom-theme .cfg-drawer-hero,
+body.app-custom-theme .cfg-curved-header,
+body.app-custom-theme .ug-top-hero {
+  background: linear-gradient(145deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
+}
+body.app-custom-theme .ahs-search-card,
+body.app-custom-theme .ahs-audit-card,
+body.app-custom-theme #cfg-user-guide-screen button.ug-pdf-btn,
+body.app-custom-theme .acc-switch input:checked + .acc-switch-slider {
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
+}
+body.app-custom-theme .ahs-divider {
+  background: linear-gradient(90deg, var(--app-secondary), var(--app-primary)) !important;
+}
+body.app-custom-theme .aud-panel-top,
+body.app-custom-theme .header-top-bar {
+  background-color: var(--app-primary) !important;
+}
+body.app-custom-theme table th,
+body.app-custom-theme .aud-table-wrap th {
+  background: var(--app-table-head) !important;
+  color: #ffffff !important;
+}
+body.app-custom-theme #acc-login-overlay {
+  background: linear-gradient(180deg, var(--app-bg) 0%, #ffffff 100%) !important;
+}
+body.app-custom-theme #acc-login-btn {
+  background: linear-gradient(135deg, var(--app-primary), var(--app-secondary)) !important;
+}
+
+/* تعديلات الوضع الداكن/الليلي لضمان وضوح النصوص والبطاقات */
+body.app-theme-dark {
+  color: #e2e8f0 !important;
+}
+body.app-theme-dark .ahs-main-title,
+body.app-theme-dark .ahs-footer-text,
+body.app-theme-dark .aud-kpi-lbl {
+  color: #e2e8f0 !important;
+}
+body.app-theme-dark .aud-kpi-card,
+body.app-theme-dark .aud-white-card,
+body.app-theme-dark .ahs-logout-btn,
+body.app-theme-dark .aud-table-wrap {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+body.app-theme-dark .aud-table-wrap td {
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+body.app-theme-dark #acc-login-overlay {
+  background: #0b1120 !important;
+  color: #f1f5f9 !important;
+}
+
+/* زر إعدادات الألوان داخل القائمة الجانبية */
+.drawer-color-settings-btn {
+  width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 37, 68, 0.14);
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin: 6px 12px 8px;
+  direction: rtl;
+  cursor: pointer;
+  font-family: inherit;
+  color: #0f2544;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.drawer-color-settings-btn:active {
+  transform: scale(0.98);
+  background: #eef6ff;
+}
+.drawer-color-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.drawer-color-btn-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  color: #0f2544;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.drawer-color-btn-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: right;
+}
+.drawer-color-btn-sub {
+  font-size: 0.72rem;
+  color: #64748b;
+  text-align: right;
+  margin-top: 1px;
+}
+
+/* نافذة إعدادات الألوان */
+#app-theme-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  direction: rtl;
+  font-family: inherit;
+}
+#app-theme-modal.open {
+  display: flex;
+}
+.atm-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 88vh;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
+}
+.atm-head {
+  background: linear-gradient(135deg, var(--app-primary), var(--app-secondary));
+  color: #ffffff;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.atm-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.atm-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.atm-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.atm-sec-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #334155;
+  margin: 0 0 8px;
+}
+.atm-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.atm-preset-btn {
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+}
+.atm-preset-btn.active {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+.atm-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.atm-pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.atm-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.atm-picker-row input[type="color"] {
+  width: 42px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.atm-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #e2e8f0;
+}
+.atm-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 12px;
+  border: none;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.atm-btn.save {
+  background: linear-gradient(135deg, var(--app-primary), var(--app-secondary));
+  color: #ffffff;
+}
+.atm-btn.reset {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+/* end-app-theme-colors-css */
 </style>
 </head>
 <body>
@@ -10765,6 +11038,217 @@ body::-webkit-scrollbar,
   window.addEventListener('DOMContentLoaded', function () {
     setTimeout(injectAuditHomeButton, 120);
     setTimeout(injectAuditHomeButton, 450);
+  });
+})();
+</script>
+
+<script id="app-theme-colors-js">
+(function () {
+  var THEME_KEY = 'app_theme_colors_v1';
+
+  var DEFAULT_THEME = {
+    id: 'default',
+    primary: '#0f2544',
+    secondary: '#0d9488',
+    bg: '#f4f7fb',
+    tableHead: '#0ea5e9',
+    isDark: false
+  };
+
+  var PRESETS = [
+    { id: 'default', name: 'الهوية الافتراضية', primary: '#0f2544', secondary: '#0d9488', bg: '#f4f7fb', tableHead: '#0ea5e9', isDark: false },
+    { id: 'royal',   name: 'الأزرق الملكي',     primary: '#1e3a8a', secondary: '#2563eb', bg: '#f0f5ff', tableHead: '#1d4ed8', isDark: false },
+    { id: 'emerald', name: 'الأخضر الزمردي',    primary: '#064e3b', secondary: '#059669', bg: '#f0fdf4', tableHead: '#047857', isDark: false },
+    { id: 'burgundy',name: 'العنابي الرسمي',    primary: '#4c0519', secondary: '#be123c', bg: '#fff1f2', tableHead: '#9f1239', isDark: false },
+    { id: 'dark',    name: 'الوضع الداكن',      primary: '#0f172a', secondary: '#0284c7', bg: '#0b1120', tableHead: '#1e293b', isDark: true }
+  ];
+
+  function readSavedTheme() {
+    try {
+      var raw = localStorage.getItem(THEME_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+
+  function applyTheme(cfg, saveIt) {
+    var root = document.documentElement;
+    if (!cfg || cfg.id === 'default_reset') {
+      root.style.setProperty('--app-primary', DEFAULT_THEME.primary);
+      root.style.setProperty('--app-secondary', DEFAULT_THEME.secondary);
+      root.style.setProperty('--app-bg', DEFAULT_THEME.bg);
+      root.style.setProperty('--app-table-head', DEFAULT_THEME.tableHead);
+      document.body.classList.remove('app-custom-theme');
+      document.body.classList.remove('app-theme-dark');
+      if (saveIt) localStorage.removeItem(THEME_KEY);
+      return;
+    }
+
+    root.style.setProperty('--app-primary', cfg.primary || DEFAULT_THEME.primary);
+    root.style.setProperty('--app-secondary', cfg.secondary || DEFAULT_THEME.secondary);
+    root.style.setProperty('--app-bg', cfg.bg || DEFAULT_THEME.bg);
+    root.style.setProperty('--app-table-head', cfg.tableHead || DEFAULT_THEME.tableHead);
+    document.body.classList.add('app-custom-theme');
+    if (cfg.isDark) document.body.classList.add('app-theme-dark');
+    else document.body.classList.remove('app-theme-dark');
+
+    if (saveIt) {
+      try { localStorage.setItem(THEME_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+  }
+
+  function ensureThemeModal() {
+    var modal = document.getElementById('app-theme-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'app-theme-modal';
+    var presetsHtml = PRESETS.map(function (p) {
+      return '<button type="button" class="atm-preset-btn" data-preset="' + p.id + '">' +
+        '<span class="atm-swatch" style="background:linear-gradient(135deg,' + p.primary + ',' + p.secondary + ')"></span>' +
+        '<span>' + p.name + '</span>' +
+      '</button>';
+    }).join('');
+
+    modal.innerHTML =
+      '<div class="atm-card">' +
+        '<div class="atm-head">' +
+          '<h3>إعدادات الألوان والمظهر</h3>' +
+          '<button type="button" class="atm-close" id="atmCloseBtn">✕</button>' +
+        '</div>' +
+        '<div class="atm-body">' +
+          '<div>' +
+            '<div class="atm-sec-title">قوالب ألوان جاهزة</div>' +
+            '<div class="atm-presets" id="atmPresetsWrap">' + presetsHtml + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="atm-sec-title">تخصيص الألوان يدوياً</div>' +
+            '<div class="atm-pickers">' +
+              '<label class="atm-picker-row"><span>اللون الأساسي (الرؤوس والهيدرات)</span><input type="color" id="atmColPrimary" value="#0f2544"></label>' +
+              '<label class="atm-picker-row"><span>اللون الثانوي (التدرجات والأزرار)</span><input type="color" id="atmColSecondary" value="#0d9488"></label>' +
+              '<label class="atm-picker-row"><span>لون الخلفية العامة</span><input type="color" id="atmColBg" value="#f4f7fb"></label>' +
+              '<label class="atm-picker-row"><span>لون رؤوس الجداول</span><input type="color" id="atmColTable" value="#0ea5e9"></label>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="atm-actions">' +
+          '<button type="button" class="atm-btn save" id="atmSaveBtn">حفظ وإغلاق</button>' +
+          '<button type="button" class="atm-btn reset" id="atmResetBtn">استعادة الافتراضي</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+    document.getElementById('atmCloseBtn').onclick = function () { modal.classList.remove('open'); };
+
+    function readInputs(isDarkFlag, presetId) {
+      return {
+        id: presetId || 'custom',
+        primary: document.getElementById('atmColPrimary').value,
+        secondary: document.getElementById('atmColSecondary').value,
+        bg: document.getElementById('atmColBg').value,
+        tableHead: document.getElementById('atmColTable').value,
+        isDark: !!isDarkFlag
+      };
+    }
+
+    function syncModalInputs(cfg) {
+      var cur = cfg || DEFAULT_THEME;
+      document.getElementById('atmColPrimary').value = cur.primary || DEFAULT_THEME.primary;
+      document.getElementById('atmColSecondary').value = cur.secondary || DEFAULT_THEME.secondary;
+      document.getElementById('atmColBg').value = cur.bg || DEFAULT_THEME.bg;
+      document.getElementById('atmColTable').value = cur.tableHead || DEFAULT_THEME.tableHead;
+      modal.querySelectorAll('.atm-preset-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-preset') === (cur.id || 'default'));
+      });
+    }
+
+    modal.querySelectorAll('.atm-preset-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var pid = btn.getAttribute('data-preset');
+        var found = PRESETS.find(function (p) { return p.id === pid; }) || DEFAULT_THEME;
+        syncModalInputs(found);
+        applyTheme(found, true);
+      };
+    });
+
+    ['atmColPrimary', 'atmColSecondary', 'atmColBg', 'atmColTable'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', function () {
+        var bgHex = document.getElementById('atmColBg').value;
+        var isDark = (bgHex.toLowerCase() === '#0b1120' || bgHex.toLowerCase() === '#0f172a' || bgHex.toLowerCase() === '#000000');
+        var cfg = readInputs(isDark, 'custom');
+        applyTheme(cfg, true);
+        modal.querySelectorAll('.atm-preset-btn').forEach(function (b) { b.classList.remove('active'); });
+      });
+    });
+
+    document.getElementById('atmSaveBtn').onclick = function () {
+      var saved = readSavedTheme();
+      var cfg = readInputs(saved ? saved.isDark : false, saved ? saved.id : 'custom');
+      applyTheme(cfg, true);
+      modal.classList.remove('open');
+    };
+
+    document.getElementById('atmResetBtn').onclick = function () {
+      applyTheme({ id: 'default_reset' }, true);
+      syncModalInputs(DEFAULT_THEME);
+    };
+
+    modal.__sync = syncModalInputs;
+    return modal;
+  }
+
+  window.__openAppThemeModal = function () {
+    var closeBtn = document.getElementById('cfg-drawer-close-x') || document.getElementById('cfg-drawer-close');
+    if (closeBtn) closeBtn.click();
+    var m = ensureThemeModal();
+    if (m.__sync) m.__sync(readSavedTheme() || DEFAULT_THEME);
+    m.classList.add('open');
+  };
+
+  function injectDrawerColorBtn() {
+    if (document.getElementById('drawerColorSettingsBtn')) return;
+    var anchor = document.getElementById('drawerPassLockToggleRow');
+    if (!anchor) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'drawerColorSettingsBtn';
+    btn.className = 'drawer-color-settings-btn';
+    btn.innerHTML =
+      '<span class="drawer-color-btn-left">' +
+        '<span class="drawer-color-btn-ico">' +
+          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>' +
+        '</span>' +
+        '<span>' +
+          '<div class="drawer-color-btn-title">إعدادات الألوان</div>' +
+          '<div class="drawer-color-btn-sub">تخصيص ألوان وثيمات جميع الشاشات</div>' +
+        '</span>' +
+      '</span>' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+
+    btn.addEventListener('click', function () {
+      window.__openAppThemeModal();
+    });
+    anchor.insertAdjacentElement('afterend', btn);
+  }
+
+  // تطبيق الثيم المحفوظ فور التحميل ومراقبة فتح القائمة الجانبية لحقن الزر
+  window.addEventListener('DOMContentLoaded', function () {
+    var saved = readSavedTheme();
+    if (saved) applyTheme(saved, false);
+    setTimeout(injectDrawerColorBtn, 250);
+    setTimeout(injectDrawerColorBtn, 600);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#ahsMenuBtn') || e.target.closest('button[onclick*="openDbSettingsModal"]')) {
+      setTimeout(injectDrawerColorBtn, 120);
+      setTimeout(injectDrawerColorBtn, 320);
+    }
   });
 })();
 </script>
