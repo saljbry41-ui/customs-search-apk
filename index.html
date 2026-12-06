@@ -5029,6 +5029,46 @@ body.app-theme-dark #acc-login-overlay {
   border: 1px solid #cbd5e1;
 }
 /* end-app-theme-colors-css */
+
+/* general-search-fab-css */
+/* إزالة الشريط العلوي المتدرج بالكامل من شاشة بحث عام بما فيه زر الإعدادات */
+.header-top-bar {
+  display: none !important;
+}
+
+/* زر العودة العائم إلى الواجهة الرئيسية (يظهر في شاشة بحث عام فقط لكونه أسفل طبقة الرئيسية 800 والتدقيق 900) */
+#gs-floating-home-btn {
+  position: fixed;
+  bottom: 74px;
+  left: 16px;
+  z-index: 750;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, var(--app-primary, #0f2544) 0%, var(--app-secondary, #0d9488) 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15, 37, 68, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
+  direction: rtl;
+}
+#gs-floating-home-btn:active {
+  transform: scale(0.95);
+}
+#gs-floating-home-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+/* end-general-search-fab-css */
 </style>
 </head>
 <body>
@@ -11254,6 +11294,33 @@ body.app-theme-dark #acc-login-overlay {
       setTimeout(injectDrawerColorBtn, 120);
       setTimeout(injectDrawerColorBtn, 320);
     }
+  });
+})();
+</script>
+
+<script id="general-search-fab-js">
+(function () {
+  function ensureFloatingHomeBtn() {
+    if (document.getElementById('gs-floating-home-btn')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'gs-floating-home-btn';
+    btn.setAttribute('aria-label', 'العودة إلى الواجهة الرئيسية');
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/>' +
+      '</svg>' +
+      '<span>الرئيسية</span>';
+    btn.addEventListener('click', function () {
+      if (typeof window.__openAppHomeScreen === 'function') {
+        window.__openAppHomeScreen();
+      }
+    });
+    document.body.appendChild(btn);
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    ensureFloatingHomeBtn();
   });
 })();
 </script>
