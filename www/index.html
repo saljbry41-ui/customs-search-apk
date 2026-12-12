@@ -5573,6 +5573,27 @@ body.app-theme-dark .results-middle-pager span {
   padding-bottom: 16px !important;
 }
 /* end-customs-bottom-static-pager-css */
+
+/* activation-window-input-fix-css */
+#app-activation-lock,
+#app-activation-lock .lock-card {
+  pointer-events: auto !important;
+}
+#app-activation-lock input,
+#app-activation-lock input[type="password"],
+#app-activation-lock input[type="text"],
+input[placeholder*="كلمة السر"],
+input[placeholder*="السر"] {
+  position: relative !important;
+  z-index: 100005 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+/* end-activation-window-input-fix-css */
 </style>
 </head>
 <body>
@@ -12454,6 +12475,53 @@ body.app-theme-dark .results-middle-pager span {
     setTimeout(syncPager, 250);
     setTimeout(syncPager, 800);
   });
+})();
+</script>
+
+<script id="activation-window-input-fix-js">
+(function () {
+  var SEL = '#app-activation-lock input, #app-activation-lock input[type="password"], #app-activation-lock input[type="text"], input[placeholder*="كلمة السر"], input[placeholder*="السر"]';
+
+  function prepField(el) {
+    if (!el) return;
+    el.removeAttribute('readonly');
+    el.removeAttribute('disabled');
+    el.readOnly = false;
+    el.disabled = false;
+    el.tabIndex = 0;
+    el.style.setProperty('position', 'relative', 'important');
+    el.style.setProperty('z-index', '100005', 'important');
+    el.style.setProperty('pointer-events', 'auto', 'important');
+    el.style.setProperty('touch-action', 'manipulation', 'important');
+    el.style.setProperty('user-select', 'text', 'important');
+    el.style.setProperty('-webkit-user-select', 'text', 'important');
+    el.style.setProperty('opacity', '1', 'important');
+    el.style.setProperty('visibility', 'visible', 'important');
+  }
+
+  function refreshFields() {
+    var list = document.querySelectorAll(SEL);
+    for (var i = 0; i < list.length; i++) {
+      prepField(list[i]);
+    }
+  }
+
+  function focusField(e) {
+    var target = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!target) return;
+    prepField(target);
+    setTimeout(function () {
+      try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
+    }, 0);
+  }
+
+  document.addEventListener('pointerdown', focusField, true);
+  document.addEventListener('touchstart', focusField, { capture: true, passive: true });
+  document.addEventListener('click', focusField, true);
+
+  window.addEventListener('DOMContentLoaded', refreshFields);
+  setTimeout(refreshFields, 200);
+  setTimeout(refreshFields, 800);
 })();
 </script>
 </body>
