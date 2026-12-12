@@ -5305,6 +5305,79 @@ body.app-custom-theme span[id*="pageLabel" i] {
   border-radius: 50% !important;
 }
 /* end-general-search-ui-polish-css */
+
+/* floating-pagination-bar-css */
+/* إزالة المربعات والإطارات المحيطة بنص (الصفحة X من Y) وجعل الترقيم شريطاً عائماً */
+.pagination-bar,
+.pagination,
+.pager,
+.page-controls,
+.paging-bar {
+  position: fixed !important;
+  bottom: 18px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 740 !important;
+  width: auto !important;
+  max-width: calc(100vw - 136px) !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 37, 68, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
+  backdrop-filter: blur(8px);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+/* إلغاء المربعات والحدود حول مؤشر رقم الصفحة وجعله نصاً نظيفاً */
+.pagination-bar span,
+.pagination span,
+.page-info,
+span[id*="pageInfo" i],
+span[id*="pageLabel" i],
+span[id*="pageNum" i],
+span[id*="paginationInfo" i] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  font-weight: 800 !important;
+  font-size: 0.78rem !important;
+  color: #0f2544 !important;
+  white-space: nowrap !important;
+}
+
+body.app-custom-theme .pagination-bar,
+body.app-custom-theme .pagination {
+  border-color: rgba(15, 37, 68, 0.18) !important;
+}
+body.app-theme-dark .pagination-bar,
+body.app-theme-dark .pagination {
+  background: rgba(30, 41, 59, 0.94) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+body.app-theme-dark .pagination-bar span,
+body.app-theme-dark .pagination span,
+body.app-theme-dark span[id*="pageInfo" i],
+body.app-theme-dark span[id*="pageLabel" i] {
+  color: #f1f5f9 !important;
+}
+
+/* مساحة سفلية كافية حتى لا يغطي الشريط العائم آخر صف في الجدول */
+table,
+.table-wrap,
+.table-container,
+.results-wrap {
+  padding-bottom: 76px !important;
+}
+/* end-floating-pagination-bar-css */
 </style>
 </head>
 <body>
@@ -11882,6 +11955,59 @@ body.app-custom-theme span[id*="pageLabel" i] {
       alignFloatingButtons();
     }, 350);
     setTimeout(alignFloatingButtons, 900);
+  });
+})();
+</script>
+
+<script id="floating-pagination-bar-js">
+(function () {
+  function floatPaginationBar() {
+    var btns = document.querySelectorAll('button');
+    var prevBtn = null, nextBtn = null;
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.id === 'gs-floating-home-btn' || b.closest('#customs-audit-screen') || b.closest('#app-theme-modal')) continue;
+      var txt = (b.textContent || '').trim();
+      if (!prevBtn && txt.indexOf('السابق') !== -1) prevBtn = b;
+      if (!nextBtn && txt.indexOf('التالي') !== -1) nextBtn = b;
+    }
+    var anchor = prevBtn || nextBtn;
+    if (!anchor) return;
+
+    var bar = anchor.closest('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
+    if (!bar && anchor.parentElement && anchor.parentElement.children.length >= 2 && anchor.parentElement.children.length <= 5) {
+      bar = anchor.parentElement;
+    }
+    if (!bar) return;
+
+    bar.classList.add('pagination-bar');
+
+    var children = bar.children;
+    for (var c = 0; c < children.length; c++) {
+      var ch = children[c];
+      if (ch.tagName !== 'BUTTON') {
+        ch.style.setProperty('background', 'transparent', 'important');
+        ch.style.setProperty('border', 'none', 'important');
+        ch.style.setProperty('box-shadow', 'none', 'important');
+        ch.style.setProperty('border-radius', '0', 'important');
+        ch.style.setProperty('padding', '0 4px', 'important');
+        ch.style.setProperty('margin', '0', 'important');
+        var innerSpans = ch.querySelectorAll('span, div, b, strong');
+        for (var k = 0; k < innerSpans.length; k++) {
+          innerSpans[k].style.setProperty('background', 'transparent', 'important');
+          innerSpans[k].style.setProperty('border', 'none', 'important');
+          innerSpans[k].style.setProperty('box-shadow', 'none', 'important');
+          innerSpans[k].style.setProperty('border-radius', '0', 'important');
+          innerSpans[k].style.setProperty('padding', '0', 'important');
+        }
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    floatPaginationBar();
+    setTimeout(floatPaginationBar, 350);
+    setTimeout(floatPaginationBar, 900);
   });
 })();
 </script>
