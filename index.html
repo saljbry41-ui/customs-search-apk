@@ -5550,6 +5550,118 @@ body.app-theme-dark span[id*="pageLabel" i] {
   color: #f1f5f9 !important;
 }
 /* end-monthly-floating-pagination-css */
+
+/* search-pager-pill-css */
+#resultsMiddlePager,
+.results-middle-pager {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 740 !important;
+  width: fit-content !important;
+  max-width: calc(100vw - 156px) !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(15, 37, 68, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
+  backdrop-filter: blur(8px);
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+}
+
+#resultsMiddlePager > *,
+.results-middle-pager > *,
+#resultsMiddlePager .pager-nav-group,
+.results-middle-pager .pager-nav-group {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+#resultsMiddlePager button,
+.results-middle-pager button,
+#resultsMiddlePager .pager-arrow-btn,
+.results-middle-pager .pager-arrow-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+
+body.app-custom-theme #resultsMiddlePager button,
+body.app-custom-theme .results-middle-pager button {
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+#resultsMiddlePager .pager-center-info,
+.results-middle-pager .pager-center-info,
+#resultsMiddlePager #pageIndicatorText,
+.results-middle-pager #pageIndicatorText,
+#resultsMiddlePager span,
+.results-middle-pager span {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  font-weight: 800 !important;
+  font-size: 0.76rem !important;
+  color: #0f2544 !important;
+  white-space: nowrap !important;
+}
+
+body.app-theme-dark #resultsMiddlePager,
+body.app-theme-dark .results-middle-pager {
+  background: rgba(30, 41, 59, 0.96) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+body.app-theme-dark #resultsMiddlePager .pager-center-info,
+body.app-theme-dark .results-middle-pager .pager-center-info,
+body.app-theme-dark #resultsMiddlePager #pageIndicatorText,
+body.app-theme-dark .results-middle-pager #pageIndicatorText,
+body.app-theme-dark #resultsMiddlePager span,
+body.app-theme-dark .results-middle-pager span {
+  color: #f1f5f9 !important;
+}
+
+.results-table-wrap,
+.table-responsive,
+.search-results-container,
+#resultsSection table {
+  padding-bottom: 88px !important;
+}
+/* end-search-pager-pill-css */
 </style>
 </head>
 <body>
@@ -12375,6 +12487,42 @@ body.app-theme-dark span[id*="pageLabel" i] {
 
   document.addEventListener('click', scheduleSync);
   document.addEventListener('change', scheduleSync);
+})();
+</script>
+
+<script id="search-pager-pill-js">
+(function () {
+  function cleanPagerLabels() {
+    var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
+    if (!pager) return;
+    pager.style.setProperty('flex-direction', 'row', 'important');
+    pager.style.setProperty('flex-wrap', 'nowrap', 'important');
+
+    var targets = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, b, strong');
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      if (el.closest('button')) continue;
+      el.style.setProperty('background', 'transparent', 'important');
+      el.style.setProperty('background-color', 'transparent', 'important');
+      el.style.setProperty('border', 'none', 'important');
+      el.style.setProperty('box-shadow', 'none', 'important');
+      el.style.setProperty('border-radius', '0', 'important');
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    cleanPagerLabels();
+    setTimeout(cleanPagerLabels, 350);
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (txt.indexOf('السابق') !== -1 || txt.indexOf('التالي') !== -1) {
+      setTimeout(cleanPagerLabels, 80);
+    }
+  }, false);
 })();
 </script>
 </body>
