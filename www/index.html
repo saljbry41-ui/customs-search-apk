@@ -5426,15 +5426,15 @@ table,
 }
 /* end-customs-unified-clean-css */
 
-/* ym-modal-and-pager-clean-css */
+/* ym-show-modal-perf-v2-css */
 #ym-records-modal {
-  z-index: 9992 !important;
+  z-index: 9995 !important;
 }
-.ym-chunk-row {
+.ym-row-fast {
   content-visibility: auto;
-  contain-intrinsic-size: auto 40px;
+  contain-intrinsic-size: auto 42px;
 }
-/* end-ym-modal-and-pager-clean-css */
+/* end-ym-show-modal-perf-v2-css */
 </style>
 </head>
 <body>
@@ -12120,28 +12120,25 @@ table,
 })();
 </script>
 
-<script id="ym-modal-and-pager-clean-js">
+<script id="ym-show-modal-perf-v2-js">
 (function () {
-  // دعم النقر على أي عنصر داخل زر الإظهار الشهري
   document.addEventListener('click', function (e) {
-    var target = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
-    if (!target) return;
-    var mk = target.getAttribute('data-ym-show-month');
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
+    if (!btn) return;
+    var monthKey = btn.getAttribute('data-ym-show-month');
     var modal = document.getElementById('ym-records-modal');
     if (modal) {
-      modal.style.display = 'flex';
-      modal.style.visibility = 'visible';
-      modal.style.opacity = '1';
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.style.setProperty('visibility', 'visible', 'important');
+      modal.style.setProperty('opacity', '1', 'important');
     }
-    if (mk && typeof window.openMonthRecordsModal === 'function') {
-      // إذا لم يستجب المعالج الأصلي خلال 120ms نستدعيه مباشرة
+    if (monthKey && typeof window.openMonthRecordsModal === 'function') {
       setTimeout(function () {
-        var m = document.getElementById('ym-records-modal');
         var b = document.getElementById('ym-records-body');
-        if (m && b && b.innerHTML.trim() === '') {
-          window.openMonthRecordsModal(mk);
+        if (b && b.innerHTML.trim() === '') {
+          window.openMonthRecordsModal(monthKey);
         }
-      }, 120);
+      }, 100);
     }
   }, true);
 })();
