@@ -5236,13 +5236,17 @@ body.app-theme-dark #acc-login-overlay {
 /* end-app-theme-colors-css */
 
 /* general-search-ui-polish-css */
-/* توحيد عرض زر تصدير التقرير ليتساوى مع أزرار التحكم الرئيسية */
+/* جعل زر تصدير التقرير بعرض كامل (100%) أسفل زر بحث ليتساوى مع أزرار التحكم */
 .export-row,
 .export-wrapper,
-.export-actions {
+.export-actions,
+.export-btn-wrap {
   width: 100% !important;
+  max-width: 100% !important;
   display: flex !important;
-  justify-content: stretch !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
 }
 button[id*="export" i],
 button[onclick*="export" i],
@@ -5250,21 +5254,29 @@ button[onclick*="export" i],
 .export-btn {
   width: 100% !important;
   max-width: 100% !important;
+  margin-inline: 0 !important;
   justify-content: center !important;
 }
 
-/* توضيح حدود حقول البحث والفلترة وتناسقها مع متغيرات الثيم */
-input[type="text"],
-input[type="search"],
-input[type="number"],
-select {
-  border-color: rgba(15, 37, 68, 0.22) !important;
+/* توضيح حدود حقول الإدخال وتفاعلها مع ألوان الثيم */
+#app-home-screen ~ * input[type="text"],
+#app-home-screen ~ * input[type="search"],
+#app-home-screen ~ * input[type="number"],
+#app-home-screen ~ * select,
+.search-panel input[type="text"],
+.search-panel input[type="search"],
+.search-panel input[type="number"],
+.search-panel select,
+.filter-box input,
+.filter-box select {
+  border-color: rgba(15, 37, 68, 0.24) !important;
 }
 body.app-custom-theme input[type="text"]:focus,
 body.app-custom-theme input[type="search"]:focus,
 body.app-custom-theme input[type="number"]:focus,
 body.app-custom-theme select:focus {
   border-color: var(--app-secondary) !important;
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.14) !important;
   outline: none;
 }
 
@@ -5273,12 +5285,17 @@ body.app-custom-theme .pagination-bar button,
 body.app-custom-theme .pagination button,
 body.app-custom-theme button[id*="prevPage" i],
 body.app-custom-theme button[id*="nextPage" i] {
-  background: var(--app-primary) !important;
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
+body.app-custom-theme .page-info,
+body.app-custom-theme span[id*="pageInfo" i],
+body.app-custom-theme span[id*="pageLabel" i] {
+  border-color: var(--app-primary) !important;
+}
 
-/* زر العودة العائم دائري بالكامل ومتناظر في الجهة المقابلة لزر الصعود للأعلى */
+/* جعل زر العودة العائم للرئيسية دائرياً بالكامل وبنفس أبعاد زر الصعود للأعلى */
 #gs-floating-home-btn {
   width: 46px !important;
   height: 46px !important;
@@ -11778,19 +11795,30 @@ body.app-custom-theme button[id*="nextPage" i] {
 
 <script id="general-search-ui-polish-js">
 (function () {
-  var CLEAR_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-inline-end:4px"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>';
+  var CLEAR_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-inline-end:5px"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>';
 
-  function polishClearButtons() {
+  function polishGeneralSearchLayout() {
     var btns = document.querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
-      if (b.dataset.clearIconPolished === '1') continue;
       var txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
-      if (txt.indexOf('مسح المعلومات') !== -1 || txt.indexOf('مسح الحقول') !== -1) {
+
+      if (b.dataset.clearIconPolished !== '1' && (txt.indexOf('مسح المعلومات') !== -1 || txt.indexOf('مسح الحقول') !== -1)) {
         var svgs = b.querySelectorAll('svg');
         for (var s = 0; s < svgs.length; s++) svgs[s].remove();
         b.insertAdjacentHTML('afterbegin', CLEAR_SVG);
         b.dataset.clearIconPolished = '1';
+      }
+
+      if (txt.indexOf('تصدير التقرير') !== -1) {
+        b.style.setProperty('width', '100%', 'important');
+        b.style.setProperty('max-width', '100%', 'important');
+        b.style.setProperty('display', 'flex', 'important');
+        b.style.setProperty('justify-content', 'center', 'important');
+        if (b.parentElement && b.parentElement.children.length === 1) {
+          b.parentElement.style.setProperty('width', '100%', 'important');
+          b.parentElement.style.setProperty('display', 'block', 'important');
+        }
       }
     }
   }
@@ -11826,10 +11854,12 @@ body.app-custom-theme button[id*="nextPage" i] {
       var w = parseFloat(cs.width);
       var h = parseFloat(cs.height);
       if (!isNaN(w) && w >= 32 && w <= 72) {
-        homeBtn.style.setProperty('width', Math.round(w) + 'px', 'important');
-        homeBtn.style.setProperty('height', Math.round(!isNaN(h) && h >= 32 && h <= 72 ? h : w) + 'px', 'important');
-        homeBtn.style.setProperty('min-width', Math.round(w) + 'px', 'important');
-        homeBtn.style.setProperty('min-height', Math.round(w) + 'px', 'important');
+        var sizePx = Math.round(w) + 'px';
+        var hPx = Math.round(!isNaN(h) && h >= 32 && h <= 72 ? h : w) + 'px';
+        homeBtn.style.setProperty('width', sizePx, 'important');
+        homeBtn.style.setProperty('height', hPx, 'important');
+        homeBtn.style.setProperty('min-width', sizePx, 'important');
+        homeBtn.style.setProperty('min-height', hPx, 'important');
       }
       if (cs.bottom && cs.bottom !== 'auto') {
         homeBtn.style.setProperty('bottom', cs.bottom, 'important');
@@ -11845,10 +11875,10 @@ body.app-custom-theme button[id*="nextPage" i] {
   }
 
   window.addEventListener('DOMContentLoaded', function () {
-    polishClearButtons();
+    polishGeneralSearchLayout();
     alignFloatingButtons();
     setTimeout(function () {
-      polishClearButtons();
+      polishGeneralSearchLayout();
       alignFloatingButtons();
     }, 350);
     setTimeout(alignFloatingButtons, 900);
