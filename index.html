@@ -5540,6 +5540,22 @@ body.app-theme-dark .results-middle-pager span {
   padding-bottom: 92px !important;
 }
 /* end-customs-v3-unified-pager-and-staged-css */
+
+/* activation-input-unblock-css */
+input[type="password"],
+input[id*="pass" i],
+input[id*="activation" i],
+input[id*="secret" i],
+input[placeholder*="كلمة السر"],
+input[placeholder*="السر"] {
+  position: relative !important;
+  z-index: 950 !important;
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  opacity: 1 !important;
+}
+/* end-activation-input-unblock-css */
 </style>
 </head>
 <body>
@@ -12393,6 +12409,49 @@ body.app-theme-dark .results-middle-pager span {
       stripPagerLabelBoxes(document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager'));
     }, 300);
   });
+})();
+</script>
+
+<script id="activation-input-unblock-js">
+(function () {
+  function unlockActivationInputs() {
+    var selector = 'input[type="password"], input[id*="pass" i], input[id*="activation" i], input[id*="secret" i], input[placeholder*="كلمة السر"], input[placeholder*="السر"]';
+    var nodes = document.querySelectorAll(selector);
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      el.removeAttribute('readonly');
+      el.removeAttribute('disabled');
+      el.readOnly = false;
+      el.disabled = false;
+      el.style.setProperty('pointer-events', 'auto', 'important');
+      el.style.setProperty('user-select', 'text', 'important');
+      el.style.setProperty('-webkit-user-select', 'text', 'important');
+      if (!el.getAttribute('tabindex')) {
+        el.setAttribute('tabindex', '0');
+      }
+    }
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    unlockActivationInputs();
+    var target = e.target && e.target.closest ? e.target.closest('input[type="password"], input[id*="pass" i], input[id*="activation" i], input[id*="secret" i], input[placeholder*="كلمة السر"], input[placeholder*="السر"]') : null;
+    if (target) {
+      setTimeout(function () {
+        target.focus();
+      }, 10);
+    }
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var target = e.target && e.target.closest ? e.target.closest('input[type="password"], input[id*="pass" i], input[id*="activation" i], input[id*="secret" i], input[placeholder*="كلمة السر"], input[placeholder*="السر"]') : null;
+    if (target) {
+      unlockActivationInputs();
+      target.focus();
+    }
+  }, true);
+
+  window.addEventListener('DOMContentLoaded', unlockActivationInputs);
+  setTimeout(unlockActivationInputs, 300);
 })();
 </script>
 </body>
