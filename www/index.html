@@ -5551,7 +5551,7 @@ body.app-theme-dark span[id*="pageLabel" i] {
 }
 /* end-monthly-floating-pagination-css */
 
-/* search-pager-pill-css */
+/* search-floating-pager-pill-css */
 #resultsMiddlePager,
 .results-middle-pager {
   position: fixed !important;
@@ -5661,7 +5661,7 @@ body.app-theme-dark .results-middle-pager span {
 #resultsSection table {
   padding-bottom: 88px !important;
 }
-/* end-search-pager-pill-css */
+/* end-search-floating-pager-pill-css */
 </style>
 </head>
 <body>
@@ -12490,17 +12490,17 @@ body.app-theme-dark .results-middle-pager span {
 })();
 </script>
 
-<script id="search-pager-pill-js">
+<script id="search-floating-pager-pill-js">
 (function () {
-  function cleanPagerLabels() {
+  function syncSearchPagerPill() {
     var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
     if (!pager) return;
     pager.style.setProperty('flex-direction', 'row', 'important');
     pager.style.setProperty('flex-wrap', 'nowrap', 'important');
 
-    var targets = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, b, strong');
-    for (var i = 0; i < targets.length; i++) {
-      var el = targets[i];
+    var labels = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, b, strong');
+    for (var i = 0; i < labels.length; i++) {
+      var el = labels[i];
       if (el.closest('button')) continue;
       el.style.setProperty('background', 'transparent', 'important');
       el.style.setProperty('background-color', 'transparent', 'important');
@@ -12511,8 +12511,8 @@ body.app-theme-dark .results-middle-pager span {
   }
 
   window.addEventListener('DOMContentLoaded', function () {
-    cleanPagerLabels();
-    setTimeout(cleanPagerLabels, 350);
+    syncSearchPagerPill();
+    setTimeout(syncSearchPagerPill, 350);
   });
 
   document.addEventListener('click', function (e) {
@@ -12520,7 +12520,7 @@ body.app-theme-dark .results-middle-pager span {
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
     if (txt.indexOf('السابق') !== -1 || txt.indexOf('التالي') !== -1) {
-      setTimeout(cleanPagerLabels, 80);
+      setTimeout(syncSearchPagerPill, 80);
     }
   }, false);
 })();
