@@ -5306,7 +5306,7 @@ body.app-custom-theme span[id*="pageLabel" i] {
 }
 /* end-general-search-ui-polish-css */
 
-/* unified-customs-ui-clean-css */
+/* customs-unified-clean-css */
 /* شريط ترقيم عائم موحد في صف أفقي واحد أسفل الشاشة بدون مربعات أو تزاحم */
 .pagination-bar,
 .pagination,
@@ -5424,7 +5424,7 @@ table,
 .results-wrap {
   padding-bottom: 84px !important;
 }
-/* end-unified-customs-ui-clean-css */
+/* end-customs-unified-clean-css */
 </style>
 </head>
 <body>
@@ -12006,72 +12006,78 @@ table,
 })();
 </script>
 
-<script id="unified-customs-ui-clean-js">
+<script id="customs-unified-clean-js">
 (function () {
   var syncTimer = null;
 
-  function normalizeBar(bar) {
+  function cleanLabelElement(el) {
+    if (!el) return;
+    el.style.setProperty('background', 'transparent', 'important');
+    el.style.setProperty('border', 'none', 'important');
+    el.style.setProperty('box-shadow', 'none', 'important');
+    el.style.setProperty('border-radius', '0', 'important');
+    el.style.setProperty('padding', '0 4px', 'important');
+  }
+
+  function normalizePaginationBar(bar) {
     if (!bar || bar.id === 'gs-floating-home-btn' || bar.closest('#app-theme-modal')) return;
-    if (bar.dataset.unifiedPagReady === '1') return;
-    bar.dataset.unifiedPagReady = '1';
+    if (bar.dataset.customsPagUnified === '1') return;
+    bar.dataset.customsPagUnified = '1';
     bar.classList.add('pagination-bar');
 
     var children = bar.children;
-    for (var c = 0; c < children.length; c++) {
-      var ch = children[c];
+    for (var i = 0; i < children.length; i++) {
+      var ch = children[i];
       if (ch.tagName !== 'BUTTON') {
-        ch.style.setProperty('background', 'transparent', 'important');
-        ch.style.setProperty('border', 'none', 'important');
-        ch.style.setProperty('box-shadow', 'none', 'important');
-        ch.style.setProperty('border-radius', '0', 'important');
-        ch.style.setProperty('padding', '0 4px', 'important');
+        cleanLabelElement(ch);
         var inner = ch.querySelectorAll('span, div, b, strong');
-        for (var k = 0; k < inner.length; k++) {
-          inner[k].style.setProperty('background', 'transparent', 'important');
-          inner[k].style.setProperty('border', 'none', 'important');
-          inner[k].style.setProperty('box-shadow', 'none', 'important');
-          inner[k].style.setProperty('border-radius', '0', 'important');
-          inner[k].style.setProperty('padding', '0', 'important');
+        for (var j = 0; j < inner.length; j++) {
+          cleanLabelElement(inner[j]);
         }
       }
     }
   }
 
-  function syncPaginationBars() {
+  function syncBarsOnce() {
     var bars = document.querySelectorAll('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
     for (var i = 0; i < bars.length; i++) {
-      normalizeBar(bars[i]);
+      normalizePaginationBar(bars[i]);
     }
   }
 
-  function scheduleLightSync() {
+  function scheduleSync() {
     if (syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncPaginationBars, 160);
+    syncTimer = setTimeout(syncBarsOnce, 180);
   }
 
   window.addEventListener('DOMContentLoaded', function () {
-    syncPaginationBars();
-    setTimeout(syncPaginationBars, 450);
+    syncBarsOnce();
+    setTimeout(syncBarsOnce, 400);
 
     if (typeof MutationObserver !== 'undefined' && document.body) {
-      var obs = new MutationObserver(function (mutations) {
-        for (var m = 0; m < mutations.length; m++) {
-          if (mutations[m].type === 'childList' && mutations[m].addedNodes.length > 0) {
-            scheduleLightSync();
+      var observer = new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          if (records[i].addedNodes && records[i].addedNodes.length > 0) {
+            scheduleSync();
             break;
           }
         }
       });
-      obs.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true });
     }
   });
 
   document.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!btn) return;
-    var txt = (btn.textContent || '').trim();
-    if (txt.indexOf('السابق') !== -1 || txt.indexOf('التالي') !== -1 || txt.indexOf('إظهار') !== -1 || txt.indexOf('السنوات') !== -1) {
-      scheduleLightSync();
+    var label = (btn.textContent || '').trim();
+    if (
+      label.indexOf('السابق') !== -1 ||
+      label.indexOf('التالي') !== -1 ||
+      label.indexOf('إظهار') !== -1 ||
+      label.indexOf('السنوات') !== -1
+    ) {
+      scheduleSync();
     }
   }, false);
 })();
