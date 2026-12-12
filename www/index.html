@@ -5532,6 +5532,14 @@ body.app-theme-dark span[id*="pageLabel" i] {
   max-width: 100vw;
 }
 /* end-staged-monthly-show-fast-css */
+
+/* fast-staged-viewer-css */
+/* تحسين سرعة وعرض نافذة سجلات الشهر ومنع تجميد الواجهة */
+.staged-fast-chunk-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
+}
+/* end-fast-staged-viewer-css */
 </style>
 </head>
 <body>
@@ -12392,6 +12400,100 @@ body.app-theme-dark span[id*="pageLabel" i] {
         revealHiddenContainersFor(viewer);
       }
     });
+  }, false);
+})();
+</script>
+
+<script id="fast-staged-viewer-js">
+(function () {
+  function isStagedShowBtn(btn) {
+    if (!btn) return false;
+    var t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t !== 'إظهار') return false;
+    var ctx = (btn.closest('div, section, main') || document.body).textContent || '';
+    return ctx.indexOf('البيانات المرحلة بحسب الشهر') !== -1 || ctx.indexOf('السجلات المرحلة') !== -1;
+  }
+
+  function chunkLargeTablesInViewer(root) {
+    if (!root) return;
+    var tbodies = root.querySelectorAll('tbody');
+    for (var b = 0; b < tbodies.length; b++) {
+      var tb = tbodies[b];
+      var rows = tb.querySelectorAll('tr');
+      if (rows.length <= 120) continue;
+
+      var limit = 80;
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].classList.add('staged-fast-chunk-row');
+        if (i >= limit) {
+          rows[i].style.setProperty('display', 'none', 'important');
+        } else {
+          rows[i].style.removeProperty('display');
+        }
+      }
+
+      var oldMore = tb.parentElement ? tb.parentElement.querySelector('.staged-show-more-bar') : null;
+      if (oldMore) oldMore.remove();
+
+      var bar = document.createElement('div');
+      bar.className = 'staged-show-more-bar';
+      bar.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;margin:8px auto;';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'عرض المزيد (' + (rows.length - limit) + ' متبقي)';
+      btn.style.cssText = 'padding:8px 16px;border-radius:999px;border:none;font-weight:800;font-size:0.8rem;cursor:pointer;background:var(--app-primary, #0f2544);color:#fff;';
+
+      btn.addEventListener('click', function () {
+        var nextLimit = limit + 80;
+        for (var k = limit; k < Math.min(nextLimit, rows.length); k++) {
+          rows[k].style.removeProperty('display');
+        }
+        limit = nextLimit;
+        var rem = rows.length - limit;
+        if (rem > 0) {
+          btn.textContent = 'عرض المزيد (' + rem + ' متبقي)';
+        } else {
+          bar.remove();
+        }
+      });
+
+      bar.appendChild(btn);
+      if (tb.parentElement) {
+        tb.parentElement.insertAdjacentElement('afterend', bar);
+      }
+    }
+  }
+
+  function ensureViewerOpen(btn) {
+    var modals = document.querySelectorAll('.modal, .popup, .drawer, [id*="modal" i], [id*="popup" i], [id*="viewer" i], [id*="detail" i]');
+    for (var i = 0; i < modals.length; i++) {
+      var m = modals[i];
+      if (!m || m.id === 'app-theme-modal' || m.id === 'atm-custom-picker') continue;
+      if (m.contains(btn)) continue;
+      var idCls = ((m.id || '') + ' ' + (m.className || '')).toLowerCase();
+      if (idCls.indexOf('month') !== -1 || idCls.indexOf('staged') !== -1 || idCls.indexOf('show') !== -1 || idCls.indexOf('record') !== -1 || idCls.indexOf('modal') !== -1) {
+        var r = m.getBoundingClientRect();
+        if (r.width > 120 || idCls.indexOf('modal') !== -1 || idCls.indexOf('popup') !== -1) {
+          m.classList.add('open', 'show', 'active');
+          var st = window.getComputedStyle(m);
+          if (st.display === 'none') m.style.setProperty('display', 'flex', 'important');
+          m.style.setProperty('visibility', 'visible', 'important');
+          m.style.setProperty('opacity', '1', 'important');
+          m.style.setProperty('z-index', '9990', 'important');
+          chunkLargeTablesInViewer(m);
+        }
+      }
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!isStagedShowBtn(btn)) return;
+
+    setTimeout(function () { ensureViewerOpen(btn); }, 60);
+    setTimeout(function () { ensureViewerOpen(btn); }, 260);
+    setTimeout(function () { ensureViewerOpen(btn); }, 650);
   }, false);
 })();
 </script>
