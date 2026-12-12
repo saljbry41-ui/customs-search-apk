@@ -5425,6 +5425,16 @@ table,
   padding-bottom: 84px !important;
 }
 /* end-customs-unified-clean-css */
+
+/* ym-modal-and-pager-clean-css */
+#ym-records-modal {
+  z-index: 9992 !important;
+}
+.ym-chunk-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40px;
+}
+/* end-ym-modal-and-pager-clean-css */
 </style>
 </head>
 <body>
@@ -8870,6 +8880,7 @@ table,
     };
   }
 
+  window.openMonthRecordsModal = openMonthRecordsModal;
   async function openMonthRecordsModal(monthKey) {
     ensureRecordsModal();
     var modal = document.getElementById('ym-records-modal');
@@ -8893,7 +8904,7 @@ table,
       var totalCnt = cntRows.length ? (parseInt(cntRows[0].cnt || Object.values(cntRows[0])[0] || 0, 10) || 0) : 0;
       countEl.textContent = 'إجمالي السجلات: ' + totalCnt.toLocaleString();
 
-      var recs = await execDb('SELECT * FROM "' + meta.tableName + '" WHERE ' + w.clause + ' LIMIT 200', w.params);
+      var recs = await execDb('SELECT * FROM "' + meta.tableName + '" WHERE ' + w.clause + ' LIMIT 500', w.params);
       if (!recs.length) {
         bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-weight:700;">لا توجد سجلات لهذا الشهر.</div>';
       } else {
@@ -8990,13 +9001,39 @@ table,
           if (cols.indexOf(rk) === -1) cols.push(rk);
         });
         var thead = '<tr><th>#</th>' + cols.map(function (c) { return '<th style="white-space:nowrap;">' + escapeHtml(c.trim()) + '</th>'; }).join('') + '</tr>';
-        var tbody = recs.map(function (r, idx) {
-          return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) {
-            var val = r[c] !== undefined ? r[c] : r[c.trim()];
-            return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
-          }).join('') + '</tr>';
-        }).join('');
-        bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>';
+        var initialLimit = 50;
+        var renderChunk = function (startIdx, endIdx) {
+          var part = '';
+          for (var i = startIdx; i < endIdx; i++) {
+            var r = recs[i];
+            part += '<tr class="ym-chunk-row"><td>' + (i + 1) + '</td>' + cols.map(function (c) {
+              var val = r[c] !== undefined ? r[c] : r[c.trim()];
+              return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
+            }).join('') + '</tr>';
+          }
+          return part;
+        };
+        var firstEnd = Math.min(initialLimit, recs.length);
+        var moreBtnHtml = recs.length > firstEnd
+          ? '<div style="padding:10px;text-align:center;"><button type="button" id="ym-load-more-rows" style="padding:7px 16px;border-radius:999px;border:none;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;">عرض المزيد (' + (recs.length - firstEnd) + ' متبقي)</button></div>'
+          : '';
+        bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody id="ym-records-tbody">' + renderChunk(0, firstEnd) + '</tbody></table>' + moreBtnHtml + '</div>';
+        var loadMoreBtn = document.getElementById('ym-load-more-rows');
+        if (loadMoreBtn) {
+          var currentEnd = firstEnd;
+          loadMoreBtn.onclick = function () {
+            var nextEnd = Math.min(currentEnd + 50, recs.length);
+            var tbEl = document.getElementById('ym-records-tbody');
+            if (tbEl) tbEl.insertAdjacentHTML('beforeend', renderChunk(currentEnd, nextEnd));
+            currentEnd = nextEnd;
+            var rem = recs.length - currentEnd;
+            if (rem > 0) {
+              loadMoreBtn.textContent = 'عرض المزيد (' + rem + ' متبقي)';
+            } else {
+              loadMoreBtn.parentElement.remove();
+            }
+          };
+        }
       }
 
       delBtn.onclick = async function () {
@@ -12080,6 +12117,33 @@ table,
       scheduleSync();
     }
   }, false);
+})();
+</script>
+
+<script id="ym-modal-and-pager-clean-js">
+(function () {
+  // دعم النقر على أي عنصر داخل زر الإظهار الشهري
+  document.addEventListener('click', function (e) {
+    var target = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
+    if (!target) return;
+    var mk = target.getAttribute('data-ym-show-month');
+    var modal = document.getElementById('ym-records-modal');
+    if (modal) {
+      modal.style.display = 'flex';
+      modal.style.visibility = 'visible';
+      modal.style.opacity = '1';
+    }
+    if (mk && typeof window.openMonthRecordsModal === 'function') {
+      // إذا لم يستجب المعالج الأصلي خلال 120ms نستدعيه مباشرة
+      setTimeout(function () {
+        var m = document.getElementById('ym-records-modal');
+        var b = document.getElementById('ym-records-body');
+        if (m && b && b.innerHTML.trim() === '') {
+          window.openMonthRecordsModal(mk);
+        }
+      }, 120);
+    }
+  }, true);
 })();
 </script>
 </body>
