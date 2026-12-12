@@ -5307,34 +5307,66 @@ body.app-custom-theme span[id*="pageLabel" i] {
 /* end-general-search-ui-polish-css */
 
 /* floating-pagination-bar-css */
-/* إزالة المربعات والإطارات المحيطة بنص (الصفحة X من Y) وجعل الترقيم شريطاً عائماً */
+/* كبسولة ترقيم عائمة في صف أفقي واحد أسفل الشاشة بدون مربعات أو تزاحم */
 .pagination-bar,
 .pagination,
 .pager,
 .page-controls,
 .paging-bar {
   position: fixed !important;
-  bottom: 18px !important;
+  bottom: 24px !important;
   left: 50% !important;
   right: auto !important;
   transform: translateX(-50%) !important;
   z-index: 740 !important;
-  width: auto !important;
-  max-width: calc(100vw - 136px) !important;
+  width: fit-content !important;
+  max-width: calc(100vw - 148px) !important;
   margin: 0 !important;
-  padding: 6px 12px !important;
+  padding: 6px 10px !important;
   border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.94) !important;
-  border: 1px solid rgba(15, 37, 68, 0.14) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(15, 37, 68, 0.16) !important;
   box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
   backdrop-filter: blur(8px);
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+}
+
+.pagination-bar > *,
+.pagination > *,
+.pager > *,
+.page-controls > *,
+.paging-bar > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.pagination-bar button,
+.pagination button,
+.pager button,
+.page-controls button,
+.paging-bar button {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 10px !important;
+  white-space: nowrap !important;
 }
 
-/* إلغاء المربعات والحدود حول مؤشر رقم الصفحة وجعله نصاً نظيفاً */
+/* إزالة المربعات والحدود حول نص الصفحة */
 .pagination-bar span,
 .pagination span,
 .page-info,
@@ -5349,18 +5381,14 @@ span[id*="paginationInfo" i] {
   padding: 0 4px !important;
   margin: 0 !important;
   font-weight: 800 !important;
-  font-size: 0.78rem !important;
+  font-size: 0.76rem !important;
   color: #0f2544 !important;
   white-space: nowrap !important;
 }
 
-body.app-custom-theme .pagination-bar,
-body.app-custom-theme .pagination {
-  border-color: rgba(15, 37, 68, 0.18) !important;
-}
 body.app-theme-dark .pagination-bar,
 body.app-theme-dark .pagination {
-  background: rgba(30, 41, 59, 0.94) !important;
+  background: rgba(30, 41, 59, 0.96) !important;
   border-color: rgba(148, 163, 184, 0.25) !important;
 }
 body.app-theme-dark .pagination-bar span,
@@ -5375,7 +5403,7 @@ table,
 .table-wrap,
 .table-container,
 .results-wrap {
-  padding-bottom: 76px !important;
+  padding-bottom: 84px !important;
 }
 /* end-floating-pagination-bar-css */
 </style>
@@ -11975,23 +12003,32 @@ table,
     if (!anchor) return;
 
     var bar = anchor.closest('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
-    if (!bar && anchor.parentElement && anchor.parentElement.children.length >= 2 && anchor.parentElement.children.length <= 5) {
+    if (!bar && anchor.parentElement) {
       bar = anchor.parentElement;
     }
     if (!bar) return;
 
     bar.classList.add('pagination-bar');
+    bar.style.setProperty('display', 'flex', 'important');
+    bar.style.setProperty('flex-direction', 'row', 'important');
+    bar.style.setProperty('flex-wrap', 'nowrap', 'important');
+    bar.style.setProperty('align-items', 'center', 'important');
+    bar.style.setProperty('justify-content', 'center', 'important');
 
     var children = bar.children;
     for (var c = 0; c < children.length; c++) {
       var ch = children[c];
+      ch.style.setProperty('flex', '0 0 auto', 'important');
+      ch.style.setProperty('width', 'auto', 'important');
+      ch.style.setProperty('max-width', 'none', 'important');
+      ch.style.setProperty('margin', '0', 'important');
+
       if (ch.tagName !== 'BUTTON') {
         ch.style.setProperty('background', 'transparent', 'important');
         ch.style.setProperty('border', 'none', 'important');
         ch.style.setProperty('box-shadow', 'none', 'important');
         ch.style.setProperty('border-radius', '0', 'important');
         ch.style.setProperty('padding', '0 4px', 'important');
-        ch.style.setProperty('margin', '0', 'important');
         var innerSpans = ch.querySelectorAll('span, div, b, strong');
         for (var k = 0; k < innerSpans.length; k++) {
           innerSpans[k].style.setProperty('background', 'transparent', 'important');
