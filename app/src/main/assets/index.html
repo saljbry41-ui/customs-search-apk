@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البحث الجمركي</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f5f7fa; margin: 0; padding: 20px; color: #1f2937; }
+    .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 18px; border-radius: 10px; }
+    .search-box { display: flex; gap: 8px; margin-bottom: 16px; }
+    .search-box input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+    .search-box button { padding: 10px 18px; background: #0f4c81; color: #fff; border: none; border-radius: 8px; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: right; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    tr.result-row { cursor: pointer; }
+    tr.result-row:hover { background: #f1f5f9; }
+    #detailsBox { margin-top: 14px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="ابحث برقم البند أو اسم الصنف..." />
+      <button id="searchBtn" type="button">بحث</button>
+    </div>
+
+    <div id="resultsSection">
+      <div id="resultsCount"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>رقم البند</th>
+            <th>وصف الصنف</th>
+            <th>الرسم الجمركي</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+      <div id="detailsBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const customsItems = [
+      { hs: "8517.13.00", name: "هواتف ذكية", duty: "5%", notes: "تخضع لضوابط الاتصالات" },
+      { hs: "8703.23.00", name: "سيارات ركوب", duty: "15%", notes: "تُراجع مطابقة المواصفات" },
+      { hs: "0901.21.00", name: "بن محمّص", duty: "10%", notes: "شهادة منشأ مطلوبة" }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const resultsBody = document.getElementById("resultsBody");
+    const resultsCount = document.getElementById("resultsCount");
+    const detailsBox = document.getElementById("detailsBox");
+
+    function renderResults(items) {
+      resultsBody.innerHTML = "";
+      detailsBox.style.display = "none";
+
+      if (items.length === 0) {
+        resultsCount.textContent = "لا توجد نتائج مطابقة.";
+        return;
+      }
+
+      resultsCount.textContent = "عدد النتائج: " + items.length;
+
+      items.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.className = "result-row";
+        tr.innerHTML = "<td>" + item.hs + "</td><td>" + item.name + "</td><td>" + item.duty + "</td>";
+        tr.addEventListener("click", () => {
+          detailsBox.style.display = "block";
+          detailsBox.innerHTML =
+            "<strong>البند:</strong> " + item.hs + "<br>" +
+            "<strong>الصنف:</strong> " + item.name + "<br>" +
+            "<strong>الرسم الجمركي:</strong> " + item.duty + "<br>" +
+            "<strong>ملاحظات:</strong> " + item.notes;
+        });
+        resultsBody.appendChild(tr);
+      });
+    }
+
+    function runSearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        renderResults(customsItems);
+        return;
+      }
+      const filtered = customsItems.filter(
+        (item) => item.hs.toLowerCase().includes(q) || item.name.toLowerCase().includes(q)
+      );
+      renderResults(filtered);
+    }
+
+    searchBtn.addEventListener("click", runSearch);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runSearch();
+    });
+
+    renderResults(customsItems);
+  </script>
+</body>
+</html>

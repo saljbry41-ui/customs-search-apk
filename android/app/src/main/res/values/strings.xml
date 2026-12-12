@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">واجهة الاستعلام والبحث الجمركي الموحدة</string>
     <string name="title_activity_main">واجهة الاستعلام والبحث الجمركي الموحدة</string>
-    <string name="package_name">com.customs.unified</string>
-    <string name="custom_url_scheme">com.customs.unified</string>
+    <string name="package_name">com.sakher.customssearch</string>
+    <string name="custom_url_scheme">com.sakher.customssearch</string>
 </resources>
