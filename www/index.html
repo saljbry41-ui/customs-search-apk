@@ -5521,6 +5521,17 @@ body.app-theme-dark span[id*="pageLabel" i] {
   color: #f1f5f9 !important;
 }
 /* end-monthly-floating-pagination-css */
+
+/* staged-monthly-show-fast-css */
+/* ضمان وضوح النوافذ والشاشات المنبثقة عند الضغط على إظهار */
+.modal,
+.modal-backdrop,
+.popup,
+.popup-overlay,
+.drawer-backdrop {
+  max-width: 100vw;
+}
+/* end-staged-monthly-show-fast-css */
 </style>
 </head>
 <body>
@@ -12280,6 +12291,108 @@ body.app-theme-dark span[id*="pageLabel" i] {
 
   document.addEventListener('click', scheduleSync);
   document.addEventListener('change', scheduleSync);
+})();
+</script>
+
+<script id="staged-monthly-show-js">
+(function () {
+  function isMonthlyRowButton(btn) {
+    if (!btn) return false;
+    var txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    if (txt !== 'إظهار') return false;
+    var tr = btn.closest('tr');
+    if (!tr) return false;
+    var screenTxt = (btn.closest('div, section, main') || document.body).textContent || '';
+    return screenTxt.indexOf('البيانات المرحلة بحسب الشهر') !== -1 || screenTxt.indexOf('السجلات المرحلة') !== -1;
+  }
+
+  function revealHiddenContainersFor(target) {
+    var cur = target;
+    for (var depth = 0; depth < 8 && cur && cur !== document.body; depth++) {
+      var st = window.getComputedStyle(cur);
+      if (st.display === 'none') {
+        cur.style.setProperty('display', 'block', 'important');
+      }
+      if (st.visibility === 'hidden') {
+        cur.style.setProperty('visibility', 'visible', 'important');
+      }
+      if (parseFloat(st.opacity) === 0) {
+        cur.style.setProperty('opacity', '1', 'important');
+      }
+      cur = cur.parentElement;
+    }
+  }
+
+  function findLikelyViewerContainer(clickedBtn) {
+    var candidates = document.querySelectorAll('[id*="show" i], [id*="month" i], [id*="detail" i], [id*="view" i], [id*="modal" i], [class*="modal" i], [class*="detail" i], [class*="viewer" i]');
+    var best = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.id === 'app-theme-modal' || el.id === 'atm-custom-picker') continue;
+      if (el.contains(clickedBtn)) continue;
+      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      if (idCls.indexOf('modal') !== -1 || idCls.indexOf('popup') !== -1 || idCls.indexOf('drawer') !== -1 || idCls.indexOf('detail') !== -1 || idCls.indexOf('view') !== -1) {
+        var r = el.getBoundingClientRect();
+        if (r.height > 80 || idCls.indexOf('modal') !== -1 || idCls.indexOf('popup') !== -1) {
+          best = el;
+        }
+      }
+    }
+    return best;
+  }
+
+  function showToastNotice(msg) {
+    var existing = document.getElementById('staged-fast-toast');
+    if (existing) existing.remove();
+    var box = document.createElement('div');
+    box.id = 'staged-fast-toast';
+    box.textContent = msg;
+    box.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:10070;background:#0f2544;color:#fff;padding:9px 16px;border-radius:999px;font-size:0.8rem;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,0.28);max-width:90vw;text-align:center;';
+    document.body.appendChild(box);
+    setTimeout(function () {
+      if (box && box.parentElement) box.remove();
+    }, 2400);
+  }
+
+  function yieldFrame(fn) {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { setTimeout(fn, 0); });
+    } else {
+      setTimeout(fn, 16);
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!isMonthlyRowButton(btn)) return;
+
+    var tr = btn.closest('tr');
+    var cells = tr ? tr.querySelectorAll('td') : [];
+    var monthLabel = cells.length > 0 ? (cells[0].textContent || '').trim() : '';
+    var countText = cells.length > 1 ? (cells[1].textContent || '').replace(/\s+/g, '').trim() : '';
+
+    if (countText === '-' || countText === '0' || countText === '٠') {
+      showToastNotice('لا توجد سجلات مسجلة للشهر ' + (monthLabel || '') + ' حالياً');
+    } else {
+      showToastNotice('جاري فتح سجلات ' + (monthLabel || 'الشهر') + '...');
+    }
+
+    yieldFrame(function () {
+      var viewer = findLikelyViewerContainer(btn);
+      if (viewer) {
+        viewer.classList.add('open');
+        viewer.classList.add('show');
+        viewer.classList.add('active');
+        if (window.getComputedStyle(viewer).display === 'none') {
+          viewer.style.setProperty('display', 'flex', 'important');
+        }
+        viewer.style.setProperty('visibility', 'visible', 'important');
+        viewer.style.setProperty('opacity', '1', 'important');
+        revealHiddenContainersFor(viewer);
+      }
+    });
+  }, false);
 })();
 </script>
 </body>
