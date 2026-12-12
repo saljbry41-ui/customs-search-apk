@@ -5408,7 +5408,12 @@ table,
 /* end-floating-pagination-bar-css */
 
 /* monthly-floating-pagination-css */
-/* شريط ترقيم عائم موحد في صف أفقي واحد لشاشة البيانات المرحلة بحسب الشهر وبحث عام */
+/* شريط ترقيم عائم موحد في صف أفقي واحد لشاشة البيانات المرحلة بحسب الشهر */
+.pagination-bar,
+.pagination,
+.pager,
+.page-controls,
+.paging-bar,
 [class*="monthly" i] .pagination-bar,
 [class*="monthly" i] .pagination,
 [class*="monthly" i] .pager,
@@ -5416,9 +5421,7 @@ table,
 [id*="monthly" i] .pagination-bar,
 [id*="monthly" i] .pagination,
 [id*="monthly" i] .pager,
-[id*="monthly" i] .page-controls,
-[data-screen*="monthly" i] .pagination-bar,
-[data-screen*="monthly" i] .pagination {
+[id*="monthly" i] .page-controls {
   position: fixed !important;
   bottom: 24px !important;
   left: 50% !important;
@@ -5441,6 +5444,81 @@ table,
   justify-content: center !important;
   gap: 8px !important;
   white-space: nowrap !important;
+}
+
+.pagination-bar > *,
+.pagination > *,
+.pager > *,
+.page-controls > *,
+.paging-bar > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.pagination-bar button,
+.pagination button,
+.pager button,
+.page-controls button,
+.paging-bar button {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+
+body.app-custom-theme .pagination-bar button,
+body.app-custom-theme .pagination button,
+body.app-custom-theme .pager button,
+body.app-custom-theme .page-controls button {
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+.pagination-bar span,
+.pagination span,
+.pager span,
+.page-controls span,
+.page-info,
+span[id*="pageInfo" i],
+span[id*="pageLabel" i],
+span[id*="pageNum" i],
+span[id*="paginationInfo" i] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  font-weight: 800 !important;
+  font-size: 0.76rem !important;
+  color: #0f2544 !important;
+  white-space: nowrap !important;
+}
+
+body.app-theme-dark .pagination-bar,
+body.app-theme-dark .pagination,
+body.app-theme-dark .pager,
+body.app-theme-dark .page-controls {
+  background: rgba(30, 41, 59, 0.96) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+body.app-theme-dark .pagination-bar span,
+body.app-theme-dark .pagination span,
+body.app-theme-dark .pager span,
+body.app-theme-dark .page-controls span,
+body.app-theme-dark span[id*="pageInfo" i],
+body.app-theme-dark span[id*="pageLabel" i] {
+  color: #f1f5f9 !important;
 }
 /* end-monthly-floating-pagination-css */
 </style>
@@ -12088,6 +12166,77 @@ table,
 
 <script id="monthly-floating-pagination-js">
 (function () {
+  function isVisible(el) {
+    if (!el) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 || r.height > 0 || el.offsetParent !== null;
+  }
+
+  function stylePaginationBar(bar) {
+    if (!bar || bar.id === 'gs-floating-home-btn' || bar.closest('#app-theme-modal')) return;
+    bar.classList.add('pagination-bar');
+    bar.style.setProperty('position', 'fixed', 'important');
+    bar.style.setProperty('bottom', '24px', 'important');
+    bar.style.setProperty('left', '50%', 'important');
+    bar.style.setProperty('right', 'auto', 'important');
+    bar.style.setProperty('transform', 'translateX(-50%)', 'important');
+    bar.style.setProperty('z-index', '740', 'important');
+    bar.style.setProperty('width', 'fit-content', 'important');
+    bar.style.setProperty('max-width', 'calc(100vw - 148px)', 'important');
+    bar.style.setProperty('margin', '0', 'important');
+    bar.style.setProperty('padding', '6px 10px', 'important');
+    bar.style.setProperty('border-radius', '999px', 'important');
+    bar.style.setProperty('display', 'flex', 'important');
+    bar.style.setProperty('flex-direction', 'row', 'important');
+    bar.style.setProperty('flex-wrap', 'nowrap', 'important');
+    bar.style.setProperty('align-items', 'center', 'important');
+    bar.style.setProperty('justify-content', 'center', 'important');
+    bar.style.setProperty('gap', '8px', 'important');
+    bar.style.setProperty('white-space', 'nowrap', 'important');
+
+    var children = bar.children;
+    for (var c = 0; c < children.length; c++) {
+      var ch = children[c];
+      ch.style.setProperty('flex', '0 0 auto', 'important');
+      ch.style.setProperty('width', 'auto', 'important');
+      ch.style.setProperty('max-width', 'none', 'important');
+      ch.style.setProperty('margin', '0', 'important');
+
+      if (ch.tagName === 'BUTTON') {
+        ch.style.setProperty('height', '34px', 'important');
+        ch.style.setProperty('min-height', '34px', 'important');
+        ch.style.setProperty('padding', '0 12px', 'important');
+        ch.style.setProperty('border-radius', '999px', 'important');
+        ch.style.setProperty('font-size', '0.78rem', 'important');
+        ch.style.setProperty('font-weight', '800', 'important');
+        ch.style.setProperty('line-height', '1', 'important');
+        ch.style.setProperty('display', 'inline-flex', 'important');
+        ch.style.setProperty('align-items', 'center', 'important');
+        ch.style.setProperty('justify-content', 'center', 'important');
+        ch.style.setProperty('white-space', 'nowrap', 'important');
+      } else {
+        ch.style.setProperty('background', 'transparent', 'important');
+        ch.style.setProperty('border', 'none', 'important');
+        ch.style.setProperty('box-shadow', 'none', 'important');
+        ch.style.setProperty('border-radius', '0', 'important');
+        ch.style.setProperty('padding', '0 4px', 'important');
+        ch.style.setProperty('font-weight', '800', 'important');
+        ch.style.setProperty('font-size', '0.76rem', 'important');
+        ch.style.setProperty('white-space', 'nowrap', 'important');
+        var innerSpans = ch.querySelectorAll('span, div, b, strong');
+        for (var k = 0; k < innerSpans.length; k++) {
+          innerSpans[k].style.setProperty('background', 'transparent', 'important');
+          innerSpans[k].style.setProperty('border', 'none', 'important');
+          innerSpans[k].style.setProperty('box-shadow', 'none', 'important');
+          innerSpans[k].style.setProperty('border-radius', '0', 'important');
+          innerSpans[k].style.setProperty('padding', '0', 'important');
+        }
+      }
+    }
+  }
+
   function applyFloatingPaginationAcrossScreens() {
     var btns = document.querySelectorAll('button');
     var seenBars = [];
@@ -12108,79 +12257,29 @@ table,
       }
       if (!bar || seenBars.indexOf(bar) !== -1) continue;
       seenBars.push(bar);
-
-      bar.classList.add('pagination-bar');
-      bar.style.setProperty('position', 'fixed', 'important');
-      bar.style.setProperty('bottom', '24px', 'important');
-      bar.style.setProperty('left', '50%', 'important');
-      bar.style.setProperty('right', 'auto', 'important');
-      bar.style.setProperty('transform', 'translateX(-50%)', 'important');
-      bar.style.setProperty('z-index', '740', 'important');
-      bar.style.setProperty('width', 'fit-content', 'important');
-      bar.style.setProperty('max-width', 'calc(100vw - 148px)', 'important');
-      bar.style.setProperty('margin', '0', 'important');
-      bar.style.setProperty('padding', '6px 10px', 'important');
-      bar.style.setProperty('border-radius', '999px', 'important');
-      bar.style.setProperty('display', 'flex', 'important');
-      bar.style.setProperty('flex-direction', 'row', 'important');
-      bar.style.setProperty('flex-wrap', 'nowrap', 'important');
-      bar.style.setProperty('align-items', 'center', 'important');
-      bar.style.setProperty('justify-content', 'center', 'important');
-      bar.style.setProperty('gap', '8px', 'important');
-      bar.style.setProperty('white-space', 'nowrap', 'important');
-
-      var children = bar.children;
-      for (var c = 0; c < children.length; c++) {
-        var ch = children[c];
-        ch.style.setProperty('flex', '0 0 auto', 'important');
-        ch.style.setProperty('width', 'auto', 'important');
-        ch.style.setProperty('max-width', 'none', 'important');
-        ch.style.setProperty('margin', '0', 'important');
-
-        if (ch.tagName === 'BUTTON') {
-          ch.style.setProperty('height', '34px', 'important');
-          ch.style.setProperty('min-height', '34px', 'important');
-          ch.style.setProperty('padding', '0 12px', 'important');
-          ch.style.setProperty('border-radius', '999px', 'important');
-          ch.style.setProperty('font-size', '0.78rem', 'important');
-          ch.style.setProperty('font-weight', '800', 'important');
-          ch.style.setProperty('line-height', '1', 'important');
-          ch.style.setProperty('display', 'inline-flex', 'important');
-          ch.style.setProperty('align-items', 'center', 'important');
-          ch.style.setProperty('justify-content', 'center', 'important');
-          ch.style.setProperty('white-space', 'nowrap', 'important');
-        } else {
-          ch.style.setProperty('background', 'transparent', 'important');
-          ch.style.setProperty('border', 'none', 'important');
-          ch.style.setProperty('box-shadow', 'none', 'important');
-          ch.style.setProperty('border-radius', '0', 'important');
-          ch.style.setProperty('padding', '0 4px', 'important');
-          ch.style.setProperty('font-weight', '800', 'important');
-          ch.style.setProperty('font-size', '0.76rem', 'important');
-          ch.style.setProperty('white-space', 'nowrap', 'important');
-          var innerSpans = ch.querySelectorAll('span, div, b, strong');
-          for (var k = 0; k < innerSpans.length; k++) {
-            innerSpans[k].style.setProperty('background', 'transparent', 'important');
-            innerSpans[k].style.setProperty('border', 'none', 'important');
-            innerSpans[k].style.setProperty('box-shadow', 'none', 'important');
-            innerSpans[k].style.setProperty('border-radius', '0', 'important');
-            innerSpans[k].style.setProperty('padding', '0', 'important');
-          }
-        }
-      }
+      stylePaginationBar(bar);
     }
   }
 
-  window.addEventListener('DOMContentLoaded', function () {
+  function scheduleSync() {
     applyFloatingPaginationAcrossScreens();
-    setTimeout(applyFloatingPaginationAcrossScreens, 350);
+    setTimeout(applyFloatingPaginationAcrossScreens, 120);
+    setTimeout(applyFloatingPaginationAcrossScreens, 380);
     setTimeout(applyFloatingPaginationAcrossScreens, 900);
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    scheduleSync();
+    if (typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(function () {
+        applyFloatingPaginationAcrossScreens();
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    }
   });
 
-  document.addEventListener('click', function () {
-    setTimeout(applyFloatingPaginationAcrossScreens, 120);
-    setTimeout(applyFloatingPaginationAcrossScreens, 400);
-  });
+  document.addEventListener('click', scheduleSync);
+  document.addEventListener('change', scheduleSync);
 })();
 </script>
 </body>
