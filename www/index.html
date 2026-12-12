@@ -5234,6 +5234,60 @@ body.app-theme-dark #acc-login-overlay {
   border-top: 1px solid #e2e8f0;
 }
 /* end-app-theme-colors-css */
+
+/* general-search-ui-polish-css */
+/* توحيد عرض زر تصدير التقرير ليتساوى مع أزرار التحكم الرئيسية */
+.export-row,
+.export-wrapper,
+.export-actions {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: stretch !important;
+}
+button[id*="export" i],
+button[onclick*="export" i],
+.btn-export,
+.export-btn {
+  width: 100% !important;
+  max-width: 100% !important;
+  justify-content: center !important;
+}
+
+/* توضيح حدود حقول البحث والفلترة وتناسقها مع متغيرات الثيم */
+input[type="text"],
+input[type="search"],
+input[type="number"],
+select {
+  border-color: rgba(15, 37, 68, 0.22) !important;
+}
+body.app-custom-theme input[type="text"]:focus,
+body.app-custom-theme input[type="search"]:focus,
+body.app-custom-theme input[type="number"]:focus,
+body.app-custom-theme select:focus {
+  border-color: var(--app-secondary) !important;
+  outline: none;
+}
+
+/* تنسيق شريط ترقيم الصفحات ليتماشى مع متغيرات الألوان */
+body.app-custom-theme .pagination-bar button,
+body.app-custom-theme .pagination button,
+body.app-custom-theme button[id*="prevPage" i],
+body.app-custom-theme button[id*="nextPage" i] {
+  background: var(--app-primary) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+/* زر العودة العائم دائري بالكامل ومتناظر في الجهة المقابلة لزر الصعود للأعلى */
+#gs-floating-home-btn {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  min-height: 46px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+/* end-general-search-ui-polish-css */
 </style>
 </head>
 <body>
@@ -11718,6 +11772,86 @@ body.app-theme-dark #acc-login-overlay {
       setTimeout(injectDrawerColorBtn, 120);
       setTimeout(injectDrawerColorBtn, 320);
     }
+  });
+})();
+</script>
+
+<script id="general-search-ui-polish-js">
+(function () {
+  var CLEAR_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-inline-end:4px"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>';
+
+  function polishClearButtons() {
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.dataset.clearIconPolished === '1') continue;
+      var txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.indexOf('مسح المعلومات') !== -1 || txt.indexOf('مسح الحقول') !== -1) {
+        var svgs = b.querySelectorAll('svg');
+        for (var s = 0; s < svgs.length; s++) svgs[s].remove();
+        b.insertAdjacentHTML('afterbegin', CLEAR_SVG);
+        b.dataset.clearIconPolished = '1';
+      }
+    }
+  }
+
+  function alignFloatingButtons() {
+    var homeBtn = document.getElementById('gs-floating-home-btn');
+    if (!homeBtn) return;
+
+    var allBtns = document.querySelectorAll('button, [role="button"], a');
+    var topBtn = null;
+    for (var i = 0; i < allBtns.length; i++) {
+      var el = allBtns[i];
+      if (el === homeBtn) continue;
+      var txt = (el.textContent || '').trim();
+      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      var aria = (el.getAttribute('aria-label') || '').toLowerCase();
+      if (
+        txt === '↑' || txt === '⬆' || txt === '▲' ||
+        idCls.indexOf('scrolltop') !== -1 || idCls.indexOf('scroll-top') !== -1 ||
+        idCls.indexOf('back-to-top') !== -1 || idCls.indexOf('backtotop') !== -1 ||
+        aria.indexOf('أعلى') !== -1 || aria.indexOf('top') !== -1
+      ) {
+        var st = window.getComputedStyle(el);
+        if (st.position === 'fixed') {
+          topBtn = el;
+          break;
+        }
+      }
+    }
+
+    if (topBtn) {
+      var cs = window.getComputedStyle(topBtn);
+      var w = parseFloat(cs.width);
+      var h = parseFloat(cs.height);
+      if (!isNaN(w) && w >= 32 && w <= 72) {
+        homeBtn.style.setProperty('width', Math.round(w) + 'px', 'important');
+        homeBtn.style.setProperty('height', Math.round(!isNaN(h) && h >= 32 && h <= 72 ? h : w) + 'px', 'important');
+        homeBtn.style.setProperty('min-width', Math.round(w) + 'px', 'important');
+        homeBtn.style.setProperty('min-height', Math.round(w) + 'px', 'important');
+      }
+      if (cs.bottom && cs.bottom !== 'auto') {
+        homeBtn.style.setProperty('bottom', cs.bottom, 'important');
+      }
+      if (cs.left && cs.left !== 'auto' && parseFloat(cs.left) >= 0 && parseFloat(cs.left) < 120) {
+        homeBtn.style.setProperty('right', cs.left, 'important');
+        homeBtn.style.setProperty('left', 'auto', 'important');
+      } else if (cs.right && cs.right !== 'auto' && parseFloat(cs.right) >= 0 && parseFloat(cs.right) < 120) {
+        homeBtn.style.setProperty('left', cs.right, 'important');
+        homeBtn.style.setProperty('right', 'auto', 'important');
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    polishClearButtons();
+    alignFloatingButtons();
+    setTimeout(function () {
+      polishClearButtons();
+      alignFloatingButtons();
+    }, 350);
+    setTimeout(alignFloatingButtons, 900);
   });
 })();
 </script>
