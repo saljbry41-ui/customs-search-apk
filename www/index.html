@@ -5541,21 +5541,23 @@ body.app-theme-dark .results-middle-pager span {
 }
 /* end-customs-v3-unified-pager-and-staged-css */
 
-/* activation-input-unblock-css */
-input[type="password"],
-input[id*="pass" i],
-input[id*="activation" i],
-input[id*="secret" i],
+/* activation-pass-focus-only-css */
+#activationScreen input,
+#activationScreen input[type="password"],
+#activationScreen input[type="text"],
+.activation-screen input,
+.activation-box input,
 input[placeholder*="كلمة السر"],
 input[placeholder*="السر"] {
   position: relative !important;
-  z-index: 950 !important;
+  z-index: 1200 !important;
   pointer-events: auto !important;
+  touch-action: manipulation !important;
   user-select: text !important;
   -webkit-user-select: text !important;
   opacity: 1 !important;
 }
-/* end-activation-input-unblock-css */
+/* end-activation-pass-focus-only-css */
 </style>
 </head>
 <body>
@@ -12412,46 +12414,47 @@ input[placeholder*="السر"] {
 })();
 </script>
 
-<script id="activation-input-unblock-js">
+<script id="activation-pass-focus-only-js">
 (function () {
-  function unlockActivationInputs() {
-    var selector = 'input[type="password"], input[id*="pass" i], input[id*="activation" i], input[id*="secret" i], input[placeholder*="كلمة السر"], input[placeholder*="السر"]';
-    var nodes = document.querySelectorAll(selector);
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      el.removeAttribute('readonly');
-      el.removeAttribute('disabled');
-      el.readOnly = false;
-      el.disabled = false;
-      el.style.setProperty('pointer-events', 'auto', 'important');
-      el.style.setProperty('user-select', 'text', 'important');
-      el.style.setProperty('-webkit-user-select', 'text', 'important');
-      if (!el.getAttribute('tabindex')) {
-        el.setAttribute('tabindex', '0');
-      }
+  var PASS_SEL = '#activationScreen input, #activationScreen input[type="password"], #activationScreen input[type="text"], .activation-screen input, .activation-box input, input[placeholder*="كلمة السر"], input[placeholder*="السر"]';
+
+  function enablePassInput(el) {
+    if (!el) return;
+    el.removeAttribute('readonly');
+    el.removeAttribute('disabled');
+    el.readOnly = false;
+    el.disabled = false;
+    el.tabIndex = 0;
+    el.style.setProperty('pointer-events', 'auto', 'important');
+    el.style.setProperty('touch-action', 'manipulation', 'important');
+    el.style.setProperty('user-select', 'text', 'important');
+    el.style.setProperty('-webkit-user-select', 'text', 'important');
+    el.style.setProperty('opacity', '1', 'important');
+  }
+
+  function scanPassInputs() {
+    var list = document.querySelectorAll(PASS_SEL);
+    for (var i = 0; i < list.length; i++) {
+      enablePassInput(list[i]);
     }
   }
 
-  document.addEventListener('pointerdown', function (e) {
-    unlockActivationInputs();
-    var target = e.target && e.target.closest ? e.target.closest('input[type="password"], input[id*="pass" i], input[id*="activation" i], input[id*="secret" i], input[placeholder*="كلمة السر"], input[placeholder*="السر"]') : null;
-    if (target) {
-      setTimeout(function () {
-        target.focus();
-      }, 10);
-    }
-  }, true);
+  function handlePassPointer(e) {
+    var input = e.target && e.target.closest ? e.target.closest(PASS_SEL) : null;
+    if (!input) return;
+    enablePassInput(input);
+    setTimeout(function () {
+      try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); }
+    }, 0);
+  }
 
-  document.addEventListener('click', function (e) {
-    var target = e.target && e.target.closest ? e.target.closest('input[type="password"], input[id*="pass" i], input[id*="activation" i], input[id*="secret" i], input[placeholder*="كلمة السر"], input[placeholder*="السر"]') : null;
-    if (target) {
-      unlockActivationInputs();
-      target.focus();
-    }
-  }, true);
+  document.addEventListener('pointerdown', handlePassPointer, true);
+  document.addEventListener('touchstart', handlePassPointer, { capture: true, passive: true });
+  document.addEventListener('click', handlePassPointer, true);
 
-  window.addEventListener('DOMContentLoaded', unlockActivationInputs);
-  setTimeout(unlockActivationInputs, 300);
+  window.addEventListener('DOMContentLoaded', scanPassInputs);
+  setTimeout(scanPassInputs, 250);
+  setTimeout(scanPassInputs, 900);
 })();
 </script>
 </body>
