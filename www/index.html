@@ -5406,6 +5406,43 @@ table,
   padding-bottom: 84px !important;
 }
 /* end-floating-pagination-bar-css */
+
+/* monthly-floating-pagination-css */
+/* شريط ترقيم عائم موحد في صف أفقي واحد لشاشة البيانات المرحلة بحسب الشهر وبحث عام */
+[class*="monthly" i] .pagination-bar,
+[class*="monthly" i] .pagination,
+[class*="monthly" i] .pager,
+[class*="monthly" i] .page-controls,
+[id*="monthly" i] .pagination-bar,
+[id*="monthly" i] .pagination,
+[id*="monthly" i] .pager,
+[id*="monthly" i] .page-controls,
+[data-screen*="monthly" i] .pagination-bar,
+[data-screen*="monthly" i] .pagination {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 740 !important;
+  width: fit-content !important;
+  max-width: calc(100vw - 148px) !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(15, 37, 68, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
+  backdrop-filter: blur(8px);
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+}
+/* end-monthly-floating-pagination-css */
 </style>
 </head>
 <body>
@@ -12045,6 +12082,104 @@ table,
     floatPaginationBar();
     setTimeout(floatPaginationBar, 350);
     setTimeout(floatPaginationBar, 900);
+  });
+})();
+</script>
+
+<script id="monthly-floating-pagination-js">
+(function () {
+  function applyFloatingPaginationAcrossScreens() {
+    var btns = document.querySelectorAll('button');
+    var seenBars = [];
+
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b || b.id === 'gs-floating-home-btn' || b.closest('#app-theme-modal')) continue;
+      var txt = (b.textContent || '').trim();
+      if (txt.indexOf('السابق') === -1 && txt.indexOf('التالي') === -1) continue;
+
+      var bar = b.closest('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
+      if (!bar && b.parentElement) {
+        var p = b.parentElement;
+        var pTxt = (p.textContent || '');
+        if (pTxt.indexOf('السابق') !== -1 || pTxt.indexOf('التالي') !== -1 || pTxt.indexOf('الصفحة') !== -1) {
+          bar = p;
+        }
+      }
+      if (!bar || seenBars.indexOf(bar) !== -1) continue;
+      seenBars.push(bar);
+
+      bar.classList.add('pagination-bar');
+      bar.style.setProperty('position', 'fixed', 'important');
+      bar.style.setProperty('bottom', '24px', 'important');
+      bar.style.setProperty('left', '50%', 'important');
+      bar.style.setProperty('right', 'auto', 'important');
+      bar.style.setProperty('transform', 'translateX(-50%)', 'important');
+      bar.style.setProperty('z-index', '740', 'important');
+      bar.style.setProperty('width', 'fit-content', 'important');
+      bar.style.setProperty('max-width', 'calc(100vw - 148px)', 'important');
+      bar.style.setProperty('margin', '0', 'important');
+      bar.style.setProperty('padding', '6px 10px', 'important');
+      bar.style.setProperty('border-radius', '999px', 'important');
+      bar.style.setProperty('display', 'flex', 'important');
+      bar.style.setProperty('flex-direction', 'row', 'important');
+      bar.style.setProperty('flex-wrap', 'nowrap', 'important');
+      bar.style.setProperty('align-items', 'center', 'important');
+      bar.style.setProperty('justify-content', 'center', 'important');
+      bar.style.setProperty('gap', '8px', 'important');
+      bar.style.setProperty('white-space', 'nowrap', 'important');
+
+      var children = bar.children;
+      for (var c = 0; c < children.length; c++) {
+        var ch = children[c];
+        ch.style.setProperty('flex', '0 0 auto', 'important');
+        ch.style.setProperty('width', 'auto', 'important');
+        ch.style.setProperty('max-width', 'none', 'important');
+        ch.style.setProperty('margin', '0', 'important');
+
+        if (ch.tagName === 'BUTTON') {
+          ch.style.setProperty('height', '34px', 'important');
+          ch.style.setProperty('min-height', '34px', 'important');
+          ch.style.setProperty('padding', '0 12px', 'important');
+          ch.style.setProperty('border-radius', '999px', 'important');
+          ch.style.setProperty('font-size', '0.78rem', 'important');
+          ch.style.setProperty('font-weight', '800', 'important');
+          ch.style.setProperty('line-height', '1', 'important');
+          ch.style.setProperty('display', 'inline-flex', 'important');
+          ch.style.setProperty('align-items', 'center', 'important');
+          ch.style.setProperty('justify-content', 'center', 'important');
+          ch.style.setProperty('white-space', 'nowrap', 'important');
+        } else {
+          ch.style.setProperty('background', 'transparent', 'important');
+          ch.style.setProperty('border', 'none', 'important');
+          ch.style.setProperty('box-shadow', 'none', 'important');
+          ch.style.setProperty('border-radius', '0', 'important');
+          ch.style.setProperty('padding', '0 4px', 'important');
+          ch.style.setProperty('font-weight', '800', 'important');
+          ch.style.setProperty('font-size', '0.76rem', 'important');
+          ch.style.setProperty('white-space', 'nowrap', 'important');
+          var innerSpans = ch.querySelectorAll('span, div, b, strong');
+          for (var k = 0; k < innerSpans.length; k++) {
+            innerSpans[k].style.setProperty('background', 'transparent', 'important');
+            innerSpans[k].style.setProperty('border', 'none', 'important');
+            innerSpans[k].style.setProperty('box-shadow', 'none', 'important');
+            innerSpans[k].style.setProperty('border-radius', '0', 'important');
+            innerSpans[k].style.setProperty('padding', '0', 'important');
+          }
+        }
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    applyFloatingPaginationAcrossScreens();
+    setTimeout(applyFloatingPaginationAcrossScreens, 350);
+    setTimeout(applyFloatingPaginationAcrossScreens, 900);
+  });
+
+  document.addEventListener('click', function () {
+    setTimeout(applyFloatingPaginationAcrossScreens, 120);
+    setTimeout(applyFloatingPaginationAcrossScreens, 400);
   });
 })();
 </script>
