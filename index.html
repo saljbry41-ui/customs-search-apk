@@ -5305,137 +5305,6 @@ body.app-custom-theme span[id*="pageLabel" i] {
   border-radius: 50% !important;
 }
 /* end-general-search-ui-polish-css */
-
-/* customs-unified-clean-css */
-/* شريط ترقيم عائم موحد في صف أفقي واحد أسفل الشاشة بدون مربعات أو تزاحم */
-.pagination-bar,
-.pagination,
-.pager,
-.page-controls,
-.paging-bar {
-  position: fixed !important;
-  bottom: 24px !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  z-index: 740 !important;
-  width: fit-content !important;
-  max-width: calc(100vw - 148px) !important;
-  margin: 0 !important;
-  padding: 6px 10px !important;
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  border: 1px solid rgba(15, 37, 68, 0.16) !important;
-  box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
-  backdrop-filter: blur(8px);
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  white-space: nowrap !important;
-}
-
-.pagination-bar > *,
-.pagination > *,
-.pager > *,
-.page-controls > *,
-.paging-bar > * {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-  margin: 0 !important;
-}
-
-.pagination-bar button,
-.pagination button,
-.pager button,
-.page-controls button,
-.paging-bar button {
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 12px !important;
-  border-radius: 999px !important;
-  font-size: 0.78rem !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  white-space: nowrap !important;
-}
-
-body.app-custom-theme .pagination-bar button,
-body.app-custom-theme .pagination button,
-body.app-custom-theme .pager button,
-body.app-custom-theme .page-controls button {
-  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
-}
-
-.pagination-bar span,
-.pagination span,
-.pager span,
-.page-controls span,
-.page-info,
-span[id*="pageInfo" i],
-span[id*="pageLabel" i],
-span[id*="pageNum" i],
-span[id*="paginationInfo" i] {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0 4px !important;
-  margin: 0 !important;
-  font-weight: 800 !important;
-  font-size: 0.76rem !important;
-  color: #0f2544 !important;
-  white-space: nowrap !important;
-}
-
-body.app-theme-dark .pagination-bar,
-body.app-theme-dark .pagination,
-body.app-theme-dark .pager,
-body.app-theme-dark .page-controls {
-  background: rgba(30, 41, 59, 0.96) !important;
-  border-color: rgba(148, 163, 184, 0.25) !important;
-}
-
-body.app-theme-dark .pagination-bar span,
-body.app-theme-dark .pagination span,
-body.app-theme-dark .pager span,
-body.app-theme-dark .page-controls span,
-body.app-theme-dark span[id*="pageInfo" i],
-body.app-theme-dark span[id*="pageLabel" i] {
-  color: #f1f5f9 !important;
-}
-
-.staged-fast-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 44px;
-}
-
-table,
-.table-wrap,
-.table-container,
-.results-wrap {
-  padding-bottom: 84px !important;
-}
-/* end-customs-unified-clean-css */
-
-/* ym-show-modal-perf-v2-css */
-#ym-records-modal {
-  z-index: 9995 !important;
-}
-.ym-row-fast {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 42px;
-}
-/* end-ym-show-modal-perf-v2-css */
-
 /* monthly-floating-pagination-css */
 /* شريط ترقيم عائم موحد في صف أفقي واحد لشاشة البيانات المرحلة بحسب الشهر */
 .pagination-bar,
@@ -5551,9 +5420,9 @@ body.app-theme-dark span[id*="pageLabel" i] {
 }
 /* end-monthly-floating-pagination-css */
 
-/* search-floating-pager-pill-css */
-#resultsMiddlePager,
-.results-middle-pager {
+/* customs-v3-unified-pager-and-staged-css */
+#resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
+.results-middle-pager:not([style*="display: none"]):not([style*="display:none"]) {
   position: fixed !important;
   bottom: 24px !important;
   left: 50% !important;
@@ -5640,8 +5509,8 @@ body.app-custom-theme .results-middle-pager button {
   white-space: nowrap !important;
 }
 
-body.app-theme-dark #resultsMiddlePager,
-body.app-theme-dark .results-middle-pager {
+body.app-theme-dark #resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
+body.app-theme-dark .results-middle-pager:not([style*="display: none"]):not([style*="display:none"]) {
   background: rgba(30, 41, 59, 0.96) !important;
   border-color: rgba(148, 163, 184, 0.25) !important;
 }
@@ -5655,13 +5524,22 @@ body.app-theme-dark .results-middle-pager span {
   color: #f1f5f9 !important;
 }
 
+#ym-records-modal {
+  z-index: 9995 !important;
+}
+
+.ym-row-fast {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 42px;
+}
+
 .results-table-wrap,
 .table-responsive,
 .search-results-container,
 #resultsSection table {
-  padding-bottom: 88px !important;
+  padding-bottom: 92px !important;
 }
-/* end-search-floating-pager-pill-css */
+/* end-customs-v3-unified-pager-and-staged-css */
 </style>
 </head>
 <body>
@@ -6290,7 +6168,8 @@ body.app-theme-dark .results-middle-pager span {
             window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4000);
         }
 
-        function escapeHtml(str) {
+        window.escapeHtml = escapeHtml;
+  function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -6929,7 +6808,8 @@ body.app-theme-dark .results-middle-pager span {
             });
         }
 
-        function updatePagerButtons(curr, total) {
+        window.updatePagerButtons = updatePagerButtons;
+  function updatePagerButtons(curr, total) {
             currentPage = curr; totalPagesCount = Math.max(1, total);
             const prevBtn = document.getElementById('prevPageBtn');
             const nextBtn = document.getElementById('nextPageBtn');
@@ -9009,6 +8889,7 @@ body.app-theme-dark .results-middle-pager span {
     return [];
   }
 
+  window.execDb = execDb;
   async function execDb(sql, params) {
     var native = getNative();
     if (!native) throw new Error('متاح داخل تطبيق أندرويد فقط.');
@@ -9017,6 +8898,7 @@ body.app-theme-dark .results-middle-pager span {
     return extractRows(res);
   }
 
+  window.resolveDbMeta = resolveDbMeta;
   async function resolveDbMeta() {
     if (dbMetaCache) return dbMetaCache;
     var tables = await execDb("SELECT name FROM sqlite_master WHERE type='table' AND name != 'sqlite_sequence';", []);
@@ -9049,6 +8931,7 @@ body.app-theme-dark .results-middle-pager span {
     };
   }
 
+  window.buildMonthWhere = buildMonthWhere;
   function buildMonthWhere(dateCol, yearStr, monthNum) {
     var mm = String(monthNum).padStart(2, '0');
     var m1 = String(parseInt(monthNum, 10));
@@ -9274,6 +9157,7 @@ body.app-theme-dark .results-middle-pager span {
     }
   }
 
+  window.renderPanel = renderPanel;
   async function renderPanel() {
     var panel = document.getElementById('imported-ym-panel');
     if (!panel) return;
@@ -12269,108 +12153,6 @@ body.app-theme-dark .results-middle-pager span {
   });
 })();
 </script>
-
-<script id="customs-unified-clean-js">
-(function () {
-  var syncTimer = null;
-
-  function cleanLabelElement(el) {
-    if (!el) return;
-    el.style.setProperty('background', 'transparent', 'important');
-    el.style.setProperty('border', 'none', 'important');
-    el.style.setProperty('box-shadow', 'none', 'important');
-    el.style.setProperty('border-radius', '0', 'important');
-    el.style.setProperty('padding', '0 4px', 'important');
-  }
-
-  function normalizePaginationBar(bar) {
-    if (!bar || bar.id === 'gs-floating-home-btn' || bar.closest('#app-theme-modal')) return;
-    if (bar.dataset.customsPagUnified === '1') return;
-    bar.dataset.customsPagUnified = '1';
-    bar.classList.add('pagination-bar');
-
-    var children = bar.children;
-    for (var i = 0; i < children.length; i++) {
-      var ch = children[i];
-      if (ch.tagName !== 'BUTTON') {
-        cleanLabelElement(ch);
-        var inner = ch.querySelectorAll('span, div, b, strong');
-        for (var j = 0; j < inner.length; j++) {
-          cleanLabelElement(inner[j]);
-        }
-      }
-    }
-  }
-
-  function syncBarsOnce() {
-    var bars = document.querySelectorAll('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
-    for (var i = 0; i < bars.length; i++) {
-      normalizePaginationBar(bars[i]);
-    }
-  }
-
-  function scheduleSync() {
-    if (syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncBarsOnce, 180);
-  }
-
-  window.addEventListener('DOMContentLoaded', function () {
-    syncBarsOnce();
-    setTimeout(syncBarsOnce, 400);
-
-    if (typeof MutationObserver !== 'undefined' && document.body) {
-      var observer = new MutationObserver(function (records) {
-        for (var i = 0; i < records.length; i++) {
-          if (records[i].addedNodes && records[i].addedNodes.length > 0) {
-            scheduleSync();
-            break;
-          }
-        }
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-    }
-  });
-
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (!btn) return;
-    var label = (btn.textContent || '').trim();
-    if (
-      label.indexOf('السابق') !== -1 ||
-      label.indexOf('التالي') !== -1 ||
-      label.indexOf('إظهار') !== -1 ||
-      label.indexOf('السنوات') !== -1
-    ) {
-      scheduleSync();
-    }
-  }, false);
-})();
-</script>
-
-<script id="ym-show-modal-perf-v2-js">
-(function () {
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
-    if (!btn) return;
-    var monthKey = btn.getAttribute('data-ym-show-month');
-    var modal = document.getElementById('ym-records-modal');
-    if (modal) {
-      modal.style.setProperty('display', 'flex', 'important');
-      modal.style.setProperty('visibility', 'visible', 'important');
-      modal.style.setProperty('opacity', '1', 'important');
-    }
-    if (monthKey && typeof window.openMonthRecordsModal === 'function') {
-      setTimeout(function () {
-        var b = document.getElementById('ym-records-body');
-        if (b && b.innerHTML.trim() === '') {
-          window.openMonthRecordsModal(monthKey);
-        }
-      }, 100);
-    }
-  }, true);
-})();
-</script>
-
 <script id="monthly-floating-pagination-js">
 (function () {
   function isVisible(el) {
@@ -12490,14 +12272,14 @@ body.app-theme-dark .results-middle-pager span {
 })();
 </script>
 
-<script id="search-floating-pager-pill-js">
+<script id="customs-v3-unified-pager-and-staged-js">
 (function () {
-  function syncSearchPagerPill() {
-    var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
+  function stripPagerLabelBoxes(pager) {
     if (!pager) return;
+    var disp = (pager.style && pager.style.display) || '';
+    if (disp === 'none') return;
     pager.style.setProperty('flex-direction', 'row', 'important');
     pager.style.setProperty('flex-wrap', 'nowrap', 'important');
-
     var labels = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, b, strong');
     for (var i = 0; i < labels.length; i++) {
       var el = labels[i];
@@ -12510,19 +12292,107 @@ body.app-theme-dark .results-middle-pager span {
     }
   }
 
-  window.addEventListener('DOMContentLoaded', function () {
-    syncSearchPagerPill();
-    setTimeout(syncSearchPagerPill, 350);
-  });
+  if (typeof window.updatePagerButtons === 'function' && !window.updatePagerButtons._v3Wrapped) {
+    var origUpdatePagerButtons = window.updatePagerButtons;
+    var wrappedUpdatePagerButtons = function () {
+      var res = origUpdatePagerButtons.apply(this, arguments);
+      var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
+      stripPagerLabelBoxes(pager);
+      return res;
+    };
+    wrappedUpdatePagerButtons._v3Wrapped = true;
+    window.updatePagerButtons = wrappedUpdatePagerButtons;
+  }
+
+  if (typeof window.renderPanel === 'function' && !window.renderPanel._v3ParallelMonths) {
+    var origRenderPanel = window.renderPanel;
+    var parallelRenderPanel = async function () {
+      var panel = document.getElementById('imported-ym-panel');
+      var view = window.currentView;
+      if (
+        panel &&
+        view &&
+        view.level === 'months' &&
+        view.year &&
+        typeof window.resolveDbMeta === 'function' &&
+        typeof window.buildMonthWhere === 'function' &&
+        typeof window.execDb === 'function' &&
+        typeof window.escapeHtml === 'function'
+      ) {
+        panel.innerHTML = '<div style="padding:14px;text-align:center;color:#0284c7;font-weight:800;">جاري قراءة إحصائيات الأشهر من customs.db...</div>';
+        try {
+          var meta = await window.resolveDbMeta();
+          if (!meta || !meta.dateCol) {
+            return origRenderPanel.apply(this, arguments);
+          }
+          var yr2 = view.year;
+          var monthNums = [];
+          for (var m = 12; m >= 1; m--) monthNums.push(m);
+
+          var counts = await Promise.all(monthNums.map(async function (mNum) {
+            var mk = yr2 + '-' + String(mNum).padStart(2, '0');
+            var wm = window.buildMonthWhere(meta.dateCol, yr2, mNum);
+            var rm = await window.execDb('SELECT COUNT(*) AS cnt FROM "' + meta.tableName + '" WHERE ' + wm.clause, wm.params);
+            var cnt = rm && rm.length ? (parseInt(rm[0].cnt || Object.values(rm[0])[0] || 0, 10) || 0) : 0;
+            return { mk: mk, cnt: cnt };
+          }));
+
+          var mRows = counts.map(function (item) {
+            return '<tr>' +
+              '<td>' + item.mk + '</td>' +
+              '<td>' + item.cnt.toLocaleString() + '</td>' +
+              '<td><button type="button" class="ym-btn-show" data-ym-show-month="' + item.mk + '">إظهار</button></td>' +
+              '<td><button type="button" class="ym-btn-del" data-ym-del-month="' + item.mk + '">حذف</button></td>' +
+              '</tr>';
+          }).join('');
+
+          panel.innerHTML =
+            '<div class="ym-sub-bar">' +
+              '<span class="ym-sub-title">البيانات المرحّلة بحسب الشهر — سنة ' + window.escapeHtml(String(yr2)) + '</span>' +
+              '<button type="button" class="ym-back-btn" id="ym-back-years">← السنوات</button>' +
+            '</div>' +
+            '<table class="ym-data-table">' +
+              '<thead><tr><th>الشهر</th><th>إجمالي البيانات</th><th>إظهار</th><th>حذف</th></tr></thead>' +
+              '<tbody>' + mRows + '</tbody>' +
+            '</table>';
+          return;
+        } catch (e) {
+          return origRenderPanel.apply(this, arguments);
+        }
+      }
+      return origRenderPanel.apply(this, arguments);
+    };
+    parallelRenderPanel._v3ParallelMonths = true;
+    window.renderPanel = parallelRenderPanel;
+  }
 
   document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
     if (!btn) return;
-    var txt = (btn.textContent || '').trim();
-    if (txt.indexOf('السابق') !== -1 || txt.indexOf('التالي') !== -1) {
-      setTimeout(syncSearchPagerPill, 80);
+    var monthKey = btn.getAttribute('data-ym-show-month');
+    var modal = document.getElementById('ym-records-modal');
+    if (modal) {
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.style.setProperty('visibility', 'visible', 'important');
+      modal.style.setProperty('opacity', '1', 'important');
     }
-  }, false);
+    if (monthKey && typeof window.openMonthRecordsModal === 'function') {
+      setTimeout(function () {
+        var b = document.getElementById('ym-records-body');
+        if (b && b.innerHTML.trim() === '') {
+          window.openMonthRecordsModal(monthKey);
+        }
+      }, 90);
+    }
+  }, true);
+
+  window.addEventListener('DOMContentLoaded', function () {
+    var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
+    stripPagerLabelBoxes(pager);
+    setTimeout(function () {
+      stripPagerLabelBoxes(document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager'));
+    }, 300);
+  });
 })();
 </script>
 </body>
