@@ -5428,7 +5428,7 @@ table,
 </style>
 
 <style id="customs-unified-static-pager-css">
-  /* 1. تثبيت شريط الترقيم في صف واحد أسفل تدفق النتائج بدون عوم */
+  /* 1. تثبيت شريط الترقيم في صف واحد داخل عرض الشاشة أسفل النتائج بدون عوم */
   #resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
   .results-middle-pager:not([style*="display: none"]):not([style*="display:none"]),
   .staged-pager:not([style*="display: none"]):not([style*="display:none"]) {
@@ -5441,9 +5441,8 @@ table,
     z-index: 2 !important;
     width: 100% !important;
     max-width: 100% !important;
-    margin: 14px auto 8px auto !important;
-    padding: 8px 10px !important;
-    border-radius: 14px !important;
+    margin: 12px auto 8px auto !important;
+    padding: 6px 12px !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -5453,11 +5452,28 @@ table,
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 8px !important;
+    gap: 6px !important;
     box-sizing: border-box !important;
+    overflow: hidden !important;
   }
 
-  /* 2. تنسيق زري السابق والتالي في صف واحد */
+  /* 2. إخفاء حقل الانتقال (#) وعبارة (انتقال:) بالكامل */
+  #resultsMiddlePager input,
+  .results-middle-pager input,
+  .staged-pager input,
+  [id*="Pager"] input,
+  #resultsMiddlePager [id*="jump" i],
+  #resultsMiddlePager [class*="jump" i],
+  #resultsMiddlePager [id*="goto" i],
+  #resultsMiddlePager [class*="goto" i],
+  .results-middle-pager [id*="jump" i],
+  .results-middle-pager [class*="jump" i],
+  .staged-pager [id*="jump" i],
+  .staged-pager [class*="jump" i] {
+    display: none !important;
+  }
+
+  /* 3. ضبط زري السابق والتالي ليتسعا بالكامل داخل عرض الشاشة */
   #resultsMiddlePager button,
   .results-middle-pager button,
   .staged-pager button,
@@ -5466,68 +5482,51 @@ table,
     position: relative !important;
     float: none !important;
     flex: 0 0 auto !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    padding: 0 16px !important;
-    border-radius: 12px !important;
-    font-size: 0.84rem !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 11px !important;
+    font-size: 0.82rem !important;
     font-weight: 800 !important;
     line-height: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
     white-space: nowrap !important;
     margin: 0 !important;
   }
 
-  /* 3. إلغاء جميع المربعات والحدود والخلفيات المحيطة بنص (الصفحة X من Y) */
+  /* 4. إلغاء المربعات والحدود والخلفيات المحيطة بنص (الصفحة X من Y) فقط */
   #resultsMiddlePager .pager-center-info,
-  #resultsMiddlePager .pager-center-info *,
   #resultsMiddlePager #pageIndicatorText,
-  #resultsMiddlePager #pageIndicatorText *,
   .results-middle-pager .pager-center-info,
-  .results-middle-pager .pager-center-info *,
   .results-middle-pager #pageIndicatorText,
-  .results-middle-pager #pageIndicatorText *,
-  .staged-pager .pager-center-info,
-  .staged-pager .pager-center-info *,
-  #resultsMiddlePager > span,
-  #resultsMiddlePager > div:not(:has(button)),
-  .results-middle-pager > span,
-  .results-middle-pager > div:not(:has(button)),
-  .staged-pager > span,
-  .staged-pager > div:not(:has(button)) {
+  .staged-pager .pager-center-info {
     background: transparent !important;
     background-color: transparent !important;
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    padding: 0 6px !important;
+    padding: 0 4px !important;
     margin: 0 !important;
-    min-width: auto !important;
+    min-width: 0 !important;
     min-height: auto !important;
     height: auto !important;
     width: auto !important;
     font-weight: 800 !important;
-    font-size: 0.86rem !important;
+    font-size: 0.84rem !important;
     color: #0f2544 !important;
     white-space: nowrap !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
     flex: 0 1 auto !important;
   }
 
   body.app-theme-dark #resultsMiddlePager .pager-center-info,
-  body.app-theme-dark #resultsMiddlePager .pager-center-info *,
   body.app-theme-dark #resultsMiddlePager #pageIndicatorText,
   body.app-theme-dark .results-middle-pager .pager-center-info,
-  body.app-theme-dark .results-middle-pager .pager-center-info *,
   body.app-theme-dark .results-middle-pager #pageIndicatorText,
-  body.app-theme-dark .staged-pager .pager-center-info,
-  body.app-theme-dark .staged-pager .pager-center-info * {
+  body.app-theme-dark .staged-pager .pager-center-info {
     color: #f1f5f9 !important;
   }
 </style>
@@ -12184,7 +12183,7 @@ table,
 
 <script id="customs-unified-static-pager-js">
 (function () {
-  function stripIndicatorBoxes(pager) {
+  function cleanPager(pager) {
     if (!pager) return;
     pager.style.setProperty('position', 'relative', 'important');
     pager.style.setProperty('top', 'auto', 'important');
@@ -12192,25 +12191,49 @@ table,
     pager.style.setProperty('left', 'auto', 'important');
     pager.style.setProperty('right', 'auto', 'important');
     pager.style.setProperty('transform', 'none', 'important');
+    pager.style.setProperty('width', '100%', 'important');
+    pager.style.setProperty('max-width', '100%', 'important');
     pager.style.setProperty('background', 'transparent', 'important');
     pager.style.setProperty('border', 'none', 'important');
     pager.style.setProperty('box-shadow', 'none', 'important');
+    pager.style.setProperty('box-sizing', 'border-box', 'important');
 
-    var nodes = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, div, b, strong');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
+    var inputs = pager.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      inp.style.setProperty('display', 'none', 'important');
+      var wrap = inp.parentElement;
+      if (wrap && wrap !== pager && !wrap.querySelector('button') && (wrap.textContent || '').indexOf('الصفحة') === -1) {
+        wrap.style.setProperty('display', 'none', 'important');
+      }
+    }
+
+    var nodes = pager.querySelectorAll('span, div, label, b, strong');
+    for (var j = 0; j < nodes.length; j++) {
+      var el = nodes[j];
       if (el.closest('button') || el.querySelector('button')) continue;
-      el.style.setProperty('background', 'transparent', 'important');
-      el.style.setProperty('background-color', 'transparent', 'important');
-      el.style.setProperty('border', 'none', 'important');
-      el.style.setProperty('outline', 'none', 'important');
-      el.style.setProperty('box-shadow', 'none', 'important');
-      el.style.setProperty('border-radius', '0', 'important');
+      var txt = (el.textContent || '').trim();
+      if ((txt.indexOf('انتقال') !== -1 || txt === '#' || el.querySelector('input')) && txt.indexOf('الصفحة') === -1) {
+        el.style.setProperty('display', 'none', 'important');
+        continue;
+      }
+      if (txt.indexOf('الصفحة') !== -1 || el.id === 'pageIndicatorText' || el.classList.contains('pager-center-info')) {
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('background-color', 'transparent', 'important');
+        el.style.setProperty('border', 'none', 'important');
+        el.style.setProperty('outline', 'none', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+        el.style.setProperty('border-radius', '0', 'important');
+        el.style.setProperty('padding', '0 4px', 'important');
+        el.style.setProperty('margin', '0', 'important');
+        el.style.setProperty('min-width', '0', 'important');
+        el.style.setProperty('width', 'auto', 'important');
+        el.style.setProperty('height', 'auto', 'important');
+      }
     }
   }
 
   function syncAllPagers() {
-    // 1. شريط البحث العام: وضعه في نهاية حاوية النتائج إن كان خارجها
     var mainPager = document.getElementById('resultsMiddlePager');
     if (mainPager) {
       var resultsHost =
@@ -12220,16 +12243,15 @@ table,
       if (resultsHost && !resultsHost.contains(mainPager)) {
         resultsHost.appendChild(mainPager);
       }
-      stripIndicatorBoxes(mainPager);
+      cleanPager(mainPager);
     }
 
-    // 2. تعميم التنسيق على السجلات المرحلة (الشهرية والسنوية) وبقية الشاشات
     var allPagers = document.querySelectorAll('.results-middle-pager, .staged-pager, [id*="Pager"]');
     for (var i = 0; i < allPagers.length; i++) {
       var p = allPagers[i];
       if (!p.querySelector('button')) continue;
       p.classList.add('results-middle-pager');
-      stripIndicatorBoxes(p);
+      cleanPager(p);
     }
   }
 
