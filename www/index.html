@@ -5533,32 +5533,156 @@ body.app-theme-dark .results-middle-pager span {
   padding-bottom: 16px !important;
 }
 /* end-customs-bottom-static-pager-css */
+</style>
 
-/* activation-clean-focus-css */
-#app-activation-lock:not([style*="display: none"]):not([style*="display:none"]) {
-  z-index: 100010 !important;
-  pointer-events: auto !important;
-}
-#app-activation-lock .lock-card,
-#app-activation-lock .uls-injected-header,
-#app-activation-lock #lockMaskedRow {
-  pointer-events: auto !important;
-}
-#app-activation-lock .uls-injected-decor,
-#app-activation-lock .uls-injected-decor * {
-  pointer-events: none !important;
-}
-#activationPassInput,
-#app-activation-lock input {
-  position: relative !important;
-  z-index: 100015 !important;
-  pointer-events: auto !important;
-  user-select: text !important;
-  -webkit-user-select: text !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-/* end-activation-clean-focus-css */
+<style id="app-activation-lock-clean-style">
+  #app-activation-lock {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 250000 !important;
+    background: #ffffff !important;
+    display: none;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+    direction: rtl !important;
+    pointer-events: auto !important;
+  }
+  #app-activation-lock .lock-bg-decor {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+  }
+  #app-activation-lock .lock-bg-decor * {
+    pointer-events: none !important;
+  }
+  #app-activation-lock .lock-card {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 92% !important;
+    max-width: 340px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 12px 8px !important;
+    text-align: center !important;
+    pointer-events: auto !important;
+  }
+  #app-activation-lock .lock-brand-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 14px;
+    pointer-events: none;
+  }
+  #app-activation-lock .lock-brand-header img {
+    width: 148px;
+    height: auto;
+    margin-bottom: 10px;
+    display: block;
+  }
+  #app-activation-lock .lock-brand-ar {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #0f2544;
+    margin: 0;
+  }
+  #app-activation-lock .lock-brand-en {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #196b73;
+    letter-spacing: 0.7px;
+    margin: 2px 0 6px;
+  }
+  #app-activation-lock .lock-title {
+    font-size: 1.05rem !important;
+    font-weight: 900 !important;
+    color: #d4b94e !important;
+    margin-bottom: 6px !important;
+  }
+  #app-activation-lock .lock-sub {
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    color: #94a3b8 !important;
+    margin-bottom: 14px !important;
+    line-height: 1.5 !important;
+  }
+  #app-activation-lock .lock-masked-row {
+    display: none;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  #app-activation-lock .lock-masked-badge {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #0f2544;
+    padding: 4px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    user-select: none;
+  }
+  #activationPassInput,
+  #app-activation-lock input.lock-input {
+    position: relative !important;
+    z-index: 5 !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 305px !important;
+    height: 46px !important;
+    margin: 8px auto 14px !important;
+    padding: 0 18px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f2544 !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #activationPassInput:focus,
+  #app-activation-lock input.lock-input:focus {
+    border-color: #196b73 !important;
+    box-shadow: 0 0 0 3px rgba(25, 107, 115, 0.14) !important;
+  }
+  #activationSubmitBtn,
+  #app-activation-lock button.lock-btn {
+    position: relative !important;
+    z-index: 5 !important;
+    min-width: 175px !important;
+    height: 44px !important;
+    margin: 6px auto !important;
+    padding: 0 26px !important;
+    border-radius: 999px !important;
+    border: none !important;
+    background: linear-gradient(90deg, #0f2544 0%, #196b73 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    box-shadow: 0 8px 18px rgba(15, 37, 68, 0.22) !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+  }
+  #activationErrMsg,
+  #app-activation-lock .lock-err {
+    margin-top: 10px;
+    min-height: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #dc2626;
+  }
 </style>
 </head>
 <body>
@@ -7489,13 +7613,19 @@ body.app-theme-dark .results-middle-pager span {
 </script>
 <!-- LOCK_START -->
 <div id="app-activation-lock">
+  <div id="lockBgDecor" class="lock-bg-decor" aria-hidden="true"></div>
   <div class="lock-card">
+    <div id="lockBrandHeader" class="lock-brand-header">
+      <img id="lockBrandLogo" alt="الشعار">
+      <div class="lock-brand-ar">مصلحة الضرائب والجمارك</div>
+      <div class="lock-brand-en">TAX &amp; CUSTOMS AUTHORITY</div>
+    </div>
     <div id="lockTitle" class="lock-title">تفعيل تطبيق البحث الجمركي</div>
     <div id="lockSub" class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
     <div id="lockMaskedRow" class="lock-masked-row">
       <span class="lock-masked-badge">****</span>
     </div>
-    <input type="text" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off">
+    <input type="text" id="activationPassInput" class="lock-input" placeholder="أدخل كلمة السر..." autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="button" id="activationSubmitBtn" class="lock-btn" onclick="window.__handleActivationSubmit && window.__handleActivationSubmit()">تفعيل ودخول</button>
     <div id="activationErrMsg" class="lock-err"></div>
   </div>
@@ -7524,9 +7654,34 @@ body.app-theme-dark .results-middle-pager span {
     return direction === 'prev' ? (m === 1 ? 12 : m - 1) : (m === 12 ? 1 : m + 1);
   }
 
+  function hydrateLockBranding() {
+    const loginLogo = document.querySelector('#user-login-screen .uls-brand-logo-img');
+    const loginDecor = document.querySelector('#user-login-screen .uls-bg-decor');
+    const lockLogo = document.getElementById('lockBrandLogo');
+    const lockDecor = document.getElementById('lockBgDecor');
+    if (lockLogo && loginLogo && loginLogo.getAttribute('src')) {
+      lockLogo.setAttribute('src', loginLogo.getAttribute('src'));
+    } else if (lockLogo && !lockLogo.getAttribute('src')) {
+      lockLogo.style.display = 'none';
+    }
+    if (lockDecor && loginDecor && !lockDecor.innerHTML) {
+      lockDecor.innerHTML = loginDecor.innerHTML;
+    }
+  }
+
+  function unlockActivationOverlay(lockEl) {
+    if (lockEl) lockEl.style.display = 'none';
+    if (typeof window.__ulsTick === 'function') {
+      try { window.__ulsTick(); } catch (_) {}
+    }
+    try { window.dispatchEvent(new Event('customs:activation-unlocked')); } catch (_) {}
+  }
+
   function initActivationLock() {
     const lockEl = document.getElementById('app-activation-lock');
     if (!lockEl) return;
+
+    hydrateLockBranding();
 
     const titleEl = document.getElementById('lockTitle');
     const subEl = document.getElementById('lockSub');
@@ -7538,9 +7693,13 @@ body.app-theme-dark .results-middle-pager span {
     const lic = getLicense();
     const now = Date.now();
 
-    if (lic && lic.unlimited === true) { lockEl.style.display = 'none'; return; }
+    if (lic && lic.unlimited === true) {
+      unlockActivationOverlay(lockEl);
+      return;
+    }
     if (lic && lic.intervalMonths && lic.nextCheckAt && now < lic.nextCheckAt) {
-      lockEl.style.display = 'none'; return;
+      unlockActivationOverlay(lockEl);
+      return;
     }
 
     let stage = (lic && lic.intervalMonths && lic.nextCheckAt && now >= lic.nextCheckAt)
@@ -7549,6 +7708,8 @@ body.app-theme-dark .results-middle-pager span {
     function renderStage() {
       err.textContent = '';
       input.value = '';
+      input.readOnly = false;
+      input.disabled = false;
       if (stage === 'initial') {
         titleEl.textContent = 'تفعيل تطبيق البحث الجمركي';
         subEl.textContent = 'أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز';
@@ -7557,10 +7718,10 @@ body.app-theme-dark .results-middle-pager span {
         btn.textContent = 'تفعيل ودخول';
       } else if (stage === 'interval') {
         titleEl.textContent = 'إنشاء حساب';
-            subEl.textContent = '';
-            maskedRow.style.display = 'none';
-            input.placeholder = 'التفعيل';
-            btn.textContent = 'إنشاء حساب';
+        subEl.textContent = '';
+        maskedRow.style.display = 'none';
+        input.placeholder = 'التفعيل';
+        btn.textContent = 'إنشاء حساب';
       } else if (stage === 'renewal') {
         titleEl.textContent = 'تجديد تفعيل التطبيق';
         subEl.textContent = 'كلمة السر الأساسية مشفرة، أضف رقم الشهر المطلوب للتفعيل';
@@ -7569,7 +7730,9 @@ body.app-theme-dark .results-middle-pager span {
         btn.textContent = 'تأكيد التجديد';
       }
       if (window.__toggleAccCreateUI) window.__toggleAccCreateUI(stage === 'interval', titleEl, input);
-        lockEl.style.display = 'flex';
+      const accOv = document.getElementById('acc-login-overlay');
+      if (accOv) accOv.style.display = 'none';
+      lockEl.style.display = 'flex';
     }
 
     window.__handleActivationSubmit = function() {
@@ -7591,7 +7754,7 @@ body.app-theme-dark .results-middle-pager span {
 
       if (val === UNLIMITED_CODE) {
         saveLicense({ unlimited: true, activatedAt: Date.now() });
-        lockEl.style.display = 'none';
+        unlockActivationOverlay(lockEl);
         return;
       }
 
@@ -7605,18 +7768,18 @@ body.app-theme-dark .results-middle-pager span {
         }
       } else if (stage === 'interval') {
         if (window.__validateAccCreateBeforeSubmit && !window.__validateAccCreateBeforeSubmit(err)) { return; }
-            const num = parseInt(val, 10);
+        const num = parseInt(val, 10);
         if (/^\d+$/.test(val) && num >= 1 && num <= 12) {
           const nowDate = new Date();
           saveLicense({
             unlimited: false,
             intervalMonths: num,
-                    _accSaved: (window.__saveAccCreateData ? window.__saveAccCreateData(num) : true),
+            _accSaved: (window.__saveAccCreateData ? window.__saveAccCreateData(num) : true),
             installedMonth: nowDate.getMonth() + 1,
             nextDirection: 'next',
             nextCheckAt: addMonths(nowDate, num)
           });
-          lockEl.style.display = 'none';
+          unlockActivationOverlay(lockEl);
         } else {
           err.textContent = 'يرجى إدخال رقم صحيح من 1 إلى 12.';
           input.value = '';
@@ -7634,7 +7797,7 @@ body.app-theme-dark .results-middle-pager span {
             nextDirection: dir === 'next' ? 'prev' : 'next',
             nextCheckAt: addMonths(new Date(), currentLic.intervalMonths || 1)
           });
-          lockEl.style.display = 'none';
+          unlockActivationOverlay(lockEl);
         } else {
           err.textContent = 'رقم التفعيل غير صحيح.';
           input.value = '';
@@ -8130,7 +8293,7 @@ body.app-theme-dark .results-middle-pager span {
     const { logoSrc, decorHTML } = getBrandAssets();
     const candidates = document.querySelectorAll("div, section");
     candidates.forEach((el) => {
-      if (el.id === "user-login-screen" || el.id === "uls-permissions-screen" || el.dataset.ulsThemed === "1") return;
+      if (el.id === "app-activation-lock" || el.closest("#app-activation-lock") || el.id === "user-login-screen" || el.id === "uls-permissions-screen" || el.dataset.ulsThemed === "1") return;
       const st = window.getComputedStyle(el);
       if (st.position !== "fixed" || st.display === "none") return;
       const txt = el.innerText || "";
@@ -8195,6 +8358,10 @@ body.app-theme-dark .results-middle-pager span {
   }
 
   function isAnyBlockingScreenOpen() {
+    const actLock = document.getElementById("app-activation-lock");
+    if (actLock && window.getComputedStyle(actLock).display !== "none") return true;
+    const accOv = document.getElementById("acc-login-overlay");
+    if (accOv && window.getComputedStyle(accOv).display !== "none") return true;
     const login = document.getElementById("user-login-screen");
     if (login && window.getComputedStyle(login).display !== "none") return true;
     const overlays = document.querySelectorAll(".uls-unified-overlay");
@@ -8247,11 +8414,18 @@ body.app-theme-dark .results-middle-pager span {
   }
 
   function tick() {
+    const actLock = document.getElementById("app-activation-lock");
+    if (actLock && window.getComputedStyle(actLock).display !== "none") {
+      const accOv = document.getElementById("acc-login-overlay");
+      if (accOv) accOv.style.display = "none";
+      return;
+    }
     themeActivationOverlays();
     applySavedPermissions();
     maybeShowPermissionsOnce();
   }
 
+  window.__ulsTick = tick;
   window.addEventListener("DOMContentLoaded", tick);
   const obs = new MutationObserver(tick);
   obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
@@ -12349,28 +12523,6 @@ body.app-theme-dark .results-middle-pager span {
     setTimeout(syncPager, 250);
     setTimeout(syncPager, 800);
   });
-})();
-</script>
-
-<script id="activation-clean-focus-js">
-(function () {
-  function syncActivationLayer() {
-    var lock = document.getElementById('app-activation-lock');
-    var inp = document.getElementById('activationPassInput');
-    if (inp) {
-      inp.removeAttribute('readonly');
-      inp.removeAttribute('disabled');
-      inp.readOnly = false;
-      inp.disabled = false;
-    }
-    if (lock && window.getComputedStyle(lock).display !== 'none') {
-      var accOv = document.getElementById('acc-login-overlay');
-      if (accOv) accOv.style.display = 'none';
-    }
-  }
-  window.addEventListener('DOMContentLoaded', syncActivationLayer);
-  setTimeout(syncActivationLayer, 150);
-  setTimeout(syncActivationLayer, 700);
 })();
 </script>
 </body>
