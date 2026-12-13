@@ -5738,6 +5738,192 @@ table,
     animation: csvgActivePulse 2.4s ease-in-out infinite;
   }
 </style>
+
+<style id="avatar-cropper-style">
+  #avatar-cropper-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647 !important;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    direction: rtl;
+  }
+  .avc-card {
+    width: 100%;
+    max-width: 350px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.38);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+  }
+  .avc-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .avc-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #0f2544;
+  }
+  .avc-hint {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #64748b;
+    text-align: center;
+    margin-top: -4px;
+  }
+  .avc-viewport {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0f172a;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  }
+  .avc-viewport:active {
+    cursor: grabbing;
+  }
+  .avc-viewport img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none !important;
+    max-height: none !important;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, width, height;
+  }
+  .avc-circle-mask {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.58);
+    pointer-events: none;
+  }
+  .avc-zoom-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 8px 10px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .avc-zoom-btn {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: none;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #0f2544;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+  .avc-zoom-slider {
+    flex: 1 1 auto;
+    accent-color: #2563eb;
+    height: 5px;
+    cursor: pointer;
+  }
+  .avc-zoom-val {
+    min-width: 40px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+  .avc-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .avc-btn-save {
+    flex: 1 1 auto;
+    height: 40px;
+    border: none;
+    border-radius: 12px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+  .avc-btn-cancel {
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.84rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  body.app-theme-dark .avc-card {
+    background: #0f172a;
+    color: #f1f5f9;
+    border: 1px solid #1e293b;
+  }
+  body.app-theme-dark .avc-title {
+    color: #f8fafc;
+  }
+  body.app-theme-dark .avc-zoom-bar {
+    background: #1e293b;
+  }
+  body.app-theme-dark .avc-zoom-btn {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  body.app-theme-dark .avc-zoom-val {
+    color: #93c5fd;
+  }
+  body.app-theme-dark .avc-btn-cancel {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -8618,19 +8804,214 @@ table,
   }
 
   function compressImageFile(file, cb) {
+    if (!file) return;
     var reader = new FileReader();
     reader.onload = function (ev) {
       var img = new Image();
       img.onload = function () {
-        var max = 220;
-        var w = img.width, h = img.height;
-        if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
-        else if (h > max) { w = Math.round(w * max / h); h = max; }
-        var canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        cb(canvas.toDataURL('image/jpeg', 0.82));
+        var existing = document.getElementById('avatar-cropper-modal');
+        if (existing) existing.remove();
+
+        var VP = 240;
+        var OUT = 320;
+        var natW = img.naturalWidth || img.width || VP;
+        var natH = img.naturalHeight || img.height || VP;
+        var baseScale = Math.max(VP / natW, VP / natH);
+        var zoom = 1;
+        var scale = baseScale;
+        var dispW = natW * scale;
+        var dispH = natH * scale;
+        var offsetX = (VP - dispW) / 2;
+        var offsetY = (VP - dispH) / 2;
+
+        var modal = document.createElement('div');
+        modal.id = 'avatar-cropper-modal';
+        modal.innerHTML =
+          '<div class="avc-card">' +
+            '<div class="avc-header">' +
+              '<div class="avc-title">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>' +
+                '<span>تكبير وقص الصورة</span>' +
+              '</div>' +
+              '<button type="button" class="avc-zoom-btn" id="avc-reset-btn" title="إعادة ضبط">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>' +
+              '</button>' +
+            '</div>' +
+            '<div class="avc-hint">اسحب الصورة لتحريكها واستخدم شريط التكبير أو الإصبعين</div>' +
+            '<div class="avc-viewport" id="avc-viewport">' +
+              '<img id="avc-preview-img" alt="معاينة">' +
+              '<div class="avc-circle-mask"></div>' +
+            '</div>' +
+            '<div class="avc-zoom-bar">' +
+              '<button type="button" class="avc-zoom-btn" id="avc-zoom-out" aria-label="تصغير">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+              '</button>' +
+              '<input type="range" class="avc-zoom-slider" id="avc-zoom-slider" min="100" max="350" step="1" value="100">' +
+              '<button type="button" class="avc-zoom-btn" id="avc-zoom-in" aria-label="تكبير">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+              '</button>' +
+              '<span class="avc-zoom-val" id="avc-zoom-val">100%</span>' +
+            '</div>' +
+            '<div class="avc-actions">' +
+              '<button type="button" class="avc-btn-save" id="avc-apply-btn">' +
+                '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+                '<span>اعتماد وقص الصورة</span>' +
+              '</button>' +
+              '<button type="button" class="avc-btn-cancel" id="avc-cancel-btn">إلغاء</button>' +
+            '</div>' +
+          '</div>';
+
+        document.body.appendChild(modal);
+        modal.style.display = 'flex';
+
+        var viewport = document.getElementById('avc-viewport');
+        var previewImg = document.getElementById('avc-preview-img');
+        var slider = document.getElementById('avc-zoom-slider');
+        var zoomValEl = document.getElementById('avc-zoom-val');
+        previewImg.src = ev.target.result;
+
+        function clampOffsets() {
+          var minX = VP - dispW;
+          var minY = VP - dispH;
+          if (offsetX > 0) offsetX = 0;
+          if (offsetX < minX) offsetX = minX;
+          if (offsetY > 0) offsetY = 0;
+          if (offsetY < minY) offsetY = minY;
+        }
+
+        function updateTransform() {
+          clampOffsets();
+          previewImg.style.width = dispW + 'px';
+          previewImg.style.height = dispH + 'px';
+          previewImg.style.transform = 'translate3d(' + offsetX + 'px,' + offsetY + 'px,0)';
+          var pct = Math.round(zoom * 100);
+          slider.value = String(pct);
+          zoomValEl.textContent = pct + '%';
+        }
+
+        function setZoom(newZoom) {
+          newZoom = Math.min(3.5, Math.max(1, newZoom));
+          var centerImgX = (VP / 2 - offsetX) / scale;
+          var centerImgY = (VP / 2 - offsetY) / scale;
+          zoom = newZoom;
+          scale = baseScale * zoom;
+          dispW = natW * scale;
+          dispH = natH * scale;
+          offsetX = VP / 2 - centerImgX * scale;
+          offsetY = VP / 2 - centerImgY * scale;
+          updateTransform();
+        }
+
+        updateTransform();
+
+        var dragging = false;
+        var lastX = 0;
+        var lastY = 0;
+        var pinchStartDist = 0;
+        var pinchStartZoom = 1;
+
+        function touchDist(t1, t2) {
+          var dx = t1.clientX - t2.clientX;
+          var dy = t1.clientY - t2.clientY;
+          return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        viewport.addEventListener('touchstart', function (e) {
+          if (e.touches.length === 1) {
+            dragging = true;
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            dragging = false;
+            pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+            pinchStartZoom = zoom;
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 1 && dragging) {
+            e.preventDefault();
+            var dx = e.touches[0].clientX - lastX;
+            var dy = e.touches[0].clientY - lastY;
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+            offsetX += dx;
+            offsetY += dy;
+            updateTransform();
+          } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            var dist = touchDist(e.touches[0], e.touches[1]);
+            setZoom(pinchStartZoom * (dist / pinchStartDist));
+          }
+        }, { passive: false });
+
+        viewport.addEventListener('touchend', function () {
+          dragging = false;
+          pinchStartDist = 0;
+        });
+
+        viewport.addEventListener('mousedown', function (e) {
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        });
+        function onMouseMove(e) {
+          if (!dragging) return;
+          offsetX += e.clientX - lastX;
+          offsetY += e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          updateTransform();
+        }
+        function onMouseUp() {
+          dragging = false;
+        }
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+
+        slider.addEventListener('input', function () {
+          setZoom(parseInt(slider.value, 10) / 100);
+        });
+        document.getElementById('avc-zoom-in').onclick = function () {
+          setZoom(zoom + 0.25);
+        };
+        document.getElementById('avc-zoom-out').onclick = function () {
+          setZoom(zoom - 0.25);
+        };
+        document.getElementById('avc-reset-btn').onclick = function () {
+          zoom = 1;
+          scale = baseScale;
+          dispW = natW * scale;
+          dispH = natH * scale;
+          offsetX = (VP - dispW) / 2;
+          offsetY = (VP - dispH) / 2;
+          updateTransform();
+        };
+
+        function closeCropper() {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+          modal.remove();
+        }
+
+        document.getElementById('avc-cancel-btn').onclick = closeCropper;
+
+        document.getElementById('avc-apply-btn').onclick = function () {
+          var sx = Math.max(0, -offsetX / scale);
+          var sy = Math.max(0, -offsetY / scale);
+          var sSize = Math.min(natW - sx, natH - sy, VP / scale);
+
+          var canvas = document.createElement('canvas');
+          canvas.width = OUT;
+          canvas.height = OUT;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, OUT, OUT);
+          ctx.drawImage(img, sx, sy, sSize, sSize, 0, 0, OUT, OUT);
+          var croppedDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          closeCropper();
+          cb(croppedDataUrl);
+        };
       };
       img.src = ev.target.result;
     };
