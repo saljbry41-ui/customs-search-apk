@@ -5426,6 +5426,111 @@ table,
 }
 /* end-unified-customs-ui-clean-css */
 </style>
+
+<style id="customs-unified-static-pager-css">
+  /* 1. تثبيت شريط الترقيم في صف واحد أسفل تدفق النتائج بدون عوم */
+  #resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
+  .results-middle-pager:not([style*="display: none"]):not([style*="display:none"]),
+  .staged-pager:not([style*="display: none"]):not([style*="display:none"]) {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 14px auto 8px auto !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. تنسيق زري السابق والتالي في صف واحد */
+  #resultsMiddlePager button,
+  .results-middle-pager button,
+  .staged-pager button,
+  #resultsMiddlePager .pager-arrow-btn,
+  .results-middle-pager .pager-arrow-btn {
+    position: relative !important;
+    float: none !important;
+    flex: 0 0 auto !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 16px !important;
+    border-radius: 12px !important;
+    font-size: 0.84rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+
+  /* 3. إلغاء جميع المربعات والحدود والخلفيات المحيطة بنص (الصفحة X من Y) */
+  #resultsMiddlePager .pager-center-info,
+  #resultsMiddlePager .pager-center-info *,
+  #resultsMiddlePager #pageIndicatorText,
+  #resultsMiddlePager #pageIndicatorText *,
+  .results-middle-pager .pager-center-info,
+  .results-middle-pager .pager-center-info *,
+  .results-middle-pager #pageIndicatorText,
+  .results-middle-pager #pageIndicatorText *,
+  .staged-pager .pager-center-info,
+  .staged-pager .pager-center-info *,
+  #resultsMiddlePager > span,
+  #resultsMiddlePager > div:not(:has(button)),
+  .results-middle-pager > span,
+  .results-middle-pager > div:not(:has(button)),
+  .staged-pager > span,
+  .staged-pager > div:not(:has(button)) {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    min-width: auto !important;
+    min-height: auto !important;
+    height: auto !important;
+    width: auto !important;
+    font-weight: 800 !important;
+    font-size: 0.86rem !important;
+    color: #0f2544 !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 1 auto !important;
+  }
+
+  body.app-theme-dark #resultsMiddlePager .pager-center-info,
+  body.app-theme-dark #resultsMiddlePager .pager-center-info *,
+  body.app-theme-dark #resultsMiddlePager #pageIndicatorText,
+  body.app-theme-dark .results-middle-pager .pager-center-info,
+  body.app-theme-dark .results-middle-pager .pager-center-info *,
+  body.app-theme-dark .results-middle-pager #pageIndicatorText,
+  body.app-theme-dark .staged-pager .pager-center-info,
+  body.app-theme-dark .staged-pager .pager-center-info * {
+    color: #f1f5f9 !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -12074,6 +12179,82 @@ table,
       scheduleLightSync();
     }
   }, false);
+})();
+</script>
+
+<script id="customs-unified-static-pager-js">
+(function () {
+  function stripIndicatorBoxes(pager) {
+    if (!pager) return;
+    pager.style.setProperty('position', 'relative', 'important');
+    pager.style.setProperty('top', 'auto', 'important');
+    pager.style.setProperty('bottom', 'auto', 'important');
+    pager.style.setProperty('left', 'auto', 'important');
+    pager.style.setProperty('right', 'auto', 'important');
+    pager.style.setProperty('transform', 'none', 'important');
+    pager.style.setProperty('background', 'transparent', 'important');
+    pager.style.setProperty('border', 'none', 'important');
+    pager.style.setProperty('box-shadow', 'none', 'important');
+
+    var nodes = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, div, b, strong');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest('button') || el.querySelector('button')) continue;
+      el.style.setProperty('background', 'transparent', 'important');
+      el.style.setProperty('background-color', 'transparent', 'important');
+      el.style.setProperty('border', 'none', 'important');
+      el.style.setProperty('outline', 'none', 'important');
+      el.style.setProperty('box-shadow', 'none', 'important');
+      el.style.setProperty('border-radius', '0', 'important');
+    }
+  }
+
+  function syncAllPagers() {
+    // 1. شريط البحث العام: وضعه في نهاية حاوية النتائج إن كان خارجها
+    var mainPager = document.getElementById('resultsMiddlePager');
+    if (mainPager) {
+      var resultsHost =
+        document.getElementById('resultsSection') ||
+        document.querySelector('.search-results-container') ||
+        document.querySelector('.results-table-wrap');
+      if (resultsHost && !resultsHost.contains(mainPager)) {
+        resultsHost.appendChild(mainPager);
+      }
+      stripIndicatorBoxes(mainPager);
+    }
+
+    // 2. تعميم التنسيق على السجلات المرحلة (الشهرية والسنوية) وبقية الشاشات
+    var allPagers = document.querySelectorAll('.results-middle-pager, .staged-pager, [id*="Pager"]');
+    for (var i = 0; i < allPagers.length; i++) {
+      var p = allPagers[i];
+      if (!p.querySelector('button')) continue;
+      p.classList.add('results-middle-pager');
+      stripIndicatorBoxes(p);
+    }
+  }
+
+  if (typeof window.updatePagerButtons === 'function' && !window.updatePagerButtons._unifiedStaticWrapped) {
+    var origUpdatePager = window.updatePagerButtons;
+    var wrappedUpdatePager = function () {
+      var res = origUpdatePager.apply(this, arguments);
+      syncAllPagers();
+      return res;
+    };
+    wrappedUpdatePager._unifiedStaticWrapped = true;
+    window.updatePagerButtons = wrappedUpdatePager;
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button')) {
+      setTimeout(syncAllPagers, 30);
+      setTimeout(syncAllPagers, 220);
+    }
+  }, true);
+
+  window.addEventListener('DOMContentLoaded', function () {
+    syncAllPagers();
+    setTimeout(syncAllPagers, 250);
+  });
 })();
 </script>
 </body>
