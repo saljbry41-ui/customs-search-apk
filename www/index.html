@@ -5531,8 +5531,8 @@ table,
   }
 </style>
 
-<style id="staged-records-pagination-css">
-  #staged-records-pagination-wrap {
+<style id="ym-records-pager-style">
+  #ym-records-pager-wrap {
     width: 100%;
     box-sizing: border-box;
     padding: 8px 12px 6px 12px;
@@ -5545,7 +5545,7 @@ table,
     direction: rtl;
     flex-shrink: 0;
   }
-  #stagedRecordsRangeText {
+  #ym-records-range {
     width: 100%;
     text-align: center;
     font-size: 0.82rem;
@@ -5553,7 +5553,7 @@ table,
     color: #1e3a8a;
     line-height: 1.4;
   }
-  #staged-records-pagination-wrap .staged-pg-row {
+  #ym-records-pager-wrap .ym-records-pager-row {
     width: 100%;
     display: flex;
     flex-direction: row;
@@ -5562,8 +5562,8 @@ table,
     justify-content: space-between;
     gap: 8px;
   }
-  #stagedRecordsPrevBtn,
-  #stagedRecordsNextBtn {
+  #ym-records-prev,
+  #ym-records-next {
     flex: 0 0 auto;
     height: 36px;
     min-height: 36px;
@@ -5581,17 +5581,16 @@ table,
     white-space: nowrap;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
-    transition: opacity 0.15s ease, background-color 0.15s ease;
   }
-  #stagedRecordsPrevBtn:disabled,
-  #stagedRecordsNextBtn:disabled {
+  #ym-records-prev:disabled,
+  #ym-records-next:disabled {
     background: #94a3b8;
     color: #ffffff;
     opacity: 0.65;
     cursor: not-allowed;
     box-shadow: none;
   }
-  #stagedRecordsPageText {
+  #ym-records-page-info {
     background: transparent !important;
     background-color: transparent !important;
     border: none !important;
@@ -5606,14 +5605,14 @@ table,
     white-space: nowrap !important;
     flex: 0 1 auto !important;
   }
-  body.app-theme-dark #staged-records-pagination-wrap {
+  body.app-theme-dark #ym-records-pager-wrap {
     background: #0f172a;
     border-top-color: #1e293b;
   }
-  body.app-theme-dark #stagedRecordsRangeText {
+  body.app-theme-dark #ym-records-range {
     color: #93c5fd;
   }
-  body.app-theme-dark #stagedRecordsPageText {
+  body.app-theme-dark #ym-records-page-info {
     color: #f1f5f9 !important;
   }
 </style>
@@ -9050,6 +9049,14 @@ table,
           '<button type="button" class="ym-back-btn" id="ym-records-close">إغلاق ✕</button>' +
         '</div>' +
         '<div class="ym-records-body" id="ym-records-body"></div>' +
+        '<div id="ym-records-pager-wrap">' +
+          '<div id="ym-records-range">عدد السجلات من الصفحة (0 إلى 0)</div>' +
+          '<div class="ym-records-pager-row">' +
+            '<button type="button" id="ym-records-prev">→ السابق</button>' +
+            '<span id="ym-records-page-info">الصفحة 1 من 1</span>' +
+            '<button type="button" id="ym-records-next">التالي ←</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="ym-records-foot">' +
           '<span id="ym-records-count" style="font-weight:800;font-size:12px;color:#334155;"></span>' +
           '<button type="button" class="ym-btn-del" id="ym-records-del-month">حذف سجلات هذا الشهر</button>' +
@@ -9068,10 +9075,16 @@ table,
     var bodyEl = document.getElementById('ym-records-body');
     var countEl = document.getElementById('ym-records-count');
     var delBtn = document.getElementById('ym-records-del-month');
+    var pagerWrap = document.getElementById('ym-records-pager-wrap');
+    var rangeEl = document.getElementById('ym-records-range');
+    var pageInfoEl = document.getElementById('ym-records-page-info');
+    var prevBtn = document.getElementById('ym-records-prev');
+    var nextBtn = document.getElementById('ym-records-next');
 
     titleEl.textContent = 'جميع البيانات المرحّلة — شهر ' + monthKey;
     bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#0284c7;font-weight:800;">جاري تحميل البيانات من قاعدة البيانات...</div>';
     countEl.textContent = '';
+    if (pagerWrap) pagerWrap.style.display = 'none';
     modal.style.display = 'flex';
 
     try {
@@ -9084,110 +9097,165 @@ table,
       var totalCnt = cntRows.length ? (parseInt(cntRows[0].cnt || Object.values(cntRows[0])[0] || 0, 10) || 0) : 0;
       countEl.textContent = 'إجمالي السجلات: ' + totalCnt.toLocaleString();
 
-      var recs = await execDb('SELECT * FROM "' + meta.tableName + '" WHERE ' + w.clause + ' LIMIT 200', w.params);
-      if (!recs.length) {
-        bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-weight:700;">لا توجد سجلات لهذا الشهر.</div>';
-      } else {
-        var preferredCols = [
-          "id",
-          "ن.الترسيم",
-          "رسوم و عوائد الصنف",
-          "سعر الطرد",
-          "سعر الطن",
-          "القيمة اساس الاحتساب",
-          "العملة",
-          "القيمة بالاجنبي",
-          "الوحدة الوصف",
-          "الوحدة",
-          "عدد الوحدات السعرية",
-          "الوحدة.1",
-          "الوحدات الاضافية",
-          "الوحدة.2",
-          "الوزن القائم",
-          "الوزن الصافي",
-          "الطرود",
-          "المنشأ",
-          "الاجراء الموسع",
-          "الاجراء الاصافي",
-          "الباركود",
-          "الماركة",
-          "الفئة",
-          "وصف البضاعه",
-          "البند التعريفي",
-          "ر.ص",
-          "ع.ص",
-          "الحقل 13",
-          "المصفي",
-          "المثمن",
-          "المعاين الباركود",
-          "المعاين الاسيكود",
-          "وسيلة النقل",
-          "المخلص",
-          "ر.ض.للمخلص",
-          "المستورد",
-          "ر.ض.للمستورد",
-          "تاريخ الايصال",
-          "رقم الايصال",
-          "تاريخ التصفية",
-          "رقم التصفية",
-          "ن.البيان",
-          "تاريخ البيان",
-          "رقم البيان",
-          "المركز",
-          "رمز المركز",
-          "م",
-          "نوع البيان",
-          "ر#البيان",
-          "ت#البيان",
-          "ر#المستورد",
-          "اسم الشركة",
-          "ر#المصرح",
-          "اسم المصرح",
-          "ر#الصنف",
-          "الفصل",
-          "البند التغريفي",
-          "وصف السلعة",
-          "الماركة ",
-          "سعر الكيلو",
-          "سعر الوحدات السعرية",
-          "سعر الوحدات الاضافة",
-          "ر#الاضافي",
-          "عدد الطرود",
-          "الوحدات الأضافية",
-          "الوحدات السعرية",
-          "وصف الوحدة",
-          "ر#المنشا",
-          "اتفاقية",
-          "منفذ الدخول",
-          "قيمه الصنف بالاجنبي ",
-          "رمز العملة",
-          "قيمه الصنف بالاجنبي بادولار",
-          "معدل التحويل",
-          "سعر الصرف",
-          "قيمة الصنف بالريال كاملة"
-        ];
-        var recordKeys = Object.keys(recs[0]);
-        var trimmedMap = {};
-        recordKeys.forEach(function (k) {
-          if (trimmedMap[k.trim()] === undefined) trimmedMap[k.trim()] = k;
-        });
-        var cols = [];
-        preferredCols.forEach(function (pc) {
-          if (pc === "#") return;
-          var actualKey = recordKeys.indexOf(pc) !== -1 ? pc : trimmedMap[pc.trim()];
-          if (actualKey && cols.indexOf(actualKey) === -1) cols.push(actualKey);
-        });
-        recordKeys.forEach(function (rk) {
-          if (cols.indexOf(rk) === -1) cols.push(rk);
-        });
-        var thead = '<tr><th>#</th>' + cols.map(function (c) { return '<th style="white-space:nowrap;">' + escapeHtml(c.trim()) + '</th>'; }).join('') + '</tr>';
-        var tbody = recs.map(function (r, idx) {
-          return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) {
-            var val = r[c] !== undefined ? r[c] : r[c.trim()];
-            return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
+      var PAGE_SIZE = 100;
+      var totalPages = Math.max(1, Math.ceil(totalCnt / PAGE_SIZE));
+      var currentPage = 1;
+      var loadingPage = false;
+
+      var preferredCols = [
+        "id",
+        "ن.الترسيم",
+        "رسوم و عوائد الصنف",
+        "سعر الطرد",
+        "سعر الطن",
+        "القيمة اساس الاحتساب",
+        "العملة",
+        "القيمة بالاجنبي",
+        "الوحدة الوصف",
+        "الوحدة",
+        "عدد الوحدات السعرية",
+        "الوحدة.1",
+        "الوحدات الاضافية",
+        "الوحدة.2",
+        "الوزن القائم",
+        "الوزن الصافي",
+        "الطرود",
+        "المنشأ",
+        "الاجراء الموسع",
+        "الاجراء الاصافي",
+        "الباركود",
+        "الماركة",
+        "الفئة",
+        "وصف البضاعه",
+        "البند التعريفي",
+        "ر.ص",
+        "ع.ص",
+        "الحقل 13",
+        "المصفي",
+        "المثمن",
+        "المعاين الباركود",
+        "المعاين الاسيكود",
+        "وسيلة النقل",
+        "المخلص",
+        "ر.ض.للمخلص",
+        "المستورد",
+        "ر.ض.للمستورد",
+        "تاريخ الايصال",
+        "رقم الايصال",
+        "تاريخ التصفية",
+        "رقم التصفية",
+        "ن.البيان",
+        "تاريخ البيان",
+        "رقم البيان",
+        "المركز",
+        "رمز المركز",
+        "م",
+        "نوع البيان",
+        "ر#البيان",
+        "ت#البيان",
+        "ر#المستورد",
+        "اسم الشركة",
+        "ر#المصرح",
+        "اسم المصرح",
+        "ر#الصنف",
+        "الفصل",
+        "البند التغريفي",
+        "وصف السلعة",
+        "الماركة ",
+        "سعر الكيلو",
+        "سعر الوحدات السعرية",
+        "سعر الوحدات الاضافة",
+        "ر#الاضافي",
+        "عدد الطرود",
+        "الوحدات الأضافية",
+        "الوحدات السعرية",
+        "وصف الوحدة",
+        "ر#المنشا",
+        "اتفاقية",
+        "منفذ الدخول",
+        "قيمه الصنف بالاجنبي ",
+        "رمز العملة",
+        "قيمه الصنف بالاجنبي بادولار",
+        "معدل التحويل",
+        "سعر الصرف",
+        "قيمة الصنف بالريال كاملة"
+      ];
+
+      async function loadMonthPage(page) {
+        if (loadingPage) return;
+        loadingPage = true;
+        try {
+          if (page < 1) page = 1;
+          if (page > totalPages) page = totalPages;
+          currentPage = page;
+          var offset = (currentPage - 1) * PAGE_SIZE;
+
+          var recs = await execDb(
+            'SELECT * FROM "' + meta.tableName + '" WHERE ' + w.clause + ' LIMIT ' + PAGE_SIZE + ' OFFSET ' + offset,
+            w.params
+          );
+
+          if (!recs.length && totalCnt === 0) {
+            bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-weight:700;">لا توجد سجلات لهذا الشهر.</div>';
+            if (pagerWrap) pagerWrap.style.display = 'none';
+            return;
+          }
+
+          var fromNum = totalCnt === 0 ? 0 : (offset + 1);
+          var toNum = totalCnt === 0 ? 0 : Math.min(offset + recs.length, totalCnt);
+          if (rangeEl) {
+            rangeEl.textContent = 'عدد السجلات من الصفحة (' + fromNum.toLocaleString() + ' إلى ' + toNum.toLocaleString() + ')';
+          }
+          if (pageInfoEl) {
+            pageInfoEl.textContent = 'الصفحة ' + currentPage.toLocaleString() + ' من ' + totalPages.toLocaleString();
+          }
+          if (prevBtn) prevBtn.disabled = (currentPage <= 1 || totalCnt === 0);
+          if (nextBtn) nextBtn.disabled = (currentPage >= totalPages || totalCnt === 0);
+          if (pagerWrap) pagerWrap.style.display = totalCnt > 0 ? 'flex' : 'none';
+
+          var recordKeys = Object.keys(recs[0]);
+          var trimmedMap = {};
+          recordKeys.forEach(function (k) {
+            if (trimmedMap[k.trim()] === undefined) trimmedMap[k.trim()] = k;
+          });
+          var cols = [];
+          preferredCols.forEach(function (pc) {
+            if (pc === "#") return;
+            var actualKey = recordKeys.indexOf(pc) !== -1 ? pc : trimmedMap[pc.trim()];
+            if (actualKey && cols.indexOf(actualKey) === -1) cols.push(actualKey);
+          });
+          recordKeys.forEach(function (rk) {
+            if (cols.indexOf(rk) === -1) cols.push(rk);
+          });
+
+          var thead = '<tr><th>#</th>' + cols.map(function (c) {
+            return '<th style="white-space:nowrap;">' + escapeHtml(c.trim()) + '</th>';
           }).join('') + '</tr>';
-        }).join('');
-        bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>';
+
+          var tbody = recs.map(function (r, idx) {
+            var rowNum = (offset + idx + 1).toLocaleString();
+            return '<tr><td>' + rowNum + '</td>' + cols.map(function (c) {
+              var val = r[c] !== undefined ? r[c] : r[c.trim()];
+              return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
+            }).join('') + '</tr>';
+          }).join('');
+
+          bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>';
+          bodyEl.scrollTop = 0;
+        } finally {
+          loadingPage = false;
+        }
+      }
+
+      if (prevBtn) {
+        prevBtn.onclick = function () {
+          if (currentPage > 1) loadMonthPage(currentPage - 1);
+        };
+      }
+      if (nextBtn) {
+        nextBtn.onclick = function () {
+          if (currentPage < totalPages) loadMonthPage(currentPage + 1);
+        };
       }
 
       delBtn.onclick = async function () {
@@ -9196,6 +9264,8 @@ table,
         modal.style.display = 'none';
         renderPanel();
       };
+
+      await loadMonthPage(1);
     } catch (err) {
       bodyEl.innerHTML = '<div style="padding:16px;text-align:center;color:#dc2626;font-weight:700;">' + escapeHtml(err.message || err) + '</div>';
     }
@@ -12364,176 +12434,6 @@ table,
     syncAllPagers();
     setTimeout(syncAllPagers, 250);
   });
-})();
-</script>
-
-<script id="staged-records-pagination-js">
-(function () {
-  var PAGE_SIZE = 100;
-  var allRows = [];
-  var seenRows = new WeakSet();
-  var currentPage = 1;
-  var isRenderingPage = false;
-  var rafScheduled = false;
-  var initialized = false;
-
-  function findStagedModal() {
-    var candidates = document.querySelectorAll('div, section');
-    var best = null;
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      var txt = el.textContent || '';
-      if (txt.indexOf('جميع البيانات المرح') !== -1 &&
-          txt.indexOf('حذف سجلات هذا الشهر') !== -1 &&
-          el.querySelector('tbody')) {
-        if (!best || best.contains(el)) {
-          best = el;
-        }
-      }
-    }
-    return best;
-  }
-
-  function initStagedPagination() {
-    if (initialized) return;
-    var modal = findStagedModal();
-    if (!modal) return;
-    var tbody = modal.querySelector('tbody');
-    if (!tbody) return;
-
-    // العثور على شريط التذييل الذي يحتوي على "إجمالي السجلات" و"حذف سجلات هذا الشهر"
-    var footerEl = null;
-    var modalDivs = modal.querySelectorAll('div');
-    for (var i = 0; i < modalDivs.length; i++) {
-      var d = modalDivs[i];
-      var t = d.textContent || '';
-      if (t.indexOf('إجمالي السجلات') !== -1 && t.indexOf('حذف سجلات هذا الشهر') !== -1 && !d.querySelector('table')) {
-        if (!footerEl || footerEl.contains(d)) {
-          footerEl = d;
-        }
-      }
-    }
-    if (!footerEl || !footerEl.parentNode) return;
-
-    initialized = true;
-    var tableWrap = tbody.closest('div');
-
-    var wrap = document.createElement('div');
-    wrap.id = 'staged-records-pagination-wrap';
-    wrap.innerHTML =
-      '<div id="stagedRecordsRangeText">عدد السجلات من الصفحة (0 إلى 0)</div>' +
-      '<div class="staged-pg-row">' +
-        '<button type="button" id="stagedRecordsPrevBtn">→ السابق</button>' +
-        '<span id="stagedRecordsPageText">الصفحة 1 من 1</span>' +
-        '<button type="button" id="stagedRecordsNextBtn">التالي ←</button>' +
-      '</div>';
-
-    footerEl.parentNode.insertBefore(wrap, footerEl);
-
-    var rangeEl = document.getElementById('stagedRecordsRangeText');
-    var pageEl = document.getElementById('stagedRecordsPageText');
-    var prevBtn = document.getElementById('stagedRecordsPrevBtn');
-    var nextBtn = document.getElementById('stagedRecordsNextBtn');
-
-    function renderCurrentPage(resetScroll) {
-      var total = allRows.length;
-      var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-      if (currentPage > totalPages) currentPage = totalPages;
-      if (currentPage < 1) currentPage = 1;
-
-      var startIdx = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE;
-      var endIdx = total === 0 ? 0 : Math.min(currentPage * PAGE_SIZE, total);
-
-      rangeEl.textContent = 'عدد السجلات من الصفحة (' + (total === 0 ? 0 : startIdx + 1) + ' إلى ' + endIdx + ')';
-      pageEl.textContent = 'الصفحة ' + currentPage + ' من ' + totalPages;
-      prevBtn.disabled = (currentPage <= 1 || total === 0);
-      nextBtn.disabled = (currentPage >= totalPages || total === 0);
-      wrap.style.display = total > 0 ? 'flex' : 'none';
-
-      isRenderingPage = true;
-      try {
-        var frag = document.createDocumentFragment();
-        for (var k = startIdx; k < endIdx; k++) {
-          frag.appendChild(allRows[k]);
-        }
-        tbody.innerHTML = '';
-        tbody.appendChild(frag);
-      } finally {
-        isRenderingPage = false;
-      }
-
-      if (resetScroll && tableWrap) {
-        tableWrap.scrollTop = 0;
-      }
-    }
-
-    function scheduleRender() {
-      if (rafScheduled) return;
-      rafScheduled = true;
-      requestAnimationFrame(function () {
-        rafScheduled = false;
-        renderCurrentPage(false);
-      });
-    }
-
-    prevBtn.addEventListener('click', function () {
-      if (currentPage > 1) {
-        currentPage--;
-        renderCurrentPage(true);
-      }
-    });
-
-    nextBtn.addEventListener('click', function () {
-      var totalPages = Math.max(1, Math.ceil(allRows.length / PAGE_SIZE));
-      if (currentPage < totalPages) {
-        currentPage++;
-        renderCurrentPage(true);
-      }
-    });
-
-    var tbodyObserver = new MutationObserver(function (mutations) {
-      if (isRenderingPage) return;
-
-      if (tbody.children.length === 0) {
-        allRows = [];
-        seenRows = new WeakSet();
-        currentPage = 1;
-        wrap.style.display = 'none';
-        return;
-      }
-
-      var added = false;
-      for (var m = 0; m < mutations.length; m++) {
-        var nodes = mutations[m].addedNodes;
-        for (var n = 0; n < nodes.length; n++) {
-          var node = nodes[n];
-          if (node.nodeType === 1 && node.tagName === 'TR' && !seenRows.has(node)) {
-            seenRows.add(node);
-            allRows.push(node);
-            added = true;
-          }
-        }
-      }
-
-      if (added) {
-        scheduleRender();
-      }
-    });
-    tbodyObserver.observe(tbody, { childList: true });
-
-    var modalObserver = new MutationObserver(function () {
-      if (window.getComputedStyle(modal).display === 'none') {
-        allRows = [];
-        seenRows = new WeakSet();
-        currentPage = 1;
-        wrap.style.display = 'none';
-      }
-    });
-    modalObserver.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
-  }
-
-  window.addEventListener('DOMContentLoaded', initStagedPagination);
-  setTimeout(initStagedPagination, 300);
 })();
 </script>
 </body>
