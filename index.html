@@ -5616,6 +5616,107 @@ table,
     color: #f1f5f9 !important;
   }
 </style>
+
+<style id="customs-interactive-svg-css">
+  .csvg-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    vertical-align: middle;
+    line-height: 1;
+    pointer-events: none;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease, color 0.18s ease;
+  }
+  .csvg-icon svg,
+  .csvg-existing-svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease;
+  }
+  .csvg-icon.csvg-before {
+    margin-inline-end: 6px;
+  }
+  .csvg-icon.csvg-after {
+    margin-inline-start: 6px;
+  }
+  .csvg-icon.csvg-only {
+    margin: 0;
+  }
+  .csvg-title-badge {
+    width: 20px;
+    height: 20px;
+    margin-inline-end: 7px;
+    color: currentColor;
+  }
+  .csvg-title-badge svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* تفاعلات اللمس والمرور لجميع الأزرار وعناصر التنقل */
+  button:active .csvg-icon,
+  button:active .csvg-existing-svg,
+  [role="button"]:active .csvg-icon,
+  [role="button"]:active .csvg-existing-svg,
+  .ym-back-btn:active .csvg-icon,
+  .ym-btn-show:active .csvg-icon,
+  .ym-btn-del:active .csvg-icon {
+    transform: scale(0.86);
+  }
+
+  button:hover:not(:disabled) .csvg-icon.csvg-scale,
+  button:hover:not(:disabled) .csvg-existing-svg {
+    transform: scale(1.12);
+  }
+
+  button:hover:not(:disabled) .csvg-icon.csvg-prev {
+    transform: translateX(3px);
+  }
+  button:active:not(:disabled) .csvg-icon.csvg-prev {
+    transform: translateX(5px) scale(0.92);
+  }
+
+  button:hover:not(:disabled) .csvg-icon.csvg-next {
+    transform: translateX(-3px);
+  }
+  button:active:not(:disabled) .csvg-icon.csvg-next {
+    transform: translateX(-5px) scale(0.92);
+  }
+
+  button:hover:not(:disabled) .csvg-icon.csvg-close {
+    transform: rotate(90deg) scale(1.08);
+  }
+  button:active:not(:disabled) .csvg-icon.csvg-close {
+    transform: rotate(90deg) scale(0.9);
+  }
+
+  button:hover:not(:disabled) .csvg-icon.csvg-spin {
+    transform: rotate(90deg);
+  }
+  button:active:not(:disabled) .csvg-icon.csvg-spin {
+    transform: rotate(180deg) scale(0.9);
+  }
+
+  button:hover:not(:disabled) .csvg-icon.csvg-bounce {
+    transform: translateY(-2px) scale(1.08);
+  }
+
+  @keyframes csvgGentlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .active .csvg-icon,
+  .active .csvg-existing-svg,
+  [aria-selected="true"] .csvg-icon,
+  [aria-selected="true"] .csvg-existing-svg {
+    animation: csvgGentlePulse 2.4s ease-in-out infinite;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -12434,6 +12535,294 @@ table,
     syncAllPagers();
     setTimeout(syncAllPagers, 250);
   });
+})();
+</script>
+
+<script id="customs-interactive-svg-js">
+(function () {
+  var ICONS = {
+    search: {
+      anim: 'csvg-scale',
+      body: '<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>'
+    },
+    close: {
+      anim: 'csvg-close',
+      body: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+    },
+    trash: {
+      anim: 'csvg-scale',
+      body: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'
+    },
+    eye: {
+      anim: 'csvg-scale',
+      body: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>'
+    },
+    prev: {
+      anim: 'csvg-prev',
+      body: '<polyline points="9 18 15 12 9 6"/>'
+    },
+    next: {
+      anim: 'csvg-next',
+      body: '<polyline points="15 18 9 12 15 6"/>'
+    },
+    refresh: {
+      anim: 'csvg-spin',
+      body: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>'
+    },
+    settings: {
+      anim: 'csvg-spin',
+      body: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+    },
+    database: {
+      anim: 'csvg-scale',
+      body: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>'
+    },
+    upload: {
+      anim: 'csvg-bounce',
+      body: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'
+    },
+    download: {
+      anim: 'csvg-bounce',
+      body: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
+    },
+    table: {
+      anim: 'csvg-scale',
+      body: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/>'
+    },
+    file: {
+      anim: 'csvg-scale',
+      body: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+    },
+    folder: {
+      anim: 'csvg-scale',
+      body: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'
+    },
+    check: {
+      anim: 'csvg-scale',
+      body: '<polyline points="20 6 9 17 4 12"/>'
+    },
+    plus: {
+      anim: 'csvg-scale',
+      body: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+    },
+    edit: {
+      anim: 'csvg-scale',
+      body: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'
+    },
+    user: {
+      anim: 'csvg-scale',
+      body: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+    },
+    book: {
+      anim: 'csvg-scale',
+      body: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'
+    },
+    home: {
+      anim: 'csvg-scale',
+      body: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
+    },
+    calendar: {
+      anim: 'csvg-scale',
+      body: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
+    },
+    filter: {
+      anim: 'csvg-scale',
+      body: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'
+    },
+    logout: {
+      anim: 'csvg-next',
+      body: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'
+    },
+    info: {
+      anim: 'csvg-scale',
+      body: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+    }
+  };
+
+  var EMOJI_MAP = [
+    [/🔍|🔎/g, 'search'],
+    [/🗑️|🗑/g, 'trash'],
+    [/👁️|👁/g, 'eye'],
+    [/⚙️|⚙/g, 'settings'],
+    [/🔄|🔁|🔃/g, 'refresh'],
+    [/📥/g, 'download'],
+    [/📤/g, 'upload'],
+    [/📊|📈|📉/g, 'table'],
+    [/📄|📃|📑|📋|📝/g, 'file'],
+    [/📁|📂|🗂️|🗂/g, 'folder'],
+    [/✅|✔️|✔/g, 'check'],
+    [/❌|✖️|✖|✕/g, 'close'],
+    [/➕/g, 'plus'],
+    [/✏️|✏|🖊️|🖊/g, 'edit'],
+    [/💾/g, 'download'],
+    [/👤|👥/g, 'user'],
+    [/📖|📚|📘/g, 'book'],
+    [/🏠|🏡/g, 'home'],
+    [/📅|📆/g, 'calendar'],
+    [/ℹ️|ℹ|❓|⚠️|⚠/g, 'info'],
+    [/🚪/g, 'logout']
+  ];
+
+  function createIconSpan(key, posClass, isTitle) {
+    var def = ICONS[key] || ICONS.info;
+    var span = document.createElement('span');
+    span.className = 'csvg-icon ' + def.anim + ' ' + (posClass || 'csvg-before') + (isTitle ? ' csvg-title-badge' : '');
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + def.body + '</svg>';
+    return span;
+  }
+
+  function detectKeyByText(txt, el) {
+    var idCls = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+    if (idCls.indexOf('close') !== -1 || /إغلاق|اغلاق|إلغاء|الغاء/.test(txt)) return 'close';
+    if (idCls.indexOf('del') !== -1 || idCls.indexOf('trash') !== -1 || /حذف|مسح|تصفير/.test(txt)) return 'trash';
+    if (idCls.indexOf('prev') !== -1 || /السابق|السنوات|رجوع|عودة/.test(txt)) return 'prev';
+    if (idCls.indexOf('next') !== -1 || /التالي/.test(txt)) return 'next';
+    if (idCls.indexOf('show') !== -1 || /إظهار|اظهار|عرض|معاينة/.test(txt)) return 'eye';
+    if (idCls.indexOf('search') !== -1 || /بحث|استعلام/.test(txt)) return 'search';
+    if (/تحديث|إعادة|اعادة/.test(txt)) return 'refresh';
+    if (/إعدادات|الاعدادات|الإعدادات/.test(txt)) return 'settings';
+    if (/البيانات المرح|السجلات المرح|قاعدة البيانات/.test(txt)) return 'database';
+    if (/تصدير|تحميل|تنزيل|حفظ/.test(txt)) return 'download';
+    if (/استيراد|ترحيل|رفع|اختيار ملف|اختيار مجلد/.test(txt)) return 'upload';
+    if (/excel|إكسل|اكسل|جدول/.test(txt)) return 'table';
+    if (/pdf|تقرير|مستند/.test(txt)) return 'file';
+    if (/مجلد|مسار/.test(txt)) return 'folder';
+    if (/تأكيد|موافق|تفعيل|دخول/.test(txt)) return 'check';
+    if (/إضافة|اضافة|إنشاء|انشاء|جديد/.test(txt)) return 'plus';
+    if (/تعديل|تحرير/.test(txt)) return 'edit';
+    if (/حساب|مستخدم|ملف شخصي/.test(txt)) return 'user';
+    if (/دليل|مساعدة|تعليمات|حول/.test(txt)) return 'book';
+    if (/رئيسية|الرئيسية/.test(txt)) return 'home';
+    if (/سنة|شهر|تاريخ/.test(txt)) return 'calendar';
+    if (/تصفية|فلتر/.test(txt)) return 'filter';
+    if (/خروج/.test(txt)) return 'logout';
+    return null;
+  }
+
+  function cleanEmojiFromTextNodes(el) {
+    var detected = null;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var val = node.nodeValue || '';
+      var updated = val;
+      for (var i = 0; i < EMOJI_MAP.length; i++) {
+        if (EMOJI_MAP[i][0].test(updated)) {
+          if (!detected) detected = EMOJI_MAP[i][1];
+          updated = updated.replace(EMOJI_MAP[i][0], '');
+        }
+      }
+      updated = updated.replace(/[→←]/g, '');
+      if (updated !== val) {
+        node.nodeValue = updated.replace(/\s{2,}/g, ' ');
+      }
+    }
+    return detected;
+  }
+
+  function enhanceElement(el, isTitle) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.dataset && el.dataset.svgEnhanced === '1') return;
+    if (el.closest('td, input, textarea, select, option, script, style, #app-activation-lock')) return;
+
+    // إذا كان العنصر يحتوي مسبقاً على SVG، نضيف له التفاعل فقط دون تكرار الأيقونة
+    var existingSvg = el.querySelector('svg');
+    if (existingSvg) {
+      existingSvg.classList.add('csvg-existing-svg');
+      cleanEmojiFromTextNodes(el);
+      if (el.dataset) el.dataset.svgEnhanced = '1';
+      return;
+    }
+
+    var rawText = (el.textContent || '').trim();
+    var emojiKey = cleanEmojiFromTextNodes(el);
+    var cleanText = (el.textContent || '').trim();
+    var key = emojiKey || detectKeyByText(cleanText || rawText, el);
+
+    if (!key) {
+      if (el.dataset) el.dataset.svgEnhanced = '1';
+      return;
+    }
+
+    var isOnlyIcon = (cleanText.length === 0);
+    var isAfter = (!isTitle && !isOnlyIcon && (key === 'next' || (key === 'close' && /إغلاق|اغلاق/.test(cleanText))));
+    var posClass = isOnlyIcon ? 'csvg-only' : (isAfter ? 'csvg-after' : 'csvg-before');
+    var iconSpan = createIconSpan(key, posClass, isTitle);
+
+    if (isAfter) {
+      el.appendChild(iconSpan);
+    } else {
+      el.insertBefore(iconSpan, el.firstChild);
+    }
+
+    if (el.dataset) el.dataset.svgEnhanced = '1';
+  }
+
+  function enhanceInteractiveIcons(root) {
+    var scope = (root && root.querySelectorAll) ? root : document;
+
+    // 1. جميع الأزرار وعناصر التحكم التفاعلية
+    var btns = scope.querySelectorAll('button, [role="button"], .ym-back-btn, .ym-btn-show, .ym-btn-del');
+    for (var i = 0; i < btns.length; i++) {
+      enhanceElement(btns[i], false);
+    }
+
+    // 2. عناوين النوافذ والشاشات والبطاقات
+    var titles = scope.querySelectorAll(
+      '.ym-records-title, .ym-sub-title, [class*="modal"] h1, [class*="modal"] h2, [class*="modal"] h3, ' +
+      '[class*="dialog"] h2, [class*="dialog"] h3, [class*="header"] h1, [class*="header"] h2, ' +
+      '[class*="section-title"], [class*="card-title"]'
+    );
+    for (var j = 0; j < titles.length; j++) {
+      enhanceElement(titles[j], true);
+    }
+  }
+
+  var rafPending = false;
+  function scheduleEnhance(target) {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function () {
+      rafPending = false;
+      enhanceInteractiveIcons(target || document);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    enhanceInteractiveIcons(document);
+    setTimeout(function () { enhanceInteractiveIcons(document); }, 250);
+
+    // مراقبة خفيفة للنوافذ المنبثقة الجديدة ولوحة السجلات المرحلة فقط
+    var bodyObs = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType === 1 && n.id !== 'app-activation-lock') {
+            scheduleEnhance(n);
+            return;
+          }
+        }
+      }
+    });
+    if (document.body) {
+      bodyObs.observe(document.body, { childList: true });
+    }
+
+    var ymPanel = document.getElementById('imported-ym-panel');
+    if (ymPanel) {
+      var panelObs = new MutationObserver(function () {
+        scheduleEnhance(ymPanel);
+      });
+      panelObs.observe(ymPanel, { childList: true });
+    }
+  });
+
+  document.addEventListener('click', function () {
+    scheduleEnhance(document);
+    setTimeout(function () { enhanceInteractiveIcons(document); }, 180);
+  }, true);
 })();
 </script>
 </body>
