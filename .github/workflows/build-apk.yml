@@ -24,6 +24,54 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Maven Central Mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'GROOVY' > ~/.gradle/init.d/maven-mirror.gradle
+          def googleMirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          def redirectToMirror = { RepositoryHandler repos ->
+              def addingFallback = false
+              def hadCentral = false
+              repos.all { ArtifactRepository repo ->
+                  if (addingFallback) return
+                  if (repo instanceof MavenArtifactRepository) {
+                      def u = repo.url.toString()
+                      if (u.contains("repo.maven.apache.org/maven2") || u.contains("repo1.maven.org/maven2")) {
+                          repo.setUrl(googleMirrorUrl)
+                          hadCentral = true
+                      }
+                  }
+              }
+              if (hadCentral) {
+                  addingFallback = true
+                  repos.maven {
+                      url = uri("https://repo.maven.apache.org/maven2/")
+                  }
+                  addingFallback = false
+              }
+          }
+
+          gradle.settingsEvaluated { settings ->
+              if (settings.pluginManagement != null) {
+                  redirectToMirror(settings.pluginManagement.repositories)
+              }
+              if (settings.dependencyResolutionManagement != null) {
+                  redirectToMirror(settings.dependencyResolutionManagement.repositories)
+              }
+          }
+
+          allprojects {
+              buildscript {
+                  redirectToMirror(repositories)
+              }
+              redirectToMirror(repositories)
+          }
+          GROOVY
+
       - name: Install Dependencies & Prepare Vendor Libs
         run: |
           npm install
@@ -40,7 +88,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
