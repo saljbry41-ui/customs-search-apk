@@ -5419,32 +5419,72 @@ body.app-theme-dark span[id*="pageLabel" i] {
   color: #f1f5f9 !important;
 }
 /* end-monthly-floating-pagination-css */
+/* activation-pass-focus-only-css */
+#activationScreen input,
+#activationScreen input[type="password"],
+#activationScreen input[type="text"],
+.activation-screen input,
+.activation-box input,
+input[placeholder*="كلمة السر"],
+input[placeholder*="السر"] {
+  position: relative !important;
+  z-index: 1200 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  opacity: 1 !important;
+}
+/* end-activation-pass-focus-only-css */
 
-/* customs-v3-unified-pager-and-staged-css */
+/* activation-pass-input-direct-fix-css */
+#app-activation-lock {
+  pointer-events: auto !important;
+}
+#app-activation-lock .lock-card,
+#app-activation-lock #lockMaskedRow,
+#app-activation-lock #lockMaskedRow * {
+  pointer-events: auto !important;
+}
+#activationPassInput,
+#app-activation-lock input.lock-input {
+  position: relative !important;
+  z-index: 100001 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+/* end-activation-pass-input-direct-fix-css */
+
+/* customs-bottom-static-pager-css */
 #resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
 .results-middle-pager:not([style*="display: none"]):not([style*="display:none"]) {
-  position: fixed !important;
-  bottom: 24px !important;
-  left: 50% !important;
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
   right: auto !important;
-  transform: translateX(-50%) !important;
-  z-index: 740 !important;
-  width: fit-content !important;
-  max-width: calc(100vw - 156px) !important;
-  margin: 0 !important;
-  padding: 6px 10px !important;
-  border-radius: 999px !important;
+  transform: none !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 14px auto 8px auto !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
   background: rgba(255, 255, 255, 0.96) !important;
-  border: 1px solid rgba(15, 37, 68, 0.16) !important;
-  box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(15, 37, 68, 0.14) !important;
+  box-shadow: 0 2px 10px rgba(15, 37, 68, 0.08) !important;
+  backdrop-filter: none !important;
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: space-between !important;
   gap: 8px !important;
-  white-space: nowrap !important;
+  box-sizing: border-box !important;
 }
 
 #resultsMiddlePager > *,
@@ -5470,11 +5510,13 @@ body.app-theme-dark span[id*="pageLabel" i] {
 .results-middle-pager button,
 #resultsMiddlePager .pager-arrow-btn,
 .results-middle-pager .pager-arrow-btn {
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 12px !important;
+  position: relative !important;
+  float: none !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
   border-radius: 999px !important;
-  font-size: 0.78rem !important;
+  font-size: 0.8rem !important;
   font-weight: 800 !important;
   line-height: 1 !important;
   display: inline-flex !important;
@@ -5501,10 +5543,10 @@ body.app-custom-theme .results-middle-pager button {
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  padding: 0 4px !important;
+  padding: 0 6px !important;
   margin: 0 !important;
   font-weight: 800 !important;
-  font-size: 0.76rem !important;
+  font-size: 0.8rem !important;
   color: #0f2544 !important;
   white-space: nowrap !important;
 }
@@ -5524,22 +5566,13 @@ body.app-theme-dark .results-middle-pager span {
   color: #f1f5f9 !important;
 }
 
-#ym-records-modal {
-  z-index: 9995 !important;
-}
-
-.ym-row-fast {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 42px;
-}
-
 .results-table-wrap,
 .table-responsive,
 .search-results-container,
 #resultsSection table {
-  padding-bottom: 92px !important;
+  padding-bottom: 16px !important;
 }
-/* end-customs-v3-unified-pager-and-staged-css */
+/* end-customs-bottom-static-pager-css */
 </style>
 </head>
 <body>
@@ -12271,15 +12304,123 @@ body.app-theme-dark .results-middle-pager span {
   document.addEventListener('change', scheduleSync);
 })();
 </script>
-
-<script id="customs-v3-unified-pager-and-staged-js">
+<script id="activation-pass-focus-only-js">
 (function () {
-  function stripPagerLabelBoxes(pager) {
+  var PASS_SEL = '#activationScreen input, #activationScreen input[type="password"], #activationScreen input[type="text"], .activation-screen input, .activation-box input, input[placeholder*="كلمة السر"], input[placeholder*="السر"]';
+
+  function enablePassInput(el) {
+    if (!el) return;
+    el.removeAttribute('readonly');
+    el.removeAttribute('disabled');
+    el.readOnly = false;
+    el.disabled = false;
+    el.tabIndex = 0;
+    el.style.setProperty('pointer-events', 'auto', 'important');
+    el.style.setProperty('touch-action', 'manipulation', 'important');
+    el.style.setProperty('user-select', 'text', 'important');
+    el.style.setProperty('-webkit-user-select', 'text', 'important');
+    el.style.setProperty('opacity', '1', 'important');
+  }
+
+  function scanPassInputs() {
+    var list = document.querySelectorAll(PASS_SEL);
+    for (var i = 0; i < list.length; i++) {
+      enablePassInput(list[i]);
+    }
+  }
+
+  function handlePassPointer(e) {
+    var input = e.target && e.target.closest ? e.target.closest(PASS_SEL) : null;
+    if (!input) return;
+    enablePassInput(input);
+    setTimeout(function () {
+      try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); }
+    }, 0);
+  }
+
+  document.addEventListener('pointerdown', handlePassPointer, true);
+  document.addEventListener('touchstart', handlePassPointer, { capture: true, passive: true });
+  document.addEventListener('click', handlePassPointer, true);
+
+  window.addEventListener('DOMContentLoaded', scanPassInputs);
+  setTimeout(scanPassInputs, 250);
+  setTimeout(scanPassInputs, 900);
+})();
+</script>
+
+<script id="activation-pass-input-direct-fix-js">
+(function () {
+  function prepareActivationInput(el) {
+    if (!el) return;
+    el.removeAttribute('readonly');
+    el.removeAttribute('disabled');
+    el.readOnly = false;
+    el.disabled = false;
+    el.tabIndex = 0;
+    el.style.setProperty('position', 'relative', 'important');
+    el.style.setProperty('z-index', '100001', 'important');
+    el.style.setProperty('pointer-events', 'auto', 'important');
+    el.style.setProperty('touch-action', 'manipulation', 'important');
+    el.style.setProperty('user-select', 'text', 'important');
+    el.style.setProperty('-webkit-user-select', 'text', 'important');
+    el.style.setProperty('opacity', '1', 'important');
+    el.style.setProperty('visibility', 'visible', 'important');
+  }
+
+  function unlockAll() {
+    var inp = document.getElementById('activationPassInput') || document.querySelector('#app-activation-lock input.lock-input');
+    prepareActivationInput(inp);
+  }
+
+  function onTapInput(e) {
+    var inp = e.target && e.target.closest ? e.target.closest('#activationPassInput, #app-activation-lock input.lock-input') : null;
+    if (!inp) return;
+    prepareActivationInput(inp);
+    if (typeof e.stopImmediatePropagation === 'function') {
+      e.stopImmediatePropagation();
+    }
+    setTimeout(function () {
+      try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
+      try { if (typeof inp.click === 'function') inp.click(); } catch (_) {}
+    }, 0);
+  }
+
+  document.addEventListener('pointerdown', onTapInput, true);
+  document.addEventListener('touchstart', onTapInput, { capture: true, passive: true });
+  document.addEventListener('click', onTapInput, true);
+
+  window.addEventListener('DOMContentLoaded', unlockAll);
+  setTimeout(unlockAll, 200);
+  setTimeout(unlockAll, 800);
+})();
+</script>
+
+<script id="customs-bottom-static-pager-js">
+(function () {
+  function placePagerAtBottom(pager) {
     if (!pager) return;
     var disp = (pager.style && pager.style.display) || '';
     if (disp === 'none') return;
+
+    var host =
+      document.getElementById('resultsSection') ||
+      document.querySelector('.search-results-container') ||
+      document.querySelector('.results-table-wrap') ||
+      document.querySelector('.table-responsive');
+
+    if (host && pager.parentElement !== host) {
+      host.appendChild(pager);
+    }
+
+    pager.style.setProperty('position', 'relative', 'important');
+    pager.style.setProperty('top', 'auto', 'important');
+    pager.style.setProperty('bottom', 'auto', 'important');
+    pager.style.setProperty('left', 'auto', 'important');
+    pager.style.setProperty('right', 'auto', 'important');
+    pager.style.setProperty('transform', 'none', 'important');
     pager.style.setProperty('flex-direction', 'row', 'important');
     pager.style.setProperty('flex-wrap', 'nowrap', 'important');
+
     var labels = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, b, strong');
     for (var i = 0; i < labels.length; i++) {
       var el = labels[i];
@@ -12292,106 +12433,26 @@ body.app-theme-dark .results-middle-pager span {
     }
   }
 
-  if (typeof window.updatePagerButtons === 'function' && !window.updatePagerButtons._v3Wrapped) {
-    var origUpdatePagerButtons = window.updatePagerButtons;
-    var wrappedUpdatePagerButtons = function () {
-      var res = origUpdatePagerButtons.apply(this, arguments);
-      var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
-      stripPagerLabelBoxes(pager);
+  function syncPager() {
+    var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
+    placePagerAtBottom(pager);
+  }
+
+  if (typeof window.updatePagerButtons === 'function' && !window.updatePagerButtons._bottomStaticWrapped) {
+    var origUpdate = window.updatePagerButtons;
+    var wrappedUpdate = function () {
+      var res = origUpdate.apply(this, arguments);
+      syncPager();
       return res;
     };
-    wrappedUpdatePagerButtons._v3Wrapped = true;
-    window.updatePagerButtons = wrappedUpdatePagerButtons;
+    wrappedUpdate._bottomStaticWrapped = true;
+    window.updatePagerButtons = wrappedUpdate;
   }
-
-  if (typeof window.renderPanel === 'function' && !window.renderPanel._v3ParallelMonths) {
-    var origRenderPanel = window.renderPanel;
-    var parallelRenderPanel = async function () {
-      var panel = document.getElementById('imported-ym-panel');
-      var view = window.currentView;
-      if (
-        panel &&
-        view &&
-        view.level === 'months' &&
-        view.year &&
-        typeof window.resolveDbMeta === 'function' &&
-        typeof window.buildMonthWhere === 'function' &&
-        typeof window.execDb === 'function' &&
-        typeof window.escapeHtml === 'function'
-      ) {
-        panel.innerHTML = '<div style="padding:14px;text-align:center;color:#0284c7;font-weight:800;">جاري قراءة إحصائيات الأشهر من customs.db...</div>';
-        try {
-          var meta = await window.resolveDbMeta();
-          if (!meta || !meta.dateCol) {
-            return origRenderPanel.apply(this, arguments);
-          }
-          var yr2 = view.year;
-          var monthNums = [];
-          for (var m = 12; m >= 1; m--) monthNums.push(m);
-
-          var counts = await Promise.all(monthNums.map(async function (mNum) {
-            var mk = yr2 + '-' + String(mNum).padStart(2, '0');
-            var wm = window.buildMonthWhere(meta.dateCol, yr2, mNum);
-            var rm = await window.execDb('SELECT COUNT(*) AS cnt FROM "' + meta.tableName + '" WHERE ' + wm.clause, wm.params);
-            var cnt = rm && rm.length ? (parseInt(rm[0].cnt || Object.values(rm[0])[0] || 0, 10) || 0) : 0;
-            return { mk: mk, cnt: cnt };
-          }));
-
-          var mRows = counts.map(function (item) {
-            return '<tr>' +
-              '<td>' + item.mk + '</td>' +
-              '<td>' + item.cnt.toLocaleString() + '</td>' +
-              '<td><button type="button" class="ym-btn-show" data-ym-show-month="' + item.mk + '">إظهار</button></td>' +
-              '<td><button type="button" class="ym-btn-del" data-ym-del-month="' + item.mk + '">حذف</button></td>' +
-              '</tr>';
-          }).join('');
-
-          panel.innerHTML =
-            '<div class="ym-sub-bar">' +
-              '<span class="ym-sub-title">البيانات المرحّلة بحسب الشهر — سنة ' + window.escapeHtml(String(yr2)) + '</span>' +
-              '<button type="button" class="ym-back-btn" id="ym-back-years">← السنوات</button>' +
-            '</div>' +
-            '<table class="ym-data-table">' +
-              '<thead><tr><th>الشهر</th><th>إجمالي البيانات</th><th>إظهار</th><th>حذف</th></tr></thead>' +
-              '<tbody>' + mRows + '</tbody>' +
-            '</table>';
-          return;
-        } catch (e) {
-          return origRenderPanel.apply(this, arguments);
-        }
-      }
-      return origRenderPanel.apply(this, arguments);
-    };
-    parallelRenderPanel._v3ParallelMonths = true;
-    window.renderPanel = parallelRenderPanel;
-  }
-
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
-    if (!btn) return;
-    var monthKey = btn.getAttribute('data-ym-show-month');
-    var modal = document.getElementById('ym-records-modal');
-    if (modal) {
-      modal.style.setProperty('display', 'flex', 'important');
-      modal.style.setProperty('visibility', 'visible', 'important');
-      modal.style.setProperty('opacity', '1', 'important');
-    }
-    if (monthKey && typeof window.openMonthRecordsModal === 'function') {
-      setTimeout(function () {
-        var b = document.getElementById('ym-records-body');
-        if (b && b.innerHTML.trim() === '') {
-          window.openMonthRecordsModal(monthKey);
-        }
-      }, 90);
-    }
-  }, true);
 
   window.addEventListener('DOMContentLoaded', function () {
-    var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
-    stripPagerLabelBoxes(pager);
-    setTimeout(function () {
-      stripPagerLabelBoxes(document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager'));
-    }, 300);
+    syncPager();
+    setTimeout(syncPager, 250);
+    setTimeout(syncPager, 800);
   });
 })();
 </script>
