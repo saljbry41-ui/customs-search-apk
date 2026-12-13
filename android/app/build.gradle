@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.sakher.customssearch"
+    namespace "com.customs.unified"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.sakher.customssearch"
+        applicationId "com.customs.unified"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -5305,21 +5305,14 @@ body.app-custom-theme span[id*="pageLabel" i] {
   border-radius: 50% !important;
 }
 /* end-general-search-ui-polish-css */
-/* monthly-floating-pagination-css */
-/* شريط ترقيم عائم موحد في صف أفقي واحد لشاشة البيانات المرحلة بحسب الشهر */
+
+/* unified-customs-ui-clean-css */
+/* شريط ترقيم عائم موحد في صف أفقي واحد أسفل الشاشة بدون مربعات أو تزاحم */
 .pagination-bar,
 .pagination,
 .pager,
 .page-controls,
-.paging-bar,
-[class*="monthly" i] .pagination-bar,
-[class*="monthly" i] .pagination,
-[class*="monthly" i] .pager,
-[class*="monthly" i] .page-controls,
-[id*="monthly" i] .pagination-bar,
-[id*="monthly" i] .pagination,
-[id*="monthly" i] .pager,
-[id*="monthly" i] .page-controls {
+.paging-bar {
   position: fixed !important;
   bottom: 24px !important;
   left: 50% !important;
@@ -5410,6 +5403,7 @@ body.app-theme-dark .page-controls {
   background: rgba(30, 41, 59, 0.96) !important;
   border-color: rgba(148, 163, 184, 0.25) !important;
 }
+
 body.app-theme-dark .pagination-bar span,
 body.app-theme-dark .pagination span,
 body.app-theme-dark .pager span,
@@ -5418,128 +5412,19 @@ body.app-theme-dark span[id*="pageInfo" i],
 body.app-theme-dark span[id*="pageLabel" i] {
   color: #f1f5f9 !important;
 }
-/* end-monthly-floating-pagination-css */
 
-/* customs-v3-unified-pager-and-staged-css */
-#resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
-.results-middle-pager:not([style*="display: none"]):not([style*="display:none"]) {
-  position: fixed !important;
-  bottom: 24px !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  z-index: 740 !important;
-  width: fit-content !important;
-  max-width: calc(100vw - 156px) !important;
-  margin: 0 !important;
-  padding: 6px 10px !important;
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  border: 1px solid rgba(15, 37, 68, 0.16) !important;
-  box-shadow: 0 8px 24px rgba(15, 37, 68, 0.18) !important;
-  backdrop-filter: blur(8px);
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  white-space: nowrap !important;
-}
-
-#resultsMiddlePager > *,
-.results-middle-pager > *,
-#resultsMiddlePager .pager-nav-group,
-.results-middle-pager .pager-nav-group {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-  margin: 0 !important;
-  display: inline-flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 6px !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-
-#resultsMiddlePager button,
-.results-middle-pager button,
-#resultsMiddlePager .pager-arrow-btn,
-.results-middle-pager .pager-arrow-btn {
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 12px !important;
-  border-radius: 999px !important;
-  font-size: 0.78rem !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  white-space: nowrap !important;
-}
-
-body.app-custom-theme #resultsMiddlePager button,
-body.app-custom-theme .results-middle-pager button {
-  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-secondary) 100%) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
-}
-
-#resultsMiddlePager .pager-center-info,
-.results-middle-pager .pager-center-info,
-#resultsMiddlePager #pageIndicatorText,
-.results-middle-pager #pageIndicatorText,
-#resultsMiddlePager span,
-.results-middle-pager span {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0 4px !important;
-  margin: 0 !important;
-  font-weight: 800 !important;
-  font-size: 0.76rem !important;
-  color: #0f2544 !important;
-  white-space: nowrap !important;
-}
-
-body.app-theme-dark #resultsMiddlePager:not([style*="display: none"]):not([style*="display:none"]),
-body.app-theme-dark .results-middle-pager:not([style*="display: none"]):not([style*="display:none"]) {
-  background: rgba(30, 41, 59, 0.96) !important;
-  border-color: rgba(148, 163, 184, 0.25) !important;
-}
-
-body.app-theme-dark #resultsMiddlePager .pager-center-info,
-body.app-theme-dark .results-middle-pager .pager-center-info,
-body.app-theme-dark #resultsMiddlePager #pageIndicatorText,
-body.app-theme-dark .results-middle-pager #pageIndicatorText,
-body.app-theme-dark #resultsMiddlePager span,
-body.app-theme-dark .results-middle-pager span {
-  color: #f1f5f9 !important;
-}
-
-#ym-records-modal {
-  z-index: 9995 !important;
-}
-
-.ym-row-fast {
+.staged-fast-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 42px;
+  contain-intrinsic-size: auto 44px;
 }
 
-.results-table-wrap,
-.table-responsive,
-.search-results-container,
-#resultsSection table {
-  padding-bottom: 92px !important;
+table,
+.table-wrap,
+.table-container,
+.results-wrap {
+  padding-bottom: 84px !important;
 }
-/* end-customs-v3-unified-pager-and-staged-css */
+/* end-unified-customs-ui-clean-css */
 </style>
 </head>
 <body>
@@ -6168,8 +6053,7 @@ body.app-theme-dark .results-middle-pager span {
             window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4000);
         }
 
-        window.escapeHtml = escapeHtml;
-  function escapeHtml(str) {
+        function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -6808,8 +6692,7 @@ body.app-theme-dark .results-middle-pager span {
             });
         }
 
-        window.updatePagerButtons = updatePagerButtons;
-  function updatePagerButtons(curr, total) {
+        function updatePagerButtons(curr, total) {
             currentPage = curr; totalPagesCount = Math.max(1, total);
             const prevBtn = document.getElementById('prevPageBtn');
             const nextBtn = document.getElementById('nextPageBtn');
@@ -8889,7 +8772,6 @@ body.app-theme-dark .results-middle-pager span {
     return [];
   }
 
-  window.execDb = execDb;
   async function execDb(sql, params) {
     var native = getNative();
     if (!native) throw new Error('متاح داخل تطبيق أندرويد فقط.');
@@ -8898,7 +8780,6 @@ body.app-theme-dark .results-middle-pager span {
     return extractRows(res);
   }
 
-  window.resolveDbMeta = resolveDbMeta;
   async function resolveDbMeta() {
     if (dbMetaCache) return dbMetaCache;
     var tables = await execDb("SELECT name FROM sqlite_master WHERE type='table' AND name != 'sqlite_sequence';", []);
@@ -8931,7 +8812,6 @@ body.app-theme-dark .results-middle-pager span {
     };
   }
 
-  window.buildMonthWhere = buildMonthWhere;
   function buildMonthWhere(dateCol, yearStr, monthNum) {
     var mm = String(monthNum).padStart(2, '0');
     var m1 = String(parseInt(monthNum, 10));
@@ -8990,7 +8870,6 @@ body.app-theme-dark .results-middle-pager span {
     };
   }
 
-  window.openMonthRecordsModal = openMonthRecordsModal;
   async function openMonthRecordsModal(monthKey) {
     ensureRecordsModal();
     var modal = document.getElementById('ym-records-modal');
@@ -9014,7 +8893,7 @@ body.app-theme-dark .results-middle-pager span {
       var totalCnt = cntRows.length ? (parseInt(cntRows[0].cnt || Object.values(cntRows[0])[0] || 0, 10) || 0) : 0;
       countEl.textContent = 'إجمالي السجلات: ' + totalCnt.toLocaleString();
 
-      var recs = await execDb('SELECT * FROM "' + meta.tableName + '" WHERE ' + w.clause + ' LIMIT 500', w.params);
+      var recs = await execDb('SELECT * FROM "' + meta.tableName + '" WHERE ' + w.clause + ' LIMIT 200', w.params);
       if (!recs.length) {
         bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-weight:700;">لا توجد سجلات لهذا الشهر.</div>';
       } else {
@@ -9111,39 +8990,13 @@ body.app-theme-dark .results-middle-pager span {
           if (cols.indexOf(rk) === -1) cols.push(rk);
         });
         var thead = '<tr><th>#</th>' + cols.map(function (c) { return '<th style="white-space:nowrap;">' + escapeHtml(c.trim()) + '</th>'; }).join('') + '</tr>';
-        var initialLimit = 50;
-        var renderChunk = function (startIdx, endIdx) {
-          var part = '';
-          for (var i = startIdx; i < endIdx; i++) {
-            var r = recs[i];
-            part += '<tr class="ym-chunk-row"><td>' + (i + 1) + '</td>' + cols.map(function (c) {
-              var val = r[c] !== undefined ? r[c] : r[c.trim()];
-              return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
-            }).join('') + '</tr>';
-          }
-          return part;
-        };
-        var firstEnd = Math.min(initialLimit, recs.length);
-        var moreBtnHtml = recs.length > firstEnd
-          ? '<div style="padding:10px;text-align:center;"><button type="button" id="ym-load-more-rows" style="padding:7px 16px;border-radius:999px;border:none;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;">عرض المزيد (' + (recs.length - firstEnd) + ' متبقي)</button></div>'
-          : '';
-        bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody id="ym-records-tbody">' + renderChunk(0, firstEnd) + '</tbody></table>' + moreBtnHtml + '</div>';
-        var loadMoreBtn = document.getElementById('ym-load-more-rows');
-        if (loadMoreBtn) {
-          var currentEnd = firstEnd;
-          loadMoreBtn.onclick = function () {
-            var nextEnd = Math.min(currentEnd + 50, recs.length);
-            var tbEl = document.getElementById('ym-records-tbody');
-            if (tbEl) tbEl.insertAdjacentHTML('beforeend', renderChunk(currentEnd, nextEnd));
-            currentEnd = nextEnd;
-            var rem = recs.length - currentEnd;
-            if (rem > 0) {
-              loadMoreBtn.textContent = 'عرض المزيد (' + rem + ' متبقي)';
-            } else {
-              loadMoreBtn.parentElement.remove();
-            }
-          };
-        }
+        var tbody = recs.map(function (r, idx) {
+          return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) {
+            var val = r[c] !== undefined ? r[c] : r[c.trim()];
+            return '<td style="white-space:nowrap;">' + escapeHtml(val) + '</td>';
+          }).join('') + '</tr>';
+        }).join('');
+        bodyEl.innerHTML = '<div style="width:100%;overflow-x:auto;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;"><table class="ym-data-table" style="width:max-content;min-width:100%;"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>';
       }
 
       delBtn.onclick = async function () {
@@ -9157,7 +9010,6 @@ body.app-theme-dark .results-middle-pager span {
     }
   }
 
-  window.renderPanel = renderPanel;
   async function renderPanel() {
     var panel = document.getElementById('imported-ym-panel');
     if (!panel) return;
@@ -12153,246 +12005,75 @@ body.app-theme-dark .results-middle-pager span {
   });
 })();
 </script>
-<script id="monthly-floating-pagination-js">
-(function () {
-  function isVisible(el) {
-    if (!el) return false;
-    var cs = window.getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
-    var r = el.getBoundingClientRect();
-    return r.width > 0 || r.height > 0 || el.offsetParent !== null;
-  }
 
-  function stylePaginationBar(bar) {
+<script id="unified-customs-ui-clean-js">
+(function () {
+  var syncTimer = null;
+
+  function normalizeBar(bar) {
     if (!bar || bar.id === 'gs-floating-home-btn' || bar.closest('#app-theme-modal')) return;
+    if (bar.dataset.unifiedPagReady === '1') return;
+    bar.dataset.unifiedPagReady = '1';
     bar.classList.add('pagination-bar');
-    bar.style.setProperty('position', 'fixed', 'important');
-    bar.style.setProperty('bottom', '24px', 'important');
-    bar.style.setProperty('left', '50%', 'important');
-    bar.style.setProperty('right', 'auto', 'important');
-    bar.style.setProperty('transform', 'translateX(-50%)', 'important');
-    bar.style.setProperty('z-index', '740', 'important');
-    bar.style.setProperty('width', 'fit-content', 'important');
-    bar.style.setProperty('max-width', 'calc(100vw - 148px)', 'important');
-    bar.style.setProperty('margin', '0', 'important');
-    bar.style.setProperty('padding', '6px 10px', 'important');
-    bar.style.setProperty('border-radius', '999px', 'important');
-    bar.style.setProperty('display', 'flex', 'important');
-    bar.style.setProperty('flex-direction', 'row', 'important');
-    bar.style.setProperty('flex-wrap', 'nowrap', 'important');
-    bar.style.setProperty('align-items', 'center', 'important');
-    bar.style.setProperty('justify-content', 'center', 'important');
-    bar.style.setProperty('gap', '8px', 'important');
-    bar.style.setProperty('white-space', 'nowrap', 'important');
 
     var children = bar.children;
     for (var c = 0; c < children.length; c++) {
       var ch = children[c];
-      ch.style.setProperty('flex', '0 0 auto', 'important');
-      ch.style.setProperty('width', 'auto', 'important');
-      ch.style.setProperty('max-width', 'none', 'important');
-      ch.style.setProperty('margin', '0', 'important');
-
-      if (ch.tagName === 'BUTTON') {
-        ch.style.setProperty('height', '34px', 'important');
-        ch.style.setProperty('min-height', '34px', 'important');
-        ch.style.setProperty('padding', '0 12px', 'important');
-        ch.style.setProperty('border-radius', '999px', 'important');
-        ch.style.setProperty('font-size', '0.78rem', 'important');
-        ch.style.setProperty('font-weight', '800', 'important');
-        ch.style.setProperty('line-height', '1', 'important');
-        ch.style.setProperty('display', 'inline-flex', 'important');
-        ch.style.setProperty('align-items', 'center', 'important');
-        ch.style.setProperty('justify-content', 'center', 'important');
-        ch.style.setProperty('white-space', 'nowrap', 'important');
-      } else {
+      if (ch.tagName !== 'BUTTON') {
         ch.style.setProperty('background', 'transparent', 'important');
         ch.style.setProperty('border', 'none', 'important');
         ch.style.setProperty('box-shadow', 'none', 'important');
         ch.style.setProperty('border-radius', '0', 'important');
         ch.style.setProperty('padding', '0 4px', 'important');
-        ch.style.setProperty('font-weight', '800', 'important');
-        ch.style.setProperty('font-size', '0.76rem', 'important');
-        ch.style.setProperty('white-space', 'nowrap', 'important');
-        var innerSpans = ch.querySelectorAll('span, div, b, strong');
-        for (var k = 0; k < innerSpans.length; k++) {
-          innerSpans[k].style.setProperty('background', 'transparent', 'important');
-          innerSpans[k].style.setProperty('border', 'none', 'important');
-          innerSpans[k].style.setProperty('box-shadow', 'none', 'important');
-          innerSpans[k].style.setProperty('border-radius', '0', 'important');
-          innerSpans[k].style.setProperty('padding', '0', 'important');
+        var inner = ch.querySelectorAll('span, div, b, strong');
+        for (var k = 0; k < inner.length; k++) {
+          inner[k].style.setProperty('background', 'transparent', 'important');
+          inner[k].style.setProperty('border', 'none', 'important');
+          inner[k].style.setProperty('box-shadow', 'none', 'important');
+          inner[k].style.setProperty('border-radius', '0', 'important');
+          inner[k].style.setProperty('padding', '0', 'important');
         }
       }
     }
   }
 
-  function applyFloatingPaginationAcrossScreens() {
-    var btns = document.querySelectorAll('button');
-    var seenBars = [];
-
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (!b || b.id === 'gs-floating-home-btn' || b.closest('#app-theme-modal')) continue;
-      var txt = (b.textContent || '').trim();
-      if (txt.indexOf('السابق') === -1 && txt.indexOf('التالي') === -1) continue;
-
-      var bar = b.closest('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
-      if (!bar && b.parentElement) {
-        var p = b.parentElement;
-        var pTxt = (p.textContent || '');
-        if (pTxt.indexOf('السابق') !== -1 || pTxt.indexOf('التالي') !== -1 || pTxt.indexOf('الصفحة') !== -1) {
-          bar = p;
-        }
-      }
-      if (!bar || seenBars.indexOf(bar) !== -1) continue;
-      seenBars.push(bar);
-      stylePaginationBar(bar);
+  function syncPaginationBars() {
+    var bars = document.querySelectorAll('.pagination-bar, .pagination, .pager, .page-controls, .paging-bar');
+    for (var i = 0; i < bars.length; i++) {
+      normalizeBar(bars[i]);
     }
   }
 
-  function scheduleSync() {
-    applyFloatingPaginationAcrossScreens();
-    setTimeout(applyFloatingPaginationAcrossScreens, 120);
-    setTimeout(applyFloatingPaginationAcrossScreens, 380);
-    setTimeout(applyFloatingPaginationAcrossScreens, 900);
+  function scheduleLightSync() {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncPaginationBars, 160);
   }
 
   window.addEventListener('DOMContentLoaded', function () {
-    scheduleSync();
-    if (typeof MutationObserver !== 'undefined') {
-      var obs = new MutationObserver(function () {
-        applyFloatingPaginationAcrossScreens();
+    syncPaginationBars();
+    setTimeout(syncPaginationBars, 450);
+
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var obs = new MutationObserver(function (mutations) {
+        for (var m = 0; m < mutations.length; m++) {
+          if (mutations[m].type === 'childList' && mutations[m].addedNodes.length > 0) {
+            scheduleLightSync();
+            break;
+          }
+        }
       });
-      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+      obs.observe(document.body, { childList: true, subtree: true });
     }
   });
-
-  document.addEventListener('click', scheduleSync);
-  document.addEventListener('change', scheduleSync);
-})();
-</script>
-
-<script id="customs-v3-unified-pager-and-staged-js">
-(function () {
-  function stripPagerLabelBoxes(pager) {
-    if (!pager) return;
-    var disp = (pager.style && pager.style.display) || '';
-    if (disp === 'none') return;
-    pager.style.setProperty('flex-direction', 'row', 'important');
-    pager.style.setProperty('flex-wrap', 'nowrap', 'important');
-    var labels = pager.querySelectorAll('.pager-center-info, #pageIndicatorText, span, b, strong');
-    for (var i = 0; i < labels.length; i++) {
-      var el = labels[i];
-      if (el.closest('button')) continue;
-      el.style.setProperty('background', 'transparent', 'important');
-      el.style.setProperty('background-color', 'transparent', 'important');
-      el.style.setProperty('border', 'none', 'important');
-      el.style.setProperty('box-shadow', 'none', 'important');
-      el.style.setProperty('border-radius', '0', 'important');
-    }
-  }
-
-  if (typeof window.updatePagerButtons === 'function' && !window.updatePagerButtons._v3Wrapped) {
-    var origUpdatePagerButtons = window.updatePagerButtons;
-    var wrappedUpdatePagerButtons = function () {
-      var res = origUpdatePagerButtons.apply(this, arguments);
-      var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
-      stripPagerLabelBoxes(pager);
-      return res;
-    };
-    wrappedUpdatePagerButtons._v3Wrapped = true;
-    window.updatePagerButtons = wrappedUpdatePagerButtons;
-  }
-
-  if (typeof window.renderPanel === 'function' && !window.renderPanel._v3ParallelMonths) {
-    var origRenderPanel = window.renderPanel;
-    var parallelRenderPanel = async function () {
-      var panel = document.getElementById('imported-ym-panel');
-      var view = window.currentView;
-      if (
-        panel &&
-        view &&
-        view.level === 'months' &&
-        view.year &&
-        typeof window.resolveDbMeta === 'function' &&
-        typeof window.buildMonthWhere === 'function' &&
-        typeof window.execDb === 'function' &&
-        typeof window.escapeHtml === 'function'
-      ) {
-        panel.innerHTML = '<div style="padding:14px;text-align:center;color:#0284c7;font-weight:800;">جاري قراءة إحصائيات الأشهر من customs.db...</div>';
-        try {
-          var meta = await window.resolveDbMeta();
-          if (!meta || !meta.dateCol) {
-            return origRenderPanel.apply(this, arguments);
-          }
-          var yr2 = view.year;
-          var monthNums = [];
-          for (var m = 12; m >= 1; m--) monthNums.push(m);
-
-          var counts = await Promise.all(monthNums.map(async function (mNum) {
-            var mk = yr2 + '-' + String(mNum).padStart(2, '0');
-            var wm = window.buildMonthWhere(meta.dateCol, yr2, mNum);
-            var rm = await window.execDb('SELECT COUNT(*) AS cnt FROM "' + meta.tableName + '" WHERE ' + wm.clause, wm.params);
-            var cnt = rm && rm.length ? (parseInt(rm[0].cnt || Object.values(rm[0])[0] || 0, 10) || 0) : 0;
-            return { mk: mk, cnt: cnt };
-          }));
-
-          var mRows = counts.map(function (item) {
-            return '<tr>' +
-              '<td>' + item.mk + '</td>' +
-              '<td>' + item.cnt.toLocaleString() + '</td>' +
-              '<td><button type="button" class="ym-btn-show" data-ym-show-month="' + item.mk + '">إظهار</button></td>' +
-              '<td><button type="button" class="ym-btn-del" data-ym-del-month="' + item.mk + '">حذف</button></td>' +
-              '</tr>';
-          }).join('');
-
-          panel.innerHTML =
-            '<div class="ym-sub-bar">' +
-              '<span class="ym-sub-title">البيانات المرحّلة بحسب الشهر — سنة ' + window.escapeHtml(String(yr2)) + '</span>' +
-              '<button type="button" class="ym-back-btn" id="ym-back-years">← السنوات</button>' +
-            '</div>' +
-            '<table class="ym-data-table">' +
-              '<thead><tr><th>الشهر</th><th>إجمالي البيانات</th><th>إظهار</th><th>حذف</th></tr></thead>' +
-              '<tbody>' + mRows + '</tbody>' +
-            '</table>';
-          return;
-        } catch (e) {
-          return origRenderPanel.apply(this, arguments);
-        }
-      }
-      return origRenderPanel.apply(this, arguments);
-    };
-    parallelRenderPanel._v3ParallelMonths = true;
-    window.renderPanel = parallelRenderPanel;
-  }
 
   document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-ym-show-month]') : null;
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!btn) return;
-    var monthKey = btn.getAttribute('data-ym-show-month');
-    var modal = document.getElementById('ym-records-modal');
-    if (modal) {
-      modal.style.setProperty('display', 'flex', 'important');
-      modal.style.setProperty('visibility', 'visible', 'important');
-      modal.style.setProperty('opacity', '1', 'important');
+    var txt = (btn.textContent || '').trim();
+    if (txt.indexOf('السابق') !== -1 || txt.indexOf('التالي') !== -1 || txt.indexOf('إظهار') !== -1 || txt.indexOf('السنوات') !== -1) {
+      scheduleLightSync();
     }
-    if (monthKey && typeof window.openMonthRecordsModal === 'function') {
-      setTimeout(function () {
-        var b = document.getElementById('ym-records-body');
-        if (b && b.innerHTML.trim() === '') {
-          window.openMonthRecordsModal(monthKey);
-        }
-      }, 90);
-    }
-  }, true);
-
-  window.addEventListener('DOMContentLoaded', function () {
-    var pager = document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager');
-    stripPagerLabelBoxes(pager);
-    setTimeout(function () {
-      stripPagerLabelBoxes(document.getElementById('resultsMiddlePager') || document.querySelector('.results-middle-pager'));
-    }, 300);
-  });
+  }, false);
 })();
 </script>
 </body>
