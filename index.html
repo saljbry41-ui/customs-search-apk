@@ -5530,6 +5530,93 @@ table,
     color: #f1f5f9 !important;
   }
 </style>
+
+<style id="staged-records-pagination-css">
+  #staged-records-pagination-wrap {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px 6px 12px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    direction: rtl;
+    flex-shrink: 0;
+  }
+  #stagedRecordsRangeText {
+    width: 100%;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    line-height: 1.4;
+  }
+  #staged-records-pagination-wrap .staged-pg-row {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #stagedRecordsPrevBtn,
+  #stagedRecordsNextBtn {
+    flex: 0 0 auto;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 15px;
+    border: none;
+    border-radius: 11px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+  #stagedRecordsPrevBtn:disabled,
+  #stagedRecordsNextBtn:disabled {
+    background: #94a3b8;
+    color: #ffffff;
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  #stagedRecordsPageText {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+    color: #0f2544 !important;
+    white-space: nowrap !important;
+    flex: 0 1 auto !important;
+  }
+  body.app-theme-dark #staged-records-pagination-wrap {
+    background: #0f172a;
+    border-top-color: #1e293b;
+  }
+  body.app-theme-dark #stagedRecordsRangeText {
+    color: #93c5fd;
+  }
+  body.app-theme-dark #stagedRecordsPageText {
+    color: #f1f5f9 !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -12277,6 +12364,176 @@ table,
     syncAllPagers();
     setTimeout(syncAllPagers, 250);
   });
+})();
+</script>
+
+<script id="staged-records-pagination-js">
+(function () {
+  var PAGE_SIZE = 100;
+  var allRows = [];
+  var seenRows = new WeakSet();
+  var currentPage = 1;
+  var isRenderingPage = false;
+  var rafScheduled = false;
+  var initialized = false;
+
+  function findStagedModal() {
+    var candidates = document.querySelectorAll('div, section');
+    var best = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      var txt = el.textContent || '';
+      if (txt.indexOf('جميع البيانات المرح') !== -1 &&
+          txt.indexOf('حذف سجلات هذا الشهر') !== -1 &&
+          el.querySelector('tbody')) {
+        if (!best || best.contains(el)) {
+          best = el;
+        }
+      }
+    }
+    return best;
+  }
+
+  function initStagedPagination() {
+    if (initialized) return;
+    var modal = findStagedModal();
+    if (!modal) return;
+    var tbody = modal.querySelector('tbody');
+    if (!tbody) return;
+
+    // العثور على شريط التذييل الذي يحتوي على "إجمالي السجلات" و"حذف سجلات هذا الشهر"
+    var footerEl = null;
+    var modalDivs = modal.querySelectorAll('div');
+    for (var i = 0; i < modalDivs.length; i++) {
+      var d = modalDivs[i];
+      var t = d.textContent || '';
+      if (t.indexOf('إجمالي السجلات') !== -1 && t.indexOf('حذف سجلات هذا الشهر') !== -1 && !d.querySelector('table')) {
+        if (!footerEl || footerEl.contains(d)) {
+          footerEl = d;
+        }
+      }
+    }
+    if (!footerEl || !footerEl.parentNode) return;
+
+    initialized = true;
+    var tableWrap = tbody.closest('div');
+
+    var wrap = document.createElement('div');
+    wrap.id = 'staged-records-pagination-wrap';
+    wrap.innerHTML =
+      '<div id="stagedRecordsRangeText">عدد السجلات من الصفحة (0 إلى 0)</div>' +
+      '<div class="staged-pg-row">' +
+        '<button type="button" id="stagedRecordsPrevBtn">→ السابق</button>' +
+        '<span id="stagedRecordsPageText">الصفحة 1 من 1</span>' +
+        '<button type="button" id="stagedRecordsNextBtn">التالي ←</button>' +
+      '</div>';
+
+    footerEl.parentNode.insertBefore(wrap, footerEl);
+
+    var rangeEl = document.getElementById('stagedRecordsRangeText');
+    var pageEl = document.getElementById('stagedRecordsPageText');
+    var prevBtn = document.getElementById('stagedRecordsPrevBtn');
+    var nextBtn = document.getElementById('stagedRecordsNextBtn');
+
+    function renderCurrentPage(resetScroll) {
+      var total = allRows.length;
+      var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      var startIdx = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE;
+      var endIdx = total === 0 ? 0 : Math.min(currentPage * PAGE_SIZE, total);
+
+      rangeEl.textContent = 'عدد السجلات من الصفحة (' + (total === 0 ? 0 : startIdx + 1) + ' إلى ' + endIdx + ')';
+      pageEl.textContent = 'الصفحة ' + currentPage + ' من ' + totalPages;
+      prevBtn.disabled = (currentPage <= 1 || total === 0);
+      nextBtn.disabled = (currentPage >= totalPages || total === 0);
+      wrap.style.display = total > 0 ? 'flex' : 'none';
+
+      isRenderingPage = true;
+      try {
+        var frag = document.createDocumentFragment();
+        for (var k = startIdx; k < endIdx; k++) {
+          frag.appendChild(allRows[k]);
+        }
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+      } finally {
+        isRenderingPage = false;
+      }
+
+      if (resetScroll && tableWrap) {
+        tableWrap.scrollTop = 0;
+      }
+    }
+
+    function scheduleRender() {
+      if (rafScheduled) return;
+      rafScheduled = true;
+      requestAnimationFrame(function () {
+        rafScheduled = false;
+        renderCurrentPage(false);
+      });
+    }
+
+    prevBtn.addEventListener('click', function () {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCurrentPage(true);
+      }
+    });
+
+    nextBtn.addEventListener('click', function () {
+      var totalPages = Math.max(1, Math.ceil(allRows.length / PAGE_SIZE));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCurrentPage(true);
+      }
+    });
+
+    var tbodyObserver = new MutationObserver(function (mutations) {
+      if (isRenderingPage) return;
+
+      if (tbody.children.length === 0) {
+        allRows = [];
+        seenRows = new WeakSet();
+        currentPage = 1;
+        wrap.style.display = 'none';
+        return;
+      }
+
+      var added = false;
+      for (var m = 0; m < mutations.length; m++) {
+        var nodes = mutations[m].addedNodes;
+        for (var n = 0; n < nodes.length; n++) {
+          var node = nodes[n];
+          if (node.nodeType === 1 && node.tagName === 'TR' && !seenRows.has(node)) {
+            seenRows.add(node);
+            allRows.push(node);
+            added = true;
+          }
+        }
+      }
+
+      if (added) {
+        scheduleRender();
+      }
+    });
+    tbodyObserver.observe(tbody, { childList: true });
+
+    var modalObserver = new MutationObserver(function () {
+      if (window.getComputedStyle(modal).display === 'none') {
+        allRows = [];
+        seenRows = new WeakSet();
+        currentPage = 1;
+        wrap.style.display = 'none';
+      }
+    });
+    modalObserver.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+
+  window.addEventListener('DOMContentLoaded', initStagedPagination);
+  setTimeout(initStagedPagination, 300);
 })();
 </script>
 </body>
