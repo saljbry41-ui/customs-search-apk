@@ -20,6 +20,11 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(CustomsNativePlugin.class);
         super.onCreate(savedInstanceState);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setFocusable(true);
+            getBridge().getWebView().setFocusableInTouchMode(true);
+            getBridge().getWebView().requestFocus();
+        }
     }
 }
 `;
