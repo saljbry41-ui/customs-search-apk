@@ -6087,68 +6087,56 @@ table,
 </style>
 
 <style id="home-dual-cards-css">
-  .home-dual-actions-grid {
+  #home-dual-cards-row.home-dual-actions-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
     width: 100% !important;
     max-width: 560px !important;
-    margin: 10px auto 14px auto !important;
-    padding: 0 4px !important;
+    margin: 12px auto 14px auto !important;
+    padding: 0 12px !important;
     align-items: stretch !important;
     box-sizing: border-box !important;
   }
-  .home-dual-actions-grid > * {
+  #home-dual-cards-row > * {
     width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
     margin: 0 !important;
-    min-height: 138px !important;
+    min-height: 132px !important;
     border-radius: 20px !important;
-    padding: 16px 12px !important;
+    padding: 14px 10px !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    gap: 10px !important;
-    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.09) !important;
+    gap: 8px !important;
+    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.10) !important;
   }
-  .home-dual-actions-grid svg {
-    width: 44px !important;
-    height: 44px !important;
-    flex-shrink: 0 !important;
-  }
-  .home-dual-actions-grid .card-arrow,
-  .home-dual-actions-grid .home-card-arrow,
-  .home-dual-actions-grid [class*="arrow"] {
+  #home-dual-cards-row .card-arrow,
+  #home-dual-cards-row .home-card-arrow,
+  #home-dual-cards-row [class*="arrow"] {
     display: none !important;
   }
-  .home-dual-actions-grid h3,
-  .home-dual-actions-grid h4,
-  .home-dual-actions-grid .card-title,
-  .home-dual-actions-grid [class*="title"],
-  .home-dual-actions-grid span,
-  .home-dual-actions-grid div {
-    max-width: 100% !important;
-  }
-  .home-dual-actions-grid h3,
-  .home-dual-actions-grid h4,
-  .home-dual-actions-grid .card-title,
-  .home-dual-actions-grid [class*="title"] {
-    font-size: 0.94rem !important;
+  #home-dual-cards-row h3,
+  #home-dual-cards-row h4,
+  #home-dual-cards-row .card-title,
+  #home-dual-cards-row [class*="title"] {
+    font-size: 0.92rem !important;
     font-weight: 800 !important;
     line-height: 1.35 !important;
     margin: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    max-width: 100% !important;
   }
-  .home-dual-actions-grid p,
-  .home-dual-actions-grid .card-desc,
-  .home-dual-actions-grid [class*="desc"],
-  .home-dual-actions-grid [class*="sub"] {
+  #home-dual-cards-row p,
+  #home-dual-cards-row .card-desc,
+  #home-dual-cards-row [class*="desc"],
+  #home-dual-cards-row [class*="sub"] {
     font-size: 0.72rem !important;
     line-height: 1.4 !important;
     margin: 0 !important;
@@ -6156,6 +6144,12 @@ table,
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
+    max-width: 100% !important;
+  }
+  #home-dual-cards-row svg {
+    width: 38px !important;
+    height: 38px !important;
+    flex-shrink: 0 !important;
   }
 </style>
 </head>
@@ -13890,94 +13884,59 @@ table,
 
 <script id="home-dual-cards-js">
 (function () {
-  function findCardByLabel(labelText) {
-    var candidates = Array.from(document.querySelectorAll('button, a, div, section, article'));
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal, #dbSettingsModal')) continue;
+  function findLeafCard(labelText) {
+    var all = Array.from(document.querySelectorAll('button, a, div, section, article'));
+    var best = null;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal, #dbSettingsModal, #home-dual-cards-row')) continue;
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (txt.indexOf(labelText) !== -1 && txt.length < 180) {
-        var node = el;
-        while (node.parentElement && node.parentElement.children.length === 1) {
-          var pTxt = (node.parentElement.textContent || '').replace(/\s+/g, ' ').trim();
-          if (pTxt.length > 220) break;
-          node = node.parentElement;
-        }
-        return node;
+      if (txt.indexOf(labelText) !== -1 && txt.indexOf('الخروج') === -1 && txt.length < 130) {
+        best = el;
       }
     }
-    return null;
+    if (!best) return null;
+    while (best.parentElement) {
+      var p = best.parentElement;
+      var pTxt = (p.textContent || '').replace(/\s+/g, ' ').trim();
+      if (pTxt.indexOf('الخروج') !== -1 || pTxt.length > 150) break;
+      if (p.children.length === 1) best = p;
+      else break;
+    }
+    return best;
   }
 
-  function ensureAuditTriggerCard() {
-    var existing = findCardByLabel('تدقيق وتحليل البيانات');
-    if (existing) return existing;
-
-    var searchCard = findCardByLabel('بحث عام');
-    var baseClass = (searchCard && searchCard.className) ? searchCard.className : 'home-action-card';
-    var card = document.createElement('div');
-    card.id = 'home-audit-analytics-card';
-    card.className = baseClass;
-    card.style.cursor = 'pointer';
-    card.innerHTML =
-      '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>' +
-        '<path d="M9 12l2 2 4-4"></path>' +
-      '</svg>' +
-      '<div class="card-title">تدقيق وتحليل البيانات</div>' +
-      '<div class="card-desc">الترحيل والتجميع الزمني وتقارير التدقيق</div>';
-
-    card.addEventListener('click', function () {
-      var target = document.getElementById('btn_audit_analytics') ||
-                   document.getElementById('openAuditModalBtn') ||
-                   document.querySelector('[data-open-audit], [onclick*="Audit"], [onclick*="audit"]');
-      if (target) {
-        target.click();
-      } else if (typeof window.openCustomsAuditModal === 'function') {
-        window.openCustomsAuditModal();
-      } else if (typeof showToast === 'function') {
-        showToast('وحدة تدقيق وتحليل البيانات قيد التهيئة', 'info');
-      }
-    });
-
-    return card;
-  }
-
-  function arrangeSearchAndAuditRow() {
-    var searchCard = findCardByLabel('بحث عام');
-    var auditCard = ensureAuditTriggerCard();
-    if (!searchCard || !auditCard) return;
-
-    var parent = searchCard.parentElement;
-    if (!parent) return;
-
-    var grid = document.getElementById('home-dual-cards-row');
-    if (!grid) {
-      grid = document.createElement('div');
-      grid.id = 'home-dual-cards-row';
-      grid.className = 'home-dual-actions-grid';
-      parent.insertBefore(grid, searchCard);
+  function restoreAndArrange() {
+    var oldGrid = document.getElementById('home-dual-cards-row');
+    if (oldGrid && oldGrid.parentElement) {
+      Array.from(oldGrid.children).forEach(function (ch) {
+        oldGrid.parentElement.insertBefore(ch, oldGrid);
+      });
+      oldGrid.remove();
     }
 
-    if (searchCard.parentElement !== grid) grid.appendChild(searchCard);
-    if (auditCard.parentElement !== grid) grid.appendChild(auditCard);
+    var searchCard = findLeafCard('بحث عام');
+    var auditCard = findLeafCard('تدقيق وتحليل البيانات');
+    if (!searchCard || !auditCard || searchCard === auditCard) return;
 
-    // إعادة بطاقة "عن التطبيق" خارج الصف الثنائي إذا كانت داخله
-    Array.from(grid.children).forEach(function (ch) {
-      var t = (ch.textContent || '').replace(/\s+/g, ' ').trim();
-      if (ch !== searchCard && ch !== auditCard && t.indexOf('عن التطبيق') !== -1) {
-        grid.parentElement.insertBefore(ch, grid.nextSibling);
-      }
-    });
+    var host = searchCard.parentElement;
+    if (!host) return;
+
+    var grid = document.createElement('div');
+    grid.id = 'home-dual-cards-row';
+    grid.className = 'home-dual-actions-grid';
+    host.insertBefore(grid, searchCard);
+    grid.appendChild(searchCard);
+    grid.appendChild(auditCard);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', arrangeSearchAndAuditRow);
+    document.addEventListener('DOMContentLoaded', restoreAndArrange);
   } else {
-    arrangeSearchAndAuditRow();
+    restoreAndArrange();
   }
-  setTimeout(arrangeSearchAndAuditRow, 250);
-  setTimeout(arrangeSearchAndAuditRow, 800);
+  setTimeout(restoreAndArrange, 250);
+  setTimeout(restoreAndArrange, 750);
 })();
 </script>
 </body>
