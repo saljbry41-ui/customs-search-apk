@@ -5924,130 +5924,6 @@ table,
     color: #e2e8f0;
   }
 </style>
-
-<style id="db-setup-and-perm-guard-css">
-  #act-db-setup-box {
-    width: 100%;
-    max-width: 325px;
-    margin: 4px auto 12px auto;
-    background: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 16px;
-    padding: 12px;
-    box-sizing: border-box;
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    direction: rtl;
-  }
-  #act-db-selected-display {
-    width: 100%;
-    min-height: 38px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: #0f2544;
-    direction: ltr;
-    text-align: left;
-    word-break: break-all;
-    box-sizing: border-box;
-  }
-  #act-db-status-badge {
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-align: center;
-    padding: 5px 8px;
-    border-radius: 8px;
-    line-height: 1.45;
-  }
-  .act-db-actions-row {
-    display: flex;
-    gap: 8px;
-    width: 100%;
-  }
-  .act-db-btn {
-    flex: 1;
-    height: 38px !important;
-    min-height: 38px !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    padding: 0 10px !important;
-    margin: 0 !important;
-    border-radius: 10px !important;
-    font-size: 0.78rem !important;
-    font-weight: 800 !important;
-    border: none !important;
-    cursor: pointer;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 5px;
-  }
-  #act-db-browse-btn {
-    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%) !important;
-    color: #ffffff !important;
-  }
-  #act-db-up-btn {
-    flex: 0 0 auto !important;
-    background: #e2e8f0 !important;
-    color: #0f2544 !important;
-  }
-  #act-db-folder-list {
-    width: 100%;
-    max-height: 175px;
-    overflow-y: auto;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    display: none;
-  }
-  .act-db-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px 10px;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #0f2544;
-    cursor: pointer;
-  }
-  .act-db-item:last-child {
-    border-bottom: none;
-  }
-  .act-db-item.is-db-hit {
-    background: #ecfdf5;
-    color: #065f46;
-  }
-
-  /* قفل تعديل مسار وملفات قاعدة البيانات داخل نافذة إعدادات قاعدة البيانات عند إيقاف الصلاحية */
-  #dbSettingsModal.db-perm-locked #dyn-db-controls,
-  #dbSettingsModal.db-perm-locked button[onclick*="saveCustomDbPath"],
-  #dbSettingsModal.db-perm-locked button[onclick*="resetCustomDbPath"] {
-    opacity: 0.45 !important;
-    pointer-events: none !important;
-    filter: grayscale(0.4);
-  }
-  #dbPermLockedBanner {
-    display: none;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-align: center;
-  }
-  #dbSettingsModal.db-perm-locked #dbPermLockedBanner {
-    display: block;
-  }
-</style>
-
 <style id="home-dual-cards-css">
   .home-dual-actions-grid {
     display: grid !important;
@@ -6109,6 +5985,168 @@ table,
   }
   .home-dual-actions-grid svg {
     flex-shrink: 0 !important;
+  }
+</style>
+
+<style id="db-setup-and-perm-guard-css">
+  #act-db-setup-box {
+    width: 100%;
+    max-width: 340px;
+    margin: 6px auto 12px auto;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 12px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    direction: rtl;
+    box-shadow: 0 8px 24px rgba(15, 37, 68, 0.08);
+    position: relative;
+    z-index: 3;
+  }
+  #act-db-selected-display {
+    width: 100%;
+    min-height: 36px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #0f2544;
+    direction: ltr;
+    text-align: left;
+    word-break: break-all;
+    box-sizing: border-box;
+  }
+  #act-db-status-badge {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px 8px;
+    border-radius: 10px;
+    line-height: 1.5;
+    unicode-bidi: isolate;
+  }
+  .act-db-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #act-db-setup-box .act-db-btn {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    border: none !important;
+    cursor: pointer;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+  #act-db-browse-btn {
+    flex: 1 1 auto !important;
+    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%) !important;
+    color: #ffffff !important;
+  }
+  #act-db-up-btn {
+    flex: 0 0 auto !important;
+    background: #e2e8f0 !important;
+    color: #0f2544 !important;
+  }
+  #act-db-folder-list {
+    width: 100%;
+    max-height: 155px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    display: none;
+    box-sizing: border-box;
+  }
+  .act-db-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0f2544;
+    cursor: pointer;
+  }
+  .act-db-item:last-child {
+    border-bottom: none;
+  }
+  .act-db-item.is-db-hit {
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  .act-db-item-name {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .act-db-item-tag {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+  body.act-db-step-active .uls-pass-input,
+  body.act-db-step-active #ulsPassInput,
+  body.act-db-step-active .uls-input-wrap {
+    display: none !important;
+  }
+  body.act-db-step-active .uls-submit-btn,
+  body.act-db-step-active #ulsSubmitBtn {
+    white-space: nowrap !important;
+    font-size: 0.84rem !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  /* قفل تعديل مسار وملفات قاعدة البيانات داخل نافذة إعدادات قاعدة البيانات عند إيقاف الصلاحية */
+  #dbSettingsModal.db-perm-locked #dyn-db-controls,
+  #dbSettingsModal.db-perm-locked button[onclick*="saveCustomDbPath"],
+  #dbSettingsModal.db-perm-locked button[onclick*="resetCustomDbPath"] {
+    opacity: 0.45 !important;
+    pointer-events: none !important;
+    filter: grayscale(0.4);
+  }
+  #dbPermLockedBanner {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  #dbSettingsModal.db-perm-locked #dbPermLockedBanner {
+    display: block;
   }
 </style>
 </head>
@@ -13478,6 +13516,67 @@ table,
   }, true);
 })();
 </script>
+<script id="home-dual-cards-js">
+(function () {
+  function arrangeHomeDualCards() {
+    var allEls = Array.from(document.querySelectorAll('div, section, main, button, a, article'));
+    var searchCard = null;
+    var auditCard = null;
+
+    for (var i = 0; i < allEls.length; i++) {
+      var el = allEls[i];
+      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal')) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!searchCard && txt.indexOf('بحث عام') !== -1 && txt.length < 180 && el.children.length >= 1) {
+        searchCard = el;
+      }
+      if (!auditCard && txt.indexOf('تدقيق وتحليل البيانات') !== -1 && txt.length < 180 && el.children.length >= 1) {
+        auditCard = el;
+      }
+    }
+
+    if (!searchCard || !auditCard) return;
+
+    // الصعود إلى عنصر البطاقة المباشر لكل منهما
+    while (searchCard.parentElement && searchCard.parentElement.textContent.indexOf('تدقيق وتحليل البيانات') === -1) {
+      if (searchCard.parentElement.children.length === 1) {
+        searchCard = searchCard.parentElement;
+      } else {
+        break;
+      }
+    }
+    while (auditCard.parentElement && auditCard.parentElement.textContent.indexOf('بحث عام') === -1) {
+      if (auditCard.parentElement.children.length === 1) {
+        auditCard = auditCard.parentElement;
+      } else {
+        break;
+      }
+    }
+
+    var parent = searchCard.parentElement;
+    if (!parent || auditCard.parentElement !== parent) return;
+
+    var grid = document.getElementById('home-dual-cards-row');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.id = 'home-dual-cards-row';
+      grid.className = 'home-dual-actions-grid';
+      parent.insertBefore(grid, searchCard);
+    }
+
+    if (searchCard.parentElement !== grid) grid.appendChild(searchCard);
+    if (auditCard.parentElement !== grid) grid.appendChild(auditCard);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrangeHomeDualCards);
+  } else {
+    arrangeHomeDualCards();
+  }
+  setTimeout(arrangeHomeDualCards, 250);
+  setTimeout(arrangeHomeDualCards, 800);
+})();
+</script>
 
 <script id="db-setup-and-perm-guard-js">
 (function () {
@@ -13681,7 +13780,7 @@ table,
       badgeEl.style.color = '#166534';
       badgeEl.textContent = found.dynamicPath
         ? 'تم العثور على costoms.db و dynamic_report.db في هذا المجلد'
-        : 'تم العثور على costoms.db (وسيتم ربط dynamic_report.db في نفس المجلد)';
+        : 'تم العثور على costoms.db وسيتم ربط dynamic_report.db في نفس المجلد';
     } else {
       verifiedDbFullPath = '';
       badgeEl.style.background = '#fef3c7';
@@ -13727,8 +13826,9 @@ table,
         var row = document.createElement('div');
         var isTargetDb = !entry.isDir && /^(costoms|dynamic_report)\.db$/i.test(entry.name);
         row.className = 'act-db-item' + (isTargetDb ? ' is-db-hit' : '');
-        row.innerHTML = '<span>' + (entry.isDir ? '📁 ' : '🗄️ ') + entry.name + '</span>' +
-          '<span style="font-size:0.72rem;color:#64748b;">' + (entry.isDir ? 'فتح' : 'اختيار') + '</span>';
+        row.innerHTML =
+          '<span class="act-db-item-name">' + (entry.isDir ? '📁 ' : '🗄️ ') + entry.name + '</span>' +
+          '<span class="act-db-item-tag">' + (entry.isDir ? 'فتح' : 'اختيار') + '</span>';
         row.onclick = function () {
           if (entry.isDir) {
             loadSetupFolderEntries(entry.path);
@@ -13754,9 +13854,9 @@ table,
     box.id = 'act-db-setup-box';
     box.innerHTML =
       '<div id="act-db-selected-display">لم يتم اختيار مجلد قاعدة البيانات بعد</div>' +
-      '<div id="act-db-status-badge" style="background:#f1f5f9;color:#475569;">اضغط على اختيار مجلد الهاتف لتحديد موقع قواعد البيانات</div>' +
+      '<div id="act-db-status-badge" style="background:#f1f5f9;color:#475569;">اختر مجلد التخزين لتحديد موقع قواعد البيانات</div>' +
       '<div class="act-db-actions-row">' +
-        '<button type="button" class="act-db-btn" id="act-db-browse-btn">📂 اختيار مجلد القاعدة</button>' +
+        '<button type="button" class="act-db-btn" id="act-db-browse-btn">📂 اختيار المجلد</button>' +
         '<button type="button" class="act-db-btn" id="act-db-up-btn">⬆️ أعلى</button>' +
       '</div>' +
       '<div id="act-db-folder-list"></div>';
@@ -13782,6 +13882,8 @@ table,
 
   window.__toggleDbSetupStepUI = function (show, titleEl, inputEl, btnEl, errEl) {
     ensureSetupBox(inputEl);
+    document.body.classList.toggle('act-db-step-active', !!show);
+    if (inputEl) inputEl.style.display = show ? 'none' : '';
     var box = document.getElementById('act-db-setup-box');
     if (box) box.style.display = show ? 'flex' : 'none';
     if (show) {
@@ -13836,68 +13938,6 @@ table,
     wrapDbSettingsFunctions();
     syncDbPermissionState();
   }, true);
-})();
-</script>
-
-<script id="home-dual-cards-js">
-(function () {
-  function arrangeHomeDualCards() {
-    var allEls = Array.from(document.querySelectorAll('div, section, main, button, a, article'));
-    var searchCard = null;
-    var auditCard = null;
-
-    for (var i = 0; i < allEls.length; i++) {
-      var el = allEls[i];
-      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal')) continue;
-      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!searchCard && txt.indexOf('بحث عام') !== -1 && txt.length < 180 && el.children.length >= 1) {
-        searchCard = el;
-      }
-      if (!auditCard && txt.indexOf('تدقيق وتحليل البيانات') !== -1 && txt.length < 180 && el.children.length >= 1) {
-        auditCard = el;
-      }
-    }
-
-    if (!searchCard || !auditCard) return;
-
-    // الصعود إلى عنصر البطاقة المباشر لكل منهما
-    while (searchCard.parentElement && searchCard.parentElement.textContent.indexOf('تدقيق وتحليل البيانات') === -1) {
-      if (searchCard.parentElement.children.length === 1) {
-        searchCard = searchCard.parentElement;
-      } else {
-        break;
-      }
-    }
-    while (auditCard.parentElement && auditCard.parentElement.textContent.indexOf('بحث عام') === -1) {
-      if (auditCard.parentElement.children.length === 1) {
-        auditCard = auditCard.parentElement;
-      } else {
-        break;
-      }
-    }
-
-    var parent = searchCard.parentElement;
-    if (!parent || auditCard.parentElement !== parent) return;
-
-    var grid = document.getElementById('home-dual-cards-row');
-    if (!grid) {
-      grid = document.createElement('div');
-      grid.id = 'home-dual-cards-row';
-      grid.className = 'home-dual-actions-grid';
-      parent.insertBefore(grid, searchCard);
-    }
-
-    if (searchCard.parentElement !== grid) grid.appendChild(searchCard);
-    if (auditCard.parentElement !== grid) grid.appendChild(auditCard);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', arrangeHomeDualCards);
-  } else {
-    arrangeHomeDualCards();
-  }
-  setTimeout(arrangeHomeDualCards, 250);
-  setTimeout(arrangeHomeDualCards, 800);
 })();
 </script>
 </body>
