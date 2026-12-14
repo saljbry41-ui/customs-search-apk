@@ -5924,70 +5924,6 @@ table,
     color: #e2e8f0;
   }
 </style>
-<style id="home-dual-cards-css">
-  .home-dual-actions-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-    width: 100% !important;
-    max-width: 560px !important;
-    margin: 0 auto 14px auto !important;
-    align-items: stretch !important;
-  }
-  .home-dual-actions-grid > * {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    margin: 0 !important;
-    height: 100% !important;
-    min-height: 148px !important;
-    border-radius: 20px !important;
-    padding: 14px 12px !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    text-align: center !important;
-    gap: 8px !important;
-    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.10) !important;
-  }
-  .home-dual-actions-grid .card-arrow,
-  .home-dual-actions-grid .home-card-arrow,
-  .home-dual-actions-grid [class*="arrow"] {
-    display: none !important;
-  }
-  .home-dual-actions-grid h3,
-  .home-dual-actions-grid h4,
-  .home-dual-actions-grid .card-title,
-  .home-dual-actions-grid [class*="title"] {
-    font-size: 0.96rem !important;
-    font-weight: 800 !important;
-    line-height: 1.35 !important;
-    margin: 0 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-width: 100% !important;
-  }
-  .home-dual-actions-grid p,
-  .home-dual-actions-grid .card-desc,
-  .home-dual-actions-grid [class*="desc"],
-  .home-dual-actions-grid [class*="sub"] {
-    font-size: 0.74rem !important;
-    line-height: 1.45 !important;
-    margin: 0 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 3 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    opacity: 0.94;
-  }
-  .home-dual-actions-grid svg {
-    flex-shrink: 0 !important;
-  }
-</style>
-
 <style id="db-setup-and-perm-guard-css">
   #act-db-setup-box {
     width: 100%;
@@ -6147,6 +6083,79 @@ table,
   }
   #dbSettingsModal.db-perm-locked #dbPermLockedBanner {
     display: block;
+  }
+</style>
+
+<style id="home-dual-cards-css">
+  .home-dual-actions-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 10px auto 14px auto !important;
+    padding: 0 4px !important;
+    align-items: stretch !important;
+    box-sizing: border-box !important;
+  }
+  .home-dual-actions-grid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    min-height: 138px !important;
+    border-radius: 20px !important;
+    padding: 16px 12px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.09) !important;
+  }
+  .home-dual-actions-grid svg {
+    width: 44px !important;
+    height: 44px !important;
+    flex-shrink: 0 !important;
+  }
+  .home-dual-actions-grid .card-arrow,
+  .home-dual-actions-grid .home-card-arrow,
+  .home-dual-actions-grid [class*="arrow"] {
+    display: none !important;
+  }
+  .home-dual-actions-grid h3,
+  .home-dual-actions-grid h4,
+  .home-dual-actions-grid .card-title,
+  .home-dual-actions-grid [class*="title"],
+  .home-dual-actions-grid span,
+  .home-dual-actions-grid div {
+    max-width: 100% !important;
+  }
+  .home-dual-actions-grid h3,
+  .home-dual-actions-grid h4,
+  .home-dual-actions-grid .card-title,
+  .home-dual-actions-grid [class*="title"] {
+    font-size: 0.94rem !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .home-dual-actions-grid p,
+  .home-dual-actions-grid .card-desc,
+  .home-dual-actions-grid [class*="desc"],
+  .home-dual-actions-grid [class*="sub"] {
+    font-size: 0.72rem !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
   }
 </style>
 </head>
@@ -13516,68 +13525,6 @@ table,
   }, true);
 })();
 </script>
-<script id="home-dual-cards-js">
-(function () {
-  function arrangeHomeDualCards() {
-    var allEls = Array.from(document.querySelectorAll('div, section, main, button, a, article'));
-    var searchCard = null;
-    var auditCard = null;
-
-    for (var i = 0; i < allEls.length; i++) {
-      var el = allEls[i];
-      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal')) continue;
-      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!searchCard && txt.indexOf('بحث عام') !== -1 && txt.length < 180 && el.children.length >= 1) {
-        searchCard = el;
-      }
-      if (!auditCard && txt.indexOf('تدقيق وتحليل البيانات') !== -1 && txt.length < 180 && el.children.length >= 1) {
-        auditCard = el;
-      }
-    }
-
-    if (!searchCard || !auditCard) return;
-
-    // الصعود إلى عنصر البطاقة المباشر لكل منهما
-    while (searchCard.parentElement && searchCard.parentElement.textContent.indexOf('تدقيق وتحليل البيانات') === -1) {
-      if (searchCard.parentElement.children.length === 1) {
-        searchCard = searchCard.parentElement;
-      } else {
-        break;
-      }
-    }
-    while (auditCard.parentElement && auditCard.parentElement.textContent.indexOf('بحث عام') === -1) {
-      if (auditCard.parentElement.children.length === 1) {
-        auditCard = auditCard.parentElement;
-      } else {
-        break;
-      }
-    }
-
-    var parent = searchCard.parentElement;
-    if (!parent || auditCard.parentElement !== parent) return;
-
-    var grid = document.getElementById('home-dual-cards-row');
-    if (!grid) {
-      grid = document.createElement('div');
-      grid.id = 'home-dual-cards-row';
-      grid.className = 'home-dual-actions-grid';
-      parent.insertBefore(grid, searchCard);
-    }
-
-    if (searchCard.parentElement !== grid) grid.appendChild(searchCard);
-    if (auditCard.parentElement !== grid) grid.appendChild(auditCard);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', arrangeHomeDualCards);
-  } else {
-    arrangeHomeDualCards();
-  }
-  setTimeout(arrangeHomeDualCards, 250);
-  setTimeout(arrangeHomeDualCards, 800);
-})();
-</script>
-
 <script id="db-setup-and-perm-guard-js">
 (function () {
   var DB_PATH_KEY = 'customs_db_path';
@@ -13938,6 +13885,99 @@ table,
     wrapDbSettingsFunctions();
     syncDbPermissionState();
   }, true);
+})();
+</script>
+
+<script id="home-dual-cards-js">
+(function () {
+  function findCardByLabel(labelText) {
+    var candidates = Array.from(document.querySelectorAll('button, a, div, section, article'));
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal, #dbSettingsModal')) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.indexOf(labelText) !== -1 && txt.length < 180) {
+        var node = el;
+        while (node.parentElement && node.parentElement.children.length === 1) {
+          var pTxt = (node.parentElement.textContent || '').replace(/\s+/g, ' ').trim();
+          if (pTxt.length > 220) break;
+          node = node.parentElement;
+        }
+        return node;
+      }
+    }
+    return null;
+  }
+
+  function ensureAuditTriggerCard() {
+    var existing = findCardByLabel('تدقيق وتحليل البيانات');
+    if (existing) return existing;
+
+    var searchCard = findCardByLabel('بحث عام');
+    var baseClass = (searchCard && searchCard.className) ? searchCard.className : 'home-action-card';
+    var card = document.createElement('div');
+    card.id = 'home-audit-analytics-card';
+    card.className = baseClass;
+    card.style.cursor = 'pointer';
+    card.innerHTML =
+      '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>' +
+        '<path d="M9 12l2 2 4-4"></path>' +
+      '</svg>' +
+      '<div class="card-title">تدقيق وتحليل البيانات</div>' +
+      '<div class="card-desc">الترحيل والتجميع الزمني وتقارير التدقيق</div>';
+
+    card.addEventListener('click', function () {
+      var target = document.getElementById('btn_audit_analytics') ||
+                   document.getElementById('openAuditModalBtn') ||
+                   document.querySelector('[data-open-audit], [onclick*="Audit"], [onclick*="audit"]');
+      if (target) {
+        target.click();
+      } else if (typeof window.openCustomsAuditModal === 'function') {
+        window.openCustomsAuditModal();
+      } else if (typeof showToast === 'function') {
+        showToast('وحدة تدقيق وتحليل البيانات قيد التهيئة', 'info');
+      }
+    });
+
+    return card;
+  }
+
+  function arrangeSearchAndAuditRow() {
+    var searchCard = findCardByLabel('بحث عام');
+    var auditCard = ensureAuditTriggerCard();
+    if (!searchCard || !auditCard) return;
+
+    var parent = searchCard.parentElement;
+    if (!parent) return;
+
+    var grid = document.getElementById('home-dual-cards-row');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.id = 'home-dual-cards-row';
+      grid.className = 'home-dual-actions-grid';
+      parent.insertBefore(grid, searchCard);
+    }
+
+    if (searchCard.parentElement !== grid) grid.appendChild(searchCard);
+    if (auditCard.parentElement !== grid) grid.appendChild(auditCard);
+
+    // إعادة بطاقة "عن التطبيق" خارج الصف الثنائي إذا كانت داخله
+    Array.from(grid.children).forEach(function (ch) {
+      var t = (ch.textContent || '').replace(/\s+/g, ' ').trim();
+      if (ch !== searchCard && ch !== auditCard && t.indexOf('عن التطبيق') !== -1) {
+        grid.parentElement.insertBefore(ch, grid.nextSibling);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrangeSearchAndAuditRow);
+  } else {
+    arrangeSearchAndAuditRow();
+  }
+  setTimeout(arrangeSearchAndAuditRow, 250);
+  setTimeout(arrangeSearchAndAuditRow, 800);
 })();
 </script>
 </body>
