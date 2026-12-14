@@ -6047,6 +6047,70 @@ table,
     display: block;
   }
 </style>
+
+<style id="home-dual-cards-css">
+  .home-dual-actions-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 0 auto 14px auto !important;
+    align-items: stretch !important;
+  }
+  .home-dual-actions-grid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    height: 100% !important;
+    min-height: 148px !important;
+    border-radius: 20px !important;
+    padding: 14px 12px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    text-align: center !important;
+    gap: 8px !important;
+    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.10) !important;
+  }
+  .home-dual-actions-grid .card-arrow,
+  .home-dual-actions-grid .home-card-arrow,
+  .home-dual-actions-grid [class*="arrow"] {
+    display: none !important;
+  }
+  .home-dual-actions-grid h3,
+  .home-dual-actions-grid h4,
+  .home-dual-actions-grid .card-title,
+  .home-dual-actions-grid [class*="title"] {
+    font-size: 0.96rem !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  .home-dual-actions-grid p,
+  .home-dual-actions-grid .card-desc,
+  .home-dual-actions-grid [class*="desc"],
+  .home-dual-actions-grid [class*="sub"] {
+    font-size: 0.74rem !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 3 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    opacity: 0.94;
+  }
+  .home-dual-actions-grid svg {
+    flex-shrink: 0 !important;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -13772,6 +13836,68 @@ table,
     wrapDbSettingsFunctions();
     syncDbPermissionState();
   }, true);
+})();
+</script>
+
+<script id="home-dual-cards-js">
+(function () {
+  function arrangeHomeDualCards() {
+    var allEls = Array.from(document.querySelectorAll('div, section, main, button, a, article'));
+    var searchCard = null;
+    var auditCard = null;
+
+    for (var i = 0; i < allEls.length; i++) {
+      var el = allEls[i];
+      if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal')) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!searchCard && txt.indexOf('بحث عام') !== -1 && txt.length < 180 && el.children.length >= 1) {
+        searchCard = el;
+      }
+      if (!auditCard && txt.indexOf('تدقيق وتحليل البيانات') !== -1 && txt.length < 180 && el.children.length >= 1) {
+        auditCard = el;
+      }
+    }
+
+    if (!searchCard || !auditCard) return;
+
+    // الصعود إلى عنصر البطاقة المباشر لكل منهما
+    while (searchCard.parentElement && searchCard.parentElement.textContent.indexOf('تدقيق وتحليل البيانات') === -1) {
+      if (searchCard.parentElement.children.length === 1) {
+        searchCard = searchCard.parentElement;
+      } else {
+        break;
+      }
+    }
+    while (auditCard.parentElement && auditCard.parentElement.textContent.indexOf('بحث عام') === -1) {
+      if (auditCard.parentElement.children.length === 1) {
+        auditCard = auditCard.parentElement;
+      } else {
+        break;
+      }
+    }
+
+    var parent = searchCard.parentElement;
+    if (!parent || auditCard.parentElement !== parent) return;
+
+    var grid = document.getElementById('home-dual-cards-row');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.id = 'home-dual-cards-row';
+      grid.className = 'home-dual-actions-grid';
+      parent.insertBefore(grid, searchCard);
+    }
+
+    if (searchCard.parentElement !== grid) grid.appendChild(searchCard);
+    if (auditCard.parentElement !== grid) grid.appendChild(auditCard);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrangeHomeDualCards);
+  } else {
+    arrangeHomeDualCards();
+  }
+  setTimeout(arrangeHomeDualCards, 250);
+  setTimeout(arrangeHomeDualCards, 800);
 })();
 </script>
 </body>
