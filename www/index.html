@@ -5924,6 +5924,129 @@ table,
     color: #e2e8f0;
   }
 </style>
+
+<style id="db-setup-and-perm-guard-css">
+  #act-db-setup-box {
+    width: 100%;
+    max-width: 325px;
+    margin: 4px auto 12px auto;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 12px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    direction: rtl;
+  }
+  #act-db-selected-display {
+    width: 100%;
+    min-height: 38px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0f2544;
+    direction: ltr;
+    text-align: left;
+    word-break: break-all;
+    box-sizing: border-box;
+  }
+  #act-db-status-badge {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 5px 8px;
+    border-radius: 8px;
+    line-height: 1.45;
+  }
+  .act-db-actions-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  .act-db-btn {
+    flex: 1;
+    height: 38px !important;
+    min-height: 38px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    border: none !important;
+    cursor: pointer;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px;
+  }
+  #act-db-browse-btn {
+    background: linear-gradient(135deg, #0f2544 0%, #0ea5e9 100%) !important;
+    color: #ffffff !important;
+  }
+  #act-db-up-btn {
+    flex: 0 0 auto !important;
+    background: #e2e8f0 !important;
+    color: #0f2544 !important;
+  }
+  #act-db-folder-list {
+    width: 100%;
+    max-height: 175px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    display: none;
+  }
+  .act-db-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f2544;
+    cursor: pointer;
+  }
+  .act-db-item:last-child {
+    border-bottom: none;
+  }
+  .act-db-item.is-db-hit {
+    background: #ecfdf5;
+    color: #065f46;
+  }
+
+  /* قفل تعديل مسار وملفات قاعدة البيانات داخل نافذة إعدادات قاعدة البيانات عند إيقاف الصلاحية */
+  #dbSettingsModal.db-perm-locked #dyn-db-controls,
+  #dbSettingsModal.db-perm-locked button[onclick*="saveCustomDbPath"],
+  #dbSettingsModal.db-perm-locked button[onclick*="resetCustomDbPath"] {
+    opacity: 0.45 !important;
+    pointer-events: none !important;
+    filter: grayscale(0.4);
+  }
+  #dbPermLockedBanner {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  #dbSettingsModal.db-perm-locked #dbPermLockedBanner {
+    display: block;
+  }
+</style>
 </head>
 <body>
     <div class="container">
@@ -6309,7 +6432,7 @@ table,
             </div>
             <div id="dbInfoBox" style="background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:10px; font-size:0.8rem; line-height:1.7;">جاري قراءة معلومات القاعدة...</div>
             <label style="font-size:0.78rem; font-weight:700; margin-bottom:4px; display:block;">مسار ملف قاعدة البيانات (costoms.db):</label>
-            <input type="text" id="dbPathInput" class="gray-input" style="margin-bottom:10px; direction:ltr; text-align:left;">
+            <input type="text" id="dbPathInput" placeholder="لم يتم تحديد مجلد قاعدة البيانات بعد..." class="gray-input" style="margin-bottom:10px; direction:ltr; text-align:left;">
             <div style="display:flex; gap:6px;">
                 <button type="button" class="btn btn-excel" onclick="saveCustomDbPath()">حفظ المسار</button>
                 <button type="button" class="btn btn-slate" onclick="resetCustomDbPath()">المسار الافتراضي</button>
@@ -6926,7 +7049,7 @@ table,
             if (!tbl.columns || tbl.columns.length === 0) { showToast(`يرجى اختيار عمود واحد على الأقل للجدول (${tbl.name})`, 'alert'); return; }
             const criteria = Object.keys(lastCriteria).length > 0 ? { ...lastCriteria } : getCriteria();
             criteria.type = type; criteria.mode = 'single_pivot';
-            criteria.target_dir = "/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث";
+            criteria.target_dir = ((window.CustomsTools && window.CustomsTools.getDbPath && window.CustomsTools.getDbPath()) ? String(window.CustomsTools.getDbPath()).replace(/\/[^\/]+$/, "") + "/تقارير نتايج البحث" : "/storage/emulated/0/تقارير نتايج البحث");
             criteria.file_name = `single_pivot_${tbl.id}_${Math.floor(Date.now()/1000)}${type === 'excel' ? '.xlsx' : '.pdf'}`;
             criteria.pivot_tables = [tbl];
             showToast(`جاري تصدير (${tbl.name}) بصيغة ${type.toUpperCase()}...`, 'spinner', true);
@@ -7915,15 +8038,29 @@ table,
         titleEl.textContent = 'تفعيل تطبيق البحث الجمركي';
         subEl.textContent = 'أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز';
         maskedRow.style.display = 'none';
+        input.style.display = '';
         input.placeholder = 'أدخل كلمة السر...';
         btn.textContent = 'تفعيل ودخول';
+        if (window.__toggleDbSetupStepUI) window.__toggleDbSetupStepUI(false, titleEl, input, btn, err);
+      } else if (stage === 'db_setup') {
+        titleEl.textContent = 'تحديد مجلد قاعدة البيانات';
+        subEl.textContent = 'اختر المجلد الموجود فيه ملف costoms.db و dynamic_report.db';
+        maskedRow.style.display = 'none';
+        input.style.display = 'none';
+        btn.textContent = 'حفظ المسار والمتابعة لإنشاء حساب';
+        if (window.__toggleAccCreateUI) window.__toggleAccCreateUI(false, titleEl, input);
+        if (window.__toggleDbSetupStepUI) window.__toggleDbSetupStepUI(true, titleEl, input, btn, err);
       } else if (stage === 'interval') {
         titleEl.textContent = 'إنشاء حساب';
-            subEl.textContent = '';
-            maskedRow.style.display = 'none';
-            input.placeholder = 'التفعيل';
-            btn.textContent = 'إنشاء حساب';
+        subEl.textContent = '';
+        maskedRow.style.display = 'none';
+        input.style.display = '';
+        input.placeholder = 'التفعيل';
+        btn.textContent = 'إنشاء حساب';
+        if (window.__toggleDbSetupStepUI) window.__toggleDbSetupStepUI(false, titleEl, input, btn, err);
       } else if (stage === 'renewal') {
+        input.style.display = '';
+        if (window.__toggleDbSetupStepUI) window.__toggleDbSetupStepUI(false, titleEl, input, btn, err);
         titleEl.textContent = 'تجديد تفعيل التطبيق';
         subEl.textContent = 'كلمة السر الأساسية مشفرة، أضف رقم الشهر المطلوب للتفعيل';
         maskedRow.style.display = 'flex';
@@ -7949,17 +8086,31 @@ table,
         }
       }
       const val = rawVal.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
+      if (stage === 'db_setup') {
+        if (window.__confirmDbSetupStep && window.__confirmDbSetupStep(err)) {
+          stage = 'interval';
+          renderStage();
+        }
+        return;
+      }
+
       if (!val) { err.textContent = 'يرجى إدخال القيمة المطلوبة.'; return; }
 
       if (val === UNLIMITED_CODE) {
         saveLicense({ unlimited: true, activatedAt: Date.now() });
-        lockEl.style.display = 'none';
+        const existingDb = (window.CustomsTools && window.CustomsTools.getDbPath ? String(window.CustomsTools.getDbPath() || '').trim() : '') || (localStorage.getItem('customs_db_path') || '').trim();
+        if (!existingDb) {
+          stage = 'db_setup';
+          renderStage();
+        } else {
+          lockEl.style.display = 'none';
+        }
         return;
       }
 
       if (stage === 'initial') {
         if (val === BASE_PASS) {
-          stage = 'interval';
+          stage = 'db_setup';
           renderStage();
         } else {
           err.textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
@@ -9453,7 +9604,7 @@ table,
       var saved = localStorage.getItem('customs_db_path') || localStorage.getItem('db_path') || '';
       if (saved && saved.trim()) return saved.trim();
     } catch (e) {}
-    return '/storage/emulated/0/Sakher2027/2027/costoms.db';
+    return '';
   }
 
   function extractRows(res) {
@@ -10165,7 +10316,7 @@ table,
             curPath = window.CustomsTools.getDBPath() || '';
           }
           if (!curPath) {
-            curPath = localStorage.getItem('customs_db_path') || '/storage/emulated/0/Sakher2027/2027/costoms.db';
+            curPath = localStorage.getItem('customs_db_path') || '';
           }
           if (inp && !inp.value.trim()) inp.value = curPath;
           if (box && window.CustomsTools) {
@@ -10209,7 +10360,7 @@ table,
 </script>
 <script id="dynamic-db-browser-js">
 (function () {
-  var DEFAULT_DB_PATH = '/storage/emulated/0/Sakher2027/2027/costoms.db';
+  var DEFAULT_DB_PATH = '';
   var currentDir = '/storage/emulated/0';
   var selectedPath = '';
 
@@ -11161,7 +11312,7 @@ table,
 
 <script id="customs-audit-module-js">
 (function () {
-  var AUDIT_DB_PATH = localStorage.getItem('audit_db_path_v1') || '/storage/emulated/0/Sakher2027/2027/dynamic_report.db';
+  function getAuditDbPath() { var ap = (localStorage.getItem('audit_db_path_v1') || '').trim(); if (ap) return ap; var mainDb = (localStorage.getItem('customs_db_path') || localStorage.getItem('customs_custom_db_path') || localStorage.getItem('db_path') || '').trim(); return mainDb ? mainDb.replace(/\/[^\/]+$/, '') + '/dynamic_report.db' : ''; } var AUDIT_DB_PATH = getAuditDbPath();
   var CFG_STORAGE_KEY = 'audit_col_cfg_v1';
   var DATE_CANDIDATES = ['تاريخ البيان', 'تاريخ التسجيل', 'تاريخ الإيصال', 'تاريخ التصفية', 'تاريخه', 'أول ايصال', 'تاريخ'];
   var INTERNAL_COLS = { id: 1, 'تاريخ_الترحيل_النظام': 1 };
@@ -11202,8 +11353,12 @@ table,
     if (!native) {
       throw new Error('قراءة dynamic_report.db متاحة داخل تطبيق الأندرويد فقط.');
     }
+    var activeAuditPath = (typeof getAuditDbPath === 'function' ? getAuditDbPath() : AUDIT_DB_PATH);
+    if (!activeAuditPath) {
+      throw new Error('يرجى تحديد مجلد قاعدة البيانات أولاً لربط dynamic_report.db.');
+    }
     var res = await native.executeSql({
-      dbPath: AUDIT_DB_PATH,
+      dbPath: (typeof getAuditDbPath === 'function' ? getAuditDbPath() : AUDIT_DB_PATH),
       sql: sql,
       params: params || []
     });
@@ -13256,6 +13411,366 @@ table,
       observeContainer(document.getElementById('ym-records-modal'));
       enhanceInteractiveIcons(document);
     }, 160);
+  }, true);
+})();
+</script>
+
+<script id="db-setup-and-perm-guard-js">
+(function () {
+  var DB_PATH_KEY = 'customs_db_path';
+  var AUDIT_DB_KEY = 'audit_db_path_v1';
+  var DB_PERM_KEY = 'customs_db_edit_permission_v1';
+  var currentBrowseDir = '/storage/emulated/0';
+  var verifiedDbFullPath = '';
+
+  function getStoredDbPath() {
+    try {
+      return (
+        localStorage.getItem(DB_PATH_KEY) ||
+        localStorage.getItem('customs_custom_db_path') ||
+        localStorage.getItem('db_path') || ''
+      ).trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function persistDbPath(fullPath) {
+    var clean = String(fullPath || '').trim();
+    if (!clean) return;
+    if (!/\.db$/i.test(clean)) {
+      clean = clean.replace(/\/+$/, '') + '/costoms.db';
+    }
+    var folderDir = clean.replace(/\/[^\/]+$/, '');
+    var auditFullPath = folderDir + '/dynamic_report.db';
+
+    try {
+      localStorage.setItem(DB_PATH_KEY, clean);
+      localStorage.setItem('customs_custom_db_path', clean);
+      localStorage.setItem('db_path', clean);
+      localStorage.setItem(AUDIT_DB_KEY, auditFullPath);
+    } catch (e) {}
+
+    if (window.CustomsTools && typeof window.CustomsTools.setDbPath === 'function') {
+      try { window.CustomsTools.setDbPath(clean); } catch (e) {}
+    }
+    var inp = document.getElementById('dbPathInput');
+    if (inp) inp.value = clean;
+  }
+
+  function canEditDbSettings() {
+    try {
+      var v = localStorage.getItem(DB_PERM_KEY);
+      if (v === null) return false;
+      return v === '1' || v === 'true';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setCanEditDbSettings(allowed) {
+    try {
+      localStorage.setItem(DB_PERM_KEY, allowed ? '1' : '0');
+    } catch (e) {}
+    syncDbPermissionState();
+  }
+
+  function syncDbPermissionState() {
+    var allowed = canEditDbSettings();
+    var modal = document.getElementById('dbSettingsModal');
+    if (modal) {
+      modal.classList.toggle('db-perm-locked', !allowed);
+      var content = modal.querySelector('.rs-modal-content, .modal-content') || modal;
+      if (content && !document.getElementById('dbPermLockedBanner')) {
+        var banner = document.createElement('div');
+        banner.id = 'dbPermLockedBanner';
+        banner.textContent = 'تعديل مسار وملفات قاعدة البيانات مقفل حالياً — فعّله من نافذة الصلاحيات في الإعدادات.';
+        var infoBox = document.getElementById('dbInfoBox');
+        if (infoBox && infoBox.parentNode) {
+          infoBox.parentNode.insertBefore(banner, infoBox);
+        } else {
+          content.prepend(banner);
+        }
+      }
+    }
+    var cb = document.getElementById('permToggleDbEdit');
+    if (cb) cb.checked = allowed;
+  }
+
+  function ensureDbPermissionCheckbox() {
+    var list = document.getElementById('uls-permissions-list');
+    if (!list) return;
+    if (!document.getElementById('permToggleDbEdit')) {
+      var row = document.createElement('label');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f2544;font-weight:700;cursor:pointer;';
+      row.innerHTML = '<span>تعديل مسار وملفات قاعدة البيانات</span><input type="checkbox" id="permToggleDbEdit" style="width:18px;height:18px;accent-color:#196b73;">';
+      list.prepend(row);
+    }
+    var cb = document.getElementById('permToggleDbEdit');
+    if (cb) cb.checked = canEditDbSettings();
+
+    var saveBtn = document.getElementById('ulsPermSaveBtn');
+    if (saveBtn && saveBtn.dataset.dbPermBound !== '1') {
+      saveBtn.dataset.dbPermBound = '1';
+      saveBtn.addEventListener('click', function () {
+        var chk = document.getElementById('permToggleDbEdit');
+        setCanEditDbSettings(chk ? chk.checked : false);
+      });
+    }
+  }
+
+  function wrapDbSettingsFunctions() {
+    if (typeof window.openDbSettingsModal === 'function' && !window.openDbSettingsModal._permWrapped) {
+      var origOpen = window.openDbSettingsModal;
+      window.openDbSettingsModal = async function () {
+        syncDbPermissionState();
+        var res = await origOpen.apply(this, arguments);
+        syncDbPermissionState();
+        var box = document.getElementById('dbInfoBox');
+        var auditPath = localStorage.getItem(AUDIT_DB_KEY) || '';
+        if (box && auditPath && box.innerHTML.indexOf('dynamic_report.db') === -1) {
+          box.innerHTML += '<div style="margin-top:4px;font-size:0.75rem;color:#334155;direction:ltr;text-align:left;"><strong>Audit DB:</strong> ' + auditPath + '</div>';
+        }
+        return res;
+      };
+      window.openDbSettingsModal._permWrapped = true;
+    }
+
+    if (typeof window.saveCustomDbPath === 'function' && !window.saveCustomDbPath._permWrapped) {
+      var origSave = window.saveCustomDbPath;
+      window.saveCustomDbPath = function () {
+        if (!canEditDbSettings()) {
+          if (typeof showToast === 'function') showToast('غير مصرح بتعديل مسار قاعدة البيانات. فعّل الصلاحية أولاً.', 'alert');
+          return;
+        }
+        var inp = document.getElementById('dbPathInput');
+        if (inp && inp.value.trim()) persistDbPath(inp.value.trim());
+        return origSave.apply(this, arguments);
+      };
+      window.saveCustomDbPath._permWrapped = true;
+    }
+
+    if (typeof window.resetCustomDbPath === 'function' && !window.resetCustomDbPath._permWrapped) {
+      window.resetCustomDbPath = function () {
+        if (!canEditDbSettings()) {
+          if (typeof showToast === 'function') showToast('غير مصرح بتغيير مسار قاعدة البيانات. فعّل الصلاحية أولاً.', 'alert');
+          return;
+        }
+        var inp = document.getElementById('dbPathInput');
+        if (inp) inp.value = '';
+        try {
+          localStorage.removeItem(DB_PATH_KEY);
+          localStorage.removeItem('customs_custom_db_path');
+          localStorage.removeItem('db_path');
+          localStorage.removeItem(AUDIT_DB_KEY);
+        } catch (e) {}
+        if (typeof showToast === 'function') showToast('تم مسح المسار السابق، اختر المجلد الجديد', 'check');
+      };
+      window.resetCustomDbPath._permWrapped = true;
+    }
+  }
+
+  function getNative() {
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) || null;
+  }
+
+  async function inspectDirectoryForDb(dirPath) {
+    var native = getNative();
+    var cleanDir = String(dirPath || '/storage/emulated/0').replace(/\/+$/, '');
+    var candidateCostoms = cleanDir + '/costoms.db';
+    var candidateDynamic = cleanDir + '/dynamic_report.db';
+    var hasCostoms = false;
+    var hasDynamic = false;
+
+    if (native && typeof native.getFileInfo === 'function') {
+      try {
+        var info1 = await native.getFileInfo({ filePath: candidateCostoms });
+        hasCostoms = !!(info1 && info1.exists);
+      } catch (e) {}
+      try {
+        var info2 = await native.getFileInfo({ filePath: candidateDynamic });
+        hasDynamic = !!(info2 && info2.exists);
+      } catch (e) {}
+    }
+    return {
+      costomsPath: hasCostoms ? candidateCostoms : '',
+      dynamicPath: hasDynamic ? candidateDynamic : ''
+    };
+  }
+
+  async function loadSetupFolderEntries(dirPath) {
+    var listEl = document.getElementById('act-db-folder-list');
+    var dispEl = document.getElementById('act-db-selected-display');
+    var badgeEl = document.getElementById('act-db-status-badge');
+    if (!listEl || !dispEl || !badgeEl) return;
+
+    currentBrowseDir = (dirPath || '/storage/emulated/0').replace(/\/+$/, '') || '/storage/emulated/0';
+    dispEl.textContent = currentBrowseDir;
+    listEl.style.display = 'block';
+    listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#0284c7;font-size:0.78rem;font-weight:700;">جاري فحص المجلد...</div>';
+
+    var found = await inspectDirectoryForDb(currentBrowseDir);
+    if (found.costomsPath) {
+      verifiedDbFullPath = found.costomsPath;
+      dispEl.textContent = currentBrowseDir;
+      badgeEl.style.background = '#dcfce7';
+      badgeEl.style.color = '#166534';
+      badgeEl.textContent = found.dynamicPath
+        ? 'تم العثور على costoms.db و dynamic_report.db في هذا المجلد'
+        : 'تم العثور على costoms.db (وسيتم ربط dynamic_report.db في نفس المجلد)';
+    } else {
+      verifiedDbFullPath = '';
+      badgeEl.style.background = '#fef3c7';
+      badgeEl.style.color = '#92400e';
+      badgeEl.textContent = 'اختر المجلد الذي يحتوي على ملف costoms.db';
+    }
+
+    var native = getNative();
+    if (!native) {
+      listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#dc2626;font-size:0.78rem;font-weight:700;">متصفح المجلدات يعمل داخل تطبيق أندرويد.</div>';
+      return;
+    }
+
+    try {
+      var res = typeof native.listDirectory === 'function'
+        ? await native.listDirectory({ path: currentBrowseDir })
+        : (typeof native.listDirs === 'function' ? await native.listDirs({ path: currentBrowseDir }) : []);
+      var raw = Array.isArray(res) ? res : (res.items || res.entries || res.files || res.dirs || []);
+      var entries = raw.map(function (it) {
+        if (typeof it === 'string') {
+          var nm = it.split('/').pop() || it;
+          var fp = it.indexOf('/') === 0 ? it : (currentBrowseDir + '/' + it);
+          return { name: nm, path: fp, isDir: !/\.[a-zA-Z0-9]{1,5}$/.test(nm) };
+        }
+        var n = it.name || (it.path ? it.path.split('/').pop() : '');
+        var p = it.path || (currentBrowseDir + '/' + n);
+        var d = (typeof it.isDirectory === 'boolean') ? it.isDirectory : (typeof it.isDir === 'boolean' ? it.isDir : (it.type === 'dir' || it.type === 'directory'));
+        return { name: n, path: p, isDir: !!d };
+      }).filter(function (it) {
+        return it.isDir || /\.db$/i.test(it.name);
+      }).sort(function (a, b) {
+        if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+
+      if (!entries.length) {
+        listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#64748b;font-size:0.78rem;font-weight:700;">لا توجد مجلدات فرعية هنا</div>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      entries.forEach(function (entry) {
+        var row = document.createElement('div');
+        var isTargetDb = !entry.isDir && /^(costoms|dynamic_report)\.db$/i.test(entry.name);
+        row.className = 'act-db-item' + (isTargetDb ? ' is-db-hit' : '');
+        row.innerHTML = '<span>' + (entry.isDir ? '📁 ' : '🗄️ ') + entry.name + '</span>' +
+          '<span style="font-size:0.72rem;color:#64748b;">' + (entry.isDir ? 'فتح' : 'اختيار') + '</span>';
+        row.onclick = function () {
+          if (entry.isDir) {
+            loadSetupFolderEntries(entry.path);
+          } else {
+            var parentFolder = entry.path.replace(/\/[^\/]+$/, '');
+            verifiedDbFullPath = parentFolder + '/costoms.db';
+            dispEl.textContent = parentFolder;
+            badgeEl.style.background = '#dcfce7';
+            badgeEl.style.color = '#166534';
+            badgeEl.textContent = 'تم تحديد المجلد وربط costoms.db و dynamic_report.db';
+          }
+        };
+        listEl.appendChild(row);
+      });
+    } catch (err) {
+      listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#dc2626;font-size:0.78rem;font-weight:700;">تعذر قراءة المجلد: ' + (err.message || err) + '</div>';
+    }
+  }
+
+  function ensureSetupBox(inputEl) {
+    if (document.getElementById('act-db-setup-box')) return;
+    var box = document.createElement('div');
+    box.id = 'act-db-setup-box';
+    box.innerHTML =
+      '<div id="act-db-selected-display">لم يتم اختيار مجلد قاعدة البيانات بعد</div>' +
+      '<div id="act-db-status-badge" style="background:#f1f5f9;color:#475569;">اضغط على اختيار مجلد الهاتف لتحديد موقع قواعد البيانات</div>' +
+      '<div class="act-db-actions-row">' +
+        '<button type="button" class="act-db-btn" id="act-db-browse-btn">📂 اختيار مجلد القاعدة</button>' +
+        '<button type="button" class="act-db-btn" id="act-db-up-btn">⬆️ أعلى</button>' +
+      '</div>' +
+      '<div id="act-db-folder-list"></div>';
+
+    if (inputEl && inputEl.parentNode) {
+      inputEl.parentNode.insertBefore(box, inputEl);
+    }
+
+    document.getElementById('act-db-browse-btn').onclick = async function () {
+      var native = getNative();
+      if (native && typeof native.ensurePermissions === 'function') {
+        try { await native.ensurePermissions(); } catch (e) {}
+      }
+      loadSetupFolderEntries(currentBrowseDir);
+    };
+
+    document.getElementById('act-db-up-btn').onclick = function () {
+      var parent = currentBrowseDir.replace(/\/+$/, '').replace(/\/[^\/]+$/, '') || '/storage/emulated/0';
+      if (parent.length < 19) parent = '/storage/emulated/0';
+      loadSetupFolderEntries(parent);
+    };
+  }
+
+  window.__toggleDbSetupStepUI = function (show, titleEl, inputEl, btnEl, errEl) {
+    ensureSetupBox(inputEl);
+    var box = document.getElementById('act-db-setup-box');
+    if (box) box.style.display = show ? 'flex' : 'none';
+    if (show) {
+      var saved = getStoredDbPath();
+      if (saved) {
+        verifiedDbFullPath = saved;
+        var disp = document.getElementById('act-db-selected-display');
+        if (disp) disp.textContent = saved.replace(/\/[^\/]+$/, '');
+      }
+      loadSetupFolderEntries(currentBrowseDir);
+    }
+  };
+
+  window.__confirmDbSetupStep = function (errEl) {
+    var chosen = verifiedDbFullPath || getStoredDbPath();
+    if (!chosen) {
+      if (errEl) errEl.textContent = 'يرجى اختيار المجلد الذي يحتوي على ملف costoms.db أولاً.';
+      return false;
+    }
+    persistDbPath(chosen);
+    if (errEl) errEl.textContent = '';
+    return true;
+  };
+
+  function applySavedDbPathToUI() {
+    var saved = getStoredDbPath();
+    if (saved) {
+      persistDbPath(saved);
+    } else {
+      var inp = document.getElementById('dbPathInput');
+      if (inp && inp.value.indexOf('Sakher2027') !== -1) {
+        inp.value = '';
+      }
+    }
+  }
+
+  function initGuard() {
+    applySavedDbPathToUI();
+    ensureDbPermissionCheckbox();
+    wrapDbSettingsFunctions();
+    syncDbPermissionState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGuard);
+  } else {
+    initGuard();
+  }
+  setTimeout(initGuard, 350);
+  document.addEventListener('click', function () {
+    ensureDbPermissionCheckbox();
+    wrapDbSettingsFunctions();
+    syncDbPermissionState();
   }, true);
 })();
 </script>
