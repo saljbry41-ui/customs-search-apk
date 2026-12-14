@@ -6094,18 +6094,16 @@ table,
     width: 100% !important;
     max-width: 560px !important;
     margin: 12px auto 14px auto !important;
-    padding: 0 12px !important;
+    padding: 0 14px !important;
     align-items: stretch !important;
     box-sizing: border-box !important;
   }
-  #home-dual-cards-row > * {
+  #home-dual-cards-row > .dual-action-tile {
     width: 100% !important;
     min-width: 0 !important;
-    max-width: none !important;
-    margin: 0 !important;
-    min-height: 132px !important;
-    border-radius: 20px !important;
-    padding: 14px 10px !important;
+    min-height: 152px !important;
+    border-radius: 22px !important;
+    padding: 16px 12px !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
@@ -6113,43 +6111,53 @@ table,
     justify-content: center !important;
     text-align: center !important;
     gap: 8px !important;
-    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.10) !important;
+    cursor: pointer !important;
+    background: linear-gradient(135deg, #0f3b68 0%, #0d7a8a 58%, #139a82 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 22px rgba(15, 59, 104, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    position: relative !important;
+    overflow: hidden !important;
   }
-  #home-dual-cards-row .card-arrow,
-  #home-dual-cards-row .home-card-arrow,
-  #home-dual-cards-row [class*="arrow"] {
-    display: none !important;
+  #home-dual-cards-row > .dual-action-tile:active {
+    transform: scale(0.985);
   }
-  #home-dual-cards-row h3,
-  #home-dual-cards-row h4,
-  #home-dual-cards-row .card-title,
-  #home-dual-cards-row [class*="title"] {
+  .dual-action-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dual-action-icon-box svg {
+    width: 24px !important;
+    height: 24px !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+  }
+  .dual-action-title {
     font-size: 0.92rem !important;
     font-weight: 800 !important;
     line-height: 1.35 !important;
+    color: #ffffff !important;
     margin: 0 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-width: 100% !important;
+    max-width: 100%;
+    word-break: break-word;
   }
-  #home-dual-cards-row p,
-  #home-dual-cards-row .card-desc,
-  #home-dual-cards-row [class*="desc"],
-  #home-dual-cards-row [class*="sub"] {
+  .dual-action-desc {
     font-size: 0.72rem !important;
-    line-height: 1.4 !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+    color: rgba(255, 255, 255, 0.92) !important;
     margin: 0 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    max-width: 100% !important;
-  }
-  #home-dual-cards-row svg {
-    width: 38px !important;
-    height: 38px !important;
-    flex-shrink: 0 !important;
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 </style>
 </head>
@@ -13884,59 +13892,127 @@ table,
 
 <script id="home-dual-cards-js">
 (function () {
-  function findLeafCard(labelText) {
-    var all = Array.from(document.querySelectorAll('button, a, div, section, article'));
-    var best = null;
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
+  function findClickableFor(labelText) {
+    var els = Array.from(document.querySelectorAll('button, a, div, section, article'));
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
       if (!el.closest || el.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal, #dbSettingsModal, #home-dual-cards-row')) continue;
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (txt.indexOf(labelText) !== -1 && txt.indexOf('الخروج') === -1 && txt.length < 130) {
-        best = el;
+        if (el.tagName === 'BUTTON' || el.tagName === 'A' || el.onclick || el.getAttribute('onclick')) {
+          return el;
+        }
       }
     }
-    if (!best) return null;
-    while (best.parentElement) {
-      var p = best.parentElement;
-      var pTxt = (p.textContent || '').replace(/\s+/g, ' ').trim();
-      if (pTxt.indexOf('الخروج') !== -1 || pTxt.length > 150) break;
-      if (p.children.length === 1) best = p;
-      else break;
+    for (var j = 0; j < els.length; j++) {
+      var cand = els[j];
+      if (!cand.closest || cand.closest('#uls-permissions-screen, #user-login-screen, #customs-audit-modal, #dbSettingsModal, #home-dual-cards-row')) continue;
+      var cTxt = (cand.textContent || '').replace(/\s+/g, ' ').trim();
+      if (cTxt.indexOf(labelText) !== -1 && cTxt.indexOf('الخروج') === -1 && cTxt.length < 130) {
+        return cand;
+      }
     }
-    return best;
+    return null;
   }
 
-  function restoreAndArrange() {
-    var oldGrid = document.getElementById('home-dual-cards-row');
-    if (oldGrid && oldGrid.parentElement) {
-      Array.from(oldGrid.children).forEach(function (ch) {
-        oldGrid.parentElement.insertBefore(ch, oldGrid);
-      });
-      oldGrid.remove();
+  function triggerOriginalAction(el, kind) {
+    if (el && typeof el.click === 'function') {
+      try {
+        el.click();
+        return;
+      } catch (e) {}
     }
+    if (kind === 'audit') {
+      var auditBtn = document.getElementById('btn_audit_analytics') || document.getElementById('openAuditModalBtn');
+      if (auditBtn) { auditBtn.click(); return; }
+      if (typeof window.openCustomsAuditModal === 'function') { window.openCustomsAuditModal(); return; }
+    } else if (kind === 'search') {
+      var searchBtn = document.getElementById('btn_general_search') || document.getElementById('openSearchModalBtn');
+      if (searchBtn) { searchBtn.click(); return; }
+    }
+  }
 
-    var searchCard = findLeafCard('بحث عام');
-    var auditCard = findLeafCard('تدقيق وتحليل البيانات');
-    if (!searchCard || !auditCard || searchCard === auditCard) return;
+  function buildCleanTile(cfg, origEl) {
+    var tile = document.createElement('div');
+    tile.className = 'dual-action-tile';
+    tile.setAttribute('role', 'button');
+    tile.setAttribute('tabindex', '0');
+    tile.innerHTML =
+      '<div class="dual-action-icon-box">' + cfg.svg + '</div>' +
+      '<div class="dual-action-title">' + cfg.title + '</div>' +
+      '<div class="dual-action-desc">' + cfg.desc + '</div>';
 
-    var host = searchCard.parentElement;
+    var fire = function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      triggerOriginalAction(origEl, cfg.kind);
+    };
+    tile.addEventListener('click', fire);
+    tile.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') fire(ev);
+    });
+    return tile;
+  }
+
+  function renderCleanDualRow() {
+    var searchOrig = findClickableFor('بحث عام');
+    var auditOrig = findClickableFor('تدقيق وتحليل البيانات');
+    if (!searchOrig && !auditOrig) return;
+
+    var anchor = searchOrig || auditOrig;
+    var host = anchor.parentElement;
+    while (host && host.children.length <= 1 && host.parentElement) {
+      host = host.parentElement;
+    }
     if (!host) return;
+
+    var oldGrid = document.getElementById('home-dual-cards-row');
+    if (oldGrid) oldGrid.remove();
+
+    // إخفاء البطاقتين القديمتين غير المنتظمتين دون حذف وظيفتهما
+    [searchOrig, auditOrig].forEach(function (orig) {
+      if (!orig) return;
+      var wrap = orig;
+      while (wrap.parentElement && wrap.parentElement !== host && wrap.parentElement.children.length === 1) {
+        wrap = wrap.parentElement;
+      }
+      wrap.style.display = 'none';
+    });
 
     var grid = document.createElement('div');
     grid.id = 'home-dual-cards-row';
     grid.className = 'home-dual-actions-grid';
-    host.insertBefore(grid, searchCard);
-    grid.appendChild(searchCard);
-    grid.appendChild(auditCard);
+
+    grid.appendChild(buildCleanTile({
+      kind: 'search',
+      title: 'بحث عام',
+      desc: 'البحث الفوري في السجلات والبيانات الجمركية',
+      svg: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
+    }, searchOrig));
+
+    grid.appendChild(buildCleanTile({
+      kind: 'audit',
+      title: 'تدقيق وتحليل البيانات',
+      desc: 'الترحيل والتجميع الزمني وتقارير التدقيق',
+      svg: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>'
+    }, auditOrig));
+
+    if (searchOrig && searchOrig.parentElement === host) {
+      host.insertBefore(grid, searchOrig);
+    } else if (auditOrig && auditOrig.parentElement === host) {
+      host.insertBefore(grid, auditOrig);
+    } else {
+      host.prepend(grid);
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', restoreAndArrange);
+    document.addEventListener('DOMContentLoaded', renderCleanDualRow);
   } else {
-    restoreAndArrange();
+    renderCleanDualRow();
   }
-  setTimeout(restoreAndArrange, 250);
-  setTimeout(restoreAndArrange, 750);
+  setTimeout(renderCleanDualRow, 250);
+  setTimeout(renderCleanDualRow, 750);
 })();
 </script>
 </body>
