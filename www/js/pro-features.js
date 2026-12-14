@@ -1,5 +1,5 @@
 
-const DEFAULT_SAVE_DIR = "/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث";
+const DEFAULT_SAVE_DIR = ((window.CustomsTools && window.CustomsTools.getDbPath && window.CustomsTools.getDbPath()) ? String(window.CustomsTools.getDbPath()).replace(/\/[^\/]+$/, "") + "/تقارير نتايج البحث" : "/storage/emulated/0/تقارير نتايج البحث");
 
 const DEFAULT_PIVOT_TABLES = [
   {

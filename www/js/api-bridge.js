@@ -1,6 +1,26 @@
 (function () {
-    const DATABASE_PATH = '/storage/emulated/0/Sakher2027/2027/costoms.db';
-    const SAVE_DIR = '/storage/emulated/0/Sakher2027/2027/تقارير نتايج البحث';
+    function resolveDynamicDbPath() {
+        try {
+            if (window.CustomsTools && typeof window.CustomsTools.getDbPath === 'function') {
+                const p = String(window.CustomsTools.getDbPath() || '').trim();
+                if (p) return p;
+            }
+            const stored = (
+                localStorage.getItem('customs_db_path') ||
+                localStorage.getItem('customs_custom_db_path') ||
+                localStorage.getItem('db_path') || ''
+            ).trim();
+            if (stored) return stored;
+        } catch (e) {}
+        return '';
+    }
+    function resolveDynamicSaveDir() {
+        const dbp = resolveDynamicDbPath();
+        if (dbp && dbp.indexOf('/') !== -1) {
+            return dbp.replace(/\/[^\/]+$/, '') + '/تقارير نتايج البحث';
+        }
+        return '/storage/emulated/0/تقارير نتايج البحث';
+    }
     const ARABIC_FONT_PATH = '/storage/emulated/0/Bas/Fonts/Amiri-1.001/Amiri-1.001/Amiri-Regular.ttf';
     const BATCH_SIZE = 500;
 
@@ -34,7 +54,7 @@
 
     async function runSql(sql, params = []) {
         const native = getNative();
-        return await native.executeSql({ dbPath: DATABASE_PATH, sql, params });
+        const activeDbPath = resolveDynamicDbPath(); if (!activeDbPath) throw new Error('يرجى تحديد مجلد قاعدة البيانات (costoms.db) أولاً.'); return await native.executeSql({ dbPath: activeDbPath, sql, params });
     }
 
     function normalizeArabicText(text, removeSpaces = false) {
@@ -467,7 +487,7 @@
         const buffer = await wb.xlsx.writeBuffer();
         const base64 = arrayBufferToBase64(buffer);
         const res = await getNative().writeFileBase64({
-            dirPath: targetDir || SAVE_DIR,
+            dirPath: targetDir || resolveDynamicSaveDir(),
             fileName,
             base64
         });
@@ -762,7 +782,7 @@
 
         const finalName = fileName || `customs_report_${Math.floor(Date.now() / 1000)}.pdf`;
         const res = await getNative().writeFileBase64({
-            dirPath: targetDir || SAVE_DIR,
+            dirPath: targetDir || resolveDynamicSaveDir(),
             fileName: finalName.endsWith(".pdf") ? finalName : finalName + ".pdf",
             base64
         });
@@ -787,7 +807,7 @@
         const maxRes = await runSql(`SELECT MAX(id) AS max_id, COUNT(*) AS total_count FROM ${tbl}`, []);
             const nativePlugin = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) || window.CustomsNative;
             if (nativePlugin && typeof nativePlugin.bulkInsert === 'function' && Array.isArray(preparedRows) && preparedRows.length > 0) {
-              const dbPath = (typeof getDbPath === 'function' ? getDbPath() : '') || '/storage/emulated/0/Sakher2027/2027/costoms.db';
+              const dbPath = (typeof getDbPath === 'function' ? getDbPath() : '') || resolveDynamicDbPath();
               const colInfo = await runSql(`PRAGMA table_info(${tbl})`, []);
               const validCols = ((colInfo && colInfo.rows) || []).map(r => r.name).filter(n => n && n !== 'id');
               if (validCols.length > 0) {
@@ -928,7 +948,7 @@
         if (path === '/api/db_columns') return { success: true, columns: await getExistingTableCols() };
 
         if (path === '/api/list_dirs') {
-            const res = await getNative().listDirs({ path: criteria.path || '', defaultDir: SAVE_DIR });
+            const res = await getNative().listDirs({ path: criteria.path || '', defaultDir: resolveDynamicSaveDir() });
             return { success: true, ...res };
         }
 
