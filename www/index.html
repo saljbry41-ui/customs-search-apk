@@ -14047,10 +14047,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<script id="aud-gs-bridge-reuse-v31">
+<script id="aud-gs-bridge-reuse-v32">
 (function () {
-  if (window.__AUD_GS_BRIDGE_REUSE_V31__) return;
-  window.__AUD_GS_BRIDGE_REUSE_V31__ = true;
+  if (window.__AUD_GS_BRIDGE_REUSE_V32__) return;
+  window.__AUD_GS_BRIDGE_REUSE_V32__ = true;
 
   function colToLetter(idx) {
     var s = "";
@@ -14154,81 +14154,101 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return btoa(bin);
   }
 
-  // استدعاء نفس جسر الحفظ الذي يعتمد عليه زر التصدير في البحث العام (#btn_excel)
-  async function saveUsingGeneralSearchBridge(fileName, b64Data) {
-    var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    var dbFolder = (typeof window.getAuditDbPath === "function" && window.getAuditDbPath()) ||
-      (document.getElementById("dbPathInput") && document.getElementById("dbPathInput").value) ||
-      localStorage.getItem("custom_db_dir") ||
-      localStorage.getItem("db_folder_path") ||
-      "/storage/emulated/0";
-    dbFolder = String(dbFolder).replace(/\/[^/]+\.db$/i, "").replace(/\/+$/, "");
+  // استخراج نفس مسار الحفظ المعتمد في البحث العام (openSavePopup / الإعدادات)
+  function resolveGeneralSearchDir() {
+    var candidates = [
+      typeof window.getAuditDbPath === "function" ? window.getAuditDbPath() : "",
+      typeof window.selectedDbPath !== "undefined" ? window.selectedDbPath : "",
+      typeof window.currentDbPath !== "undefined" ? window.currentDbPath : "",
+      document.getElementById("saveFolderInput") ? document.getElementById("saveFolderInput").value : "",
+      document.getElementById("dbPathInput") ? document.getElementById("dbPathInput").value : "",
+      localStorage.getItem("customs_save_dir"),
+      localStorage.getItem("customs_reports_dir"),
+      localStorage.getItem("customs_db_dir"),
+      localStorage.getItem("customs_db_path"),
+      localStorage.getItem("custom_db_dir"),
+      localStorage.getItem("db_folder_path"),
+      localStorage.getItem("dbFolder"),
+      localStorage.getItem("dbPath")
+    ];
 
-    var targetDir = dbFolder + "/التقارير";
-    var fullPath = targetDir + "/" + fileName;
-    var relPath = "التقارير/" + fileName;
+    // فحص أي مفتاح آخر في localStorage يحتوي على /storage/emulated/0
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        var v = localStorage.getItem(k) || "";
+        if (v.indexOf("/storage/emulated/0") !== -1) {
+          candidates.push(v);
+        }
+      }
+    } catch (_) {}
 
-    var payload = {
-      fileName: fileName,
-      filename: fileName,
-      name: fileName,
-      path: fullPath,
-      filePath: fullPath,
-      relativePath: relPath,
-      folder: "التقارير",
-      subDir: "التقارير",
-      dir: targetDir,
-      baseDir: dbFolder,
-      base64: b64Data,
-      base64Data: b64Data,
-      data: b64Data,
-      content: b64Data,
-      mimeType: mime
-    };
-
-    // 1. جسر apiBridge الموحد إن كان محمّلاً في الصفحة (نفس مسار البحث العام)
-    if (window.apiBridge && typeof window.apiBridge.writeFileBase64 === "function") {
-      var resB = await window.apiBridge.writeFileBase64(payload);
-      return (resB && (resB.path || resB.filePath)) || fullPath;
+    var chosen = "";
+    for (var j = 0; j < candidates.length; j++) {
+      var c = cleanStr(candidates[j]);
+      if (c && c.indexOf("/") !== -1) {
+        chosen = c;
+        break;
+      }
     }
 
-    // 2. جسر Capacitor.Plugins.CustomsNative (الإضافة الأصلية في الأندرويد)
+    if (!chosen) chosen = "/storage/emulated/0";
+    // إزالة اسم ملف .db إن وُجد للحصول على مجلد قاعدة البيانات
+    chosen = chosen.replace(/\/[^/]+\.db$/i, "").replace(/\/+$/, "");
+    // إذا كان المسار لا ينتهي بـ التقارير نضيف /التقارير
+    if (!/\/التقارير$/.test(chosen)) {
+      chosen = chosen + "/التقارير";
+    }
+    return chosen;
+  }
+
+  // تمرير المفاتيح الأربعة الدقيقة المتوقعة في Java: ['dirPath', 'fileName', 'base64', 'filePath']
+  async function saveUsingGeneralSearchBridge(fileName, b64Data) {
+    var dirPath = resolveGeneralSearchDir();
+    var filePath = dirPath + "/" + fileName;
+
+    var payload = {
+      dirPath: dirPath,
+      fileName: fileName,
+      base64: b64Data,
+      filePath: filePath
+    };
+
     var capNative = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative;
     if (capNative && typeof capNative.writeFileBase64 === "function") {
       var resC = await capNative.writeFileBase64(payload);
       if (typeof resC === "string" && resC) return resC;
-      return (resC && (resC.path || resC.filePath || resC.uri)) || fullPath;
+      return (resC && (resC.filePath || resC.path || resC.uri)) || filePath;
     }
 
-    // 3. استدعاء Capacitor.nativePromise المباشر للإضافة CustomsNative
     if (window.Capacitor && typeof window.Capacitor.nativePromise === "function") {
       var resN = await window.Capacitor.nativePromise("CustomsNative", "writeFileBase64", payload);
       if (typeof resN === "string" && resN) return resN;
-      return (resN && (resN.path || resN.filePath || resN.uri)) || fullPath;
+      return (resN && (resN.filePath || resN.path || resN.uri)) || filePath;
     }
 
-    // 4. واجهة JavascriptInterface المباشرة window.CustomsNative إن وُجدت
+    if (window.apiBridge && typeof window.apiBridge.writeFileBase64 === "function") {
+      var resB = await window.apiBridge.writeFileBase64(payload);
+      return (resB && (resB.filePath || resB.path)) || filePath;
+    }
+
     if (window.CustomsNative && typeof window.CustomsNative.writeFileBase64 === "function") {
       var resW;
       try {
         resW = await window.CustomsNative.writeFileBase64(JSON.stringify(payload));
       } catch (_) {
-        try {
-          resW = await window.CustomsNative.writeFileBase64(fullPath, b64Data);
-        } catch (__) {
-          resW = await window.CustomsNative.writeFileBase64(fileName, b64Data, mime);
-        }
+        resW = await window.CustomsNative.writeFileBase64(dirPath, fileName, b64Data);
       }
       if (typeof resW === "string" && resW.trim().startsWith("{")) {
         try {
           var pObj = JSON.parse(resW);
-          return pObj.path || pObj.filePath || fullPath;
+          return pObj.filePath || pObj.path || filePath;
         } catch (_) {}
       }
-      return (typeof resW === "string" && resW) ? resW : fullPath;
+      return (typeof resW === "string" && resW) ? resW : filePath;
     }
 
-    throw new Error("لم يتم العثور على جسر الحفظ الأصلي (CustomsNative) على الجهاز.");
+    throw new Error("جسر الحفظ الأصلي CustomsNative غير متوفر.");
   }
 
   function buildStylesXml() {
@@ -14628,8 +14648,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var grpBtn = document.getElementById("aud-btn-exp-grp");
     if (grpBtn) {
       grpBtn.removeAttribute("onclick");
-      if (!grpBtn.dataset.v31Bound) {
-        grpBtn.dataset.v31Bound = "1";
+      if (!grpBtn.dataset.v32Bound) {
+        grpBtn.dataset.v32Bound = "1";
         grpBtn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -14643,8 +14663,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       Array.from(rawView.querySelectorAll("button")).forEach(function (btn) {
         if (cleanStr(btn.textContent).indexOf("تصدير Excel") !== -1) {
           btn.removeAttribute("onclick");
-          if (!btn.dataset.v31RawBound) {
-            btn.dataset.v31RawBound = "1";
+          if (!btn.dataset.v32RawBound) {
+            btn.dataset.v32RawBound = "1";
             btn.addEventListener("click", function (e) {
               e.preventDefault();
               e.stopImmediatePropagation();
