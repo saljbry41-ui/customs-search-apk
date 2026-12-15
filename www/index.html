@@ -6170,6 +6170,177 @@ table,
 }
 </style>
 
+
+<style id="pure-css-home-login-theme-v19">
+/* ==========================================================================
+   نظام التصميم الموحد (CSS فقط بدون JS ديناميكي) للواجهة الرئيسية وشاشة الدخول
+   مطابق لشاشات: التفعيل، تحديد مجلد قاعدة البيانات، وإنشاء حساب
+   ========================================================================== */
+
+body {
+  background-color: #F8FAFC !important;
+  color: #1E293B !important;
+}
+
+/* 1. شاشة تسجيل الدخول (Login Screen) */
+#login-screen, #view-login, .login-screen, .auth-screen {
+  background-color: #F8FAFC !important;
+}
+
+#login-screen .login-card,
+#login-screen .card,
+#login-screen .auth-card,
+#view-login .login-card,
+#view-login .card,
+#view-login .auth-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06) !important;
+}
+
+#login-screen input,
+#view-login input {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  color: #1E293B !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+#login-screen input:focus,
+#view-login input:focus {
+  border-color: #0F766E !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+  outline: none !important;
+}
+
+#login-screen button[type="submit"],
+#login-screen .btn-primary,
+#login-screen .login-btn,
+#view-login button[type="submit"],
+#view-login .btn-primary,
+#view-login .login-btn {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+}
+
+#login-screen svg,
+#view-login svg {
+  stroke: #1E293B !important;
+  stroke-width: 2 !important;
+}
+
+#login-screen button[type="submit"] svg,
+#login-screen .btn-primary svg,
+#view-login button[type="submit"] svg,
+#view-login .btn-primary svg {
+  stroke: #FFFFFF !important;
+}
+
+/* 2. الواجهة الرئيسية (Home / Main Menu) */
+#home-screen, #view-home, #main-menu, .home-screen {
+  background-color: #F8FAFC !important;
+}
+
+/* ترويسة الواجهة الرئيسية بالتدرج الكحلي-الفيروزي */
+#home-screen .main-header,
+#home-screen .home-header,
+#home-screen .header-banner,
+#home-screen .dash-header,
+#view-home .main-header,
+#view-home .home-header,
+#view-home .header-banner,
+#main-menu .main-header,
+#main-menu .home-header {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.10) !important;
+}
+
+#home-screen .main-header svg,
+#home-screen .home-header svg,
+#view-home .main-header svg,
+#main-menu .main-header svg {
+  stroke: #FFFFFF !important;
+  stroke-width: 2 !important;
+}
+
+/* بطاقات الوظائف والمسارات في الواجهة الرئيسية */
+#home-screen .menu-card,
+#home-screen .nav-card,
+#home-screen .feature-card,
+#home-screen .card,
+#home-screen [onclick],
+#view-home .menu-card,
+#view-home .nav-card,
+#view-home .feature-card,
+#view-home .card,
+#view-home [onclick],
+#main-menu .menu-card,
+#main-menu .nav-card,
+#main-menu .card,
+#main-menu [onclick] {
+  background: #FFFFFF !important;
+  color: #1E293B !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+#home-screen [onclick]:active,
+#view-home [onclick]:active,
+#main-menu [onclick]:active {
+  transform: scale(0.98) !important;
+  border-color: #0F766E !important;
+}
+
+/* توحيد أيقونات SVG داخل بطاقات الواجهة الرئيسية */
+#home-screen [onclick] svg,
+#home-screen .menu-card svg,
+#home-screen .nav-card svg,
+#view-home [onclick] svg,
+#view-home .menu-card svg,
+#main-menu [onclick] svg,
+#main-menu .menu-card svg {
+  stroke: #1E293B !important;
+  stroke-width: 2 !important;
+  fill: none !important;
+}
+
+/* تنسيق حاويات الأيقونات الدائرية/المربعة داخل البطاقات */
+#home-screen .icon-box,
+#home-screen .card-icon,
+#home-screen .menu-icon,
+#view-home .icon-box,
+#view-home .card-icon,
+#main-menu .icon-box,
+#main-menu .card-icon {
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  color: #1E293B !important;
+}
+
+/* الأزرار الأساسية داخل الواجهة الرئيسية */
+#home-screen .btn-primary,
+#view-home .btn-primary,
+#main-menu .btn-primary {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12) !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -14030,120 +14201,5 @@ table,
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-
-
-<style id="unified-modern-home-ui-v18">
-/* 1. توحيد الخلفية العامة والخطوط مع شاشات التفعيل وإنشاء الحساب وتحديد المجلد */
-body {
-  background-color: #F8FAFC !important;
-  color: #0F172A !important;
-}
-
-/* 2. تحديث بطاقة الترويسة الرئيسية وبطاقات التنقل في الواجهة الرئيسية بنفس التدرج الكحلي-الفيروزي */
-#home-screen .main-header,
-#view-home .main-header,
-.home-header-card,
-.dash-header-banner {
-  background: linear-gradient(135deg, #0F172A 0%, #134E4A 65%, #0F766E 100%) !important;
-  border-radius: 20px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
-  color: #FFFFFF !important;
-}
-
-/* 3. توحيد بطاقات الوظائف في الواجهة الرئيسية (زوايا 20px، حدود #E2E8F0، ظل ناعم) */
-#home-screen .menu-card,
-#home-screen .nav-card,
-#home-screen .feature-card,
-#view-home .menu-card,
-#view-home .nav-card,
-#view-home .feature-card,
-.home-grid-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05) !important;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
-}
-#home-screen .menu-card:active,
-#home-screen .nav-card:active,
-#view-home .menu-card:active,
-#view-home .nav-card:active,
-.home-grid-card:active {
-  transform: scale(0.98) !important;
-  border-color: #0F766E !important;
-}
-
-/* 4. توحيد حاوية الأيقونات داخل بطاقات الواجهة الرئيسية لتطابق أيقونة الدرع والمجلد */
-.home-icon-badge-v18 {
-  width: 52px !important;
-  height: 52px !important;
-  border-radius: 16px !important;
-  background: #F1F5F9 !important;
-  border: 1px solid #E2E8F0 !important;
-  color: #0F172A !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin-bottom: 10px !important;
-}
-.home-icon-badge-v18 svg {
-  width: 26px !important;
-  height: 26px !important;
-  stroke: #0F172A !important;
-}
-
-/* 5. توحيد أزرار الدخول والحفظ الرئيسية بنفس زر "تفعيل ودخول" و"حفظ المسار والمتابعة" */
-#login-screen button[type="submit"],
-#login-screen .btn-primary,
-#view-login button[type="submit"],
-#view-login .btn-primary {
-  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 14px !important;
-  height: 48px !important;
-  font-weight: 700 !important;
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22) !important;
-}
-</style>
-
-<script id="unified-modern-home-script-v18">
-(function () {
-  if (window.__UNIFIED_MODERN_HOME_V18__) return;
-  window.__UNIFIED_MODERN_HOME_V18__ = true;
-
-  function polishHomeCards() {
-    var homeRoot = document.querySelector("#home-screen, #view-home, #main-menu");
-    if (!homeRoot) return;
-
-    // إضافة تنسيق البطاقة الموحد لجميع البطاقات القابلة للنقر في الواجهة الرئيسية دون تغيير أي onclick أو id
-    homeRoot.querySelectorAll("[onclick], button").forEach(function (card) {
-      if (card.offsetHeight >= 75 && card.offsetWidth >= 110 && !card.dataset.homeStyledV18) {
-        card.dataset.homeStyledV18 = "1";
-        card.classList.add("home-grid-card");
-        var svg = card.querySelector("svg");
-        if (svg && svg.parentElement && svg.parentElement !== card && svg.parentElement.children.length === 1) {
-          svg.parentElement.classList.add("home-icon-badge-v18");
-        }
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", polishHomeCards);
-  } else {
-    polishHomeCards();
-  }
-
-  var t = null;
-  var obs = new MutationObserver(function () {
-    clearTimeout(t);
-    t = setTimeout(polishHomeCards, 80);
-  });
-  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-
 </body>
 </html>
