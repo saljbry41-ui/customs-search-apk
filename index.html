@@ -6341,6 +6341,100 @@ body {
 }
 </style>
 
+
+<style id="three-reference-screens-v20">
+/* ==========================================================================
+   تنسيق شاشات: (1) تفعيل تطبيق البحث الجمركي (2) تحديد مجلد قاعدة البيانات (3) إنشاء حساب
+   مطابق للصور المرجعية عبر CSS مباشر دون setInterval أو تعديل DOM ديناميكي
+   ========================================================================== */
+
+body {
+  background-color: #F8FAFC !important;
+  color: #1E293B !important;
+}
+
+/* 1. شاشة التفعيل: بطاقة مركزية بيضاء وأيقونة درع وأزرار بتدرج كحلي-فيروزي */
+#activation-screen, #view-activation, .activation-screen,
+#create-account-screen, #view-register, .register-screen,
+#db-folder-screen, #view-db-folder, .db-folder-screen {
+  background-color: #F8FAFC !important;
+}
+
+#activation-screen .card, #activation-screen .activation-card, #activation-screen .box,
+#create-account-screen .card, #create-account-screen .register-card, #create-account-screen .box {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07) !important;
+}
+
+/* حقول الإدخال في التفعيل وإنشاء الحساب */
+#activation-screen input, #view-activation input,
+#create-account-screen input, #view-register input {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  color: #1E293B !important;
+  height: 48px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+#activation-screen input:focus, #view-activation input:focus,
+#create-account-screen input:focus, #view-register input:focus {
+  border-color: #0F766E !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+  outline: none !important;
+}
+
+/* الأزرار الأساسية في التفعيل وإنشاء الحساب وتحديد المجلد */
+#activation-screen button[type="submit"], #activation-screen .btn-primary,
+#create-account-screen button[type="submit"], #create-account-screen .btn-primary,
+#db-folder-screen .btn-primary, #db-folder-screen .confirm-folder-btn,
+#db-folder-screen button.select-folder-primary {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* شارة "اختر صورة" في شاشة إنشاء حساب */
+#create-account-screen .photo-badge,
+#create-account-screen .choose-photo-btn,
+#view-register .photo-badge {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+/* شارة العثور على قاعدة البيانات في شاشة تحديد المجلد */
+#db-folder-screen .db-found-banner,
+#db-folder-screen .status-found,
+#view-db-folder .db-found-banner {
+  background: #DCFCE7 !important;
+  color: #166534 !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+}
+
+/* توحيد أيقونات SVG الخطية في الشاشات الثلاث */
+#activation-screen svg,
+#create-account-screen svg,
+#db-folder-screen svg {
+  stroke: #1E293B !important;
+  stroke-width: 2 !important;
+}
+
+#activation-screen button[type="submit"] svg,
+#create-account-screen button[type="submit"] svg,
+#db-folder-screen .btn-primary svg,
+#create-account-screen .photo-badge svg {
+  stroke: #FFFFFF !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
