@@ -6169,6 +6169,7 @@ table,
   background-image: none !important;
 }
 </style>
+
 </head>
 <body>
     <div class="container">
@@ -13965,69 +13966,54 @@ table,
 })();
 </script>
 
-<style id="remove-analytics-export-v17">
-#view-analytics .ana-scoped-export-wrap,
-#view-analytics .ana-export-wrap-v14,
-#view-analytics .ana-export-dropdown-wrap,
-#raw-records-view .ana-scoped-export-wrap,
-#raw-records-view .ana-export-wrap-v14,
-#raw-records-view .ana-export-dropdown-wrap {
-  display: none !important;
-}
-</style>
-
-<script id="remove-analytics-export-script-v17">
+<script id="scoped-login-analytics-cleanup-v11">
 (function () {
-  if (window.__REMOVE_ANALYTICS_EXPORT_V17__) return;
-  window.__REMOVE_ANALYTICS_EXPORT_V17__ = true;
+  if (window.__SCOPED_CLEANUP_V11__) return;
+  window.__SCOPED_CLEANUP_V11__ = true;
 
-  function stripAnalyticsExportButtons() {
-    document.querySelectorAll("button, .ana-scoped-export-wrap, .ana-export-wrap-v14, .ana-export-dropdown-wrap").forEach(function (el) {
-      if (!el || !el.parentNode) return;
+  function applyScopedCleanup() {
+    // أ. إزالة "مصلحة الضرائب والجمارك" و "TAX & CUSTOMS AUTHORITY" من نافذة تسجيل الدخول فقط
+    var loginContainer = document.querySelector("#login-screen, #view-login, .login-container, .auth-screen") || document.body;
+    var hasLoginInput = document.querySelector('input[type="password"]');
+    if (hasLoginInput && loginContainer) {
+      loginContainer.querySelectorAll("h1, h2, h3, h4, div, p, span").forEach(function (el) {
+        if (el.children.length > 0) return;
+        var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (t === "مصلحة الضرائب والجمارك" || t.toUpperCase() === "TAX & CUSTOMS AUTHORITY") {
+          el.style.display = "none";
+        }
+      });
+    }
 
-      // حماية كاملة لنافذة البحث العام: عدم لمس أي عنصر داخلها إطلاقاً
-      if (el.closest("#view-search, #search-screen, #general-search-view")) return;
+    // ب. إزالة زر "تصدير Excel" من شاشة التحليل والتجميع والسجلات الخام (dynamic_report.db) فقط
+    document.querySelectorAll("button").forEach(function (btn) {
+      if (!btn || !btn.parentNode) return;
+      var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt.indexOf("تصدير Excel") === -1 && txt !== "Excel") return;
 
-      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-      var isExportControl = (
-        el.classList.contains("ana-scoped-export-wrap") ||
-        el.classList.contains("ana-export-wrap-v14") ||
-        el.classList.contains("ana-export-dropdown-wrap") ||
-        txt === "تصدير التقرير" ||
-        txt === "تصدير Excel" ||
-        txt.indexOf("تصدير Excel") !== -1
+      // التحقق مما إذا كان الزر داخل حاوية التحليل (#view-analytics) أو بجانب أزرار التحليل ("اختيار التقرير" / "لوحة التدقيق" / "عودة للتحليل")
+      var inAnalyticsView = !!btn.closest("#view-analytics, #analytics-screen, #raw-records-view");
+      var parentText = (btn.parentNode.textContent || "").replace(/\s+/g, " ");
+      var isAnalyticsToolbar = (
+        parentText.indexOf("اختيار التقرير") !== -1 ||
+        parentText.indexOf("لوحة التدقيق") !== -1 ||
+        parentText.indexOf("عودة للتحليل") !== -1 ||
+        parentText.indexOf("سجل خام") !== -1
       );
-      if (!isExportControl) return;
 
-      // التحقق أن العنصر ينتمي حصراً لنظام التحليل والتجميع أو السجلات الخام (dynamic_report.db)
-      var inAnalytics = !!el.closest("#view-analytics, #analytics-screen, #raw-records-view");
-      var barText = (el.parentNode.textContent || "").replace(/\s+/g, " ");
-      var isAnalyticsBar = (
-        barText.indexOf("اختيار التقرير") !== -1 ||
-        barText.indexOf("لوحة التدقيق") !== -1 ||
-        barText.indexOf("عودة للتحليل") !== -1 ||
-        barText.indexOf("سجل خام") !== -1
-      );
-
-      if (inAnalytics || isAnalyticsBar) {
-        el.parentNode.removeChild(el);
+      if (inAnalyticsView || isAnalyticsToolbar) {
+        btn.parentNode.removeChild(btn);
       }
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", stripAnalyticsExportButtons);
-  } else {
-    stripAnalyticsExportButtons();
-  }
-
-  var debounceTimer = null;
-  var obs = new MutationObserver(function () {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(stripAnalyticsExportButtons, 50);
-  });
-  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  applyScopedCleanup();
+  setTimeout(applyScopedCleanup, 150);
+  setTimeout(applyScopedCleanup, 500);
+  var obs = new MutationObserver(applyScopedCleanup);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+
 </body>
 </html>
