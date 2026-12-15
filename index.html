@@ -13966,13 +13966,14 @@ table,
 })();
 </script>
 
-<style id="unified-analytics-export-dropdown-v12">
-.ana-export-dropdown-wrap {
+<style id="scoped-analytics-export-v13">
+.ana-scoped-export-wrap {
   position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
+  flex-shrink: 0 !important;
 }
-.ana-export-trigger-btn {
+.ana-scoped-export-btn {
   background: #0F766E !important;
   color: #FFFFFF !important;
   border: none !important;
@@ -13989,14 +13990,14 @@ table,
   white-space: nowrap !important;
   box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28) !important;
 }
-.ana-export-trigger-btn:active {
+.ana-scoped-export-btn:active {
   transform: scale(0.96) !important;
 }
-.ana-export-menu-popover {
+.ana-scoped-export-menu {
   position: absolute !important;
   top: calc(100% + 6px) !important;
   right: 0 !important;
-  min-width: 175px !important;
+  min-width: 180px !important;
   background: #FFFFFF !important;
   border: 1px solid #CBD5E1 !important;
   border-radius: 12px !important;
@@ -14008,10 +14009,10 @@ table,
   gap: 6px !important;
   direction: rtl !important;
 }
-.ana-export-menu-popover.open {
+.ana-scoped-export-menu.open {
   display: flex !important;
 }
-.ana-export-item-btn {
+.ana-scoped-export-option {
   width: 100% !important;
   height: 36px !important;
   border: none !important;
@@ -14026,20 +14027,20 @@ table,
   cursor: pointer !important;
   padding: 0 10px !important;
 }
-.ana-export-item-excel {
+.ana-scoped-export-option.opt-excel {
   background: #16A34A !important;
 }
-.ana-export-item-pdf {
+.ana-scoped-export-option.opt-pdf {
   background: #DC2626 !important;
 }
 </style>
 
-<script id="unified-analytics-export-dropdown-script-v12">
+<script id="scoped-analytics-export-script-v13">
 (function () {
-  if (window.__UNIFIED_ANA_EXPORT_V12__) return;
-  window.__UNIFIED_ANA_EXPORT_V12__ = true;
+  if (window.__SCOPED_ANA_EXPORT_V13__) return;
+  window.__SCOPED_ANA_EXPORT_V13__ = true;
 
-  var ICONS = {
+  var SVG = {
     save: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
     chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
     excel: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="12" x2="15" y2="18"/><line x1="15" y1="12" x2="9" y2="18"/></svg>',
@@ -14052,92 +14053,60 @@ table,
     return s.display !== "none" && s.visibility !== "hidden" && (el.offsetParent !== null || el.getClientRects().length > 0);
   }
 
-  function triggerTableExport(mode, scopeContainer) {
-    // 1. إذا كانت هناك دوال تصدير مدمجة جاهزة في النظام نستدعيها أولاً
-    if (mode === "excel") {
-      if (typeof window.exportGroupedExcel === "function" && scopeContainer && scopeContainer.id !== "raw-records-view") {
-        window.exportGroupedExcel();
-        return;
-      }
-      if (typeof window.exportPivotExcel === "function" && scopeContainer && scopeContainer.id !== "raw-records-view") {
-        window.exportPivotExcel();
-        return;
-      }
-      if (typeof window.exportRawExcel === "function") {
-        window.exportRawExcel();
-        return;
-      }
-    } else if (mode === "pdf") {
-      if (typeof window.exportGroupedPdf === "function") {
-        window.exportGroupedPdf();
-        return;
-      }
-    }
-
-    // 2. مسار احتياطي مباشر يصدّر الجدول المعروض حالياً محلياً عبر الجسر الأصلي
-    var tbl = (scopeContainer || document).querySelector("table");
-    if (!tbl) {
-      alert("لا يوجد جدول بيانات معروض للتصدير حالياً.");
-      return;
-    }
-    var titleEl = (scopeContainer || document).querySelector("#ana-title-text, .report-title, h2, h3");
-    var title = titleEl ? titleEl.textContent.trim() : "تقرير_التحليل";
-    var htmlDoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + title + '</title>' +
-      '<style>body{font-family:Arial,sans-serif;direction:rtl;}table{width:100%;border-collapse:collapse;font-size:12px;}' +
-      'th{background:#0EA5E9;color:#fff;padding:8px;border:1px solid #0284C7;}td{padding:6px;border:1px solid #CBD5E1;text-align:center;}</style></head>' +
-      '<body><h3>' + title + '</h3>' + tbl.outerHTML + '</body></html>';
-
-    var win = window.open("", "_blank");
-    if (win) {
-      win.document.write(htmlDoc);
-      win.document.close();
-      win.focus();
-      setTimeout(function () { win.print(); }, 250);
-    }
-  }
-
-  function createExportDropdownWidget(uid, scopeEl) {
+  function buildScopedDropdown(uid, mode, origExcelBtn, origPdfBtn, scopeRoot) {
     var wrap = document.createElement("div");
     wrap.id = uid;
-    wrap.className = "ana-export-dropdown-wrap";
+    wrap.className = "ana-scoped-export-wrap";
 
     var trigger = document.createElement("button");
     trigger.type = "button";
-    trigger.className = "ana-export-trigger-btn";
-    trigger.innerHTML = ICONS.save + '<span>تصدير التقرير</span>' + ICONS.chevronDown;
+    trigger.className = "ana-scoped-export-btn";
+    trigger.innerHTML = SVG.save + '<span>تصدير التقرير</span>' + SVG.chevronDown;
 
     var menu = document.createElement("div");
-    menu.className = "ana-export-menu-popover";
+    menu.className = "ana-scoped-export-menu";
 
-    var btnExcel = document.createElement("button");
-    btnExcel.type = "button";
-    btnExcel.className = "ana-export-item-btn ana-export-item-excel";
-    btnExcel.innerHTML = ICONS.excel + '<span>تصدير Excel</span>';
-    btnExcel.onclick = function (e) {
+    var excelItem = document.createElement("button");
+    excelItem.type = "button";
+    excelItem.className = "ana-scoped-export-option opt-excel";
+    excelItem.innerHTML = SVG.excel + '<span>تصدير Excel</span>';
+    excelItem.onclick = function (e) {
       e.preventDefault();
       e.stopPropagation();
       menu.classList.remove("open");
-      triggerTableExport("excel", scopeEl);
+      if (mode === "grouped" && typeof window.exportGroupedExcel === "function") {
+        window.exportGroupedExcel();
+      } else if (origExcelBtn && typeof origExcelBtn.click === "function") {
+        origExcelBtn.click();
+      } else if (typeof window.exportPivotExcel === "function") {
+        window.exportPivotExcel();
+      }
     };
 
-    var btnPdf = document.createElement("button");
-    btnPdf.type = "button";
-    btnPdf.className = "ana-export-item-btn ana-export-item-pdf";
-    btnPdf.innerHTML = ICONS.pdf + '<span>تصدير PDF</span>';
-    btnPdf.onclick = function (e) {
+    var pdfItem = document.createElement("button");
+    pdfItem.type = "button";
+    pdfItem.className = "ana-scoped-export-option opt-pdf";
+    pdfItem.innerHTML = SVG.pdf + '<span>تصدير PDF</span>';
+    pdfItem.onclick = function (e) {
       e.preventDefault();
       e.stopPropagation();
       menu.classList.remove("open");
-      triggerTableExport("pdf", scopeEl);
+      if (typeof window.exportGroupedPdf === "function") {
+        window.exportGroupedPdf();
+      } else if (origPdfBtn && typeof origPdfBtn.click === "function") {
+        origPdfBtn.click();
+      } else {
+        exportScopedTablePdfFallback(scopeRoot);
+      }
     };
 
-    menu.appendChild(btnExcel);
-    menu.appendChild(btnPdf);
+    menu.appendChild(excelItem);
+    menu.appendChild(pdfItem);
 
     trigger.onclick = function (e) {
       e.preventDefault();
       e.stopPropagation();
-      document.querySelectorAll(".ana-export-menu-popover.open").forEach(function (m) {
+      document.querySelectorAll(".ana-scoped-export-menu.open").forEach(function (m) {
         if (m !== menu) m.classList.remove("open");
       });
       menu.classList.toggle("open");
@@ -14148,54 +14117,94 @@ table,
     return wrap;
   }
 
+  function exportScopedTablePdfFallback(scopeRoot) {
+    var root = scopeRoot || document;
+    var tbl = root.querySelector("table");
+    if (!tbl) return;
+    var titleEl = root.querySelector("#ana-title-text, .report-title, h2, h3");
+    var title = titleEl ? titleEl.textContent.trim() : "تقرير_التحليل";
+    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + title + '</title>' +
+      '<style>@page{size:A4 landscape;margin:10mm;}body{font-family:Arial,sans-serif;direction:rtl;}' +
+      'h3{background:#1E293B;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;margin:0;}' +
+      'table{width:100%;border-collapse:collapse;font-size:11px;}' +
+      'th{background:#0EA5E9;color:#fff;padding:7px;border:1px solid #0284C7;text-align:center;}' +
+      'td{padding:6px;border:1px solid #CBD5E1;text-align:center;font-weight:600;}</style></head>' +
+      '<body><h3>' + title + '</h3>' + tbl.outerHTML + '</body></html>';
+    var iframe = document.getElementById("ana-scoped-pdf-frame");
+    if (iframe) iframe.remove();
+    iframe = document.createElement("iframe");
+    iframe.id = "ana-scoped-pdf-frame";
+    iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
+    document.body.appendChild(iframe);
+    var d = iframe.contentWindow.document;
+    d.open(); d.write(html); d.close();
+    setTimeout(function () {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
   document.addEventListener("click", function () {
-    document.querySelectorAll(".ana-export-menu-popover.open").forEach(function (m) {
+    document.querySelectorAll(".ana-scoped-export-menu.open").forEach(function (m) {
       m.classList.remove("open");
     });
   });
 
-  function installAnalyticsAndRawExportDropdowns() {
-    // 1. شاشة التحليل والتجميع: بجانب "اختيار التقرير" و "لوحة التدقيق"
+  function syncScopedAnalyticsDropdowns() {
     document.querySelectorAll("button").forEach(function (btn) {
       if (!isVisible(btn) || !btn.parentElement) return;
       var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
 
+      // 1. شاشة التحليل والتجميع الرئيسية (بجانب اختيار التقرير ولوحة التدقيق)
       if (txt.indexOf("اختيار التقرير") !== -1) {
-        var bar = btn.parentElement;
-        if (!document.getElementById("ana-main-export-dropdown")) {
-          // إزالة أزرار التصدير المفردة القديمة داخل نفس الشريط إن وجدت
-          Array.from(bar.querySelectorAll("button")).forEach(function (b) {
-            var bt = (b.textContent || "").trim();
-            if (bt.indexOf("تصدير Excel") !== -1 || bt.indexOf("تصدير PDF") !== -1) {
-              b.style.display = "none";
-            }
-          });
-          var scope = btn.closest("#view-analytics") || document.body;
-          var widget = createExportDropdownWidget("ana-main-export-dropdown", scope);
-          bar.insertBefore(widget, bar.firstChild);
+        var anaBar = btn.parentElement;
+        var origExcel = null;
+        var origPdf = null;
+        Array.from(anaBar.querySelectorAll("button")).forEach(function (b) {
+          if (b.closest(".ana-scoped-export-wrap")) return;
+          var bt = (b.textContent || "").replace(/\s+/g, " ").trim();
+          if (bt.indexOf("تصدير Excel") !== -1) {
+            origExcel = b;
+            b.style.display = "none";
+          } else if (bt.indexOf("تصدير PDF") !== -1) {
+            origPdf = b;
+            b.style.display = "none";
+          }
+        });
+        if (!document.getElementById("ana-grouped-export-dropdown-v13")) {
+          var scopeA = btn.closest("#view-analytics") || anaBar.parentElement || document.body;
+          var widgetA = buildScopedDropdown("ana-grouped-export-dropdown-v13", "grouped", origExcel, origPdf, scopeA);
+          anaBar.insertBefore(widgetA, anaBar.firstChild);
         }
       }
 
-      // 2. شاشة السجلات الخام التفصيلية: بجانب "عودة للتحليل"
+      // 2. شاشة السجلات الخام التفصيلية (بجانب عودة للتحليل)
       if (txt.indexOf("عودة للتحليل") !== -1) {
         var rawBar = btn.parentElement;
-        if (!document.getElementById("ana-raw-export-dropdown")) {
-          Array.from(rawBar.querySelectorAll("button")).forEach(function (b) {
-            var bt = (b.textContent || "").trim();
-            if (bt.indexOf("تصدير Excel") !== -1 || bt.indexOf("تصدير PDF") !== -1) {
-              b.style.display = "none";
-            }
-          });
-          var rawScope = btn.closest("#raw-records-view, #view-analytics") || document.body;
-          var rawWidget = createExportDropdownWidget("ana-raw-export-dropdown", rawScope);
-          rawBar.insertBefore(rawWidget, rawBar.firstChild);
+        var rawExcel = null;
+        var rawPdf = null;
+        Array.from(rawBar.querySelectorAll("button")).forEach(function (b) {
+          if (b.closest(".ana-scoped-export-wrap")) return;
+          var bt = (b.textContent || "").replace(/\s+/g, " ").trim();
+          if (bt.indexOf("تصدير Excel") !== -1) {
+            rawExcel = b;
+            b.style.display = "none";
+          } else if (bt.indexOf("تصدير PDF") !== -1) {
+            rawPdf = b;
+            b.style.display = "none";
+          }
+        });
+        if (!document.getElementById("ana-raw-export-dropdown-v13")) {
+          var scopeR = btn.closest("#raw-records-view, #view-analytics") || rawBar.parentElement || document.body;
+          var widgetR = buildScopedDropdown("ana-raw-export-dropdown-v13", "raw", rawExcel, rawPdf, scopeR);
+          rawBar.insertBefore(widgetR, rawBar.firstChild);
         }
       }
     });
   }
 
-  installAnalyticsAndRawExportDropdowns();
-  setInterval(installAnalyticsAndRawExportDropdowns, 300);
+  syncScopedAnalyticsDropdowns();
+  setInterval(syncScopedAnalyticsDropdowns, 300);
 })();
 </script>
 
