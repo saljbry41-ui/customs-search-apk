@@ -6340,101 +6340,6 @@ body {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12) !important;
 }
 </style>
-
-
-<style id="three-reference-screens-v20">
-/* ==========================================================================
-   تنسيق شاشات: (1) تفعيل تطبيق البحث الجمركي (2) تحديد مجلد قاعدة البيانات (3) إنشاء حساب
-   مطابق للصور المرجعية عبر CSS مباشر دون setInterval أو تعديل DOM ديناميكي
-   ========================================================================== */
-
-body {
-  background-color: #F8FAFC !important;
-  color: #1E293B !important;
-}
-
-/* 1. شاشة التفعيل: بطاقة مركزية بيضاء وأيقونة درع وأزرار بتدرج كحلي-فيروزي */
-#activation-screen, #view-activation, .activation-screen,
-#create-account-screen, #view-register, .register-screen,
-#db-folder-screen, #view-db-folder, .db-folder-screen {
-  background-color: #F8FAFC !important;
-}
-
-#activation-screen .card, #activation-screen .activation-card, #activation-screen .box,
-#create-account-screen .card, #create-account-screen .register-card, #create-account-screen .box {
-  background: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 24px !important;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07) !important;
-}
-
-/* حقول الإدخال في التفعيل وإنشاء الحساب */
-#activation-screen input, #view-activation input,
-#create-account-screen input, #view-register input {
-  background: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 14px !important;
-  color: #1E293B !important;
-  height: 48px !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-#activation-screen input:focus, #view-activation input:focus,
-#create-account-screen input:focus, #view-register input:focus {
-  border-color: #0F766E !important;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
-  outline: none !important;
-}
-
-/* الأزرار الأساسية في التفعيل وإنشاء الحساب وتحديد المجلد */
-#activation-screen button[type="submit"], #activation-screen .btn-primary,
-#create-account-screen button[type="submit"], #create-account-screen .btn-primary,
-#db-folder-screen .btn-primary, #db-folder-screen .confirm-folder-btn,
-#db-folder-screen button.select-folder-primary {
-  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 16px !important;
-  font-weight: 700 !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
-}
-
-/* شارة "اختر صورة" في شاشة إنشاء حساب */
-#create-account-screen .photo-badge,
-#create-account-screen .choose-photo-btn,
-#view-register .photo-badge {
-  background: #1E293B !important;
-  color: #FFFFFF !important;
-  border-radius: 999px !important;
-  font-weight: 600 !important;
-}
-
-/* شارة العثور على قاعدة البيانات في شاشة تحديد المجلد */
-#db-folder-screen .db-found-banner,
-#db-folder-screen .status-found,
-#view-db-folder .db-found-banner {
-  background: #DCFCE7 !important;
-  color: #166534 !important;
-  border-radius: 16px !important;
-  font-weight: 700 !important;
-}
-
-/* توحيد أيقونات SVG الخطية في الشاشات الثلاث */
-#activation-screen svg,
-#create-account-screen svg,
-#db-folder-screen svg {
-  stroke: #1E293B !important;
-  stroke-width: 2 !important;
-}
-
-#activation-screen button[type="submit"] svg,
-#create-account-screen button[type="submit"] svg,
-#db-folder-screen .btn-primary svg,
-#create-account-screen .photo-badge svg {
-  stroke: #FFFFFF !important;
-}
-</style>
-
 </head>
 <body>
     <div class="container">
@@ -14295,5 +14200,127 @@ body {
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+
+<style id="fix-lock-card-three-stages-v21">
+body {
+  background-color: #F8FAFC !important;
+  color: #1E293B !important;
+}
+
+#app-activation-lock {
+  background: #F8FAFC !important;
+}
+
+#app-activation-lock .lock-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07) !important;
+  padding: 28px 22px !important;
+  color: #1E293B !important;
+}
+
+#app-activation-lock .lock-title,
+#lockTitle {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+
+#app-activation-lock .lock-sub,
+#lockSub {
+  color: #64748B !important;
+}
+
+#app-activation-lock input,
+#activationPassInput {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  color: #1E293B !important;
+}
+
+#app-activation-lock input:focus,
+#activationPassInput:focus {
+  border-color: #0F766E !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+  outline: none !important;
+}
+
+#app-activation-lock button,
+#app-activation-lock .btn-primary,
+#app-activation-lock .lock-btn {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+}
+
+.v21-stage-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0F172A;
+}
+</style>
+
+<script id="fix-lock-card-three-stages-script-v21">
+(function () {
+  if (window.__FIX_LOCK_CARD_V21__) return;
+  window.__FIX_LOCK_CARD_V21__ = true;
+
+  var ICONS = {
+    shield: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="10" width="6" height="5" rx="1"/><path d="M10.5 10V8.5a1.5 1.5 0 0 1 3 0V10"/></svg>',
+    db: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>',
+    user: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+  };
+
+  function syncLockCardStageUI() {
+    var card = document.querySelector("#app-activation-lock .lock-card");
+    var titleEl = document.getElementById("lockTitle");
+    if (!card || !titleEl) return;
+
+    var badge = card.querySelector(".v21-stage-icon");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.className = "v21-stage-icon";
+      titleEl.parentNode.insertBefore(badge, titleEl);
+    }
+
+    var t = (titleEl.textContent || "").trim();
+    if (t.indexOf("تحديد مجلد قاعدة البيانات") !== -1) {
+      badge.innerHTML = ICONS.db;
+    } else if (t.indexOf("إنشاء حساب") !== -1) {
+      badge.innerHTML = ICONS.user;
+    } else {
+      badge.innerHTML = ICONS.shield;
+    }
+  }
+
+  // ربط التحديث مباشرة مع renderStage عند وجودها دون أي setInterval
+  var prevRenderStage = window.renderStage;
+  if (typeof prevRenderStage === "function") {
+    window.renderStage = function () {
+      var r = prevRenderStage.apply(this, arguments);
+      syncLockCardStageUI();
+      return r;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncLockCardStageUI);
+  } else {
+    syncLockCardStageUI();
+  }
+})();
+</script>
+
 </body>
 </html>
