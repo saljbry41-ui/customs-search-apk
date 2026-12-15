@@ -14031,5 +14031,119 @@ table,
 })();
 </script>
 
+
+<style id="unified-modern-home-ui-v18">
+/* 1. توحيد الخلفية العامة والخطوط مع شاشات التفعيل وإنشاء الحساب وتحديد المجلد */
+body {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+/* 2. تحديث بطاقة الترويسة الرئيسية وبطاقات التنقل في الواجهة الرئيسية بنفس التدرج الكحلي-الفيروزي */
+#home-screen .main-header,
+#view-home .main-header,
+.home-header-card,
+.dash-header-banner {
+  background: linear-gradient(135deg, #0F172A 0%, #134E4A 65%, #0F766E 100%) !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+/* 3. توحيد بطاقات الوظائف في الواجهة الرئيسية (زوايا 20px، حدود #E2E8F0، ظل ناعم) */
+#home-screen .menu-card,
+#home-screen .nav-card,
+#home-screen .feature-card,
+#view-home .menu-card,
+#view-home .nav-card,
+#view-home .feature-card,
+.home-grid-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+#home-screen .menu-card:active,
+#home-screen .nav-card:active,
+#view-home .menu-card:active,
+#view-home .nav-card:active,
+.home-grid-card:active {
+  transform: scale(0.98) !important;
+  border-color: #0F766E !important;
+}
+
+/* 4. توحيد حاوية الأيقونات داخل بطاقات الواجهة الرئيسية لتطابق أيقونة الدرع والمجلد */
+.home-icon-badge-v18 {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 16px !important;
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 10px !important;
+}
+.home-icon-badge-v18 svg {
+  width: 26px !important;
+  height: 26px !important;
+  stroke: #0F172A !important;
+}
+
+/* 5. توحيد أزرار الدخول والحفظ الرئيسية بنفس زر "تفعيل ودخول" و"حفظ المسار والمتابعة" */
+#login-screen button[type="submit"],
+#login-screen .btn-primary,
+#view-login button[type="submit"],
+#view-login .btn-primary {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 14px !important;
+  height: 48px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22) !important;
+}
+</style>
+
+<script id="unified-modern-home-script-v18">
+(function () {
+  if (window.__UNIFIED_MODERN_HOME_V18__) return;
+  window.__UNIFIED_MODERN_HOME_V18__ = true;
+
+  function polishHomeCards() {
+    var homeRoot = document.querySelector("#home-screen, #view-home, #main-menu");
+    if (!homeRoot) return;
+
+    // إضافة تنسيق البطاقة الموحد لجميع البطاقات القابلة للنقر في الواجهة الرئيسية دون تغيير أي onclick أو id
+    homeRoot.querySelectorAll("[onclick], button").forEach(function (card) {
+      if (card.offsetHeight >= 75 && card.offsetWidth >= 110 && !card.dataset.homeStyledV18) {
+        card.dataset.homeStyledV18 = "1";
+        card.classList.add("home-grid-card");
+        var svg = card.querySelector("svg");
+        if (svg && svg.parentElement && svg.parentElement !== card && svg.parentElement.children.length === 1) {
+          svg.parentElement.classList.add("home-icon-badge-v18");
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", polishHomeCards);
+  } else {
+    polishHomeCards();
+  }
+
+  var t = null;
+  var obs = new MutationObserver(function () {
+    clearTimeout(t);
+    t = setTimeout(polishHomeCards, 80);
+  });
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
