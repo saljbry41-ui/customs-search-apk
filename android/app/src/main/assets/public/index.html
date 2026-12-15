@@ -14047,38 +14047,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<style id="aud-grouped-excel-css-v27">
-#aud-btn-exp-grp {
-  display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  cursor: pointer !important;
-}
-#aud-view-analytics .aud-sel-th,
-#aud-view-analytics .aud-sel-td {
-  width: 52px;
-  min-width: 52px;
-  text-align: center !important;
-  vertical-align: middle !important;
-}
-#aud-view-analytics input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  accent-color: #0F766E;
-  cursor: pointer;
-}
-</style>
-
-<script id="aud-unified-gs-bridge-v29">
+<script id="aud-gs-bridge-reuse-v31">
 (function () {
-  if (window.__AUD_UNIFIED_GS_BRIDGE_V29__) return;
-  window.__AUD_UNIFIED_GS_BRIDGE_V29__ = true;
-
-  var NATIVE_SIG_MODE = "3_args";
-  window.__AUD_SELECTED_ROWS__ = window.__AUD_SELECTED_ROWS__ || new Set();
+  if (window.__AUD_GS_BRIDGE_REUSE_V31__) return;
+  window.__AUD_GS_BRIDGE_REUSE_V31__ = true;
 
   function colToLetter(idx) {
     var s = "";
@@ -14182,54 +14154,81 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return btoa(bin);
   }
 
-  // دالة الحفظ الموحدة بنفس آلية البحث العام (CustomsNative / apiBridge)
-  async function saveExcelLikeGeneralSearch(fileName, b64Data) {
+  // استدعاء نفس جسر الحفظ الذي يعتمد عليه زر التصدير في البحث العام (#btn_excel)
+  async function saveUsingGeneralSearchBridge(fileName, b64Data) {
     var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    var dbFolder = (typeof window.getAuditDbPath === "function" && window.getAuditDbPath()) ||
+      (document.getElementById("dbPathInput") && document.getElementById("dbPathInput").value) ||
+      localStorage.getItem("custom_db_dir") ||
+      localStorage.getItem("db_folder_path") ||
+      "/storage/emulated/0";
+    dbFolder = String(dbFolder).replace(/\/[^/]+\.db$/i, "").replace(/\/+$/, "");
 
-    // 1. استخدام نفس جسر apiBridge إن كان معرفاً في المشروع
+    var targetDir = dbFolder + "/التقارير";
+    var fullPath = targetDir + "/" + fileName;
+    var relPath = "التقارير/" + fileName;
+
+    var payload = {
+      fileName: fileName,
+      filename: fileName,
+      name: fileName,
+      path: fullPath,
+      filePath: fullPath,
+      relativePath: relPath,
+      folder: "التقارير",
+      subDir: "التقارير",
+      dir: targetDir,
+      baseDir: dbFolder,
+      base64: b64Data,
+      base64Data: b64Data,
+      data: b64Data,
+      content: b64Data,
+      mimeType: mime
+    };
+
+    // 1. جسر apiBridge الموحد إن كان محمّلاً في الصفحة (نفس مسار البحث العام)
     if (window.apiBridge && typeof window.apiBridge.writeFileBase64 === "function") {
-      var r1 = await window.apiBridge.writeFileBase64({
-        fileName: fileName,
-        base64Data: b64Data,
-        mimeType: mime,
-        folder: "التقارير"
-      });
-      return (r1 && (r1.path || r1.filePath)) || ("التقارير/" + fileName);
+      var resB = await window.apiBridge.writeFileBase64(payload);
+      return (resB && (resB.path || resB.filePath)) || fullPath;
     }
 
-    // 2. استخدام جسر CustomsNative المباشر بنفس توقيع Java المكتشف
+    // 2. جسر Capacitor.Plugins.CustomsNative (الإضافة الأصلية في الأندرويد)
+    var capNative = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative;
+    if (capNative && typeof capNative.writeFileBase64 === "function") {
+      var resC = await capNative.writeFileBase64(payload);
+      if (typeof resC === "string" && resC) return resC;
+      return (resC && (resC.path || resC.filePath || resC.uri)) || fullPath;
+    }
+
+    // 3. استدعاء Capacitor.nativePromise المباشر للإضافة CustomsNative
+    if (window.Capacitor && typeof window.Capacitor.nativePromise === "function") {
+      var resN = await window.Capacitor.nativePromise("CustomsNative", "writeFileBase64", payload);
+      if (typeof resN === "string" && resN) return resN;
+      return (resN && (resN.path || resN.filePath || resN.uri)) || fullPath;
+    }
+
+    // 4. واجهة JavascriptInterface المباشرة window.CustomsNative إن وُجدت
     if (window.CustomsNative && typeof window.CustomsNative.writeFileBase64 === "function") {
-      var res;
-      if (NATIVE_SIG_MODE === "1_json_obj") {
-        res = await window.CustomsNative.writeFileBase64(JSON.stringify({
-          fileName: fileName,
-          path: "التقارير/" + fileName,
-          base64: b64Data,
-          base64Data: b64Data,
-          mimeType: mime
-        }));
-      } else if (NATIVE_SIG_MODE === "2_args") {
-        res = await window.CustomsNative.writeFileBase64("التقارير/" + fileName, b64Data);
-      } else {
-        res = await window.CustomsNative.writeFileBase64(fileName, b64Data, mime);
-      }
-      if (typeof res === "string" && res.trim().startsWith("{")) {
+      var resW;
+      try {
+        resW = await window.CustomsNative.writeFileBase64(JSON.stringify(payload));
+      } catch (_) {
         try {
-          var parsed = JSON.parse(res);
-          return parsed.path || parsed.filePath || ("التقارير/" + fileName);
+          resW = await window.CustomsNative.writeFileBase64(fullPath, b64Data);
+        } catch (__) {
+          resW = await window.CustomsNative.writeFileBase64(fileName, b64Data, mime);
+        }
+      }
+      if (typeof resW === "string" && resW.trim().startsWith("{")) {
+        try {
+          var pObj = JSON.parse(resW);
+          return pObj.path || pObj.filePath || fullPath;
         } catch (_) {}
       }
-      return (typeof res === "string" && res) ? res : ("التقارير/" + fileName);
+      return (typeof resW === "string" && resW) ? resW : fullPath;
     }
 
-    // 3. بديل المتصفح عند التشغيل خارج الأندرويد
-    var a = document.createElement("a");
-    a.href = "data:" + mime + ";base64," + b64Data;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return fileName;
+    throw new Error("لم يتم العثور على جسر الحفظ الأصلي (CustomsNative) على الجهاز.");
   }
 
   function buildStylesXml() {
@@ -14299,18 +14298,14 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     ]);
   }
 
-  function makeKey(cells) {
-    return cells.join("||");
+  function isCircularRowSelected(td) {
+    if (!td) return false;
+    var txt = cleanStr(td.textContent);
+    if (txt.indexOf("✓") !== -1 || txt.indexOf("✔") !== -1) return true;
+    return !!td.querySelector(".active, .selected, .checked, [aria-checked='true'], input:checked");
   }
 
-  function updateBtnLabel() {
-    var btn = document.getElementById("aud-btn-exp-grp");
-    if (!btn) return;
-    var n = window.__AUD_SELECTED_ROWS__.size;
-    btn.textContent = n > 0 ? ("تصدير Excel (" + n + ")") : "تصدير Excel";
-  }
-
-  // أ) تصدير شاشة التحليل والتجميع (Grouped Pivot)
+  // 1. تصدير شاشة التحليل والتجميع (Grouped Pivot)
   window.export_grouped_excel = async function () {
     var btn = document.getElementById("aud-btn-exp-grp");
     var view = document.getElementById("aud-view-analytics") || (btn ? btn.closest(".aud-view, section, .aud-container") : document);
@@ -14321,65 +14316,68 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
 
     var ths = Array.from(tbl.querySelectorAll("thead th"));
+    var selColIdx = ths.findIndex(function (th) { return cleanStr(th.textContent) === "تصدير"; });
     var headers = [];
-    var colMap = [];
+    var dataColIndices = [];
     ths.forEach(function (th, i) {
       var lbl = cleanStr(th.textContent);
-      if (th.classList.contains("aud-sel-th") || th.querySelector('input[type="checkbox"]') || lbl === "تصدير") return;
+      if (i === selColIdx || lbl === "تصدير" || !lbl) return;
       headers.push(lbl);
-      colMap.push(i);
+      dataColIndices.push(i);
     });
 
-    var st = (typeof window.__AUD_GET_STATE__ === "function") ? window.__AUD_GET_STATE__() : null;
+    var spans = {};
+    var parsedRows = [];
+    Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr) {
+      var tds = Array.from(tr.querySelectorAll("td"));
+      if (!tds.length) return;
+      var rawCells = [];
+      var tdCells = [];
+      var ptr = 0;
+      for (var c = 0; c < ths.length; c++) {
+        if (spans[c] && spans[c].rem > 0) {
+          rawCells.push(spans[c].val);
+          tdCells.push(spans[c].td);
+          spans[c].rem--;
+        } else {
+          var td = tds[ptr++];
+          var v = td ? cleanStr(td.textContent) : "";
+          var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
+          if (rs > 1) spans[c] = { val: v, td: td, rem: rs - 1 };
+          rawCells.push(v);
+          tdCells.push(td);
+        }
+      }
+      var cleanRow = dataColIndices.map(function (ci) { return rawCells[ci]; });
+      var isChecked = selColIdx !== -1 ? isCircularRowSelected(tdCells[selColIdx]) : false;
+      parsedRows.push({ cells: cleanRow, checked: isChecked });
+    });
+
+    var checkedRows = parsedRows.filter(function (r) { return r.checked; });
     var matrix = [];
 
-    if (st && Array.isArray(st.filteredRows) && st.filteredRows.length > 0) {
-      var fullRows = st.filteredRows.map(function (item) {
-        return headers.map(function (h, hi) {
-          if (Array.isArray(item)) return cleanStr(item[hi]);
-          var val = item[h];
-          if (val === undefined) {
-            if (h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1) val = item.hs_code || item.tariff || item.code || item["البند التعريفي"];
-            else if (h.indexOf("من_تاريخ") !== -1 || h.indexOf("من تاريخ") !== -1) val = item.min_date || item.date_from || item["من_تاريخ"];
-            else if (h.indexOf("إلى_تاريخ") !== -1 || h.indexOf("الى_تاريخ") !== -1 || h.indexOf("إلى تاريخ") !== -1) val = item.max_date || item.date_to || item["إلى_تاريخ"];
-            else if (h.indexOf("العدد") !== -1 || h.indexOf("التكرار") !== -1) val = item.count || item.cnt || item["العدد_التكرار"];
-            else if (h.indexOf("إجمالي حالات") !== -1 || h.indexOf("اجمالي حالات") !== -1) val = item.total_cases || item.hs_total || item["إجمالي حالات البند"];
-          }
-          return val == null ? "-" : cleanStr(val);
+    if (checkedRows.length > 0) {
+      matrix = checkedRows.map(function (r) { return r.cells; });
+    } else {
+      var st = (typeof window.__AUD_GET_STATE__ === "function") ? window.__AUD_GET_STATE__() : null;
+      if (st && Array.isArray(st.filteredRows) && st.filteredRows.length > 0) {
+        matrix = st.filteredRows.map(function (item) {
+          return headers.map(function (h, hi) {
+            if (Array.isArray(item)) return cleanStr(item[hi]);
+            var val = item[h];
+            if (val === undefined) {
+              if (h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1) val = item.hs_code || item.tariff || item.code || item["البند التعريفي"];
+              else if (h.indexOf("من_تاريخ") !== -1 || h.indexOf("من تاريخ") !== -1) val = item.min_date || item.date_from || item["من_تاريخ"];
+              else if (h.indexOf("إلى_تاريخ") !== -1 || h.indexOf("الى_تاريخ") !== -1 || h.indexOf("إلى تاريخ") !== -1) val = item.max_date || item.date_to || item["إلى_تاريخ"];
+              else if (h.indexOf("العدد") !== -1 || h.indexOf("التكرار") !== -1) val = item.count || item.cnt || item["العدد_التكرار"];
+              else if (h.indexOf("إجمالي حالات") !== -1 || h.indexOf("اجمالي حالات") !== -1) val = item.total_cases || item.hs_total || item["إجمالي حالات البند"];
+            }
+            return val == null ? "-" : cleanStr(val);
+          });
         });
-      });
-      var sel = window.__AUD_SELECTED_ROWS__;
-      matrix = sel.size > 0 ? fullRows.filter(function (r) { return sel.has(makeKey(r)); }) : fullRows;
-    }
-
-    if (!matrix.length) {
-      var spans = {};
-      var parsed = [];
-      Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr) {
-        var tds = Array.from(tr.querySelectorAll("td"));
-        if (!tds.length) return;
-        var raw = [];
-        var ptr = 0;
-        for (var c = 0; c < ths.length; c++) {
-          if (spans[c] && spans[c].rem > 0) {
-            raw.push(spans[c].val);
-            spans[c].rem--;
-          } else {
-            var td = tds[ptr++];
-            var v = td ? cleanStr(td.textContent) : "";
-            var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
-            if (rs > 1) spans[c] = { val: v, rem: rs - 1 };
-            raw.push(v);
-          }
-        }
-        var cleanRow = colMap.map(function (ci) { return raw[ci]; });
-        var cb = tr.querySelector('input[type="checkbox"]');
-        var checked = (cb && cb.checked) || window.__AUD_SELECTED_ROWS__.has(makeKey(cleanRow));
-        parsed.push({ cells: cleanRow, checked: checked });
-      });
-      var onlyChecked = parsed.filter(function (x) { return x.checked; });
-      var chosen = onlyChecked.length > 0 ? onlyChecked : parsed;
-      matrix = chosen.map(function (x) { return x.cells; });
+      } else {
+        matrix = parsedRows.map(function (r) { return r.cells; });
+      }
     }
 
     if (!headers.length || !matrix.length) {
@@ -14387,8 +14385,14 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       return;
     }
 
-    var titleEl = view.querySelector(".aud-rep-title, .aud-hero h2, h2, h3");
-    var reportTitle = cleanStr((st && st.reportName) || "") || (titleEl ? cleanStr(titleEl.textContent) : "تقرير التحليل والتجميع الجمركي");
+    var topTitleEl = view.querySelector(".aud-panel-top, .aud-rep-title, .aud-hero h2, h2, h3");
+    var detectedTitle = "";
+    if (topTitleEl) {
+      var clone = topTitleEl.cloneNode(true);
+      clone.querySelectorAll("button, select, input").forEach(function (n) { n.remove(); });
+      detectedTitle = cleanStr(clone.textContent);
+    }
+    var reportTitle = detectedTitle || "تقرير التحليل والتجميع الجمركي";
 
     var hsIdx = headers.findIndex(function (h) {
       return h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1 && h.indexOf("اجمالي") === -1;
@@ -14502,17 +14506,17 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       '</worksheet>';
 
     var b64 = packageSheetToXlsxBase64("التقرير_المجمع", sheetXml);
-    var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+    var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
 
     try {
-      var savedPath = await saveExcelLikeGeneralSearch(safeFile, b64);
-      alert("تم تصدير وحفظ ملف Excel بنجاح:\n" + savedPath);
+      var savedPath = await saveUsingGeneralSearchBridge(safeFile, b64);
+      alert("تم تصدير وحفظ ملف Excel بنجاح في:\n" + savedPath);
     } catch (err) {
-      alert("تعذر حفظ الملف: " + (err && err.message ? err.message : err));
+      alert("تعذر حفظ ملف Excel:\n" + (err && err.message ? err.message : err));
     }
   };
 
-  // ب) تصدير شاشة السجلات الخام (#aud-view-raw) بدون الاعتماد على SheetJS
+  // 2. تصدير السجلات الخام (#aud-view-raw)
   window.export_raw_excel_offline = async function () {
     var rawView = document.getElementById("aud-view-raw");
     if (!rawView) return;
@@ -14550,11 +14554,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var topBar = rawView.querySelector(".aud-panel-top");
     var rawTitle = "السجلات_الخام_التفصيلية";
     if (topBar) {
-      var parts = Array.from(topBar.children)
-        .filter(function (el) { return el.tagName !== "BUTTON"; })
-        .map(function (el) { return cleanStr(el.textContent); })
-        .filter(Boolean);
-      if (parts.length) rawTitle = parts.join(" ");
+      var clone = topBar.cloneNode(true);
+      clone.querySelectorAll("button").forEach(function (b) { b.remove(); });
+      var t = cleanStr(clone.textContent);
+      if (t) rawTitle = t;
     }
 
     var hsIdx = headers.findIndex(function (h) {
@@ -14611,23 +14614,22 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       '</worksheet>';
 
     var b64 = packageSheetToXlsxBase64("السجلات_الخام", sheetXml);
-    var safeFile = rawTitle.replace(/[\\/:*?"<>|()]/g, "_") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+    var safeFile = rawTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
 
     try {
-      var savedPath = await saveExcelLikeGeneralSearch(safeFile, b64);
-      alert("تم تصدير السجلات الخام وحفظها بنجاح:\n" + savedPath);
+      var savedPath = await saveUsingGeneralSearchBridge(safeFile, b64);
+      alert("تم تصدير السجلات الخام وحفظها بنجاح في:\n" + savedPath);
     } catch (err) {
-      alert("تعذر حفظ السجلات الخام: " + (err && err.message ? err.message : err));
+      alert("تعذر حفظ السجلات الخام:\n" + (err && err.message ? err.message : err));
     }
   };
 
-  function bindAllAuditExportButtons() {
-    // 1. ربط زر التصدير في شاشة التحليل والتجميع (#aud-btn-exp-grp)
+  function bindAuditExportButtons() {
     var grpBtn = document.getElementById("aud-btn-exp-grp");
     if (grpBtn) {
       grpBtn.removeAttribute("onclick");
-      if (!grpBtn.dataset.v29Bound) {
-        grpBtn.dataset.v29Bound = "1";
+      if (!grpBtn.dataset.v31Bound) {
+        grpBtn.dataset.v31Bound = "1";
         grpBtn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -14636,15 +14638,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       }
     }
 
-    // 2. ربط زر التصدير في شاشة السجلات الخام (#aud-view-raw) وإلغاء فحص SheetJS القديم عنه
     var rawView = document.getElementById("aud-view-raw");
     if (rawView) {
       Array.from(rawView.querySelectorAll("button")).forEach(function (btn) {
-        var txt = cleanStr(btn.textContent);
-        if (txt.indexOf("تصدير Excel") !== -1) {
+        if (cleanStr(btn.textContent).indexOf("تصدير Excel") !== -1) {
           btn.removeAttribute("onclick");
-          if (!btn.dataset.v29RawBound) {
-            btn.dataset.v29RawBound = "1";
+          if (!btn.dataset.v31RawBound) {
+            btn.dataset.v31RawBound = "1";
             btn.addEventListener("click", function (e) {
               e.preventDefault();
               e.stopImmediatePropagation();
@@ -14654,109 +14654,18 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         }
       });
     }
-
-    // 3. الحفاظ على عمود الاختيار (تصدير) في جدول التحليل والتجميع
-    var view = document.getElementById("aud-view-analytics");
-    var tbl = view ? view.querySelector("table") : null;
-    if (!tbl) return;
-
-    var headTr = tbl.querySelector("thead tr");
-    if (headTr) {
-      var ths = Array.from(headTr.querySelectorAll("th"));
-      var hasSel = ths.some(function (th) {
-        return th.classList.contains("aud-sel-th") || !!th.querySelector('input[type="checkbox"]') || cleanStr(th.textContent) === "تصدير";
-      });
-      if (!hasSel && ths.length > 0) {
-        var thNew = document.createElement("th");
-        thNew.className = "aud-sel-th";
-        thNew.innerHTML = '<label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" class="aud-chk-all"><span>تصدير</span></label>';
-        headTr.appendChild(thNew);
-      }
-
-      var allChk = headTr.querySelector('input[type="checkbox"]');
-      if (allChk && !allChk.dataset.v29Chk) {
-        allChk.dataset.v29Chk = "1";
-        allChk.addEventListener("change", function () {
-          var state = allChk.checked;
-          Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr) {
-            var cb = tr.querySelector('input[type="checkbox"]');
-            var k = tr.dataset.audKey || "";
-            if (cb) cb.checked = state;
-            if (k) {
-              if (state) window.__AUD_SELECTED_ROWS__.add(k);
-              else window.__AUD_SELECTED_ROWS__.delete(k);
-            }
-          });
-          updateBtnLabel();
-        });
-      }
-    }
-
-    var allThs = Array.from(tbl.querySelectorAll("thead th"));
-    var dataCols = allThs.filter(function (th) {
-      return !th.classList.contains("aud-sel-th") && !th.querySelector('input[type="checkbox"]') && cleanStr(th.textContent) !== "تصدير";
-    }).length;
-
-    var spans = {};
-    Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr, idx) {
-      var tds = Array.from(tr.querySelectorAll("td"));
-      if (!tds.length) return;
-      var hasSelTd = tds.some(function (td) {
-        return td.classList.contains("aud-sel-td") || !!td.querySelector('input[type="checkbox"]');
-      });
-
-      var vals = [];
-      var ptr = 0;
-      for (var c = 0; c < dataCols; c++) {
-        if (spans[c] && spans[c].rem > 0) {
-          vals.push(spans[c].val);
-          spans[c].rem--;
-        } else {
-          var td = tds[ptr++];
-          var v = td ? cleanStr(td.textContent) : "";
-          var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
-          if (rs > 1) spans[c] = { val: v, rem: rs - 1 };
-          vals.push(v);
-        }
-      }
-
-      var rk = makeKey(vals) || ("r_" + idx);
-      tr.dataset.audKey = rk;
-
-      if (!hasSelTd && dataCols > 0) {
-        var tdNew = document.createElement("td");
-        tdNew.className = "aud-sel-td";
-        tdNew.innerHTML = '<input type="checkbox" class="aud-chk-row">';
-        tr.appendChild(tdNew);
-      }
-
-      var rowChk = tr.querySelector('input[type="checkbox"]');
-      if (rowChk) {
-        rowChk.checked = window.__AUD_SELECTED_ROWS__.has(rk);
-        if (!rowChk.dataset.v29Chk) {
-          rowChk.dataset.v29Chk = "1";
-          rowChk.addEventListener("change", function () {
-            if (rowChk.checked) window.__AUD_SELECTED_ROWS__.add(rk);
-            else window.__AUD_SELECTED_ROWS__.delete(rk);
-            updateBtnLabel();
-          });
-        }
-      }
-    });
-
-    updateBtnLabel();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindAllAuditExportButtons);
+    document.addEventListener("DOMContentLoaded", bindAuditExportButtons);
   } else {
-    bindAllAuditExportButtons();
+    bindAuditExportButtons();
   }
 
   var tId = null;
   var obs = new MutationObserver(function () {
     clearTimeout(tId);
-    tId = setTimeout(bindAllAuditExportButtons, 60);
+    tId = setTimeout(bindAuditExportButtons, 60);
   });
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
