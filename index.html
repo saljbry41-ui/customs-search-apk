@@ -14047,10 +14047,63 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<script id="aud-gs-bridge-reuse-v32">
+<style id="aud-sel-all-css-v33">
+#aud-view-analytics th.aud-exp-all-th {
+  cursor: pointer !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+}
+#aud-view-analytics .aud-exp-all-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#aud-view-analytics .aud-exp-all-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  color: #0F172A;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+#aud-view-analytics .aud-exp-all-circle.is-all {
+  background: #FFFFFF;
+  color: #047857;
+  border-color: #FFFFFF;
+}
+#aud-view-analytics .aud-exp-all-circle.is-partial {
+  background: rgba(255, 255, 255, 0.85);
+  color: #0F172A;
+}
+#aud-view-analytics td.aud-forced-checked {
+  position: relative;
+}
+#aud-view-analytics td.aud-forced-checked > *:first-child {
+  background-color: #D1FAE5 !important;
+  border-color: #059669 !important;
+  color: #065F46 !important;
+}
+</style>
+
+<script id="aud-gs-bridge-reuse-v33">
 (function () {
-  if (window.__AUD_GS_BRIDGE_REUSE_V32__) return;
-  window.__AUD_GS_BRIDGE_REUSE_V32__ = true;
+  if (window.__AUD_GS_BRIDGE_REUSE_V33__) return;
+  window.__AUD_GS_BRIDGE_REUSE_V33__ = true;
+
+  // حالة التحديد الخاصة بنافذة التحليل والتجميع (#aud-view-analytics) فقط
+  window.__AUD_SEL_ALL__ = false;
+  window.__AUD_EXCLUDED_KEYS__ = new Set();
+  window.__AUD_MANUAL_KEYS__ = new Set();
+  var isSyncingDOM = false;
 
   function colToLetter(idx) {
     var s = "";
@@ -14154,7 +14207,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return btoa(bin);
   }
 
-  // استخراج نفس مسار الحفظ المعتمد في البحث العام (openSavePopup / الإعدادات)
+  // الحفاظ التام على نفس مسار وجسر الحفظ الأصلي (dirPath, fileName, base64, filePath)
   function resolveGeneralSearchDir() {
     var candidates = [
       typeof window.getAuditDbPath === "function" ? window.getAuditDbPath() : "",
@@ -14172,7 +14225,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       localStorage.getItem("dbPath")
     ];
 
-    // فحص أي مفتاح آخر في localStorage يحتوي على /storage/emulated/0
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
@@ -14193,16 +14245,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
 
     if (!chosen) chosen = "/storage/emulated/0";
-    // إزالة اسم ملف .db إن وُجد للحصول على مجلد قاعدة البيانات
     chosen = chosen.replace(/\/[^/]+\.db$/i, "").replace(/\/+$/, "");
-    // إذا كان المسار لا ينتهي بـ التقارير نضيف /التقارير
     if (!/\/التقارير$/.test(chosen)) {
       chosen = chosen + "/التقارير";
     }
     return chosen;
   }
 
-  // تمرير المفاتيح الأربعة الدقيقة المتوقعة في Java: ['dirPath', 'fileName', 'base64', 'filePath']
   async function saveUsingGeneralSearchBridge(fileName, b64Data) {
     var dirPath = resolveGeneralSearchDir();
     var filePath = dirPath + "/" + fileName;
@@ -14320,12 +14369,201 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 
   function isCircularRowSelected(td) {
     if (!td) return false;
+    if (td.classList.contains("aud-forced-checked")) return true;
     var txt = cleanStr(td.textContent);
     if (txt.indexOf("✓") !== -1 || txt.indexOf("✔") !== -1) return true;
     return !!td.querySelector(".active, .selected, .checked, [aria-checked='true'], input:checked");
   }
 
-  // 1. تصدير شاشة التحليل والتجميع (Grouped Pivot)
+  function setCircularCellState(td, shouldCheck) {
+    if (!td) return;
+    var currentlyChecked = isCircularRowSelected(td);
+    if (currentlyChecked === shouldCheck) return;
+
+    var clickTarget = td.querySelector("button, span, div") || td;
+    isSyncingDOM = true;
+    try {
+      clickTarget.click();
+    } catch (_) {}
+    isSyncingDOM = false;
+
+    // ضمان التحديث البصري للدائرة حتى لو كانت الخلية مخصصة
+    var afterChecked = isCircularRowSelected(td);
+    if (shouldCheck && !afterChecked) {
+      td.classList.add("aud-forced-checked");
+      var inner = td.querySelector("button, span, div");
+      if (inner && !cleanStr(inner.textContent)) inner.textContent = "✓";
+    } else if (!shouldCheck && afterChecked) {
+      td.classList.remove("aud-forced-checked");
+      var inner2 = td.querySelector("button, span, div");
+      if (inner2 && cleanStr(inner2.textContent) === "✓") inner2.textContent = "";
+    }
+  }
+
+  function extractRowMatrixFromState(st, headers) {
+    if (!st || !Array.isArray(st.filteredRows) || !st.filteredRows.length) return [];
+    return st.filteredRows.map(function (item) {
+      return headers.map(function (h, hi) {
+        if (Array.isArray(item)) return cleanStr(item[hi]);
+        var val = item[h];
+        if (val === undefined) {
+          if (h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1) val = item.hs_code || item.tariff || item.code || item["البند التعريفي"];
+          else if (h.indexOf("من_تاريخ") !== -1 || h.indexOf("من تاريخ") !== -1) val = item.min_date || item.date_from || item["من_تاريخ"];
+          else if (h.indexOf("إلى_تاريخ") !== -1 || h.indexOf("الى_تاريخ") !== -1 || h.indexOf("إلى تاريخ") !== -1) val = item.max_date || item.date_to || item["إلى_تاريخ"];
+          else if (h.indexOf("العدد") !== -1 || h.indexOf("التكرار") !== -1) val = item.count || item.cnt || item["العدد_التكرار"];
+          else if (h.indexOf("إجمالي حالات") !== -1 || h.indexOf("اجمالي حالات") !== -1) val = item.total_cases || item.hs_total || item["إجمالي حالات البند"];
+        }
+        return val == null ? "-" : cleanStr(val);
+      });
+    });
+  }
+
+  function updateAnalyticsSelectionUI() {
+    var view = document.getElementById("aud-view-analytics");
+    if (!view) return;
+    var circle = view.querySelector(".aud-exp-all-circle");
+    var btn = document.getElementById("aud-btn-exp-grp");
+    var st = (typeof window.__AUD_GET_STATE__ === "function") ? window.__AUD_GET_STATE__() : null;
+    var totalAvailable = (st && Array.isArray(st.filteredRows)) ? st.filteredRows.length : 0;
+
+    var selectedCount = 0;
+    if (window.__AUD_SEL_ALL__) {
+      selectedCount = Math.max(0, totalAvailable - window.__AUD_EXCLUDED_KEYS__.size);
+    } else {
+      selectedCount = window.__AUD_MANUAL_KEYS__.size;
+    }
+
+    if (circle) {
+      circle.classList.remove("is-all", "is-partial");
+      if (window.__AUD_SEL_ALL__ && window.__AUD_EXCLUDED_KEYS__.size === 0) {
+        circle.classList.add("is-all");
+        circle.textContent = "✓";
+      } else if (selectedCount > 0) {
+        circle.classList.add("is-partial");
+        circle.textContent = "–";
+      } else {
+        circle.textContent = "";
+      }
+    }
+
+    if (btn) {
+      var lblSpan = btn.querySelector("span:last-child");
+      var newLabel = selectedCount > 0 ? ("تصدير Excel (" + selectedCount + ")") : "تصدير Excel";
+      if (lblSpan && cleanStr(lblSpan.textContent).indexOf("تصدير") !== -1) {
+        lblSpan.textContent = newLabel;
+      } else {
+        btn.textContent = newLabel;
+      }
+    }
+  }
+
+  function syncAnalyticsTableSelection() {
+    var view = document.getElementById("aud-view-analytics");
+    if (!view) return;
+    var tbl = view.querySelector("table");
+    if (!tbl) return;
+
+    var ths = Array.from(tbl.querySelectorAll("thead th"));
+    var selColIdx = ths.findIndex(function (th) { return cleanStr(th.textContent).indexOf("تصدير") !== -1; });
+    if (selColIdx === -1) return;
+
+    // 1. ترقية ترويسة عمود "تصدير" بزر تحديد الكل في هذه النافذة فقط
+    var selTh = ths[selColIdx];
+    if (!selTh.dataset.v33AllReady) {
+      selTh.dataset.v33AllReady = "1";
+      selTh.classList.add("aud-exp-all-th");
+      selTh.title = "تحديد الكل / إلغاء تحديد الكل";
+      selTh.innerHTML = '<span class="aud-exp-all-wrap"><span class="aud-exp-all-circle"></span><span>تصدير</span></span>';
+      selTh.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.__AUD_SEL_ALL__ = !window.__AUD_SEL_ALL__;
+        window.__AUD_EXCLUDED_KEYS__.clear();
+        window.__AUD_MANUAL_KEYS__.clear();
+        syncAnalyticsTableSelection();
+      });
+    }
+
+    // 2. ربط المستمع على جسم الجدول لمتابعة التحديد الفردي
+    var tbody = tbl.querySelector("tbody");
+    if (tbody && !tbody.dataset.v33RowListener) {
+      tbody.dataset.v33RowListener = "1";
+      tbody.addEventListener("click", function (e) {
+        if (isSyncingDOM) return;
+        var tr = e.target && e.target.closest("tr");
+        if (!tr) return;
+        setTimeout(function () {
+          var rk = tr.dataset.audRowKey || "";
+          var tds = Array.from(tr.querySelectorAll("td"));
+          var expTd = tds[selColIdx] || tds[0];
+          var checkedNow = isCircularRowSelected(expTd);
+          if (rk) {
+            if (window.__AUD_SEL_ALL__) {
+              if (!checkedNow) window.__AUD_EXCLUDED_KEYS__.add(rk);
+              else window.__AUD_EXCLUDED_KEYS__.delete(rk);
+            } else {
+              if (checkedNow) window.__AUD_MANUAL_KEYS__.add(rk);
+              else window.__AUD_MANUAL_KEYS__.delete(rk);
+            }
+          }
+          updateAnalyticsSelectionUI();
+        }, 0);
+      });
+    }
+
+    // 3. حساب مفتاح كل صف ظاهر ومزامنة الدائرة مع حالة "تحديد الكل"
+    var spans = {};
+    Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr, rIdx) {
+      var tds = Array.from(tr.querySelectorAll("td"));
+      if (!tds.length) return;
+      var rawCells = [];
+      var ptr = 0;
+      for (var c = 0; c < ths.length; c++) {
+        if (spans[c] && spans[c].rem > 0) {
+          rawCells.push(spans[c].val);
+          spans[c].rem--;
+        } else {
+          var td = tds[ptr++];
+          var v = td ? cleanStr(td.textContent) : "";
+          var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
+          if (rs > 1) spans[c] = { val: v, rem: rs - 1 };
+          rawCells.push(v);
+        }
+      }
+      var dataVals = rawCells.filter(function (_, idx) { return idx !== selColIdx; });
+      var rk = dataVals.join("||") || ("row_" + rIdx);
+      tr.dataset.audRowKey = rk;
+
+      var expTd = tds[selColIdx] || tds[0];
+      var shouldBeChecked = window.__AUD_SEL_ALL__
+        ? !window.__AUD_EXCLUDED_KEYS__.has(rk)
+        : window.__AUD_MANUAL_KEYS__.has(rk);
+      setCircularCellState(expTd, shouldBeChecked);
+    });
+
+    // 4. تصفير التحديد تلقائياً عند تغيير البحث أو الفلتر داخل نافذة التحليل
+    Array.from(view.querySelectorAll("input, select")).forEach(function (inp) {
+      if (!inp.dataset.v33FilterReset) {
+        inp.dataset.v33FilterReset = "1";
+        inp.addEventListener("input", function () {
+          window.__AUD_SEL_ALL__ = false;
+          window.__AUD_EXCLUDED_KEYS__.clear();
+          window.__AUD_MANUAL_KEYS__.clear();
+          updateAnalyticsSelectionUI();
+        });
+        inp.addEventListener("change", function () {
+          window.__AUD_SEL_ALL__ = false;
+          window.__AUD_EXCLUDED_KEYS__.clear();
+          window.__AUD_MANUAL_KEYS__.clear();
+          updateAnalyticsSelectionUI();
+        });
+      }
+    });
+
+    updateAnalyticsSelectionUI();
+  }
+
+  // 1. تصدير شاشة التحليل والتجميع (يدعم "تحديد الكل" عبر جميع الصفحات + التحديد الفردي)
   window.export_grouped_excel = async function () {
     var btn = document.getElementById("aud-btn-exp-grp");
     var view = document.getElementById("aud-view-analytics") || (btn ? btn.closest(".aud-view, section, .aud-container") : document);
@@ -14336,65 +14574,65 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
 
     var ths = Array.from(tbl.querySelectorAll("thead th"));
-    var selColIdx = ths.findIndex(function (th) { return cleanStr(th.textContent) === "تصدير"; });
+    var selColIdx = ths.findIndex(function (th) { return cleanStr(th.textContent).indexOf("تصدير") !== -1; });
     var headers = [];
     var dataColIndices = [];
     ths.forEach(function (th, i) {
       var lbl = cleanStr(th.textContent);
-      if (i === selColIdx || lbl === "تصدير" || !lbl) return;
+      if (i === selColIdx || lbl.indexOf("تصدير") !== -1 || !lbl) return;
       headers.push(lbl);
       dataColIndices.push(i);
     });
 
-    var spans = {};
-    var parsedRows = [];
-    Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr) {
-      var tds = Array.from(tr.querySelectorAll("td"));
-      if (!tds.length) return;
-      var rawCells = [];
-      var tdCells = [];
-      var ptr = 0;
-      for (var c = 0; c < ths.length; c++) {
-        if (spans[c] && spans[c].rem > 0) {
-          rawCells.push(spans[c].val);
-          tdCells.push(spans[c].td);
-          spans[c].rem--;
-        } else {
-          var td = tds[ptr++];
-          var v = td ? cleanStr(td.textContent) : "";
-          var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
-          if (rs > 1) spans[c] = { val: v, td: td, rem: rs - 1 };
-          rawCells.push(v);
-          tdCells.push(td);
-        }
-      }
-      var cleanRow = dataColIndices.map(function (ci) { return rawCells[ci]; });
-      var isChecked = selColIdx !== -1 ? isCircularRowSelected(tdCells[selColIdx]) : false;
-      parsedRows.push({ cells: cleanRow, checked: isChecked });
-    });
-
-    var checkedRows = parsedRows.filter(function (r) { return r.checked; });
+    var st = (typeof window.__AUD_GET_STATE__ === "function") ? window.__AUD_GET_STATE__() : null;
+    var allStateMatrix = extractRowMatrixFromState(st, headers);
     var matrix = [];
 
-    if (checkedRows.length > 0) {
-      matrix = checkedRows.map(function (r) { return r.cells; });
-    } else {
-      var st = (typeof window.__AUD_GET_STATE__ === "function") ? window.__AUD_GET_STATE__() : null;
-      if (st && Array.isArray(st.filteredRows) && st.filteredRows.length > 0) {
-        matrix = st.filteredRows.map(function (item) {
-          return headers.map(function (h, hi) {
-            if (Array.isArray(item)) return cleanStr(item[hi]);
-            var val = item[h];
-            if (val === undefined) {
-              if (h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1) val = item.hs_code || item.tariff || item.code || item["البند التعريفي"];
-              else if (h.indexOf("من_تاريخ") !== -1 || h.indexOf("من تاريخ") !== -1) val = item.min_date || item.date_from || item["من_تاريخ"];
-              else if (h.indexOf("إلى_تاريخ") !== -1 || h.indexOf("الى_تاريخ") !== -1 || h.indexOf("إلى تاريخ") !== -1) val = item.max_date || item.date_to || item["إلى_تاريخ"];
-              else if (h.indexOf("العدد") !== -1 || h.indexOf("التكرار") !== -1) val = item.count || item.cnt || item["العدد_التكرار"];
-              else if (h.indexOf("إجمالي حالات") !== -1 || h.indexOf("اجمالي حالات") !== -1) val = item.total_cases || item.hs_total || item["إجمالي حالات البند"];
-            }
-            return val == null ? "-" : cleanStr(val);
-          });
+    if (window.__AUD_SEL_ALL__) {
+      if (allStateMatrix.length > 0) {
+        matrix = allStateMatrix.filter(function (row) {
+          return !window.__AUD_EXCLUDED_KEYS__.has(row.join("||"));
         });
+      }
+    } else if (window.__AUD_MANUAL_KEYS__.size > 0 && allStateMatrix.length > 0) {
+      matrix = allStateMatrix.filter(function (row) {
+        return window.__AUD_MANUAL_KEYS__.has(row.join("||"));
+      });
+    }
+
+    if (!matrix.length) {
+      var spans = {};
+      var parsedRows = [];
+      Array.from(tbl.querySelectorAll("tbody tr")).forEach(function (tr) {
+        var tds = Array.from(tr.querySelectorAll("td"));
+        if (!tds.length) return;
+        var rawCells = [];
+        var tdCells = [];
+        var ptr = 0;
+        for (var c = 0; c < ths.length; c++) {
+          if (spans[c] && spans[c].rem > 0) {
+            rawCells.push(spans[c].val);
+            tdCells.push(spans[c].td);
+            spans[c].rem--;
+          } else {
+            var td = tds[ptr++];
+            var v = td ? cleanStr(td.textContent) : "";
+            var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
+            if (rs > 1) spans[c] = { val: v, td: td, rem: rs - 1 };
+            rawCells.push(v);
+            tdCells.push(td);
+          }
+        }
+        var cleanRow = dataColIndices.map(function (ci) { return rawCells[ci]; });
+        var isChecked = selColIdx !== -1 ? isCircularRowSelected(tdCells[selColIdx]) : false;
+        parsedRows.push({ cells: cleanRow, checked: isChecked });
+      });
+
+      var checkedRows = parsedRows.filter(function (r) { return r.checked; });
+      if (checkedRows.length > 0) {
+        matrix = checkedRows.map(function (r) { return r.cells; });
+      } else if (allStateMatrix.length > 0) {
+        matrix = allStateMatrix;
       } else {
         matrix = parsedRows.map(function (r) { return r.cells; });
       }
@@ -14536,7 +14774,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
   };
 
-  // 2. تصدير السجلات الخام (#aud-view-raw)
+  // 2. تصدير السجلات الخام (#aud-view-raw) بنفس المسار والآلية السابقة دون تغيير
   window.export_raw_excel_offline = async function () {
     var rawView = document.getElementById("aud-view-raw");
     if (!rawView) return;
@@ -14648,8 +14886,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var grpBtn = document.getElementById("aud-btn-exp-grp");
     if (grpBtn) {
       grpBtn.removeAttribute("onclick");
-      if (!grpBtn.dataset.v32Bound) {
-        grpBtn.dataset.v32Bound = "1";
+      if (!grpBtn.dataset.v33Bound) {
+        grpBtn.dataset.v33Bound = "1";
         grpBtn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -14663,8 +14901,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       Array.from(rawView.querySelectorAll("button")).forEach(function (btn) {
         if (cleanStr(btn.textContent).indexOf("تصدير Excel") !== -1) {
           btn.removeAttribute("onclick");
-          if (!btn.dataset.v32RawBound) {
-            btn.dataset.v32RawBound = "1";
+          if (!btn.dataset.v33RawBound) {
+            btn.dataset.v33RawBound = "1";
             btn.addEventListener("click", function (e) {
               e.preventDefault();
               e.stopImmediatePropagation();
@@ -14674,6 +14912,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         }
       });
     }
+
+    syncAnalyticsTableSelection();
   }
 
   if (document.readyState === "loading") {
