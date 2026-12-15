@@ -6170,6 +6170,64 @@ table,
 }
 </style>
 
+
+<style id="modern-home-login-css-v25">
+/* تنسيق معزول بالـ CSS فقط للواجهة الرئيسية وشاشة تسجيل الدخول */
+body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #view-login {
+  background-color: #F8FAFC !important;
+  color: #1E293B !important;
+}
+
+#home-screen .main-header, #home-screen .home-header, #home-screen .header-banner, #home-screen header, #main-menu .main-header, #main-menu .home-header, #main-menu .header-banner, #main-menu header, #view-home .main-header, #view-home .home-header, #view-home .header-banner, #view-home header {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+}
+
+#home-screen .card, #home-screen .menu-card, #home-screen .nav-card, #home-screen [onclick], #main-menu .card, #main-menu .menu-card, #main-menu .nav-card, #main-menu [onclick], #view-home .card, #view-home .menu-card, #view-home .nav-card, #view-home [onclick], #login-screen .card, #login-screen .login-card, #login-screen .auth-card, #user-login-screen .card, #user-login-screen .login-card, #user-login-screen .auth-card, #view-login .card, #view-login .login-card, #view-login .auth-card {
+  background: #FFFFFF !important;
+  color: #1E293B !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease !important;
+}
+
+#home-screen .card, #home-screen .menu-card, #home-screen .nav-card, #home-screen [onclick], #main-menu .card, #main-menu .menu-card, #main-menu .nav-card, #main-menu [onclick], #view-home .card, #view-home .menu-card, #view-home .nav-card, #view-home [onclick]:active {
+  transform: scale(0.98) !important;
+  border-color: #0F766E !important;
+}
+
+#home-screen [onclick] svg, #home-screen .card svg, #home-screen .menu-card svg, #main-menu [onclick] svg, #main-menu .card svg, #main-menu .menu-card svg, #view-home [onclick] svg, #view-home .card svg, #view-home .menu-card svg {
+  stroke: #1E293B !important;
+  stroke-width: 2 !important;
+}
+
+#login-screen input, #user-login-screen input, #view-login input {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  color: #1E293B !important;
+}
+
+#login-screen input, #user-login-screen input, #view-login input:focus {
+  border-color: #0F766E !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+  outline: none !important;
+}
+
+#login-screen button[type='submit'], #login-screen .btn-primary, #login-screen .login-btn, #user-login-screen button[type='submit'], #user-login-screen .btn-primary, #user-login-screen .login-btn, #view-login button[type='submit'], #view-login .btn-primary, #view-login .login-btn {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
