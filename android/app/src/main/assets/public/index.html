@@ -13966,618 +13966,68 @@ table,
 })();
 </script>
 
-<style id="analytics-clean-module-v14">
+<style id="remove-analytics-export-v17">
+#view-analytics .ana-scoped-export-wrap,
 #view-analytics .ana-export-wrap-v14,
-.ana-raw-bar-v14 .ana-export-wrap-v14 {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  flex-shrink: 0 !important;
-}
-.ana-export-btn-v14 {
-  background: #0F766E !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 10px !important;
-  padding: 0 12px !important;
-  height: 38px !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  cursor: pointer !important;
-  white-space: nowrap !important;
-  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28) !important;
-}
-.ana-export-btn-v14:active {
-  transform: scale(0.96) !important;
-}
-.ana-export-menu-v14 {
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
-  right: 0 !important;
-  min-width: 185px !important;
-  background: #FFFFFF !important;
-  border: 1px solid #CBD5E1 !important;
-  border-radius: 12px !important;
-  padding: 6px !important;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25) !important;
-  z-index: 99999 !important;
+#view-analytics .ana-export-dropdown-wrap,
+#raw-records-view .ana-scoped-export-wrap,
+#raw-records-view .ana-export-wrap-v14,
+#raw-records-view .ana-export-dropdown-wrap {
   display: none !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-  direction: rtl !important;
 }
-.ana-export-menu-v14.open {
-  display: flex !important;
-}
-.ana-export-opt-v14 {
-  width: 100% !important;
-  height: 36px !important;
-  border: none !important;
-  border-radius: 8px !important;
-  font-size: 12.5px !important;
-  font-weight: 700 !important;
-  color: #FFFFFF !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  cursor: pointer !important;
-  padding: 0 10px !important;
-}
-.ana-export-opt-v14.excel { background: #16A34A !important; }
-.ana-export-opt-v14.pdf   { background: #DC2626 !important; }
 </style>
 
-<script id="analytics-clean-module-script-v14">
+<script id="remove-analytics-export-script-v17">
 (function () {
-  if (window.__ANALYTICS_CLEAN_MODULE_V14__) return;
-  window.__ANALYTICS_CLEAN_MODULE_V14__ = true;
+  if (window.__REMOVE_ANALYTICS_EXPORT_V17__) return;
+  window.__REMOVE_ANALYTICS_EXPORT_V17__ = true;
 
-  var ICONS = {
-    save: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
-    down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
-    excel: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="12" x2="15" y2="18"/><line x1="15" y1="12" x2="9" y2="18"/></svg>',
-    pdf: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="14" x2="15" y2="14"/></svg>'
-  };
+  function stripAnalyticsExportButtons() {
+    document.querySelectorAll("button, .ana-scoped-export-wrap, .ana-export-wrap-v14, .ana-export-dropdown-wrap").forEach(function (el) {
+      if (!el || !el.parentNode) return;
 
-  function runScopedExport(type, scopeContainer, origBtn) {
-    // 1. إذا وُجد الزر الأصلي داخل نفس شريط التحليل ولم يكن معطّلاً، ننفذ حدث النقر الأصلي أولاً
-    if (origBtn && typeof origBtn.click === "function") {
-      origBtn.click();
-      return;
-    }
-    // 2. استدعاء دوال التحليل المجمّع المسجلة في النافذة
-    if (type === "excel") {
-      if (typeof window.exportGroupedExcel === "function") { window.exportGroupedExcel(); return; }
-      if (typeof window.exportPivotExcel === "function") { window.exportPivotExcel(); return; }
-    } else if (type === "pdf") {
-      if (typeof window.exportGroupedPdf === "function") { window.exportGroupedPdf(); return; }
-    }
-    // 3. مسار تصدير مباشر للجدول المعروض في شاشة التحليل / السجلات الخام
-    var tbl = (scopeContainer || document).querySelector("table");
-    if (!tbl) return;
-    var titleEl = (scopeContainer || document).querySelector("#ana-title-text, .report-title, h2, h3");
-    var title = titleEl ? titleEl.textContent.trim() : "تقرير_التحليل_الجمركي";
-    var docHtml = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + title + '</title>' +
-      '<style>@page{size:A4 landscape;margin:10mm;}body{font-family:Arial,sans-serif;direction:rtl;}' +
-      'h3{background:#1E293B;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;margin:0;}' +
-      'table{width:100%;border-collapse:collapse;font-size:11px;}' +
-      'th{background:#0EA5E9;color:#fff;padding:7px;border:1px solid #0284C7;text-align:center;}' +
-      'td{padding:6px;border:1px solid #CBD5E1;text-align:center;font-weight:600;}</style></head>' +
-      '<body><h3>' + title + '</h3>' + tbl.outerHTML + '</body></html>';
-    var iframe = document.getElementById("ana-print-frame-v14");
-    if (iframe) iframe.remove();
-    iframe = document.createElement("iframe");
-    iframe.id = "ana-print-frame-v14";
-    iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
-    document.body.appendChild(iframe);
-    var d = iframe.contentWindow.document;
-    d.open(); d.write(docHtml); d.close();
-    setTimeout(function () { iframe.contentWindow.focus(); iframe.contentWindow.print(); }, 250);
-  }
+      // حماية كاملة لنافذة البحث العام: عدم لمس أي عنصر داخلها إطلاقاً
+      if (el.closest("#view-search, #search-screen, #general-search-view")) return;
 
-  function createMenuWidget(uid, origExcelBtn, origPdfBtn, scopeEl) {
-    var wrap = document.createElement("div");
-    wrap.id = uid;
-    wrap.className = "ana-export-wrap-v14";
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      var isExportControl = (
+        el.classList.contains("ana-scoped-export-wrap") ||
+        el.classList.contains("ana-export-wrap-v14") ||
+        el.classList.contains("ana-export-dropdown-wrap") ||
+        txt === "تصدير التقرير" ||
+        txt === "تصدير Excel" ||
+        txt.indexOf("تصدير Excel") !== -1
+      );
+      if (!isExportControl) return;
 
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "ana-export-btn-v14";
-    btn.innerHTML = ICONS.save + '<span>تصدير التقرير</span>' + ICONS.down;
+      // التحقق أن العنصر ينتمي حصراً لنظام التحليل والتجميع أو السجلات الخام (dynamic_report.db)
+      var inAnalytics = !!el.closest("#view-analytics, #analytics-screen, #raw-records-view");
+      var barText = (el.parentNode.textContent || "").replace(/\s+/g, " ");
+      var isAnalyticsBar = (
+        barText.indexOf("اختيار التقرير") !== -1 ||
+        barText.indexOf("لوحة التدقيق") !== -1 ||
+        barText.indexOf("عودة للتحليل") !== -1 ||
+        barText.indexOf("سجل خام") !== -1
+      );
 
-    var menu = document.createElement("div");
-    menu.className = "ana-export-menu-v14";
-
-    var optExcel = document.createElement("button");
-    optExcel.type = "button";
-    optExcel.className = "ana-export-opt-v14 excel";
-    optExcel.innerHTML = ICONS.excel + '<span>تصدير Excel</span>';
-    optExcel.onclick = function (e) {
-      e.preventDefault(); e.stopPropagation();
-      menu.classList.remove("open");
-      runScopedExport("excel", scopeEl, origExcelBtn);
-    };
-
-    var optPdf = document.createElement("button");
-    optPdf.type = "button";
-    optPdf.className = "ana-export-opt-v14 pdf";
-    optPdf.innerHTML = ICONS.pdf + '<span>تصدير PDF</span>';
-    optPdf.onclick = function (e) {
-      e.preventDefault(); e.stopPropagation();
-      menu.classList.remove("open");
-      runScopedExport("pdf", scopeEl, origPdfBtn);
-    };
-
-    menu.appendChild(optExcel);
-    menu.appendChild(optPdf);
-
-    btn.onclick = function (e) {
-      e.preventDefault(); e.stopPropagation();
-      document.querySelectorAll(".ana-export-menu-v14.open").forEach(function (m) {
-        if (m !== menu) m.classList.remove("open");
-      });
-      menu.classList.toggle("open");
-    };
-
-    wrap.appendChild(btn);
-    wrap.appendChild(menu);
-    return wrap;
-  }
-
-  function mountAnalyticsDropdownsOnce() {
-    document.querySelectorAll("button").forEach(function (btn) {
-      if (!btn || !btn.parentElement) return;
-      // تجاهل أي زر داخل نافذة البحث العام تماماً
-      if (btn.closest("#view-search, #search-screen, #general-search-view")) return;
-
-      var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
-      var bar = btn.parentElement;
-
-      // 1. شريط شاشة التحليل والتجميع (بجانب اختيار التقرير ولوحة التدقيق)
-      if (txt.indexOf("اختيار التقرير") !== -1 && !bar.querySelector("#ana-main-dropdown-v14")) {
-        var origExcel = null, origPdf = null;
-        Array.from(bar.querySelectorAll("button")).forEach(function (b) {
-          if (b.closest(".ana-export-wrap-v14")) return;
-          var bt = (b.textContent || "").replace(/\s+/g, " ").trim();
-          if (bt.indexOf("تصدير Excel") !== -1) { origExcel = b; b.style.display = "none"; }
-          else if (bt.indexOf("تصدير PDF") !== -1) { origPdf = b; b.style.display = "none"; }
-        });
-        var scopeA = btn.closest("#view-analytics") || bar.parentElement;
-        bar.insertBefore(createMenuWidget("ana-main-dropdown-v14", origExcel, origPdf, scopeA), bar.firstChild);
-      }
-
-      // 2. شريط شاشة السجلات الخام التفصيلية (بجانب عودة للتحليل)
-      if (txt.indexOf("عودة للتحليل") !== -1 && !bar.querySelector("#ana-raw-dropdown-v14")) {
-        bar.classList.add("ana-raw-bar-v14");
-        var rawExcel = null, rawPdf = null;
-        Array.from(bar.querySelectorAll("button")).forEach(function (b) {
-          if (b.closest(".ana-export-wrap-v14")) return;
-          var bt = (b.textContent || "").replace(/\s+/g, " ").trim();
-          if (bt.indexOf("تصدير Excel") !== -1) { rawExcel = b; b.style.display = "none"; }
-          else if (bt.indexOf("تصدير PDF") !== -1) { rawPdf = b; b.style.display = "none"; }
-        });
-        var scopeR = btn.closest("#raw-records-view, #view-analytics") || bar.parentElement;
-        bar.insertBefore(createMenuWidget("ana-raw-dropdown-v14", rawExcel, rawPdf, scopeR), bar.firstChild);
+      if (inAnalytics || isAnalyticsBar) {
+        el.parentNode.removeChild(el);
       }
     });
   }
-
-  document.addEventListener("click", function () {
-    document.querySelectorAll(".ana-export-menu-v14.open").forEach(function (m) {
-      m.classList.remove("open");
-    });
-  });
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountAnalyticsDropdownsOnce);
+    document.addEventListener("DOMContentLoaded", stripAnalyticsExportButtons);
   } else {
-    mountAnalyticsDropdownsOnce();
+    stripAnalyticsExportButtons();
   }
 
-  // مراقب خفيف يعمل فقط عند تغيّر العرض بين شاشات التحليل
-  var timer = null;
-  var observer = new MutationObserver(function () {
-    clearTimeout(timer);
-    timer = setTimeout(mountAnalyticsDropdownsOnce, 80);
+  var debounceTimer = null;
+  var obs = new MutationObserver(function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(stripAnalyticsExportButtons, 50);
   });
-  observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-
-
-<script id="analytics-openpyxl-full-engine-v16">
-(function () {
-  if (window.__OPENPYXL_FULL_ENGINE_V16__) return;
-  window.__OPENPYXL_FULL_ENGINE_V16__ = true;
-
-  // مخزن الاختيارات عبر الصفحات (يحافظ على التحديد أثناء التنقل والفلترة)
-  window.__ANA_SELECTED_KEYS__ = window.__ANA_SELECTED_KEYS__ || new Set();
-
-  function colLetter(n) {
-    var s = "";
-    while (n >= 0) {
-      s = String.fromCharCode((n % 26) + 65) + s;
-      n = Math.floor(n / 26) - 1;
-    }
-    return s;
-  }
-
-  function escXml(v) {
-    return String(v == null ? "" : v)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&apos;");
-  }
-
-  var CRC_TABLE = (function () {
-    var t = new Uint32Array(256);
-    for (var i = 0; i < 256; i++) {
-      var c = i;
-      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-      t[i] = c >>> 0;
-    }
-    return t;
-  })();
-
-  function crc32(bytes) {
-    var c = 0xFFFFFFFF;
-    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-    return (c ^ 0xFFFFFFFF) >>> 0;
-  }
-
-  function buildZipBase64(files) {
-    var enc = new TextEncoder();
-    var localParts = [];
-    var centralParts = [];
-    var offset = 0;
-
-    files.forEach(function (f) {
-      var nameBytes = enc.encode(f.name);
-      var dataBytes = enc.encode(f.content);
-      var crc = crc32(dataBytes);
-      var size = dataBytes.length;
-
-      var lfh = new Uint8Array(30 + nameBytes.length);
-      var lv = new DataView(lfh.buffer);
-      lv.setUint32(0, 0x04034b50, true);
-      lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true);
-      lv.setUint16(8, 0, true);
-      lv.setUint32(14, crc, true);
-      lv.setUint32(18, size, true);
-      lv.setUint32(22, size, true);
-      lv.setUint16(26, nameBytes.length, true);
-      lfh.set(nameBytes, 30);
-
-      localParts.push(lfh, dataBytes);
-
-      var cdh = new Uint8Array(46 + nameBytes.length);
-      var cv = new DataView(cdh.buffer);
-      cv.setUint32(0, 0x02014b50, true);
-      cv.setUint16(4, 20, true);
-      cv.setUint16(6, 20, true);
-      cv.setUint16(8, 0x0800, true);
-      cv.setUint16(10, 0, true);
-      cv.setUint32(16, crc, true);
-      cv.setUint32(20, size, true);
-      cv.setUint32(24, size, true);
-      cv.setUint16(28, nameBytes.length, true);
-      cv.setUint32(42, offset, true);
-      cdh.set(nameBytes, 46);
-
-      centralParts.push(cdh);
-      offset += lfh.length + dataBytes.length;
-    });
-
-    var cdSize = centralParts.reduce(function (acc, p) { return acc + p.length; }, 0);
-    var eocd = new Uint8Array(22);
-    var ev = new DataView(eocd.buffer);
-    ev.setUint32(0, 0x06054b50, true);
-    ev.setUint16(8, files.length, true);
-    ev.setUint16(10, files.length, true);
-    ev.setUint32(12, cdSize, true);
-    ev.setUint32(16, offset, true);
-
-    var out = new Uint8Array(offset + cdSize + eocd.length);
-    var pos = 0;
-    localParts.forEach(function (p) { out.set(p, pos); pos += p.length; });
-    centralParts.forEach(function (p) { out.set(p, pos); pos += p.length; });
-    out.set(eocd, pos);
-
-    var bin = "";
-    var chunk = 0x8000;
-    for (var i = 0; i < out.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, out.subarray(i, i + chunk));
-    }
-    return btoa(bin);
-  }
-
-  // استخراج مصفوفة الجدول من DOM (مع فك الدمج الرأسي الظاهري) أو من البيانات الكاملة المفلترة في الذاكرة
-  function extractAnalyticsData(scope) {
-    var tbl = scope.querySelector("table");
-    if (!tbl) return null;
-
-    var ths = Array.from(tbl.querySelectorAll("thead th"));
-    var exportColIndices = [];
-    var headers = [];
-    ths.forEach(function (th, idx) {
-      var label = (th.textContent || "").replace(/\s+/g, " ").trim();
-      var hasChk = !!th.querySelector('input[type="checkbox"]');
-      if (hasChk || label === "تصدير" || label === "تحديد") return;
-      exportColIndices.push(idx);
-      headers.push(label);
-    });
-
-    // إذا كان النظام يخزن كافة الصفوف المفلترة في متغير عام، نستخدمه لتصدير كل الصفوف وليس فقط الصفحة الحالية
-    var allFilteredObjects = window.__ANA_FILTERED_ROWS__ || window.anaFilteredRows || null;
-    if (Array.isArray(allFilteredObjects) && allFilteredObjects.length > 0 && typeof allFilteredObjects[0] === "object") {
-      var selectedSet = window.__ANA_SELECTED_KEYS__;
-      var sourceObjs = selectedSet.size > 0
-        ? allFilteredObjects.filter(function (rowObj, idx) {
-            var key = String(rowObj.__rowKey || rowObj.id || idx);
-            return selectedSet.has(key);
-          })
-        : allFilteredObjects;
-
-      var objMatrix = sourceObjs.map(function (obj) {
-        return headers.map(function (h) {
-          var v = obj[h];
-          return v == null ? "-" : String(v).trim();
-        });
-      });
-      return { headers: headers, matrix: objMatrix };
-    }
-
-    // المسار المباشر من DOM مع دعم التحديد الانتقائي
-    var trs = Array.from(tbl.querySelectorAll("tbody tr")).filter(function (tr) {
-      return tr.style.display !== "none" && tr.querySelectorAll("td").length > 0;
-    });
-
-    var checkedRows = trs.filter(function (tr) {
-      var cb = tr.querySelector('input[type="checkbox"]');
-      return cb && cb.checked;
-    });
-    var targetRows = checkedRows.length > 0 ? checkedRows : trs;
-
-    var activeRowspans = {};
-    var fullGrid = [];
-    trs.forEach(function (tr) {
-      var tds = Array.from(tr.querySelectorAll("td"));
-      var rowCells = [];
-      var tdPtr = 0;
-      for (var c = 0; c < ths.length; c++) {
-        if (activeRowspans[c] && activeRowspans[c].rem > 0) {
-          rowCells.push(activeRowspans[c].val);
-          activeRowspans[c].rem--;
-        } else {
-          var td = tds[tdPtr++];
-          var val = td ? (td.textContent || "").replace(/\s+/g, " ").trim() : "";
-          var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
-          if (rs > 1) activeRowspans[c] = { val: val, rem: rs - 1 };
-          rowCells.push(val);
-        }
-      }
-      fullGrid.push({ tr: tr, cells: rowCells });
-    });
-
-    var targetSet = new Set(targetRows);
-    var matrix = fullGrid
-      .filter(function (item) { return targetSet.has(item.tr); })
-      .map(function (item) {
-        return exportColIndices.map(function (ci) { return item.cells[ci]; });
-      });
-
-    return { headers: headers, matrix: matrix };
-  }
-
-  window.exportGroupedExcel = function () {
-    var scope = document.getElementById("view-analytics") || document.body;
-    var extracted = extractAnalyticsData(scope);
-    if (!extracted || extracted.headers.length === 0 || extracted.matrix.length === 0) {
-      alert("لا توجد بيانات مطابقة للتصدير حالياً.");
-      return;
-    }
-
-    var headers = extracted.headers;
-    var matrix = extracted.matrix;
-    var titleEl = scope.querySelector("#ana-title-text, .report-title, h2, h3");
-    var reportTitle = titleEl ? titleEl.textContent.replace(/\s+/g, " ").trim() : "تقرير التحليل والتجميع الجمركي";
-
-    var hsColIdx = headers.findIndex(function (h) { return h.indexOf("البند") !== -1; });
-    var totalCasesIdx = headers.findIndex(function (h) { return h.indexOf("إجمالي حالات") !== -1 || h.indexOf("اجمالي حالات") !== -1; });
-
-    // حماية الأصفار اليسارية (zfill(8)) لعمود البند التعريفي
-    matrix.forEach(function (row) {
-      if (hsColIdx !== -1 && row[hsColIdx] && row[hsColIdx] !== "-") {
-        var digits = row[hsColIdx].replace(/\D/g, "");
-        if (digits.length > 0 && digits.length <= 8) {
-          row[hsColIdx] = digits.padStart(8, "0");
-        }
-      }
-    });
-
-    var intColSet = new Set();
-    headers.forEach(function (h, cIdx) {
-      if (cIdx === hsColIdx || cIdx === totalCasesIdx) return;
-      if (h.indexOf("العدد") !== -1 || h.indexOf("التكرار") !== -1 || h.indexOf("كمية") !== -1 || h.indexOf("قيمة") !== -1 || h.indexOf("مجموع") !== -1) {
-        intColSet.add(cIdx);
-      }
-    });
-
-    // حساب الدمج الرأسي الهرمي (Hierarchical Vertical Merge)
-    var merges = [];
-    var totalCols = headers.length;
-    if (totalCols > 1) {
-      merges.push("A1:" + colLetter(totalCols - 1) + "1");
-    }
-
-    var numRows = matrix.length;
-    for (var c = 0; c < totalCols; c++) {
-      if (intColSet.has(c) || c === totalCasesIdx) continue;
-      var rStart = 0;
-      while (rStart < numRows) {
-        var rEnd = rStart + 1;
-        var baseVal = matrix[rStart][c];
-        if (baseVal && baseVal !== "-") {
-          while (rEnd < numRows && matrix[rEnd][c] === baseVal) {
-            var parentsMatch = true;
-            for (var p = 0; p < c; p++) {
-              if (!intColSet.has(p) && p !== totalCasesIdx && matrix[rEnd][p] !== matrix[rStart][p]) {
-                parentsMatch = false;
-                break;
-              }
-            }
-            if (!parentsMatch) break;
-            rEnd++;
-          }
-        }
-        if (rEnd - rStart > 1) {
-          var xlStart = rStart + 3;
-          var xlEnd = rEnd + 2;
-          merges.push(colLetter(c) + xlStart + ":" + colLetter(c) + xlEnd);
-          if (c === hsColIdx && totalCasesIdx !== -1) {
-            merges.push(colLetter(totalCasesIdx) + xlStart + ":" + colLetter(totalCasesIdx) + xlEnd);
-          }
-        }
-        rStart = rEnd;
-      }
-    }
-
-    var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-      '<numFmts count="1"><numFmt numFmtId="164" formatCode="@"/></numFmts>' +
-      '<fonts count="3">' +
-        '<font><sz val="11"/><name val="Arial"/></font>' +
-        '<font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
-        '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
-      '</fonts>' +
-      '<fills count="3">' +
-        '<fill><patternFill patternType="none"/></fill>' +
-        '<fill><patternFill patternType="gray125"/></fill>' +
-        '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/><bgColor indexed="64"/></patternFill></fill>' +
-      '</fills>' +
-      '<borders count="2">' +
-        '<border><left/><right/><top/><bottom/><diagonal/></border>' +
-        '<border>' +
-          '<left style="thin"><color rgb="FFCBD5E1"/></left>' +
-          '<right style="thin"><color rgb="FFCBD5E1"/></right>' +
-          '<top style="thin"><color rgb="FFCBD5E1"/></top>' +
-          '<bottom style="thin"><color rgb="FFCBD5E1"/></bottom>' +
-        '</border>' +
-      '</borders>' +
-      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-      '<cellXfs count="5">' +
-        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-        '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-        '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
-      '</cellXfs>' +
-      '</styleSheet>';
-
-    var rowsXml = [];
-    var r1Cells = [];
-    for (var c1 = 0; c1 < totalCols; c1++) {
-      var ref1 = colLetter(c1) + "1";
-      r1Cells.push(c1 === 0
-        ? '<c r="' + ref1 + '" s="1" t="inlineStr"><is><t>' + escXml(reportTitle) + '</t></is></c>'
-        : '<c r="' + ref1 + '" s="1"/>');
-    }
-    rowsXml.push('<row r="1" ht="30" customHeight="1">' + r1Cells.join("") + '</row>');
-
-    var r2Cells = headers.map(function (h, ci) {
-      return '<c r="' + colLetter(ci) + '2" s="2" t="inlineStr"><is><t>' + escXml(h) + '</t></is></c>';
-    });
-    rowsXml.push('<row r="2" ht="26" customHeight="1">' + r2Cells.join("") + '</row>');
-
-    matrix.forEach(function (row, rIdx) {
-      var xlRow = rIdx + 3;
-      var cXml = row.map(function (val, cIdx) {
-        var ref = colLetter(cIdx) + xlRow;
-        if (cIdx === hsColIdx) {
-          return '<c r="' + ref + '" s="4" t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>';
-        }
-        if ((intColSet.has(cIdx) || cIdx === totalCasesIdx) && /^-?\d+$/.test(val)) {
-          return '<c r="' + ref + '" s="3"><v>' + parseInt(val, 10) + '</v></c>';
-        }
-        return '<c r="' + ref + '" s="3" t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>';
-      });
-      rowsXml.push('<row r="' + xlRow + '" ht="22" customHeight="1">' + cXml.join("") + '</row>');
-    });
-
-    var colsXml = '<cols>' + headers.map(function (h, i) {
-      var w = (i === hsColIdx) ? 16 : Math.max(14, h.length + 5);
-      return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
-    }).join("") + '</cols>';
-
-    var mergeXml = merges.length > 0
-      ? '<mergeCells count="' + merges.length + '">' + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join("") + '</mergeCells>'
-      : '';
-
-    var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-      '<sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>' +
-      colsXml + '<sheetData>' + rowsXml.join("") + '</sheetData>' + mergeXml +
-      '</worksheet>';
-
-    var workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      '<sheets><sheet name="التقرير_المجمع" sheetId="1" r:id="rId1"/></sheets></workbook>';
-
-    var wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
-      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-
-    var rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
-
-    var contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
-      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-      '<Default Extension="xml" ContentType="application/xml"/>' +
-      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
-
-    var b64 = buildZipBase64([
-      { name: "[Content_Types].xml", content: contentTypesXml },
-      { name: "_rels/.rels", content: rootRelsXml },
-      { name: "xl/workbook.xml", content: workbookXml },
-      { name: "xl/_rels/workbook.xml.rels", content: wbRelsXml },
-      { name: "xl/styles.xml", content: stylesXml },
-      { name: "xl/worksheets/sheet1.xml", content: sheetXml }
-    ]);
-
-    var safeName = reportTitle.replace(/[\\/:*?"<>|]/g, "_") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
-
-    if (window.CustomsNative && typeof window.CustomsNative.writeFileBase64 === "function") {
-      try {
-        var savedPath = window.CustomsNative.writeFileBase64(safeName, b64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        alert("تم تصدير وحفظ ملف Excel بنجاح:\n" + (savedPath || safeName));
-        return;
-      } catch (err) {
-        console.error("CustomsNative.writeFileBase64 error:", err);
-      }
-    }
-
-    var link = document.createElement("a");
-    link.href = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + b64;
-    link.download = safeName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  window.exportPivotExcel = window.exportGroupedExcel;
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 
