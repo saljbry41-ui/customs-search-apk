@@ -14189,5 +14189,397 @@ table,
 })();
 </script>
 
+
+<script id="analytics-openpyxl-full-engine-v16">
+(function () {
+  if (window.__OPENPYXL_FULL_ENGINE_V16__) return;
+  window.__OPENPYXL_FULL_ENGINE_V16__ = true;
+
+  // مخزن الاختيارات عبر الصفحات (يحافظ على التحديد أثناء التنقل والفلترة)
+  window.__ANA_SELECTED_KEYS__ = window.__ANA_SELECTED_KEYS__ || new Set();
+
+  function colLetter(n) {
+    var s = "";
+    while (n >= 0) {
+      s = String.fromCharCode((n % 26) + 65) + s;
+      n = Math.floor(n / 26) - 1;
+    }
+    return s;
+  }
+
+  function escXml(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipBase64(files) {
+    var enc = new TextEncoder();
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var dataBytes = enc.encode(f.content);
+      var crc = crc32(dataBytes);
+      var size = dataBytes.length;
+
+      var lfh = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lfh.set(nameBytes, 30);
+
+      localParts.push(lfh, dataBytes);
+
+      var cdh = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+
+      centralParts.push(cdh);
+      offset += lfh.length + dataBytes.length;
+    });
+
+    var cdSize = centralParts.reduce(function (acc, p) { return acc + p.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+
+    var out = new Uint8Array(offset + cdSize + eocd.length);
+    var pos = 0;
+    localParts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+    centralParts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+    out.set(eocd, pos);
+
+    var bin = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < out.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, out.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  // استخراج مصفوفة الجدول من DOM (مع فك الدمج الرأسي الظاهري) أو من البيانات الكاملة المفلترة في الذاكرة
+  function extractAnalyticsData(scope) {
+    var tbl = scope.querySelector("table");
+    if (!tbl) return null;
+
+    var ths = Array.from(tbl.querySelectorAll("thead th"));
+    var exportColIndices = [];
+    var headers = [];
+    ths.forEach(function (th, idx) {
+      var label = (th.textContent || "").replace(/\s+/g, " ").trim();
+      var hasChk = !!th.querySelector('input[type="checkbox"]');
+      if (hasChk || label === "تصدير" || label === "تحديد") return;
+      exportColIndices.push(idx);
+      headers.push(label);
+    });
+
+    // إذا كان النظام يخزن كافة الصفوف المفلترة في متغير عام، نستخدمه لتصدير كل الصفوف وليس فقط الصفحة الحالية
+    var allFilteredObjects = window.__ANA_FILTERED_ROWS__ || window.anaFilteredRows || null;
+    if (Array.isArray(allFilteredObjects) && allFilteredObjects.length > 0 && typeof allFilteredObjects[0] === "object") {
+      var selectedSet = window.__ANA_SELECTED_KEYS__;
+      var sourceObjs = selectedSet.size > 0
+        ? allFilteredObjects.filter(function (rowObj, idx) {
+            var key = String(rowObj.__rowKey || rowObj.id || idx);
+            return selectedSet.has(key);
+          })
+        : allFilteredObjects;
+
+      var objMatrix = sourceObjs.map(function (obj) {
+        return headers.map(function (h) {
+          var v = obj[h];
+          return v == null ? "-" : String(v).trim();
+        });
+      });
+      return { headers: headers, matrix: objMatrix };
+    }
+
+    // المسار المباشر من DOM مع دعم التحديد الانتقائي
+    var trs = Array.from(tbl.querySelectorAll("tbody tr")).filter(function (tr) {
+      return tr.style.display !== "none" && tr.querySelectorAll("td").length > 0;
+    });
+
+    var checkedRows = trs.filter(function (tr) {
+      var cb = tr.querySelector('input[type="checkbox"]');
+      return cb && cb.checked;
+    });
+    var targetRows = checkedRows.length > 0 ? checkedRows : trs;
+
+    var activeRowspans = {};
+    var fullGrid = [];
+    trs.forEach(function (tr) {
+      var tds = Array.from(tr.querySelectorAll("td"));
+      var rowCells = [];
+      var tdPtr = 0;
+      for (var c = 0; c < ths.length; c++) {
+        if (activeRowspans[c] && activeRowspans[c].rem > 0) {
+          rowCells.push(activeRowspans[c].val);
+          activeRowspans[c].rem--;
+        } else {
+          var td = tds[tdPtr++];
+          var val = td ? (td.textContent || "").replace(/\s+/g, " ").trim() : "";
+          var rs = td ? parseInt(td.getAttribute("rowspan") || "1", 10) : 1;
+          if (rs > 1) activeRowspans[c] = { val: val, rem: rs - 1 };
+          rowCells.push(val);
+        }
+      }
+      fullGrid.push({ tr: tr, cells: rowCells });
+    });
+
+    var targetSet = new Set(targetRows);
+    var matrix = fullGrid
+      .filter(function (item) { return targetSet.has(item.tr); })
+      .map(function (item) {
+        return exportColIndices.map(function (ci) { return item.cells[ci]; });
+      });
+
+    return { headers: headers, matrix: matrix };
+  }
+
+  window.exportGroupedExcel = function () {
+    var scope = document.getElementById("view-analytics") || document.body;
+    var extracted = extractAnalyticsData(scope);
+    if (!extracted || extracted.headers.length === 0 || extracted.matrix.length === 0) {
+      alert("لا توجد بيانات مطابقة للتصدير حالياً.");
+      return;
+    }
+
+    var headers = extracted.headers;
+    var matrix = extracted.matrix;
+    var titleEl = scope.querySelector("#ana-title-text, .report-title, h2, h3");
+    var reportTitle = titleEl ? titleEl.textContent.replace(/\s+/g, " ").trim() : "تقرير التحليل والتجميع الجمركي";
+
+    var hsColIdx = headers.findIndex(function (h) { return h.indexOf("البند") !== -1; });
+    var totalCasesIdx = headers.findIndex(function (h) { return h.indexOf("إجمالي حالات") !== -1 || h.indexOf("اجمالي حالات") !== -1; });
+
+    // حماية الأصفار اليسارية (zfill(8)) لعمود البند التعريفي
+    matrix.forEach(function (row) {
+      if (hsColIdx !== -1 && row[hsColIdx] && row[hsColIdx] !== "-") {
+        var digits = row[hsColIdx].replace(/\D/g, "");
+        if (digits.length > 0 && digits.length <= 8) {
+          row[hsColIdx] = digits.padStart(8, "0");
+        }
+      }
+    });
+
+    var intColSet = new Set();
+    headers.forEach(function (h, cIdx) {
+      if (cIdx === hsColIdx || cIdx === totalCasesIdx) return;
+      if (h.indexOf("العدد") !== -1 || h.indexOf("التكرار") !== -1 || h.indexOf("كمية") !== -1 || h.indexOf("قيمة") !== -1 || h.indexOf("مجموع") !== -1) {
+        intColSet.add(cIdx);
+      }
+    });
+
+    // حساب الدمج الرأسي الهرمي (Hierarchical Vertical Merge)
+    var merges = [];
+    var totalCols = headers.length;
+    if (totalCols > 1) {
+      merges.push("A1:" + colLetter(totalCols - 1) + "1");
+    }
+
+    var numRows = matrix.length;
+    for (var c = 0; c < totalCols; c++) {
+      if (intColSet.has(c) || c === totalCasesIdx) continue;
+      var rStart = 0;
+      while (rStart < numRows) {
+        var rEnd = rStart + 1;
+        var baseVal = matrix[rStart][c];
+        if (baseVal && baseVal !== "-") {
+          while (rEnd < numRows && matrix[rEnd][c] === baseVal) {
+            var parentsMatch = true;
+            for (var p = 0; p < c; p++) {
+              if (!intColSet.has(p) && p !== totalCasesIdx && matrix[rEnd][p] !== matrix[rStart][p]) {
+                parentsMatch = false;
+                break;
+              }
+            }
+            if (!parentsMatch) break;
+            rEnd++;
+          }
+        }
+        if (rEnd - rStart > 1) {
+          var xlStart = rStart + 3;
+          var xlEnd = rEnd + 2;
+          merges.push(colLetter(c) + xlStart + ":" + colLetter(c) + xlEnd);
+          if (c === hsColIdx && totalCasesIdx !== -1) {
+            merges.push(colLetter(totalCasesIdx) + xlStart + ":" + colLetter(totalCasesIdx) + xlEnd);
+          }
+        }
+        rStart = rEnd;
+      }
+    }
+
+    var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="@"/></numFmts>' +
+      '<fonts count="3">' +
+        '<font><sz val="11"/><name val="Arial"/></font>' +
+        '<font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
+        '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
+      '</fonts>' +
+      '<fills count="3">' +
+        '<fill><patternFill patternType="none"/></fill>' +
+        '<fill><patternFill patternType="gray125"/></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/><bgColor indexed="64"/></patternFill></fill>' +
+      '</fills>' +
+      '<borders count="2">' +
+        '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+        '<border>' +
+          '<left style="thin"><color rgb="FFCBD5E1"/></left>' +
+          '<right style="thin"><color rgb="FFCBD5E1"/></right>' +
+          '<top style="thin"><color rgb="FFCBD5E1"/></top>' +
+          '<bottom style="thin"><color rgb="FFCBD5E1"/></bottom>' +
+        '</border>' +
+      '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="5">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '</cellXfs>' +
+      '</styleSheet>';
+
+    var rowsXml = [];
+    var r1Cells = [];
+    for (var c1 = 0; c1 < totalCols; c1++) {
+      var ref1 = colLetter(c1) + "1";
+      r1Cells.push(c1 === 0
+        ? '<c r="' + ref1 + '" s="1" t="inlineStr"><is><t>' + escXml(reportTitle) + '</t></is></c>'
+        : '<c r="' + ref1 + '" s="1"/>');
+    }
+    rowsXml.push('<row r="1" ht="30" customHeight="1">' + r1Cells.join("") + '</row>');
+
+    var r2Cells = headers.map(function (h, ci) {
+      return '<c r="' + colLetter(ci) + '2" s="2" t="inlineStr"><is><t>' + escXml(h) + '</t></is></c>';
+    });
+    rowsXml.push('<row r="2" ht="26" customHeight="1">' + r2Cells.join("") + '</row>');
+
+    matrix.forEach(function (row, rIdx) {
+      var xlRow = rIdx + 3;
+      var cXml = row.map(function (val, cIdx) {
+        var ref = colLetter(cIdx) + xlRow;
+        if (cIdx === hsColIdx) {
+          return '<c r="' + ref + '" s="4" t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>';
+        }
+        if ((intColSet.has(cIdx) || cIdx === totalCasesIdx) && /^-?\d+$/.test(val)) {
+          return '<c r="' + ref + '" s="3"><v>' + parseInt(val, 10) + '</v></c>';
+        }
+        return '<c r="' + ref + '" s="3" t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>';
+      });
+      rowsXml.push('<row r="' + xlRow + '" ht="22" customHeight="1">' + cXml.join("") + '</row>');
+    });
+
+    var colsXml = '<cols>' + headers.map(function (h, i) {
+      var w = (i === hsColIdx) ? 16 : Math.max(14, h.length + 5);
+      return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join("") + '</cols>';
+
+    var mergeXml = merges.length > 0
+      ? '<mergeCells count="' + merges.length + '">' + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join("") + '</mergeCells>'
+      : '';
+
+    var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>' +
+      colsXml + '<sheetData>' + rowsXml.join("") + '</sheetData>' + mergeXml +
+      '</worksheet>';
+
+    var workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="التقرير_المجمع" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+    var wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+
+    var rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+
+    var contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+
+    var b64 = buildZipBase64([
+      { name: "[Content_Types].xml", content: contentTypesXml },
+      { name: "_rels/.rels", content: rootRelsXml },
+      { name: "xl/workbook.xml", content: workbookXml },
+      { name: "xl/_rels/workbook.xml.rels", content: wbRelsXml },
+      { name: "xl/styles.xml", content: stylesXml },
+      { name: "xl/worksheets/sheet1.xml", content: sheetXml }
+    ]);
+
+    var safeName = reportTitle.replace(/[\\/:*?"<>|]/g, "_") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+
+    if (window.CustomsNative && typeof window.CustomsNative.writeFileBase64 === "function") {
+      try {
+        var savedPath = window.CustomsNative.writeFileBase64(safeName, b64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        alert("تم تصدير وحفظ ملف Excel بنجاح:\n" + (savedPath || safeName));
+        return;
+      } catch (err) {
+        console.error("CustomsNative.writeFileBase64 error:", err);
+      }
+    }
+
+    var link = document.createElement("a");
+    link.href = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + b64;
+    link.download = safeName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  window.exportPivotExcel = window.exportGroupedExcel;
+})();
+</script>
+
 </body>
 </html>
