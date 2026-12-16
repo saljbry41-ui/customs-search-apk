@@ -6950,10 +6950,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   vertical-align: middle;
 }
 
-/* ضمان التمرير العمودي في الشاشة الرئيسية #homeView حتى لا تُقص بطاقة الرادار والحاسبة */
 #homeView {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 28px !important;
 }
 
 #homeView #v75-hub-panel {
@@ -7062,7 +7062,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   transform: scale(0.98);
 }
 
-/* تثبيت عرض عمود زر «احسب الرسوم» في جدول نتائج البحث العام #resultsTable */
 #resultsTable th.v75-th-calc,
 #resultsTable td.v75-td-calc {
   width: 106px !important;
@@ -7093,7 +7092,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   transform: scale(0.95);
 }
 
-/* شاشة حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS) */
 #v75-calc-overlay {
   display: none;
   position: fixed;
@@ -17353,6 +17351,16 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         var stored = localStorage.getItem("customs_db_path") ||
                      localStorage.getItem("db_path") ||
                      localStorage.getItem("selected_db_folder") || "";
+        if (!stored) {
+          for (var k = 0; k < localStorage.length; k++) {
+            var key = localStorage.key(k);
+            var val = localStorage.getItem(key) || "";
+            if (val.indexOf("costoms.db") !== -1 || val.indexOf("/storage/emulated/0") === 0) {
+              stored = val;
+              break;
+            }
+          }
+        }
         if (stored) {
           customsPath = stored.endsWith(".db") ? stored : (stored.replace(/\/+$/, "") + "/costoms.db");
         }
@@ -17432,7 +17440,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
   }
 
-  // التثبيت المضمون داخل الشاشة الرئيسية #homeView أسفل البطاقتين المزدوجتين
+  // التثبيت المضمون داخل الشاشة الرئيسية #homeView أسفل حاوية #homeSearchBtn مباشرة
   function mountHubPanelInHomeView() {
     var homeView = document.getElementById("homeView");
     if (!homeView) return;
@@ -17460,23 +17468,20 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         '<span>حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</span>' +
       '</button>';
 
-    // البحث عن حاوية البطاقتين المزدوجتين داخل #homeView
     var searchBtn = document.getElementById("homeSearchBtn");
-    var targetContainer = null;
-    if (searchBtn) {
-      var p1 = searchBtn.parentElement;
-      if (p1 && p1 !== homeView) {
-        // إذا كان searchBtn داخل بطاقة فرعية وكان أباها هو صف البطاقتين
-        if (p1.parentElement && p1.parentElement !== homeView && p1.parentElement.children.length >= 2) {
-          targetContainer = p1.parentElement;
-        } else {
-          targetContainer = p1;
-        }
+    var directHomeChild = null;
+    if (searchBtn && homeView.contains(searchBtn)) {
+      var curr = searchBtn;
+      while (curr.parentElement && curr.parentElement !== homeView) {
+        curr = curr.parentElement;
+      }
+      if (curr.parentElement === homeView) {
+        directHomeChild = curr;
       }
     }
 
-    if (targetContainer && targetContainer.parentElement) {
-      targetContainer.parentElement.insertBefore(panel, targetContainer.nextSibling);
+    if (directHomeChild) {
+      homeView.insertBefore(panel, directHomeChild.nextSibling);
     } else {
       homeView.appendChild(panel);
     }
@@ -17488,6 +17493,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       refreshDatabaseRadar();
     };
     refreshDatabaseRadar();
+    setTimeout(refreshDatabaseRadar, 1200);
   }
 
   // الربط المباشر بصفوف نتائج البحث العام #resultsTable (#tableHeader / #tableBody)
@@ -17507,7 +17513,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     for (var i = 0; i < cells.length; i++) {
       var val = String(cells[i].textContent || "").trim();
       var h = String(headers[i] || "").trim();
-      if (!val || val === "-") continue;
+      if (!val || val === "-") {
+        if (agreement === null && /(?:اتفاق|els)/i.test(h)) agreement = "";
+        continue;
+      }
 
       if (!hsCode && (/(?:بند|رمز|hs)/i.test(h) || /^\d{6,10}$/.test(val.replace(/[\.\s]/g, "")))) {
         hsCode = val.replace(/\s+/g, "");
@@ -17546,27 +17555,25 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var bodyRows = tbody.querySelectorAll("tr");
     if (!bodyRows.length) return;
 
-    var ths = thead ? Array.from(thead.querySelectorAll("th")) : [];
-    var headers = ths.map(function (th) { return String(th.textContent || "").trim(); });
-
-    if (thead) {
-      var headRow = thead.querySelector("tr") || thead;
-      if (headRow && !headRow.querySelector(".v75-th-calc")) {
-        var th = document.createElement("th");
-        th.className = "v75-th-calc";
-        th.textContent = "الحاسبة";
-        headRow.appendChild(th);
-      }
+    var headRow = (thead && thead.tagName === "TR") ? thead : (thead ? thead.querySelector("tr") : null);
+    if (headRow && !headRow.querySelector(".v75-th-calc")) {
+      var th = document.createElement("th");
+      th.className = "v75-th-calc";
+      th.textContent = "الحاسبة";
+      headRow.appendChild(th);
     }
 
-    var totalCols = (thead ? thead.querySelectorAll("th").length : 0);
+    var origThs = headRow
+      ? Array.from(headRow.querySelectorAll("th:not(.v75-th-calc)"))
+      : [];
+    var headers = origThs.map(function (th) { return String(th.textContent || "").trim(); });
+    var totalCols = headRow ? headRow.querySelectorAll("th").length : 0;
 
     for (var r = 0; r < bodyRows.length; r++) {
       var tr = bodyRows[r];
       if (tr.querySelector(".v75-row-calc-btn") || tr.dataset.v75RowDone === "1") continue;
 
       var tds = tr.querySelectorAll("td");
-      // إذا كان الصف صف رسالة فارغة أو فاصل (خلية واحدة بـ colspan)
       if (tds.length === 1 && tds[0].hasAttribute("colspan")) {
         if (totalCols > 1) {
           tds[0].setAttribute("colspan", String(totalCols));
@@ -17613,7 +17620,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 
   function bootV75() {
     syncAllV75();
-    // مراقبة الحاوية الرئيسية والنتائج حتى عند إعادة رسم الجدول أو التبديل بين الشاشات
     var rootTarget = document.body || document.documentElement;
     if (rootTarget) {
       new MutationObserver(scheduleSyncV75).observe(rootTarget, {
