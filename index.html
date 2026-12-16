@@ -6570,6 +6570,65 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-analytics-nav-fix-css-v37">
+#aud-view-analytics .aud-v36-top-header .aud-v36-col-select-wrap select {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  border: 2px solid #F59E0B !important;
+  box-shadow: 0 0 0 1px #FEF3C7 !important;
+  border-radius: 10px !important;
+  height: 42px !important;
+  padding: 0 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  min-width: 74px !important;
+  max-width: 105px !important;
+  appearance: auto !important;
+}
+#aud-view-analytics .aud-v36-top-header .aud-v36-search-input {
+  flex: 1 1 auto !important;
+  min-width: 90px !important;
+  border-radius: 10px !important;
+  padding: 0 10px !important;
+  font-size: 12.5px !important;
+}
+#aud-view-analytics .aud-v36-pag-bar {
+  gap: 4px !important;
+  padding: 8px 6px !important;
+}
+#aud-view-analytics .aud-v36-pag-bar .aud-v36-pag-sq {
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  color: #FFFFFF !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+}
+#aud-view-analytics .aud-v36-pag-bar .aud-v36-pag-go,
+#aud-view-analytics .aud-v36-pag-bar .aud-v36-pag-dark {
+  flex-shrink: 0 !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  font-size: 12.5px !important;
+}
+#aud-view-analytics .aud-v36-pag-bar .aud-v36-pag-input {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 36px !important;
+  font-size: 12.5px !important;
+}
+#aud-view-analytics .aud-v36-pag-bar .aud-v36-pag-status {
+  flex-shrink: 0 !important;
+  font-size: 12.5px !important;
+  padding: 0 2px !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -15532,6 +15591,95 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   var obs = new MutationObserver(function () {
     clearTimeout(tId);
     tId = setTimeout(applyAllThreeViewsUI, 70);
+  });
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+
+<script id="aud-analytics-nav-fix-js-v37">
+(function () {
+  if (window.__AUD_ANALYTICS_NAV_FIX_JS_V37__) return;
+  window.__AUD_ANALYTICS_NAV_FIX_JS_V37__ = true;
+
+  function cleanStr(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function returnToPreviousAuditScreen() {
+    var anaView = document.getElementById("aud-view-analytics");
+    var dashView = document.getElementById("aud-view-dashboard");
+    var rawView = document.getElementById("aud-view-raw");
+    var setView = document.getElementById("aud-view-settings");
+
+    if (dashView) {
+      // نقل فئات التفعيل (مثل active أو is-active) من شاشة التحليل إلى شاشة سجل المراجعة
+      if (anaView) {
+        ["active", "is-active", "show", "open"].forEach(function (cls) {
+          if (anaView.classList.contains(cls)) {
+            anaView.classList.remove(cls);
+            dashView.classList.add(cls);
+          }
+        });
+        anaView.style.display = "none";
+      }
+      if (rawView) rawView.style.display = "none";
+      if (setView) setView.style.display = "none";
+
+      dashView.removeAttribute("hidden");
+      dashView.classList.remove("hidden", "d-none");
+      dashView.style.display = "block";
+      window.scrollTo(0, 0);
+      return true;
+    }
+    return false;
+  }
+
+  function patchAnalyticsNavigationAndFooter() {
+    var anaView = document.getElementById("aud-view-analytics");
+    if (!anaView) return;
+
+    // 1. ربط زر "الرئيسية" في الشريط العلوي للعودة إلى النافذة السابقة (#aud-view-dashboard)
+    var topHeader = anaView.querySelector(".aud-v36-top-header");
+    var homeBtn = anaView.querySelector(".aud-v36-btn-home-top") ||
+      (topHeader && Array.from(topHeader.querySelectorAll("button")).find(function (b) {
+        return cleanStr(b.textContent).indexOf("الرئيسية") !== -1;
+      }));
+
+    if (homeBtn && !homeBtn.dataset.v37BackBound) {
+      homeBtn.dataset.v37BackBound = "1";
+      homeBtn.removeAttribute("onclick");
+      homeBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        returnToPreviousAuditScreen();
+      }, true);
+    }
+
+    // 2. الحفاظ على تنسيق "1 of 252" في مؤشر الصفحات السفلي بعد كل تحديث للجدول
+    var pagInfo = document.getElementById("aud-pag-info");
+    if (pagInfo) {
+      var txt = cleanStr(pagInfo.textContent);
+      if (txt.indexOf("/") !== -1 && txt.indexOf("of") === -1) {
+        var parts = txt.split("/");
+        if (parts.length === 2) {
+          pagInfo.textContent = cleanStr(parts[0]) + " of " + cleanStr(parts[1]);
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", patchAnalyticsNavigationAndFooter);
+  } else {
+    patchAnalyticsNavigationAndFooter();
+  }
+
+  var tId = null;
+  var obs = new MutationObserver(function () {
+    clearTimeout(tId);
+    tId = setTimeout(patchAnalyticsNavigationAndFooter, 40);
   });
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
