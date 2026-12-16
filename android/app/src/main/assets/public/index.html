@@ -6933,6 +6933,16 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-raw-scroll-css-v72">
+#customs-audit-screen #aud-view-raw .aud-table-wrap {
+  max-height: calc(100vh - 84px) !important;
+  overflow: auto !important;
+  padding-bottom: 56px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -12870,72 +12880,139 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   }
 
   async function openRawStageView() {
-    closeAudModal('aud-modal-stage');
-    if (!audState.activeReport || !audState.pendingStageRow) return;
-    notify('جاري جلب السجلات الخام من dynamic_report.db...');
-    try {
-      var rep = audState.activeReport;
-      var stage = audState.pendingStageRow;
-      var tables = await getMatchingTables(rep.group_name);
-      var whereParts = [];
-      var params = [];
+  closeAudModal('aud-modal-stage');
+  if (!audState.activeReport || !audState.pendingStageRow) return;
+  notify('جاري جلب جميع السجلات الخام لهذه المرحلة من dynamic_report.db...');
+  try {
+    var rep = audState.activeReport;
+    var stage = audState.pendingStageRow;
+    var tables = await getMatchingTables(rep.group_name);
+    var expectedCount = Number(stage['العدد_التكرار'] || 0);
 
-      audState.groupingCols.forEach(function (col) {
-        var val = String(stage[col] || '').trim();
-        if (val && val !== '-') {
-          if (isTariffCol(col)) {
-            var padded = formatTariff(val);
-            var stripped = padded.replace(/^0+/, '') || '0';
-            var numT = Number(stripped);
-            if (!isNaN(numT)) {
-              whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR CAST([' + col + '] AS REAL) = ?)');
-              params.push(padded, stripped, stripped + '.0', numT);
-            } else {
-              whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ?)');
-              params.push(padded, stripped);
-            }
-          } else {
-            var numVal = Number(val);
-            if (!isNaN(numVal) && val !== '') {
-              var intStr = Number.isInteger(numVal) ? String(numVal) : val;
-              whereParts.push('(TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR TRIM(CAST([' + col + '] AS TEXT)) = ? OR CAST([' + col + '] AS REAL) = ?)');
-              params.push(val, intStr, intStr + '.0', numVal);
-            } else {
-              whereParts.push('TRIM(CAST([' + col + '] AS TEXT)) = ?');
-              params.push(val);
-            }
-          }
-        }
-      });
-
-      var whereSql = whereParts.length ? (' WHERE ' + whereParts.join(' AND ')) : '';
-      var matched = [];
-      for (var i = 0; i < tables.length; i++) {
-        var part = await auditSql('SELECT * FROM [' + tables[i] + ']' + whereSql + ';', params);
-        matched = matched.concat(part);
-      }
-
-      var allCfg = loadAllCfg();
-      var cfg = allCfg[rep.group_name];
-      var allCols = matched.length ? Object.keys(matched[0]).filter(function (c) { return !INTERNAL_COLS[c]; }) : [];
-      var cols = (cfg && cfg.details && cfg.details.length)
-        ? cfg.details.filter(function (c) { return allCols.indexOf(c) !== -1; })
-        : allCols.slice(0, 10);
-      if (!cols.length) cols = allCols.slice(0, 10);
-
-      audState.rawRows = matched;
-      audState.rawCols = cols;
-      audState.rawTitle = rep.report_title + ' (' + matched.length + ' سجل خام)';
-      document.getElementById('aud-raw-title').textContent = audState.rawTitle;
-      document.getElementById('aud-raw-thead').innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
-      document.getElementById('aud-raw-tbody').innerHTML = matched.map(function (r) {
-        return '<tr>' + cols.map(function (c) { return '<td>' + cleanVal(r[c], c) + '</td>'; }).join('') + '</tr>';
-      }).join('');
-      showAudView('raw');
-    } catch (err) {
-      notify('خطأ: ' + err.message);
+    var gCols = (audState.groupingCols && audState.groupingCols.length)
+      ? audState.groupingCols.slice()
+      : [];
+    if (!gCols.length && rep.grouping_cols) {
+      try { gCols = JSON.parse(rep.grouping_cols); } catch (_) {}
     }
+
+    var allCfg = loadAllCfg();
+    var cfg = allCfg[rep.group_name] || {};
+    var fCol = cfg.filter_col || '';
+    var fVals = Array.isArray(cfg.filter_vals) ? cfg.filter_vals : [];
+    var fSet = (fCol && fVals.length)
+      ? new Set(fVals.map(function (v) { return cleanVal(v, fCol); }))
+      : null;
+
+    var whereParts = [];
+    var params = [];
+
+    gCols.forEach(function (col) {
+      var rawStageVal = (stage[col] !== undefined && stage[col] !== null) ? stage[col] : '-';
+      var expected = cleanVal(rawStageVal, col);
+
+      if (expected === '-') {
+        whereParts.push(
+          "([" + col + "] IS NULL OR TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) IN ('', '-', 'nan', 'NaN', 'NAN', 'none', 'None', 'NONE'))"
+        );
+      } else if (isTariffCol(col)) {
+        var digitsOnly = expected.replace(/\D/g, '');
+        var noLeadZero = digitsOnly.replace(/^0+/, '') || '0';
+        if (noLeadZero !== '0') {
+          whereParts.push(
+            "(REPLACE(REPLACE(REPLACE(TRIM(CAST([" + col + "] AS TEXT)), '.', ''), ' ', ''), '-', '') LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
+          );
+          params.push('%' + noLeadZero + '%', Number(noLeadZero));
+        }
+      } else {
+        var cleanTxt = expected.replace(/[\r\n]+/g, ' ').trim();
+        var numVal = Number(cleanTxt);
+        if (!isNaN(numVal) && cleanTxt !== '') {
+          whereParts.push(
+            "(TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
+          );
+          params.push('%' + cleanTxt + '%', numVal);
+        } else {
+          whereParts.push(
+            "TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ?"
+          );
+          params.push('%' + cleanTxt + '%');
+        }
+      }
+    });
+
+    function filterExactStageRows(rowsList) {
+      return rowsList.filter(function (row) {
+        if (fSet && !fSet.has(cleanVal(row[fCol], fCol))) {
+          return false;
+        }
+        for (var k = 0; k < gCols.length; k++) {
+          var col = gCols[k];
+          var rawStageVal = (stage[col] !== undefined && stage[col] !== null) ? stage[col] : '-';
+          var expected = cleanVal(rawStageVal, col);
+          var actual = cleanVal(row[col], col);
+          if (actual !== expected) return false;
+        }
+        return true;
+      });
+    }
+
+    var whereSql = whereParts.length ? (' WHERE ' + whereParts.join(' AND ')) : '';
+    var candidateRows = [];
+    for (var i = 0; i < tables.length; i++) {
+      var part = await auditSql('SELECT * FROM [' + tables[i] + ']' + whereSql + ';', params);
+      candidateRows = candidateRows.concat(part);
+    }
+
+    var matched = filterExactStageRows(candidateRows);
+
+    // مسار احتياطي شامل يضمن مطابقة 100% من الحالات عند اختلاف تنسيق النصوص في SQLite
+    if (expectedCount > 0 && matched.length < expectedCount && whereSql) {
+      var fullScanRows = [];
+      for (var j = 0; j < tables.length; j++) {
+        var fullPart = await auditSql('SELECT * FROM [' + tables[j] + '];');
+        fullScanRows = fullScanRows.concat(fullPart);
+      }
+      var fullMatched = filterExactStageRows(fullScanRows);
+      if (fullMatched.length > matched.length) {
+        matched = fullMatched;
+      }
+    }
+
+    var allCols = matched.length
+      ? Object.keys(matched[0]).filter(function (c) { return !INTERNAL_COLS[c]; })
+      : [];
+    var cols = (cfg && cfg.details && cfg.details.length)
+      ? cfg.details.filter(function (c) { return allCols.indexOf(c) !== -1; })
+      : allCols;
+    if (!cols.length) cols = allCols;
+
+    audState.rawRows = matched;
+    audState.rawCols = cols;
+    window.__AUD_GET_RAW_ROWS__ = function () { return audState.rawRows || []; };
+
+    var countLabel = expectedCount > 0
+      ? (matched.length + ' من ' + expectedCount + ' سجل خام')
+      : (matched.length + ' سجل خام');
+    audState.rawTitle = rep.report_title + ' (' + countLabel + ')';
+    document.getElementById('aud-raw-title').textContent = audState.rawTitle;
+
+    document.getElementById('aud-raw-thead').innerHTML =
+      '<tr><th>#</th>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+
+    document.getElementById('aud-raw-tbody').innerHTML = matched.map(function (r, idx) {
+      return '<tr><td>' + (idx + 1) + '</td>' + cols.map(function (c) {
+        return '<td>' + cleanVal(r[c], c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+
+    showAudView('raw');
+    var wrap = document.querySelector('#aud-view-raw .aud-table-wrap');
+    if (wrap) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+  } catch (err) {
+    notify('خطأ: ' + err.message);
   }
+}
 
   function exportToExcel(filename, cols, rows) {
     if (typeof XLSX === 'undefined') { notify('مكتبة SheetJS غير محمّلة'); return; }
