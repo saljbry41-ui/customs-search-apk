@@ -6824,25 +6824,83 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-
-<style id="aud-return-icon-css-v56">
-.aud-v56-icon-btn {
+<style id="aud-header-return-css-v57">
+.aud-v57-title-banner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  margin-bottom: 14px !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+  direction: rtl !important;
+}
+.aud-v57-title-banner.v57-theme-settings {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0F766E 100%) !important;
+}
+.aud-v57-title-banner.v57-theme-migration {
+  background: linear-gradient(135deg, #0F172A 0%, #0F766E 60%, #0284C7 100%) !important;
+}
+.aud-v57-title-banner.v57-theme-home {
+  background: linear-gradient(135deg, #0F172A 0%, #164E63 55%, #0D9488 100%) !important;
+}
+.aud-v57-title-banner.v57-theme-raw {
+  background: linear-gradient(135deg, #1E293B 0%, #0F766E 100%) !important;
+}
+.aud-v57-banner-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: right !important;
+}
+.aud-v57-banner-title {
+  margin: 0 !important;
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  color: #FFFFFF !important;
+}
+.aud-v57-banner-sub {
+  margin: 4px 0 0 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #E2E8F0 !important;
+}
+.aud-v57-circle-back-btn {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+  background: radial-gradient(circle at 30% 25%, #14B8A6 0%, #0F766E 48%, #0F172A 100%) !important;
+  color: #FFFFFF !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 44px !important;
-  height: 40px !important;
-  padding: 0 10px !important;
-  gap: 0 !important;
-  line-height: 1 !important;
-  vertical-align: middle !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28) !important;
+  transition: transform 0.14s ease, filter 0.14s ease !important;
 }
-.aud-v56-icon-btn svg.aud-v56-turn-arrow {
-  width: 22px !important;
-  height: 22px !important;
+.aud-v57-circle-back-btn:active {
+  transform: scale(0.93) !important;
+  filter: brightness(1.08) !important;
+}
+.aud-v57-circle-back-btn svg {
+  width: 20px !important;
+  height: 20px !important;
   display: block !important;
   flex-shrink: 0 !important;
   pointer-events: none !important;
+}
+.aud-v57-hidden-duplicate-back {
+  display: none !important;
 }
 </style>
 
@@ -16136,14 +16194,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-
-<script id="aud-return-icon-js-v56">
+<script id="aud-header-return-js-v57">
 (function () {
-  if (window.__AUD_RETURN_ICON_V56__) return;
-  window.__AUD_RETURN_ICON_V56__ = true;
+  if (window.__AUD_HEADER_RETURN_V57__) return;
+  window.__AUD_HEADER_RETURN_V57__ = true;
 
   var TURN_ARROW_SVG =
-    '<svg class="aud-v56-turn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<polyline points="9 14 4 9 9 4"/>' +
     '<path d="M20 20v-7a4 4 0 0 0-4-4H4"/>' +
     '</svg>';
@@ -16160,54 +16217,217 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
   }
 
-  function matchesTargetLabel(txt) {
-    if (!txt || txt.length > 90) return false;
+  function fixTypographyNodes(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf("\u0627\u0644\u0645\u0645\u062c\u0645\u0648\u0639\u0647") !== -1) {
+        node.nodeValue = node.nodeValue.replace(/\u0627\u0644\u0645\u0645\u062c\u0645\u0648\u0639\u0647/g, "\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629");
+      }
+    }
+  }
+
+  function matchesTargetBackButton(el) {
+    if (!el || el.id === "aud-v52-return-btn") return false;
+    if (el.classList && el.classList.contains("aud-v57-circle-back-btn")) return false;
+    var origLabel = (el.dataset && el.dataset.v57OrigLabel) || el.getAttribute("aria-label") || normText(el.textContent);
+    if (!origLabel || origLabel.length > 100) return false;
     for (var i = 0; i < TARGET_LABELS.length; i++) {
-      var lbl = TARGET_LABELS[i];
-      if (txt === lbl || txt.indexOf(lbl) === 0) {
+      if (origLabel === TARGET_LABELS[i] || origLabel.indexOf(TARGET_LABELS[i]) === 0) {
         return true;
       }
     }
     return false;
   }
 
-  function applyTurnIconsToButtons() {
-    var candidates = document.querySelectorAll("button, a.aud-btn, [role='button']");
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      // استثناء زر "عودة" المضاف سابقاً في شريط التحليل العلوي
-      if (el.id === "aud-v52-return-btn") continue;
-      if (el.dataset && el.dataset.v56TurnIconApplied === "1") continue;
+  function triggerOriginalButtonAction(origBtn) {
+    if (!origBtn) return;
+    if (typeof origBtn.onclick === "function") {
+      try { origBtn.onclick.call(origBtn, new MouseEvent("click", { bubbles: true, cancelable: true })); return; } catch (_) {}
+    }
+    var navAttr = origBtn.getAttribute("data-aud-nav");
+    if (navAttr && typeof window.showAudView === "function") {
+      try { window.showAudView(navAttr); return; } catch (_) {}
+    }
+    var dact = origBtn.getAttribute("data-v36-dact");
+    if (dact === "home" && typeof window.__openAppHomeScreen === "function") {
+      try { window.__openAppHomeScreen(); return; } catch (_) {}
+    }
+    origBtn.dataset.v57BypassGuard = "1";
+    try { origBtn.click(); } finally {
+      setTimeout(function () { delete origBtn.dataset.v57BypassGuard; }, 0);
+    }
+  }
 
-      var rawTxt = normText(el.textContent);
-      if (!matchesTargetLabel(rawTxt)) continue;
+  function findSectionContainer(btn, themeKey) {
+    var sec = btn.closest("section, .aud-view, [id^='aud-view-'], .aud-container");
+    if (!sec) return btn.parentElement;
+    if (themeKey === "settings") {
+      var sView = document.getElementById("aud-view-settings");
+      if (sView) return sView.querySelector(".aud-container") || sView;
+    } else if (themeKey === "migration") {
+      var mView = document.getElementById("aud-view-dashboard");
+      if (mView) return mView.querySelector(".aud-v36-injected") || mView.querySelector(".aud-container") || mView;
+    } else if (themeKey === "home") {
+      var hView = document.getElementById("aud-view-home");
+      if (hView) return hView.querySelector(".aud-container") || hView;
+    } else if (themeKey === "raw") {
+      var rView = document.getElementById("aud-view-raw");
+      if (rView) return rView.querySelector(".aud-container") || rView;
+    }
+    return sec;
+  }
 
-      // الحفاظ التام على جميع attributes و event listeners السابقة وتغيير المحتوى المرئي فقط
-      if (!el.getAttribute("aria-label")) {
-        el.setAttribute("aria-label", rawTxt);
+  function detectThemeForButton(btn, labelText) {
+    var inSettings = !!(btn.closest && btn.closest("#aud-view-settings"));
+    var inDashboard = !!(btn.closest && btn.closest("#aud-view-dashboard"));
+    var inHome = !!(btn.closest && btn.closest("#aud-view-home"));
+    var inRaw = !!(btn.closest && btn.closest("#aud-view-raw"));
+    if (inRaw || labelText.indexOf("التحليل") !== -1) return "raw";
+    if (inDashboard || labelText.indexOf("التدقيق") !== -1) return "migration";
+    if (inHome || labelText.indexOf("الواجهة الرئيسية للتطبيق") !== -1) return "home";
+    if (inSettings || labelText.indexOf("الإعدادات") !== -1 || labelText.indexOf("الحقول") !== -1) return "settings";
+    return "settings";
+  }
+
+  function ensureHeaderBannerWithCircleBack(container, themeKey, titleText, subText, origBtn) {
+    if (!container) return;
+    var bannerId = "aud-v57-banner-" + themeKey;
+    var existingBanner = document.getElementById(bannerId);
+
+    if (!existingBanner) {
+      existingBanner = document.createElement("div");
+      existingBanner.id = bannerId;
+      existingBanner.className = "aud-v57-title-banner v57-theme-" + themeKey;
+
+      var textWrap = document.createElement("div");
+      textWrap.className = "aud-v57-banner-text";
+
+      var hEl = document.createElement("div");
+      hEl.className = "aud-v57-banner-title";
+      hEl.textContent = titleText;
+      textWrap.appendChild(hEl);
+
+      if (subText) {
+        var sEl = document.createElement("div");
+        sEl.className = "aud-v57-banner-sub";
+        sEl.textContent = subText;
+        textWrap.appendChild(sEl);
       }
-      if (!el.getAttribute("title")) {
-        el.setAttribute("title", rawTxt);
+
+      var circleBtn = document.createElement("button");
+      circleBtn.type = "button";
+      circleBtn.className = "aud-v57-circle-back-btn";
+      circleBtn.setAttribute("aria-label", origBtn.getAttribute("aria-label") || "رجوع");
+      circleBtn.setAttribute("title", origBtn.getAttribute("aria-label") || "رجوع");
+      circleBtn.innerHTML = TURN_ARROW_SVG;
+      circleBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerOriginalButtonAction(origBtn);
+      });
+
+      existingBanner.appendChild(textWrap);
+      existingBanner.appendChild(circleBtn);
+
+      var firstChild = container.firstElementChild;
+      if (firstChild) {
+        container.insertBefore(existingBanner, firstChild);
+      } else {
+        container.appendChild(existingBanner);
       }
-      el.classList.add("aud-v56-icon-btn");
-      el.innerHTML = TURN_ARROW_SVG;
-      if (el.dataset) {
-        el.dataset.v56TurnIconApplied = "1";
+    } else {
+      var cBtn = existingBanner.querySelector(".aud-v57-circle-back-btn");
+      if (cBtn && !cBtn.dataset.v57Bound) {
+        cBtn.dataset.v57Bound = "1";
+        cBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerOriginalButtonAction(origBtn);
+        });
+      }
+    }
+  }
+
+  function integrateBackButtonsIntoHeaders() {
+    fixTypographyNodes(document.body || document.documentElement);
+
+    var candidates = Array.from(document.querySelectorAll("button, a.aud-btn, [role='button']"));
+    var seenThemes = {};
+
+    candidates.forEach(function (btn) {
+      if (!matchesTargetBackButton(btn)) return;
+
+      var labelText = (btn.dataset && btn.dataset.v57OrigLabel) || btn.getAttribute("aria-label") || normText(btn.textContent);
+      if (btn.dataset && !btn.dataset.v57OrigLabel) {
+        btn.dataset.v57OrigLabel = labelText;
+      }
+      if (!btn.getAttribute("aria-label")) {
+        btn.setAttribute("aria-label", labelText);
+      }
+
+      if (!btn.dataset.v57GuardAttached) {
+        btn.dataset.v57GuardAttached = "1";
+        btn.addEventListener("click", function (e) {
+          if (btn.dataset.v57BypassGuard === "1") return;
+          e.preventDefault();
+          e.stopPropagation();
+          triggerOriginalButtonAction(btn);
+        }, true);
+      }
+
+      var themeKey = detectThemeForButton(btn, labelText);
+      var container = findSectionContainer(btn, themeKey);
+
+      if (!seenThemes[themeKey]) {
+        seenThemes[themeKey] = true;
+        var headingMap = {
+          settings: {
+            title: "شاشة الإعدادات وتخصيص الأعمدة والصلاحيات",
+            sub: "إدارة الحقول والمجموعات والصلاحيات"
+          },
+          migration: {
+            title: "ترحيل وفهرسة البيانات الجمركية",
+            sub: "استيراد ملفات Excel وCSV إلى dynamic_report.db"
+          },
+          home: {
+            title: "نظام تدقيق وتحليل البيانات الجمركية الآلية",
+            sub: "متصل بقاعدة البيانات: dynamic_report.db"
+          },
+          raw: {
+            title: "استعراض السجلات الخام لهذه المرحلة",
+            sub: "العودة إلى نافذة التحليل والتجميع"
+          }
+        };
+        var cfg = headingMap[themeKey] || headingMap.settings;
+        ensureHeaderBannerWithCircleBack(container, themeKey, cfg.title, cfg.sub, btn);
+      }
+
+      btn.classList.add("aud-v57-hidden-duplicate-back");
+      btn.style.setProperty("display", "none", "important");
+    });
+
+    var settingsView = document.getElementById("aud-view-settings");
+    if (settingsView) {
+      var extraBacks = Array.from(settingsView.querySelectorAll(".aud-v57-circle-back-btn"));
+      for (var i = 1; i < extraBacks.length; i++) {
+        extraBacks[i].remove();
       }
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyTurnIconsToButtons);
+    document.addEventListener("DOMContentLoaded", integrateBackButtonsIntoHeaders);
   } else {
-    applyTurnIconsToButtons();
+    integrateBackButtonsIntoHeaders();
   }
 
-  var observerTarget = document.body || document.documentElement;
-  if (observerTarget) {
+  var targetBody = document.body || document.documentElement;
+  if (targetBody) {
     new MutationObserver(function () {
-      applyTurnIconsToButtons();
-    }).observe(observerTarget, {
+      integrateBackButtonsIntoHeaders();
+    }).observe(targetBody, {
       childList: true,
       subtree: true
     });
