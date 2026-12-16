@@ -12802,9 +12802,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       var whereSql = whereParts.length ? (' WHERE ' + whereParts.join(' AND ')) : '';
       var matched = [];
       for (var i = 0; i < tables.length; i++) {
-        var part = await auditSql('SELECT * FROM [' + tables[i] + ']' + whereSql + ' LIMIT 300;', params);
+        var part = await auditSql('SELECT * FROM [' + tables[i] + ']' + whereSql + ';', params);
         matched = matched.concat(part);
-        if (matched.length >= 300) break;
       }
 
       var allCfg = loadAllCfg();
