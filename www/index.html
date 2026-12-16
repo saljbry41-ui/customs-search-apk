@@ -6886,9 +6886,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-
 <style id="aud-settings-clean-css-v59">
-.aud-v59-dup-hidden {
+.aud-v59-bottom-dup-hidden {
   display: none !important;
 }
 </style>
@@ -16390,7 +16389,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-
 <script id="aud-settings-clean-js-v59">
 (function () {
   if (window.__AUD_SETTINGS_CLEAN_V59__) return;
@@ -16400,39 +16398,45 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
   }
 
-  function cleanSettingsDuplicates() {
+  function removeBottomSettingsDuplicate() {
     var sView = document.getElementById("aud-view-settings");
     if (!sView) return;
 
     var container = sView.querySelector(".aud-container") || sView;
-    var matchingBlocks = [];
+    var children = Array.from(container.children).filter(function (ch) {
+      return ch && ch.tagName !== "STYLE" && ch.tagName !== "SCRIPT";
+    });
 
-    Array.from(container.children).forEach(function (ch) {
-      if (!ch || ch.tagName === "STYLE" || ch.tagName === "SCRIPT") return;
+    var headerCandidates = [];
+    children.forEach(function (ch, idx) {
       var txt = norm(ch.textContent);
       var hasCircle = !!ch.querySelector(".aud-v58-circle-btn");
-      if (hasCircle || txt === "الإعدادات وتخصيص الأعمدة والصلاحيات") {
-        matchingBlocks.push(ch);
+      var hasGear = !!ch.querySelector("svg") && txt.indexOf("إعدادات") !== -1;
+      if (hasCircle || txt === "الإعدادات وتخصيص الأعمدة والصلاحيات" || (idx > 0 && hasGear && txt.indexOf("الأعمدة") !== -1)) {
+        headerCandidates.push({ el: ch, index: idx });
       }
     });
 
-    // الإبقاء على أول مربع عنوان علوي فقط وإخفاء أي مربع/شريط مكرر لاحق أسفل البطاقات
-    for (var i = 1; i < matchingBlocks.length; i++) {
-      matchingBlocks[i].classList.add("aud-v59-dup-hidden");
-      matchingBlocks[i].style.setProperty("display", "none", "important");
+    // الإبقاء على مربع العنوان الرئيسي العلوي وإزالة أي مربع/شريط مكرر أسفل البطاقات
+    if (headerCandidates.length > 1) {
+      for (var i = 1; i < headerCandidates.length; i++) {
+        var dupEl = headerCandidates[i].el;
+        dupEl.classList.add("aud-v59-bottom-dup-hidden");
+        dupEl.style.setProperty("display", "none", "important");
+      }
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", cleanSettingsDuplicates);
+    document.addEventListener("DOMContentLoaded", removeBottomSettingsDuplicate);
   } else {
-    cleanSettingsDuplicates();
+    removeBottomSettingsDuplicate();
   }
 
   var root = document.body || document.documentElement;
   if (root) {
     new MutationObserver(function () {
-      cleanSettingsDuplicates();
+      removeBottomSettingsDuplicate();
     }).observe(root, { childList: true, subtree: true });
   }
 })();
