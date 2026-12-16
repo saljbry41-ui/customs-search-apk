@@ -6943,40 +6943,38 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-<style id="v76-calc-radar-css">
-.v76-svg {
+<style id="v77-calc-radar-css">
+.v77-svg {
   display: inline-block;
   flex-shrink: 0;
   vertical-align: middle;
   transition: transform 0.2s ease;
 }
-
-@keyframes v76Spin {
+@keyframes v77Spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-.v76-spin {
-  animation: v76Spin 0.65s linear;
+.v77-spin {
+  animation: v77Spin 0.65s linear;
 }
 
-/* ضمان ظهور البطاقة كاملة مع التمرير العمودي في الشاشة الرئيسية #homeView */
+/* تمكين التمرير العمودي داخل #homeView عند ظهورها دون إجبار display */
 #homeView {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   justify-content: flex-start !important;
-  height: auto !important;
-  min-height: 100dvh !important;
-  padding-bottom: 32px !important;
+  padding-top: 12px !important;
+  padding-bottom: 34px !important;
 }
 
-#homeView #v76-hub-panel {
+#v77-home-hud {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
   direction: rtl;
-  width: calc(100% - 20px);
+  width: 100%;
   max-width: 540px;
-  margin: 12px auto 18px;
+  margin: 12px auto 14px;
   background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
   border: 1px solid rgba(56, 189, 248, 0.35);
   border-radius: 16px;
@@ -6984,17 +6982,18 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   color: #F8FAFC;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
   position: relative;
-  z-index: 20;
+  z-index: 30;
   flex-shrink: 0;
+  grid-column: 1 / -1;
 }
-.v76-radar-head {
+.v77-radar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
 }
-.v76-radar-title {
+.v77-radar-title {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -7002,7 +7001,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   font-weight: 800;
   color: #38BDF8;
 }
-.v76-radar-refresh-btn {
+.v77-radar-refresh-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -7015,13 +7014,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   font-weight: 700;
   cursor: pointer;
 }
-.v76-radar-grid {
+.v77-radar-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 10px;
 }
-.v76-radar-box {
+.v77-radar-box {
   background: rgba(15, 23, 42, 0.82);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 11px;
@@ -7031,31 +7030,31 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   justify-content: space-between;
   gap: 6px;
 }
-.v76-radar-meta {
+.v77-radar-meta {
   display: flex;
   flex-direction: column;
   text-align: right;
   min-width: 0;
 }
-.v76-radar-lbl {
+.v77-radar-lbl {
   font-size: 11px;
   font-weight: 700;
   color: #CBD5E1;
 }
-.v76-radar-file {
+.v77-radar-file {
   font-family: monospace;
   font-size: 10px;
   color: #94A3B8;
   direction: ltr;
   text-align: right;
 }
-.v76-radar-val {
+.v77-radar-val {
   font-size: 12px;
   font-weight: 800;
   color: #34D399;
   white-space: nowrap;
 }
-.v76-open-calc-main-btn {
+.v77-open-calc-main-btn {
   width: 100%;
   display: flex;
   align-items: center;
@@ -7071,13 +7070,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(6, 95, 70, 0.35);
 }
-.v76-open-calc-main-btn:active {
+.v77-open-calc-main-btn:active {
   transform: scale(0.98);
 }
 
-/* عمود زر «احسب الرسوم» في جدول نتائج البحث العام #resultsTable بعرض ثابت */
-#resultsTable th.v76-th-calc,
-#resultsTable td.v76-td-calc {
+/* عمود زر «احسب الرسوم» في جدول نتائج البحث العام #resultsTable */
+#resultsTable th.v77-th-calc,
+#resultsTable td.v77-td-calc {
   width: 108px !important;
   min-width: 108px !important;
   max-width: 124px !important;
@@ -7085,7 +7084,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   white-space: nowrap !important;
   padding: 5px 6px !important;
 }
-.v76-row-calc-btn {
+.v77-row-calc-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -7102,12 +7101,12 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   visibility: visible !important;
   opacity: 1 !important;
 }
-.v76-row-calc-btn:active {
+.v77-row-calc-btn:active {
   transform: scale(0.95);
 }
 
 /* شاشة حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS) */
-#v76-calc-overlay {
+#v77-calc-overlay {
   display: none;
   position: fixed;
   inset: 0;
@@ -7118,17 +7117,17 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   direction: rtl;
   padding: 12px 12px 36px;
 }
-#v76-calc-overlay.open {
+#v77-calc-overlay.open {
   display: block;
 }
-.v76-calc-wrap {
+.v77-calc-wrap {
   max-width: 540px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 11px;
 }
-.v76-calc-topbar {
+.v77-calc-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7138,14 +7137,14 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   padding: 12px 14px;
   border: 1px solid rgba(45, 212, 191, 0.25);
 }
-.v76-calc-topbar-title {
+.v77-calc-topbar-title {
   flex: 1;
   text-align: center;
   font-size: 15px;
   font-weight: 800;
   color: #FBBF24;
 }
-.v76-emerald-back {
+.v77-emerald-back {
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
@@ -7158,7 +7157,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   justify-content: center;
   cursor: pointer;
 }
-.v76-hs-banner {
+.v77-hs-banner {
   display: none;
   background: rgba(13, 148, 136, 0.18);
   border: 1px solid rgba(45, 212, 191, 0.4);
@@ -7169,13 +7168,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   font-weight: 700;
   text-align: center;
 }
-.v76-card {
+.v77-card {
   background: #1E293B;
   border-radius: 14px;
   padding: 12px;
   border: 1px solid rgba(148, 163, 184, 0.18);
 }
-.v76-card-head {
+.v77-card-head {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -7183,23 +7182,23 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   font-weight: 800;
   margin-bottom: 10px;
 }
-.v76-grid-2 {
+.v77-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
   margin-bottom: 9px;
 }
-.v76-field {
+.v77-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.v76-field label {
+.v77-field label {
   font-size: 11px;
   font-weight: 700;
   color: #FBBF24;
 }
-.v76-input {
+.v77-input {
   width: 100%;
   height: 38px;
   background: #0F172A;
@@ -7211,31 +7210,31 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   font-weight: 800;
   outline: none;
 }
-.v76-input:focus {
+.v77-input:focus {
   border-color: #38BDF8;
 }
-.v76-hint {
+.v77-hint {
   font-size: 10px;
   color: #94A3B8;
   text-align: center;
 }
-.v76-res-box {
+.v77-res-box {
   background: #0F172A;
   border: 1px solid #334155;
   border-radius: 10px;
   padding: 8px;
   text-align: center;
 }
-.v76-res-lbl {
+.v77-res-lbl {
   font-size: 10.5px;
   color: #94A3B8;
   margin-bottom: 3px;
 }
-.v76-res-val {
+.v77-res-val {
   font-size: 15px;
   font-weight: 800;
 }
-.v76-btn-decomp {
+.v77-btn-decomp {
   width: 100%;
   height: 42px;
   background: #1E293B;
@@ -7250,12 +7249,12 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   gap: 7px;
   cursor: pointer;
 }
-.v76-actions {
+.v77-actions {
   display: grid;
   grid-template-columns: 1fr 1.2fr 1fr;
   gap: 8px;
 }
-.v76-act-btn {
+.v77-act-btn {
   height: 40px;
   border: none;
   border-radius: 9px;
@@ -7267,7 +7266,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   gap: 5px;
   cursor: pointer;
 }
-.v76-modal-bg {
+.v77-modal-bg {
   display: none;
   position: fixed;
   inset: 0;
@@ -7278,10 +7277,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   padding: 14px;
   direction: rtl;
 }
-.v76-modal-bg.open {
+.v77-modal-bg.open {
   display: flex;
 }
-.v76-modal-box {
+.v77-modal-box {
   width: 100%;
   max-width: 480px;
   max-height: 85vh;
@@ -7292,7 +7291,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   flex-direction: column;
   overflow: hidden;
 }
-.v76-modal-hd {
+.v77-modal-hd {
   padding: 11px 14px;
   border-bottom: 1px solid rgba(251, 191, 36, 0.4);
   font-size: 13px;
@@ -7302,19 +7301,19 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   align-items: center;
   gap: 7px;
 }
-.v76-modal-bd {
+.v77-modal-bd {
   padding: 10px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-.v76-modal-ft {
+.v77-modal-ft {
   padding: 10px;
   display: flex;
   gap: 8px;
 }
-.v76-d-row {
+.v77-d-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -7323,11 +7322,11 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   background: rgba(15, 23, 42, 0.72);
   font-size: 11.5px;
 }
-.v76-d-row.hi {
+.v77-d-row.hi {
   background: rgba(30, 58, 95, 0.9);
   font-weight: 800;
 }
-.v76-error-log-box {
+.v77-error-log-box {
   background: #0d121a;
   border: 1px solid #2b3a52;
   border-radius: 8px;
@@ -7347,36 +7346,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 </head>
 <body>
 
-<svg id="v76-svg-sprite" xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
-    <symbol id="ico-shield-hub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2.5L4.5 6v6.2c0 4.9 3.2 8.7 7.5 10.3 4.3-1.6 7.5-5.4 7.5-10.3V6L12 2.5z" fill="currentColor" fill-opacity="0.14"/>
-        <path d="M9.2 12.2l2 2 3.8-4.2"/>
-    </symbol>
-    <symbol id="ico-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3l1.8 4.6L18.5 9l-4.2 3 1.3 4.8L12 14.2l-3.6 2.6L9.7 12 5.5 9l4.7-1.4L12 3z" fill="currentColor" fill-opacity="0.2"/>
-    </symbol>
-    <symbol id="ico-audit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19h16"/>
-        <rect x="5" y="11" width="3" height="5" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
-        <rect x="10.5" y="7" width="3" height="9" rx="0.8" fill="currentColor" fill-opacity="0.35"/>
-        <rect x="16" y="4" width="3" height="12" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
-    </symbol>
-    <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="10.8" cy="10.8" r="6.3" fill="currentColor" fill-opacity="0.14"/>
-        <path d="M15.6 15.6L20.5 20.5"/>
-        <path d="M8.5 10.8h4.6M10.8 8.5v4.6"/>
-    </symbol>
-    <symbol id="ico-unified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="2.7" fill="currentColor" fill-opacity="0.3"/>
-        <circle cx="5.5" cy="6.5" r="2"/>
-        <circle cx="18.5" cy="6.5" r="2"/>
-        <circle cx="12" cy="19" r="2"/>
-        <path d="M7.2 7.8l2.7 2.4M16.8 7.8l-2.7 2.4M12 14.7V17"/>
-    </symbol>
-    <symbol id="ico-hs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 3.5h9l4 4V20.5H6v-17z" fill="currentColor" fill-opacity="0.14"/>
-        <path d="M15 3.5v4h4M9 11.5h6M9 15.5h4"/>
-    </symbol>
+<svg id="v77-svg-sprite" xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
     <symbol id="ico-calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="4.5" y="3" width="15" height="18" rx="2.2" fill="currentColor" fill-opacity="0.14"/>
         <rect x="7.5" y="6" width="9" height="3.5" rx="0.8"/>
@@ -7393,12 +7363,14 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         <path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/>
         <path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>
     </symbol>
+    <symbol id="ico-audit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19h16"/>
+        <rect x="5" y="11" width="3" height="5" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+        <rect x="10.5" y="7" width="3" height="9" rx="0.8" fill="currentColor" fill-opacity="0.35"/>
+        <rect x="16" y="4" width="3" height="12" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+    </symbol>
     <symbol id="ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M10 6l-6 6 6 6M4.5 12H20"/>
-    </symbol>
-    <symbol id="ico-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 4h6v6M20 4l-8.5 8.5"/>
-        <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
     </symbol>
     <symbol id="ico-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" fill="currentColor" fill-opacity="0.18"/>
@@ -7415,10 +7387,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     </symbol>
     <symbol id="ico-clear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 7h16M9 7V4.5h6V7M7.5 7l.8 12.5h7.4L16.5 7"/>
-    </symbol>
-    <symbol id="ico-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3v8"/>
-        <path d="M6.8 6.4a8 8 0 1 0 10.4 0"/>
     </symbol>
     <symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" fill="currentColor" fill-opacity="0.16"/>
@@ -17109,10 +17077,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<script id="v76-calc-radar-js">
+<script id="v77-calc-radar-js">
 (function () {
-  if (window.__V76_CALC_RADAR_INIT__) return;
-  window.__V76_CALC_RADAR_INIT__ = true;
+  if (window.__V77_CALC_RADAR_INIT__) return;
+  window.__V77_CALC_RADAR_INIT__ = true;
 
   var lastCalc = {};
   var currentErrorText = "";
@@ -17121,7 +17089,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   function svgUse(id, size, extraId) {
     var s = size || 16;
     var idAttr = extraId ? ' id="' + extraId + '"' : '';
-    return '<svg' + idAttr + ' class="v76-svg" style="width:' + s + 'px;height:' + s + 'px;" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+    return '<svg' + idAttr + ' class="v77-svg" style="width:' + s + 'px;height:' + s + 'px;" aria-hidden="true"><use href="#' + id + '"></use></svg>';
   }
 
   function fmtVal(v) {
@@ -17151,15 +17119,15 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     };
   }
 
-  function calculateV76() {
-    var inVal = document.getElementById("v76-in-val");
+  function calculateV77() {
+    var inVal = document.getElementById("v77-in-val");
     if (!inVal) return;
 
     var c_val = parseFloat(inVal.value) || 0;
-    var c_rate = parseFloat(document.getElementById("v76-in-rate").value) || 0;
-    var duty_rate = (parseFloat(document.getElementById("v76-in-duty").value) || 0) / 100.0;
-    var tax_rate = (parseFloat(document.getElementById("v76-in-tax").value) || 0) / 100.0;
-    var agreed = String(document.getElementById("v76-in-agr").value || "").trim().toUpperCase();
+    var c_rate = parseFloat(document.getElementById("v77-in-rate").value) || 0;
+    var duty_rate = (parseFloat(document.getElementById("v77-in-duty").value) || 0) / 100.0;
+    var tax_rate = (parseFloat(document.getElementById("v77-in-tax").value) || 0) / 100.0;
+    var agreed = String(document.getElementById("v77-in-agr").value || "").trim().toUpperCase();
 
     var cif_yer = c_val * c_rate;
     var is_els = (agreed === "ELS");
@@ -17175,10 +17143,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var total_tax_base = part1 + part2 + part3;
     var total_tax_amount = total_tax_base * tax_rate;
 
-    document.getElementById("v76-out-cif").textContent = fmtVal(cif_yer);
-    document.getElementById("v76-out-duty").textContent = fmtVal(customs_fee);
-    document.getElementById("v76-out-base").textContent = fmtVal(total_tax_base);
-    document.getElementById("v76-out-tax").textContent = fmtVal(total_tax_amount);
+    document.getElementById("v77-out-cif").textContent = fmtVal(cif_yer);
+    document.getElementById("v77-out-duty").textContent = fmtVal(customs_fee);
+    document.getElementById("v77-out-base").textContent = fmtVal(total_tax_base);
+    document.getElementById("v77-out-tax").textContent = fmtVal(total_tax_amount);
 
     lastCalc = {
       cif_yer: cif_yer,
@@ -17195,19 +17163,19 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     };
   }
 
-  function triggerRecalculateV76() {
-    var ico = document.getElementById("v76-ico-recalc");
+  function triggerRecalculateV77() {
+    var ico = document.getElementById("v77-ico-recalc");
     if (ico) {
-      ico.classList.remove("v76-spin");
+      ico.classList.remove("v77-spin");
       void ico.offsetWidth;
-      ico.classList.add("v76-spin");
-      setTimeout(function () { ico.classList.remove("v76-spin"); }, 700);
+      ico.classList.add("v77-spin");
+      setTimeout(function () { ico.classList.remove("v77-spin"); }, 700);
     }
-    calculateV76();
+    calculateV77();
   }
 
-  function openDecompModalV76() {
-    calculateV76();
+  function openDecompModalV77() {
+    calculateV77();
     var d = lastCalc;
     var rows = [
       ["القيمة الجمركية بالريال (القيمة × الصرف)", fmtVal(d.cif_yer), false, "#F8FAFC"],
@@ -17226,18 +17194,18 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       ["إجمالي الضريبة المستحقة النهائية", fmtVal(d.total_tax_amount), true, "#34D399"]
     ];
 
-    var body = document.getElementById("v76-decomp-body");
+    var body = document.getElementById("v77-decomp-body");
     body.innerHTML = rows.map(function (r) {
-      return '<div class="v76-d-row ' + (r[2] ? "hi" : "") + '">' +
+      return '<div class="v77-d-row ' + (r[2] ? "hi" : "") + '">' +
         '<span style="color:' + (r[2] ? "#FBBF24" : "#E2E8F0") + '">' + r[0] + '</span>' +
         '<span style="font-family:monospace;direction:ltr;color:' + r[3] + '">' + r[1] + '</span>' +
         '</div>';
     }).join("");
-    document.getElementById("v76-decomp-modal").classList.add("open");
+    document.getElementById("v77-decomp-modal").classList.add("open");
   }
 
-  function copyErrorTextV76() {
-    var btn = document.getElementById("v76-btn-copy-err");
+  function copyErrorTextV77() {
+    var btn = document.getElementById("v77-btn-copy-err");
     var labelSpan = btn ? btn.querySelector("span") : null;
     var setCopied = function () {
       if (labelSpan) labelSpan.textContent = "تم النسخ";
@@ -17261,133 +17229,133 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   window.showAppError = window.__showAppDiagnosticAlert = function (title, msg, isError) {
     ensureOverlaysMounted();
     currentErrorText = String(msg || "");
-    document.getElementById("v76-alert-title").textContent = title || "تنبيه";
-    var body = document.getElementById("v76-alert-body");
+    document.getElementById("v77-alert-title").textContent = title || "تنبيه";
+    var body = document.getElementById("v77-alert-body");
     if (isError) {
-      body.innerHTML = '<div class="v76-error-log-box">' + currentErrorText.replace(/</g, "&lt;") + '</div>';
+      body.innerHTML = '<div class="v77-error-log-box">' + currentErrorText.replace(/</g, "&lt;") + '</div>';
     } else {
       body.innerHTML = '<div style="font-size:13px;white-space:pre-line;color:#F8FAFC;">' + currentErrorText + '</div>';
     }
-    document.getElementById("v76-btn-copy-err").style.display = isError ? "inline-flex" : "none";
-    document.getElementById("v76-alert-modal").classList.add("open");
+    document.getElementById("v77-btn-copy-err").style.display = isError ? "inline-flex" : "none";
+    document.getElementById("v77-alert-modal").classList.add("open");
   };
 
   function ensureOverlaysMounted() {
     if (!document.body) return;
-    if (!document.getElementById("v76-calc-overlay")) {
+    if (!document.getElementById("v77-calc-overlay")) {
       var ov = document.createElement("div");
-      ov.id = "v76-calc-overlay";
+      ov.id = "v77-calc-overlay";
       ov.innerHTML =
-        '<div class="v76-calc-wrap">' +
-          '<div class="v76-calc-topbar">' +
+        '<div class="v77-calc-wrap">' +
+          '<div class="v77-calc-topbar">' +
             '<span style="width:24px;height:24px;color:#34D399;display:inline-flex;align-items:center;justify-content:center;">' + svgUse("ico-calculator", 22) + '</span>' +
-            '<div class="v76-calc-topbar-title">حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</div>' +
-            '<button type="button" id="v76-calc-close-btn" class="v76-emerald-back" aria-label="عودة" title="عودة">' + svgUse("ico-back", 20) + '</button>' +
+            '<div class="v77-calc-topbar-title">حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</div>' +
+            '<button type="button" id="v77-calc-close-btn" class="v77-emerald-back" aria-label="عودة" title="عودة">' + svgUse("ico-back", 20) + '</button>' +
           '</div>' +
-          '<div id="v76-hs-banner" class="v76-hs-banner"></div>' +
-          '<div class="v76-card">' +
-            '<div class="v76-card-head" style="color:#38BDF8;">' + svgUse("ico-calculator", 16) + '<span>المربع الأول • بيانات ومدخلات الاحتساب</span></div>' +
-            '<div class="v76-grid-2">' +
-              '<div class="v76-field"><label>القيمة بالعملة الأجنبية</label><input type="number" step="any" id="v76-in-val" class="v76-input" value="2000"></div>' +
-              '<div class="v76-field"><label>الاتفاقية (ELS أو فارغة)</label><input type="text" id="v76-in-agr" class="v76-input" value="ELS"><span class="v76-hint">تخفيض 50% للرسوم</span></div>' +
-              '<div class="v76-field"><label>سعر الصرف (افتراضي: 250.5)</label><input type="number" step="any" id="v76-in-rate" class="v76-input" value="250.5"></div>' +
-              '<div class="v76-field"><label>فئة الرسوم الجمركية (%)</label><input type="number" step="any" id="v76-in-duty" class="v76-input" value="10"></div>' +
+          '<div id="v77-hs-banner" class="v77-hs-banner"></div>' +
+          '<div class="v77-card">' +
+            '<div class="v77-card-head" style="color:#38BDF8;">' + svgUse("ico-calculator", 16) + '<span>المربع الأول • بيانات ومدخلات الاحتساب</span></div>' +
+            '<div class="v77-grid-2">' +
+              '<div class="v77-field"><label>القيمة بالعملة الأجنبية</label><input type="number" step="any" id="v77-in-val" class="v77-input" value="2000"></div>' +
+              '<div class="v77-field"><label>الاتفاقية (ELS أو فارغة)</label><input type="text" id="v77-in-agr" class="v77-input" value="ELS"><span class="v77-hint">تخفيض 50% للرسوم</span></div>' +
+              '<div class="v77-field"><label>سعر الصرف (افتراضي: 250.5)</label><input type="number" step="any" id="v77-in-rate" class="v77-input" value="250.5"></div>' +
+              '<div class="v77-field"><label>فئة الرسوم الجمركية (%)</label><input type="number" step="any" id="v77-in-duty" class="v77-input" value="10"></div>' +
             '</div>' +
-            '<div class="v76-field"><label>فئة الرسوم الضريبية (%)</label><input type="number" step="any" id="v76-in-tax" class="v76-input" value="5"></div>' +
+            '<div class="v77-field"><label>فئة الرسوم الضريبية (%)</label><input type="number" step="any" id="v77-in-tax" class="v77-input" value="5"></div>' +
           '</div>' +
-          '<div class="v76-card">' +
-            '<div class="v76-card-head" style="color:#FBBF24;">' + svgUse("ico-audit", 16) + '<span>المربع الثاني • ملخص الرسوم والضرائب الإجمالية</span></div>' +
-            '<div class="v76-grid-2">' +
-              '<div class="v76-res-box"><div class="v76-res-lbl">إجمالي القيمة الجمركية (ريال)</div><div class="v76-res-val" id="v76-out-cif" style="color:#F8FAFC;">0</div></div>' +
-              '<div class="v76-res-box"><div class="v76-res-lbl">إجمالي الرسوم الجمركية</div><div class="v76-res-val" id="v76-out-duty" style="color:#38BDF8;">0</div></div>' +
-              '<div class="v76-res-box"><div class="v76-res-lbl">إجمالي القيمة الضريبية (الوعاء)</div><div class="v76-res-val" id="v76-out-base" style="color:#FBBF24;">0</div></div>' +
-              '<div class="v76-res-box"><div class="v76-res-lbl">إجمالي الضريبة المستحقة</div><div class="v76-res-val" id="v76-out-tax" style="color:#34D399;">0</div></div>' +
+          '<div class="v77-card">' +
+            '<div class="v77-card-head" style="color:#FBBF24;">' + svgUse("ico-audit", 16) + '<span>المربع الثاني • ملخص الرسوم والضرائب الإجمالية</span></div>' +
+            '<div class="v77-grid-2">' +
+              '<div class="v77-res-box"><div class="v77-res-lbl">إجمالي القيمة الجمركية (ريال)</div><div class="v77-res-val" id="v77-out-cif" style="color:#F8FAFC;">0</div></div>' +
+              '<div class="v77-res-box"><div class="v77-res-lbl">إجمالي الرسوم الجمركية</div><div class="v77-res-val" id="v77-out-duty" style="color:#38BDF8;">0</div></div>' +
+              '<div class="v77-res-box"><div class="v77-res-lbl">إجمالي القيمة الضريبية (الوعاء)</div><div class="v77-res-val" id="v77-out-base" style="color:#FBBF24;">0</div></div>' +
+              '<div class="v77-res-box"><div class="v77-res-lbl">إجمالي الضريبة المستحقة</div><div class="v77-res-val" id="v77-out-tax" style="color:#34D399;">0</div></div>' +
             '</div>' +
           '</div>' +
-          '<button type="button" id="v76-btn-open-decomp" class="v76-btn-decomp">' + svgUse("ico-layers", 16) + '<span>عرض تفاصيل تفكيك الوعاء الضريبي (14 بنداً - ELS)</span></button>' +
-          '<div class="v76-actions">' +
-            '<button type="button" id="v76-btn-clear" class="v76-act-btn" style="background:#451A1E;color:#FCA5A5;">' + svgUse("ico-clear", 15) + '<span>تفريغ</span></button>' +
-            '<button type="button" id="v76-btn-sample" class="v76-act-btn" style="background:#1E3A5F;color:#7DD3FC;">' + svgUse("ico-test", 15) + '<span>مثال المطابقة</span></button>' +
-            '<button type="button" id="v76-btn-recalc" class="v76-act-btn" style="background:#14532D;color:#6EE7B7;">' + svgUse("ico-refresh", 15, "v76-ico-recalc") + '<span>إعادة الحساب</span></button>' +
+          '<button type="button" id="v77-btn-open-decomp" class="v77-btn-decomp">' + svgUse("ico-layers", 16) + '<span>عرض تفاصيل تفكيك الوعاء الضريبي (14 بنداً - ELS)</span></button>' +
+          '<div class="v77-actions">' +
+            '<button type="button" id="v77-btn-clear" class="v77-act-btn" style="background:#451A1E;color:#FCA5A5;">' + svgUse("ico-clear", 15) + '<span>تفريغ</span></button>' +
+            '<button type="button" id="v77-btn-sample" class="v77-act-btn" style="background:#1E3A5F;color:#7DD3FC;">' + svgUse("ico-test", 15) + '<span>مثال المطابقة</span></button>' +
+            '<button type="button" id="v77-btn-recalc" class="v77-act-btn" style="background:#14532D;color:#6EE7B7;">' + svgUse("ico-refresh", 15, "v77-ico-recalc") + '<span>إعادة الحساب</span></button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(ov);
 
-      ["v76-in-val", "v76-in-agr", "v76-in-rate", "v76-in-duty", "v76-in-tax"].forEach(function (id) {
-        document.getElementById(id).addEventListener("input", calculateV76);
+      ["v77-in-val", "v77-in-agr", "v77-in-rate", "v77-in-duty", "v77-in-tax"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", calculateV77);
       });
-      document.getElementById("v76-calc-close-btn").onclick = function () {
-        document.getElementById("v76-calc-overlay").classList.remove("open");
+      document.getElementById("v77-calc-close-btn").onclick = function () {
+        document.getElementById("v77-calc-overlay").classList.remove("open");
       };
-      document.getElementById("v76-btn-open-decomp").onclick = openDecompModalV76;
-      document.getElementById("v76-btn-recalc").onclick = triggerRecalculateV76;
-      document.getElementById("v76-btn-clear").onclick = function () {
-        document.getElementById("v76-in-val").value = "";
-        document.getElementById("v76-in-agr").value = "";
-        document.getElementById("v76-in-rate").value = "250.5";
-        document.getElementById("v76-in-duty").value = "0";
-        document.getElementById("v76-in-tax").value = "0";
-        document.getElementById("v76-hs-banner").style.display = "none";
-        calculateV76();
+      document.getElementById("v77-btn-open-decomp").onclick = openDecompModalV77;
+      document.getElementById("v77-btn-recalc").onclick = triggerRecalculateV77;
+      document.getElementById("v77-btn-clear").onclick = function () {
+        document.getElementById("v77-in-val").value = "";
+        document.getElementById("v77-in-agr").value = "";
+        document.getElementById("v77-in-rate").value = "250.5";
+        document.getElementById("v77-in-duty").value = "0";
+        document.getElementById("v77-in-tax").value = "0";
+        document.getElementById("v77-hs-banner").style.display = "none";
+        calculateV77();
       };
-      document.getElementById("v76-btn-sample").onclick = function () {
-        document.getElementById("v76-in-val").value = "2000";
-        document.getElementById("v76-in-agr").value = "ELS";
-        document.getElementById("v76-in-rate").value = "250.5";
-        document.getElementById("v76-in-duty").value = "10";
-        document.getElementById("v76-in-tax").value = "5";
-        document.getElementById("v76-hs-banner").style.display = "none";
-        calculateV76();
+      document.getElementById("v77-btn-sample").onclick = function () {
+        document.getElementById("v77-in-val").value = "2000";
+        document.getElementById("v77-in-agr").value = "ELS";
+        document.getElementById("v77-in-rate").value = "250.5";
+        document.getElementById("v77-in-duty").value = "10";
+        document.getElementById("v77-in-tax").value = "5";
+        document.getElementById("v77-hs-banner").style.display = "none";
+        calculateV77();
       };
     }
 
-    if (!document.getElementById("v76-decomp-modal")) {
+    if (!document.getElementById("v77-decomp-modal")) {
       var dm = document.createElement("div");
-      dm.id = "v76-decomp-modal";
-      dm.className = "v76-modal-bg";
+      dm.id = "v77-decomp-modal";
+      dm.className = "v77-modal-bg";
       dm.innerHTML =
-        '<div class="v76-modal-box">' +
-          '<div class="v76-modal-hd">' + svgUse("ico-layers", 16) + '<span>تفاصيل تفكيك الوعاء الضريبي وتطبيق اتفاقية ELS</span></div>' +
-          '<div class="v76-modal-bd" id="v76-decomp-body"></div>' +
-          '<div class="v76-modal-ft"><button type="button" id="v76-decomp-close" class="v76-act-btn" style="width:100%;background:#334155;color:#F8FAFC;">إغلاق النافذة</button></div>' +
+        '<div class="v77-modal-box">' +
+          '<div class="v77-modal-hd">' + svgUse("ico-layers", 16) + '<span>تفاصيل تفكيك الوعاء الضريبي وتطبيق اتفاقية ELS</span></div>' +
+          '<div class="v77-modal-bd" id="v77-decomp-body"></div>' +
+          '<div class="v77-modal-ft"><button type="button" id="v77-decomp-close" class="v77-act-btn" style="width:100%;background:#334155;color:#F8FAFC;">إغلاق النافذة</button></div>' +
         '</div>';
       document.body.appendChild(dm);
       dm.onclick = function (e) { if (e.target === dm) dm.classList.remove("open"); };
-      document.getElementById("v76-decomp-close").onclick = function () { dm.classList.remove("open"); };
+      document.getElementById("v77-decomp-close").onclick = function () { dm.classList.remove("open"); };
     }
 
-    if (!document.getElementById("v76-alert-modal")) {
+    if (!document.getElementById("v77-alert-modal")) {
       var am = document.createElement("div");
-      am.id = "v76-alert-modal";
-      am.className = "v76-modal-bg";
+      am.id = "v77-alert-modal";
+      am.className = "v77-modal-bg";
       am.innerHTML =
-        '<div class="v76-modal-box" style="border-color:#38BDF8;">' +
-          '<div class="v76-modal-hd" style="color:#38BDF8;border-bottom-color:rgba(56,189,248,0.4);">' + svgUse("ico-alert", 16) + '<span id="v76-alert-title">تنبيه</span></div>' +
-          '<div class="v76-modal-bd" id="v76-alert-body"></div>' +
-          '<div class="v76-modal-ft">' +
-            '<button type="button" id="v76-btn-copy-err" class="v76-act-btn" style="flex:1;background:#1E3A5F;color:#38BDF8;display:none;">' + svgUse("ico-copy", 15) + '<span>نسخ الخطأ</span></button>' +
-            '<button type="button" id="v76-alert-ok-btn" class="v76-act-btn" style="flex:1;background:#334155;color:#F8FAFC;">موافق</button>' +
+        '<div class="v77-modal-box" style="border-color:#38BDF8;">' +
+          '<div class="v77-modal-hd" style="color:#38BDF8;border-bottom-color:rgba(56,189,248,0.4);">' + svgUse("ico-alert", 16) + '<span id="v77-alert-title">تنبيه</span></div>' +
+          '<div class="v77-modal-bd" id="v77-alert-body"></div>' +
+          '<div class="v77-modal-ft">' +
+            '<button type="button" id="v77-btn-copy-err" class="v77-act-btn" style="flex:1;background:#1E3A5F;color:#38BDF8;display:none;">' + svgUse("ico-copy", 15) + '<span>نسخ الخطأ</span></button>' +
+            '<button type="button" id="v77-alert-ok-btn" class="v77-act-btn" style="flex:1;background:#334155;color:#F8FAFC;">موافق</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(am);
-      document.getElementById("v76-alert-ok-btn").onclick = function () { am.classList.remove("open"); };
-      document.getElementById("v76-btn-copy-err").onclick = copyErrorTextV76;
+      document.getElementById("v77-alert-ok-btn").onclick = function () { am.classList.remove("open"); };
+      document.getElementById("v77-btn-copy-err").onclick = copyErrorTextV77;
     }
   }
 
   window.__openCustomsCalculator = function (opts) {
     ensureOverlaysMounted();
     var o = opts || {};
-    var banner = document.getElementById("v76-hs-banner");
+    var banner = document.getElementById("v77-hs-banner");
 
     if (o.duty !== undefined && o.duty !== null && !isNaN(Number(o.duty))) {
-      document.getElementById("v76-in-duty").value = String(Number(o.duty));
+      document.getElementById("v77-in-duty").value = String(Number(o.duty));
     }
     if (o.tax !== undefined && o.tax !== null && !isNaN(Number(o.tax))) {
-      document.getElementById("v76-in-tax").value = String(Number(o.tax));
+      document.getElementById("v77-in-tax").value = String(Number(o.tax));
     }
     if (o.agreement !== undefined && o.agreement !== null) {
-      document.getElementById("v76-in-agr").value = String(o.agreement).trim().toUpperCase();
+      document.getElementById("v77-in-agr").value = String(o.agreement).trim().toUpperCase();
     }
     if (o.hsCode || o.desc) {
       var parts = [];
@@ -17401,8 +17369,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       banner.style.display = "none";
     }
 
-    calculateV76();
-    document.getElementById("v76-calc-overlay").classList.add("open");
+    calculateV77();
+    document.getElementById("v77-calc-overlay").classList.add("open");
   };
 
   function resolveDbPaths() {
@@ -17455,8 +17423,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   }
 
   async function refreshDatabaseRadar() {
-    var cEl = document.getElementById("v76-cnt-costoms");
-    var aEl = document.getElementById("v76-cnt-audit");
+    var cEl = document.getElementById("v77-cnt-costoms");
+    var aEl = document.getElementById("v77-cnt-audit");
     if (!cEl || !aEl) return;
 
     var paths = resolveDbPaths();
@@ -17507,55 +17475,54 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
   }
 
+  // الحقن المباشر داخل حاوية البطاقات الرئيسية في #homeView
   function mountHubPanelInHomeView() {
     var homeView = document.getElementById("homeView");
     if (!homeView) return;
-    if (document.getElementById("v76-hub-panel")) return;
+    if (document.getElementById("v77-home-hud")) return;
 
     var panel = document.createElement("div");
-    panel.id = "v76-hub-panel";
+    panel.id = "v77-home-hud";
     panel.innerHTML =
-      '<div class="v76-radar-head">' +
-        '<span class="v76-radar-title">' + svgUse("ico-radar", 16) + '<span>رادار قواعد البيانات المباشر</span></span>' +
-        '<button type="button" id="v76-radar-refresh" class="v76-radar-refresh-btn">' + svgUse("ico-refresh", 13) + '<span>تحديث</span></button>' +
+      '<div class="v77-radar-head">' +
+        '<span class="v77-radar-title">' + svgUse("ico-radar", 16) + '<span>رادار قواعد البيانات المباشر</span></span>' +
+        '<button type="button" id="v77-radar-refresh" class="v77-radar-refresh-btn">' + svgUse("ico-refresh", 13) + '<span>تحديث</span></button>' +
       '</div>' +
-      '<div class="v76-radar-grid">' +
-        '<div class="v76-radar-box">' +
-          '<div class="v76-radar-meta"><span class="v76-radar-lbl">التعريفة والبحث العام</span><span class="v76-radar-file">costoms.db</span></div>' +
-          '<div class="v76-radar-val" id="v76-cnt-costoms">...</div>' +
+      '<div class="v77-radar-grid">' +
+        '<div class="v77-radar-box">' +
+          '<div class="v77-radar-meta"><span class="v77-radar-lbl">التعريفة والبحث العام</span><span class="v77-radar-file">costoms.db</span></div>' +
+          '<div class="v77-radar-val" id="v77-cnt-costoms">...</div>' +
         '</div>' +
-        '<div class="v76-radar-box">' +
-          '<div class="v76-radar-meta"><span class="v76-radar-lbl">التدقيق والتحليل</span><span class="v76-radar-file">dynamic_report.db</span></div>' +
-          '<div class="v76-radar-val" id="v76-cnt-audit" style="color:#38BDF8;">...</div>' +
+        '<div class="v77-radar-box">' +
+          '<div class="v77-radar-meta"><span class="v77-radar-lbl">التدقيق والتحليل</span><span class="v77-radar-file">dynamic_report.db</span></div>' +
+          '<div class="v77-radar-val" id="v77-cnt-audit" style="color:#38BDF8;">...</div>' +
         '</div>' +
       '</div>' +
-      '<button type="button" id="v76-open-calc-btn" class="v76-open-calc-main-btn">' +
+      '<button type="button" id="v77-open-calc-btn" class="v77-open-calc-main-btn">' +
         svgUse("ico-calculator", 18) +
         '<span>حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</span>' +
       '</button>';
 
     var searchBtn = document.getElementById("homeSearchBtn");
-    var directHomeChild = null;
+    var inserted = false;
     if (searchBtn && homeView.contains(searchBtn)) {
-      var curr = searchBtn;
-      while (curr.parentElement && curr.parentElement !== homeView) {
-        curr = curr.parentElement;
-      }
-      if (curr.parentElement === homeView) {
-        directHomeChild = curr;
+      var dualGrid = searchBtn.closest(".home-dual-cards, .dual-cards, [class*='dual'], [class*='cards']");
+      if (dualGrid && dualGrid !== homeView && dualGrid.parentElement) {
+        dualGrid.parentElement.insertBefore(panel, dualGrid.nextSibling);
+        inserted = true;
+      } else if (searchBtn.parentElement && searchBtn.parentElement !== homeView) {
+        searchBtn.parentElement.insertBefore(panel, searchBtn.nextSibling);
+        inserted = true;
       }
     }
-
-    if (directHomeChild) {
-      homeView.insertBefore(panel, directHomeChild.nextSibling);
-    } else {
+    if (!inserted) {
       homeView.appendChild(panel);
     }
 
-    document.getElementById("v76-open-calc-btn").onclick = function () {
+    document.getElementById("v77-open-calc-btn").onclick = function () {
       window.__openCustomsCalculator();
     };
-    document.getElementById("v76-radar-refresh").onclick = function () {
+    document.getElementById("v77-radar-refresh").onclick = function () {
       refreshDatabaseRadar();
     };
     refreshDatabaseRadar();
@@ -17582,7 +17549,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         if (agreement === null && /(?:اتفاق|els)/i.test(h)) agreement = "";
         continue;
       }
-
       if (!hsCode && (/(?:بند|رمز|hs|منسق)/i.test(h) || /^\d{6,10}$/.test(val.replace(/[\.\s]/g, "")))) {
         hsCode = val.replace(/\s+/g, "");
       }
@@ -17614,9 +17580,9 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     if (!tbl) return;
 
     var colgroup = tbl.querySelector("colgroup");
-    if (colgroup && !colgroup.querySelector(".v76-col-calc")) {
+    if (colgroup && !colgroup.querySelector(".v77-col-calc")) {
       var col = document.createElement("col");
-      col.className = "v76-col-calc";
+      col.className = "v77-col-calc";
       col.style.width = "108px";
       colgroup.appendChild(col);
     }
@@ -17629,39 +17595,39 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     if (!bodyRows.length) return;
 
     var headRow = (thead && thead.tagName === "TR") ? thead : (thead ? thead.querySelector("tr") : null);
-    if (headRow && !headRow.querySelector(".v76-th-calc")) {
+    if (headRow && !headRow.querySelector(".v77-th-calc")) {
       var th = document.createElement("th");
-      th.className = "v76-th-calc";
+      th.className = "v77-th-calc";
       th.textContent = "الحاسبة";
       headRow.appendChild(th);
     }
 
     var origThs = headRow
-      ? Array.from(headRow.querySelectorAll("th:not(.v76-th-calc)"))
+      ? Array.from(headRow.querySelectorAll("th:not(.v77-th-calc)"))
       : [];
     var headers = origThs.map(function (th) { return String(th.textContent || "").trim(); });
     var totalCols = headRow ? headRow.querySelectorAll("th").length : 0;
 
     for (var r = 0; r < bodyRows.length; r++) {
       var tr = bodyRows[r];
-      if (tr.querySelector(".v76-row-calc-btn") || tr.dataset.v76RowDone === "1") continue;
+      if (tr.querySelector(".v77-row-calc-btn") || tr.dataset.v77RowDone === "1") continue;
 
       var tds = tr.querySelectorAll("td");
       if (tds.length === 1 && tds[0].hasAttribute("colspan")) {
         if (totalCols > 1) {
           tds[0].setAttribute("colspan", String(totalCols));
         }
-        tr.dataset.v76RowDone = "1";
+        tr.dataset.v77RowDone = "1";
         continue;
       }
       if (tds.length === 0) continue;
 
       var info = extractTariffRatesFromRow(tr, headers);
       var td = document.createElement("td");
-      td.className = "v76-td-calc";
+      td.className = "v77-td-calc";
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "v76-row-calc-btn";
+      btn.className = "v77-row-calc-btn";
       btn.innerHTML = svgUse("ico-calculator", 13) + '<span>احسب الرسوم</span>';
       (function (rowInfo) {
         btn.onclick = function (e) {
@@ -17672,30 +17638,30 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       })(info);
       td.appendChild(btn);
       tr.appendChild(td);
-      tr.dataset.v76RowDone = "1";
+      tr.dataset.v77RowDone = "1";
     }
   }
 
-  function syncAllV76() {
+  function syncAllV77() {
     ensureOverlaysMounted();
     mountHubPanelInHomeView();
     bindGeneralResultsTableCalculator();
   }
 
-  function scheduleSyncV76() {
+  function scheduleSyncV77() {
     if (syncQueued) return;
     syncQueued = true;
     requestAnimationFrame(function () {
       syncQueued = false;
-      syncAllV76();
+      syncAllV77();
     });
   }
 
-  function bootV76() {
-    syncAllV76();
+  function bootV77() {
+    syncAllV77();
     var rootTarget = document.body || document.documentElement;
     if (rootTarget) {
-      new MutationObserver(scheduleSyncV76).observe(rootTarget, {
+      new MutationObserver(scheduleSyncV77).observe(rootTarget, {
         childList: true,
         subtree: true
       });
@@ -17703,9 +17669,9 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootV76);
+    document.addEventListener("DOMContentLoaded", bootV77);
   } else {
-    bootV76();
+    bootV77();
   }
 })();
 </script>
