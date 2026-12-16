@@ -6886,6 +6886,13 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-settings-clean-css-v59">
+.aud-v59-dup-hidden {
+  display: none !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -16379,6 +16386,54 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       childList: true,
       subtree: true
     });
+  }
+})();
+</script>
+
+
+<script id="aud-settings-clean-js-v59">
+(function () {
+  if (window.__AUD_SETTINGS_CLEAN_V59__) return;
+  window.__AUD_SETTINGS_CLEAN_V59__ = true;
+
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function cleanSettingsDuplicates() {
+    var sView = document.getElementById("aud-view-settings");
+    if (!sView) return;
+
+    var container = sView.querySelector(".aud-container") || sView;
+    var matchingBlocks = [];
+
+    Array.from(container.children).forEach(function (ch) {
+      if (!ch || ch.tagName === "STYLE" || ch.tagName === "SCRIPT") return;
+      var txt = norm(ch.textContent);
+      var hasCircle = !!ch.querySelector(".aud-v58-circle-btn");
+      if (hasCircle || txt === "الإعدادات وتخصيص الأعمدة والصلاحيات") {
+        matchingBlocks.push(ch);
+      }
+    });
+
+    // الإبقاء على أول مربع عنوان علوي فقط وإخفاء أي مربع/شريط مكرر لاحق أسفل البطاقات
+    for (var i = 1; i < matchingBlocks.length; i++) {
+      matchingBlocks[i].classList.add("aud-v59-dup-hidden");
+      matchingBlocks[i].style.setProperty("display", "none", "important");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanSettingsDuplicates);
+  } else {
+    cleanSettingsDuplicates();
+  }
+
+  var root = document.body || document.documentElement;
+  if (root) {
+    new MutationObserver(function () {
+      cleanSettingsDuplicates();
+    }).observe(root, { childList: true, subtree: true });
   }
 })();
 </script>
