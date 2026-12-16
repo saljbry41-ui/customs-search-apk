@@ -6965,6 +6965,23 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-disable-3d-css-v70">
+html, body, #customs-audit-screen, .aud-container, .aud-v36-grid,
+[class*="3d"], [class*="3D"], [id*="3d"], [id*="3D"],
+[data-3d], .card-3d, .btn-3d, .tilt-3d {
+  perspective: none !important;
+  -webkit-perspective: none !important;
+  transform-style: flat !important;
+  -webkit-transform-style: flat !important;
+  backface-visibility: visible !important;
+}
+
+.aud-v70-3d-toggle-hidden {
+  display: none !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -16712,6 +16729,125 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
+  }
+})();
+</script>
+
+
+<script id="aud-disable-3d-js-v70">
+(function () {
+  if (window.__APP_DISABLE_3D_V70__) return;
+  window.__APP_DISABLE_3D_V70__ = true;
+
+  // فرض تعطيل متغيرات وضع 3D العامة إن وجدت
+  window.__DISABLE_3D__ = true;
+  window.is3D = false;
+  window.enable3D = false;
+  window.use3D = false;
+
+  // منع مستمعات إمالة الجهاز (Gyroscope / DeviceOrientation) المستخدمة في تحريك البطاقات 3D
+  var origAddEvent = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type, listener, options) {
+    if (type === "deviceorientation" || type === "deviceorientationabsolute") {
+      return;
+    }
+    return origAddEvent.call(this, type, listener, options);
+  };
+
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  var TOGGLE_3D_LABELS = [
+    "3d",
+    "3d mode",
+    "عرض 3d",
+    "وضع 3d",
+    "تفعيل 3d",
+    "ثلاثي الأبعاد",
+    "عرض ثلاثي الأبعاد"
+  ];
+
+  function flatten3DTransformsAndToggles() {
+    // 1. إزالة فئات تفعيل 3D عن body أو الحاويات
+    if (document.body) {
+      document.body.classList.remove("mode-3d", "is-3d", "enable-3d", "view-3d", "aud-3d");
+    }
+
+    // 2. إخفاء أزرار التبديل الخاصة بـ 3D فقط دون المساس بأي أزرار أخرى
+    var candidates = document.querySelectorAll("button, [role='button'], label, .aud-chip, .aud-btn");
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || el.classList.contains("aud-v70-3d-toggle-hidden")) continue;
+      var txt = norm(el.textContent).toLowerCase();
+      var aria = norm(el.getAttribute("aria-label")).toLowerCase();
+      if (txt.length > 28 && aria.length > 28) continue;
+
+      var is3DToggle = false;
+      for (var k = 0; k < TOGGLE_3D_LABELS.length; k++) {
+        if (txt === TOGGLE_3D_LABELS[k] || aria === TOGGLE_3D_LABELS[k]) {
+          is3DToggle = true;
+          break;
+        }
+      }
+      if (!is3DToggle && (el.id && /(?:^|[-_])3d(?:$|[-_])/i.test(el.id))) {
+        is3DToggle = true;
+      }
+
+      if (is3DToggle) {
+        if (el.getAttribute("aria-pressed") === "true" || el.classList.contains("active")) {
+          try { el.click(); } catch (_) {}
+        }
+        el.classList.add("aud-v70-3d-toggle-hidden");
+      }
+    }
+
+    // 3. إزالة تحويلات rotateX / rotateY / rotate3d / perspective المضمنة مع الإبقاء على translateX/Y
+    var styled = document.querySelectorAll("[style*='rotateX'], [style*='rotateY'], [style*='rotate3d'], [style*='perspective'], [style*='matrix3d']");
+    for (var j = 0; j < styled.length; j++) {
+      var node = styled[j];
+      var tr = node.style.transform || "";
+      if (tr) {
+        var cleaned = tr
+          .replace(/perspective\([^)]*\)/gi, "")
+          .replace(/rotateX\([^)]*\)/gi, "")
+          .replace(/rotateY\([^)]*\)/gi, "")
+          .replace(/rotate3d\([^)]*\)/gi, "")
+          .replace(/matrix3d\([^)]*\)/gi, "")
+          .trim();
+        node.style.transform = cleaned;
+      }
+      if (node.style.perspective) {
+        node.style.perspective = "none";
+      }
+      if (node.style.transformStyle) {
+        node.style.transformStyle = "flat";
+      }
+    }
+  }
+
+  var queued = false;
+  function scheduleFlatten() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      flatten3DTransformsAndToggles();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      flatten3DTransformsAndToggles();
+      if (document.body) {
+        new MutationObserver(scheduleFlatten).observe(document.body, { childList: true, subtree: true });
+      }
+    });
+  } else {
+    flatten3DTransformsAndToggles();
+    if (document.body) {
+      new MutationObserver(scheduleFlatten).observe(document.body, { childList: true, subtree: true });
+    }
   }
 })();
 </script>
