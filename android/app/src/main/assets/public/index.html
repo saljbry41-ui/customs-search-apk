@@ -6886,9 +6886,14 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-<style id="aud-settings-clean-css-v59">
-.aud-v59-bottom-dup-hidden {
+<style id="aud-settings-clean-css-v60">
+#aud-view-settings .aud-v60-dup-bar {
   display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 </style>
 
@@ -16389,54 +16394,64 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<script id="aud-settings-clean-js-v59">
+<script id="aud-settings-clean-js-v60">
 (function () {
-  if (window.__AUD_SETTINGS_CLEAN_V59__) return;
-  window.__AUD_SETTINGS_CLEAN_V59__ = true;
+  if (window.__AUD_SETTINGS_CLEAN_V60__) return;
+  window.__AUD_SETTINGS_CLEAN_V60__ = true;
 
   function norm(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
   }
 
-  function removeBottomSettingsDuplicate() {
+  function purgeDuplicateSettingsBanner() {
     var sView = document.getElementById("aud-view-settings");
     if (!sView) return;
 
-    var container = sView.querySelector(".aud-container") || sView;
-    var children = Array.from(container.children).filter(function (ch) {
-      return ch && ch.tagName !== "STYLE" && ch.tagName !== "SCRIPT";
-    });
+    // البحث عن جميع الكتل داخل شاشة الإعدادات التي تمثل شريط/مربع عنوان الإعدادات أو تحمل زر العودة الدائري
+    var allNodes = Array.from(sView.querySelectorAll("div, section, header"));
+    var matched = [];
 
-    var headerCandidates = [];
-    children.forEach(function (ch, idx) {
-      var txt = norm(ch.textContent);
-      var hasCircle = !!ch.querySelector(".aud-v58-circle-btn");
-      var hasGear = !!ch.querySelector("svg") && txt.indexOf("إعدادات") !== -1;
-      if (hasCircle || txt === "الإعدادات وتخصيص الأعمدة والصلاحيات" || (idx > 0 && hasGear && txt.indexOf("الأعمدة") !== -1)) {
-        headerCandidates.push({ el: ch, index: idx });
+    for (var i = 0; i < allNodes.length; i++) {
+      var el = allNodes[i];
+      if (!el || el === sView || (el.classList && el.classList.contains("aud-container"))) continue;
+      // تجاهل البطاقات الأربع (إدارة وصلاحيات، إعدادات الشاشة، استعراض أو حذف، إعادة ضبط الكاش)
+      if (el.classList && (el.classList.contains("aud-card-btn") || el.classList.contains("aud-v36-grid"))) continue;
+
+      var txt = norm(el.textContent);
+      var hasCircle = !!el.querySelector(".aud-v58-circle-btn");
+      var isTitleBar = (txt.indexOf("الإعدادات وتخصيص الأعمدة والصلاحيات") !== -1 && txt.length < 120);
+
+      if (hasCircle || isTitleBar) {
+        // استبعاد الحاويات الكبرى التي تضم البطاقات الأربع
+        var hasFourCards = (txt.indexOf("إدارة وصلاحيات") !== -1 && txt.indexOf("إعدادات الشاشة") !== -1);
+        if (!hasFourCards) {
+          matched.push(el);
+        }
       }
-    });
+    }
 
-    // الإبقاء على مربع العنوان الرئيسي العلوي وإزالة أي مربع/شريط مكرر أسفل البطاقات
-    if (headerCandidates.length > 1) {
-      for (var i = 1; i < headerCandidates.length; i++) {
-        var dupEl = headerCandidates[i].el;
-        dupEl.classList.add("aud-v59-bottom-dup-hidden");
-        dupEl.style.setProperty("display", "none", "important");
+    // الإبقاء على أول عنصر علوي فقط وإخفاء أي عنصر مكرر تابع له أو يليه في الأسفل
+    if (matched.length > 1) {
+      var primary = matched[0];
+      for (var j = 1; j < matched.length; j++) {
+        var candidate = matched[j];
+        if (primary.contains(candidate)) continue;
+        candidate.classList.add("aud-v60-dup-bar");
+        candidate.style.setProperty("display", "none", "important");
       }
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", removeBottomSettingsDuplicate);
+    document.addEventListener("DOMContentLoaded", purgeDuplicateSettingsBanner);
   } else {
-    removeBottomSettingsDuplicate();
+    purgeDuplicateSettingsBanner();
   }
 
   var root = document.body || document.documentElement;
   if (root) {
     new MutationObserver(function () {
-      removeBottomSettingsDuplicate();
+      purgeDuplicateSettingsBanner();
     }).observe(root, { childList: true, subtree: true });
   }
 })();
