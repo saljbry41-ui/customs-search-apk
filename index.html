@@ -6824,88 +6824,62 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-<style id="aud-header-return-css-v57">
-.aud-v57-title-banner {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  border-radius: 16px !important;
-  padding: 14px 16px !important;
-  margin-bottom: 14px !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
-  direction: rtl !important;
-}
-.aud-v57-title-banner.v57-theme-settings {
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0F766E 100%) !important;
-}
-.aud-v57-title-banner.v57-theme-migration {
-  background: linear-gradient(135deg, #0F172A 0%, #0F766E 60%, #0284C7 100%) !important;
-}
-.aud-v57-title-banner.v57-theme-home {
-  background: linear-gradient(135deg, #0F172A 0%, #164E63 55%, #0D9488 100%) !important;
-}
-.aud-v57-title-banner.v57-theme-raw {
-  background: linear-gradient(135deg, #1E293B 0%, #0F766E 100%) !important;
-}
-.aud-v57-banner-text {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  text-align: right !important;
-}
-.aud-v57-banner-title {
-  margin: 0 !important;
-  font-size: 16.5px !important;
-  font-weight: 800 !important;
-  line-height: 1.35 !important;
-  color: #FFFFFF !important;
-}
-.aud-v57-banner-sub {
-  margin: 4px 0 0 0 !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  color: #E2E8F0 !important;
-}
-.aud-v57-circle-back-btn {
-  flex: 0 0 42px !important;
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  max-width: 42px !important;
+<style id="aud-unified-core-css-v67">
+/* تنسيق الزر الدائري الأخضر/الزمردي المتدرج الموحد داخل قسم التدقيق فقط */
+#customs-audit-screen .aud-v67-emerald-btn {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
   padding: 0 !important;
+  margin: 0 !important;
   border-radius: 999px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
-  background: radial-gradient(circle at 30% 25%, #14B8A6 0%, #0F766E 48%, #0F172A 100%) !important;
+  border: 2px solid rgba(167, 243, 208, 0.45) !important;
+  background: radial-gradient(circle at 32% 24%, #2DD4BF 0%, #0D9488 46%, #065F46 84%, #0F172A 100%) !important;
   color: #FFFFFF !important;
   display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
   pointer-events: auto !important;
   touch-action: manipulation !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
   transition: transform 0.14s ease, filter 0.14s ease !important;
+  position: relative !important;
+  z-index: 80 !important;
 }
-.aud-v57-circle-back-btn:active {
+#customs-audit-screen .aud-v67-emerald-btn:active {
   transform: scale(0.93) !important;
   filter: brightness(1.08) !important;
 }
-.aud-v57-circle-back-btn svg {
-  width: 20px !important;
-  height: 20px !important;
+#customs-audit-screen .aud-v67-emerald-btn svg {
+  width: 21px !important;
+  height: 21px !important;
   display: block !important;
   flex-shrink: 0 !important;
   pointer-events: none !important;
+  stroke: #FFFFFF !important;
 }
-.aud-v57-hidden-duplicate-back {
-  display: none !important;
-}
-</style>
 
-<style id="aud-settings-exact-css-v65">
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header {
+/* تنسيق رأس النوافذ الفرعية المدمج */
+#customs-audit-screen .aud-v67-header-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  direction: rtl !important;
+}
+#customs-audit-screen .aud-v67-header-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: right !important;
+}
+
+/* تنسيق رأس شاشة الإعدادات المعتمد (#aud-view-settings) */
+#customs-audit-screen #aud-view-settings #aud-v67-settings-header {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -6921,96 +6895,41 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   color: #FFFFFF !important;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
   direction: rtl !important;
-  order: -10 !important;
   position: relative !important;
-  z-index: 25 !important;
+  z-index: 75 !important;
 }
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header .aud-v65-right-icon {
+#customs-audit-screen #aud-view-settings #aud-v67-settings-header .aud-v67-right-icon {
   flex: 0 0 28px !important;
   width: 28px !important;
   height: 28px !important;
   display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
   align-items: center !important;
   justify-content: center !important;
   color: #FFFFFF !important;
+  pointer-events: none !important;
 }
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header .aud-v65-right-icon svg {
+#customs-audit-screen #aud-view-settings #aud-v67-settings-header .aud-v67-right-icon svg {
   width: 24px !important;
   height: 24px !important;
   display: block !important;
   stroke: #FFFFFF !important;
 }
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header .aud-v65-title-text {
+#customs-audit-screen #aud-view-settings #aud-v67-settings-header .aud-v67-title-text {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
   text-align: center !important;
   font-size: 16.5px !important;
   font-weight: 800 !important;
   line-height: 1.4 !important;
   color: #FFFFFF !important;
   margin: 0 !important;
-  padding: 0 !important;
-}
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn {
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  padding: 0 !important;
-  border-radius: 999px !important;
-  border: 2px solid rgba(167, 243, 208, 0.45) !important;
-  background: radial-gradient(circle at 32% 24%, #2DD4BF 0%, #0D9488 46%, #065F46 84%, #0F172A 100%) !important;
-  color: #FFFFFF !important;
-  display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  pointer-events: auto !important;
-  touch-action: manipulation !important;
-  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
-  transition: transform 0.14s ease, filter 0.14s ease !important;
-}
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn:active {
-  transform: scale(0.93) !important;
-  filter: brightness(1.08) !important;
-}
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn svg {
-  width: 21px !important;
-  height: 21px !important;
-  display: block !important;
-  flex-shrink: 0 !important;
   pointer-events: none !important;
-  stroke: #FFFFFF !important;
 }
-#customs-audit-screen #aud-view-settings #aud-v57-banner-settings,
-#customs-audit-screen #aud-view-settings .aud-v65-hidden-duplicate {
+
+/* إخفاء الأزرار واللافتات المكررة فقط */
+#customs-audit-screen .aud-v67-hidden-dup {
   display: none !important;
-}
-</style>
-
-
-<style id="aud-settings-nav-css-v66">
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header {
-  pointer-events: auto !important;
-  z-index: 90 !important;
-}
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn {
-  pointer-events: auto !important;
-  cursor: pointer !important;
-  touch-action: manipulation !important;
-  position: relative !important;
-  z-index: 95 !important;
-}
-#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn * {
-  pointer-events: none !important;
 }
 </style>
 
@@ -16304,251 +16223,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<script id="aud-header-return-js-v57">
+<script id="aud-unified-core-js-v67">
 (function () {
-  if (window.__AUD_HEADER_RETURN_V57__) return;
-  window.__AUD_HEADER_RETURN_V57__ = true;
-
-  var TURN_ARROW_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<polyline points="9 14 4 9 9 4"/>' +
-    '<path d="M20 20v-7a4 4 0 0 0-4-4H4"/>' +
-    '</svg>';
-
-  var TARGET_LABELS = [
-    "العودة للرئيسية",
-    "الرئيسية إعدادات الحقول والمجموعات",
-    "العودة للواجهة الرئيسية للتطبيق",
-    "العودة للوحة التدقيق",
-    "عودة للتحليل"
-  ];
-
-  function normText(s) {
-    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-  }
-
-  function fixTypographyNodes(root) {
-    if (!root) return;
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue && node.nodeValue.indexOf("\u0627\u0644\u0645\u0645\u062c\u0645\u0648\u0639\u0647") !== -1) {
-        node.nodeValue = node.nodeValue.replace(/\u0627\u0644\u0645\u0645\u062c\u0645\u0648\u0639\u0647/g, "\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629");
-      }
-    }
-  }
-
-  function matchesTargetBackButton(el) {
-    if (!el || el.id === "aud-v52-return-btn") return false;
-    if (el.classList && el.classList.contains("aud-v57-circle-back-btn")) return false;
-    var origLabel = (el.dataset && el.dataset.v57OrigLabel) || el.getAttribute("aria-label") || normText(el.textContent);
-    if (!origLabel || origLabel.length > 100) return false;
-    for (var i = 0; i < TARGET_LABELS.length; i++) {
-      if (origLabel === TARGET_LABELS[i] || origLabel.indexOf(TARGET_LABELS[i]) === 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function triggerOriginalButtonAction(origBtn) {
-    if (!origBtn) return;
-    if (typeof origBtn.onclick === "function") {
-      try { origBtn.onclick.call(origBtn, new MouseEvent("click", { bubbles: true, cancelable: true })); return; } catch (_) {}
-    }
-    var navAttr = origBtn.getAttribute("data-aud-nav");
-    if (navAttr && typeof window.showAudView === "function") {
-      try { window.showAudView(navAttr); return; } catch (_) {}
-    }
-    var dact = origBtn.getAttribute("data-v36-dact");
-    if (dact === "home" && typeof window.__openAppHomeScreen === "function") {
-      try { window.__openAppHomeScreen(); return; } catch (_) {}
-    }
-    origBtn.dataset.v57BypassGuard = "1";
-    try { origBtn.click(); } finally {
-      setTimeout(function () { delete origBtn.dataset.v57BypassGuard; }, 0);
-    }
-  }
-
-  function findSectionContainer(btn, themeKey) {
-    var sec = btn.closest("section, .aud-view, [id^='aud-view-'], .aud-container");
-    if (!sec) return btn.parentElement;
-    if (themeKey === "settings") {
-      var sView = document.getElementById("aud-view-settings");
-      if (sView) return sView.querySelector(".aud-container") || sView;
-    } else if (themeKey === "migration") {
-      var mView = document.getElementById("aud-view-dashboard");
-      if (mView) return mView.querySelector(".aud-v36-injected") || mView.querySelector(".aud-container") || mView;
-    } else if (themeKey === "home") {
-      var hView = document.getElementById("aud-view-home");
-      if (hView) return hView.querySelector(".aud-container") || hView;
-    } else if (themeKey === "raw") {
-      var rView = document.getElementById("aud-view-raw");
-      if (rView) return rView.querySelector(".aud-container") || rView;
-    }
-    return sec;
-  }
-
-  function detectThemeForButton(btn, labelText) {
-    var inSettings = !!(btn.closest && btn.closest("#aud-view-settings"));
-    var inDashboard = !!(btn.closest && btn.closest("#aud-view-dashboard"));
-    var inHome = !!(btn.closest && btn.closest("#aud-view-home"));
-    var inRaw = !!(btn.closest && btn.closest("#aud-view-raw"));
-    if (inRaw || labelText.indexOf("التحليل") !== -1) return "raw";
-    if (inDashboard || labelText.indexOf("التدقيق") !== -1) return "migration";
-    if (inHome || labelText.indexOf("الواجهة الرئيسية للتطبيق") !== -1) return "home";
-    if (inSettings || labelText.indexOf("الإعدادات") !== -1 || labelText.indexOf("الحقول") !== -1) return "settings";
-    return "settings";
-  }
-
-  function ensureHeaderBannerWithCircleBack(container, themeKey, titleText, subText, origBtn) {
-    if (!container) return;
-    var bannerId = "aud-v57-banner-" + themeKey;
-    var existingBanner = document.getElementById(bannerId);
-
-    if (!existingBanner) {
-      existingBanner = document.createElement("div");
-      existingBanner.id = bannerId;
-      existingBanner.className = "aud-v57-title-banner v57-theme-" + themeKey;
-
-      var textWrap = document.createElement("div");
-      textWrap.className = "aud-v57-banner-text";
-
-      var hEl = document.createElement("div");
-      hEl.className = "aud-v57-banner-title";
-      hEl.textContent = titleText;
-      textWrap.appendChild(hEl);
-
-      if (subText) {
-        var sEl = document.createElement("div");
-        sEl.className = "aud-v57-banner-sub";
-        sEl.textContent = subText;
-        textWrap.appendChild(sEl);
-      }
-
-      var circleBtn = document.createElement("button");
-      circleBtn.type = "button";
-      circleBtn.className = "aud-v57-circle-back-btn";
-      circleBtn.setAttribute("aria-label", origBtn.getAttribute("aria-label") || "رجوع");
-      circleBtn.setAttribute("title", origBtn.getAttribute("aria-label") || "رجوع");
-      circleBtn.innerHTML = TURN_ARROW_SVG;
-      circleBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        triggerOriginalButtonAction(origBtn);
-      });
-
-      existingBanner.appendChild(textWrap);
-      existingBanner.appendChild(circleBtn);
-
-      var firstChild = container.firstElementChild;
-      if (firstChild) {
-        container.insertBefore(existingBanner, firstChild);
-      } else {
-        container.appendChild(existingBanner);
-      }
-    } else {
-      var cBtn = existingBanner.querySelector(".aud-v57-circle-back-btn");
-      if (cBtn && !cBtn.dataset.v57Bound) {
-        cBtn.dataset.v57Bound = "1";
-        cBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerOriginalButtonAction(origBtn);
-        });
-      }
-    }
-  }
-
-  function integrateBackButtonsIntoHeaders() {
-    fixTypographyNodes(document.body || document.documentElement);
-
-    var candidates = Array.from(document.querySelectorAll("button, a.aud-btn, [role='button']"));
-    var seenThemes = {};
-
-    candidates.forEach(function (btn) {
-      if (!matchesTargetBackButton(btn)) return;
-
-      var labelText = (btn.dataset && btn.dataset.v57OrigLabel) || btn.getAttribute("aria-label") || normText(btn.textContent);
-      if (btn.dataset && !btn.dataset.v57OrigLabel) {
-        btn.dataset.v57OrigLabel = labelText;
-      }
-      if (!btn.getAttribute("aria-label")) {
-        btn.setAttribute("aria-label", labelText);
-      }
-
-      if (!btn.dataset.v57GuardAttached) {
-        btn.dataset.v57GuardAttached = "1";
-        btn.addEventListener("click", function (e) {
-          if (btn.dataset.v57BypassGuard === "1") return;
-          e.preventDefault();
-          e.stopPropagation();
-          triggerOriginalButtonAction(btn);
-        }, true);
-      }
-
-      var themeKey = detectThemeForButton(btn, labelText);
-      var container = findSectionContainer(btn, themeKey);
-
-      if (!seenThemes[themeKey]) {
-        seenThemes[themeKey] = true;
-        var headingMap = {
-          settings: {
-            title: "شاشة الإعدادات وتخصيص الأعمدة والصلاحيات",
-            sub: "إدارة الحقول والمجموعات والصلاحيات"
-          },
-          migration: {
-            title: "ترحيل وفهرسة البيانات الجمركية",
-            sub: "استيراد ملفات Excel وCSV إلى dynamic_report.db"
-          },
-          home: {
-            title: "نظام تدقيق وتحليل البيانات الجمركية الآلية",
-            sub: "متصل بقاعدة البيانات: dynamic_report.db"
-          },
-          raw: {
-            title: "استعراض السجلات الخام لهذه المرحلة",
-            sub: "العودة إلى نافذة التحليل والتجميع"
-          }
-        };
-        var cfg = headingMap[themeKey] || headingMap.settings;
-        ensureHeaderBannerWithCircleBack(container, themeKey, cfg.title, cfg.sub, btn);
-      }
-
-      btn.classList.add("aud-v57-hidden-duplicate-back");
-      btn.style.setProperty("display", "none", "important");
-    });
-
-    var settingsView = document.getElementById("aud-view-settings");
-    if (settingsView) {
-      var extraBacks = Array.from(settingsView.querySelectorAll(".aud-v57-circle-back-btn"));
-      for (var i = 1; i < extraBacks.length; i++) {
-        extraBacks[i].remove();
-      }
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", integrateBackButtonsIntoHeaders);
-  } else {
-    integrateBackButtonsIntoHeaders();
-  }
-
-  var targetBody = document.body || document.documentElement;
-  if (targetBody) {
-    new MutationObserver(function () {
-      integrateBackButtonsIntoHeaders();
-    }).observe(targetBody, {
-      childList: true,
-      subtree: true
-    });
-  }
-})();
-</script>
-
-<script id="aud-settings-exact-js-v65">
-(function () {
-  if (window.__AUD_SETTINGS_EXACT_V65__) return;
-  window.__AUD_SETTINGS_EXACT_V65__ = true;
+  if (window.__AUD_UNIFIED_CORE_V67__) return;
+  window.__AUD_UNIFIED_CORE_V67__ = true;
 
   var SLIDERS_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -16564,257 +16242,88 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     '<path d="M20 20v-7a4 4 0 0 0-4-4H4"/>' +
     '</svg>';
 
-  var ROOT_BACK_LABELS = [
+  var BACK_PHRASES = [
     "العودة للرئيسية",
     "الرئيسية إعدادات الحقول والمجموعات",
     "العودة للواجهة الرئيسية للتطبيق",
-    "العودة للوحة التدقيق"
+    "العودة للوحة التدقيق",
+    "عودة للتحليل",
+    "العودة للتحليل",
+    "عودة"
   ];
+
+  var isSyncing = false;
+  var syncScheduled = false;
+  var lastNavTime = 0;
 
   function norm(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
   }
 
-  function isRootSettingsBackButton(btn) {
-    if (!btn || btn.id === "aud-v65-settings-back-btn") return false;
-    var lbl = (btn.dataset && (btn.dataset.v57OrigLabel || btn.dataset.v65OrigLabel)) ||
-              btn.getAttribute("aria-label") || norm(btn.textContent);
-    if (!lbl || lbl.length > 100) return false;
-    for (var i = 0; i < ROOT_BACK_LABELS.length; i++) {
-      if (lbl === ROOT_BACK_LABELS[i] || lbl.indexOf(ROOT_BACK_LABELS[i]) === 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function triggerOriginalSettingsBack(origBtn) {
-    if (!origBtn) {
-      if (typeof window.showAudView === "function") {
-        try { window.showAudView("home"); return; } catch (_) {}
-      }
-      return;
-    }
-    if (typeof origBtn.onclick === "function") {
-      try {
-        origBtn.onclick.call(origBtn, new MouseEvent("click", { bubbles: true, cancelable: true }));
-        return;
-      } catch (_) {}
-    }
-    var nav = origBtn.getAttribute("data-aud-nav");
-    if (nav && typeof window.showAudView === "function") {
-      try { window.showAudView(nav); return; } catch (_) {}
-    }
-    var dact = origBtn.getAttribute("data-v36-dact");
-    if (dact === "home" && typeof window.__openAppHomeScreen === "function") {
-      try { window.__openAppHomeScreen(); return; } catch (_) {}
-    }
-    origBtn.dataset.v65Bypass = "1";
-    origBtn.dataset.v57BypassGuard = "1";
-    try {
-      origBtn.click();
-    } finally {
-      setTimeout(function () {
-        delete origBtn.dataset.v65Bypass;
-        delete origBtn.dataset.v57BypassGuard;
-      }, 0);
-    }
-  }
-
-  function findCardsGridFromCard(sView) {
-    var nodes = Array.from(sView.querySelectorAll("button, div, a"));
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (!el || el.closest("#aud-v65-settings-header")) continue;
-      var t = norm(el.textContent);
-      // تحديد بطاقة "إدارة وصلاحيات" تحديداً ثم أخذ الحاوية الشبكية الأب التي تضم البطاقات الأربع
-      if (t.indexOf("إدارة وصلاحيات") !== -1 && t.indexOf("قفل وفتح المجموعات المتاحة") !== -1 && t.length < 90) {
-        var grid = el.parentElement;
-        if (grid && grid.children.length >= 4) {
-          return grid;
-        }
-      }
-    }
-    return null;
-  }
-
-  function syncSettingsTopHeader() {
-    var sView = document.getElementById("aud-view-settings");
-    if (!sView) return;
-
-    // 1. حفظ مرجع زر الرجوع الأصلي في شاشة الإعدادات وإخفاء الأزرار المكررة دون حذف مستمعاتها
-    var allBtns = Array.from(sView.querySelectorAll("button, a.aud-btn, [role='button']"));
-    var primaryBackBtn = null;
-
-    allBtns.forEach(function (btn) {
-      if (!isRootSettingsBackButton(btn)) return;
-      var lbl = (btn.dataset && (btn.dataset.v57OrigLabel || btn.dataset.v65OrigLabel)) ||
-                btn.getAttribute("aria-label") || norm(btn.textContent);
-      if (btn.dataset && !btn.dataset.v65OrigLabel) {
-        btn.dataset.v65OrigLabel = lbl;
-      }
-      if (!primaryBackBtn) {
-        primaryBackBtn = btn;
-      }
-      btn.classList.add("aud-v65-hidden-duplicate");
-      btn.style.setProperty("display", "none", "important");
-    });
-
-    if (primaryBackBtn) {
-      window.__AUD_V65_SETTINGS_BACK_REF__ = primaryBackBtn;
-    }
-
-    // 2. إخفاء أي مربع عنوان قديم أو شريط عودة سفلي مكرر خارج #aud-v65-settings-header
-    Array.from(sView.querySelectorAll("div, header, section")).forEach(function (el) {
-      if (!el || el === sView) return;
-      if (el.id === "aud-v65-settings-header" || el.closest("#aud-v65-settings-header")) return;
-      if (el.querySelector("#aud-v65-settings-header")) return;
-      var t = norm(el.textContent);
-      if (!t || t.length > 140) return;
-      if (t.indexOf("إدارة وصلاحيات") !== -1 || t.indexOf("إعدادات الشاشة") !== -1) return;
-
-      if (
-        el.id === "aud-v57-banner-settings" ||
-        t.indexOf("شاشة الإعدادات وتخصيص الأعمدة والصلاحيات") !== -1 ||
-        t === "الإعدادات وتخصيص الأعمدة والصلاحيات"
-      ) {
-        el.classList.add("aud-v65-hidden-duplicate");
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-
-    // 3. إنشاء أو تحديث الهيدر الكحلي الموحد ووضعه مباشرة فوق شبكة البطاقات الأربع
-    var header = document.getElementById("aud-v65-settings-header");
-    if (!header) {
-      header = document.createElement("div");
-      header.id = "aud-v65-settings-header";
-
-      var rightIcon = document.createElement("span");
-      rightIcon.className = "aud-v65-right-icon";
-      rightIcon.innerHTML = SLIDERS_SVG;
-
-      var titleEl = document.createElement("div");
-      titleEl.className = "aud-v65-title-text";
-      titleEl.textContent = "شاشة الإعدادات وتخصيص الأعمدة والصلاحيات";
-
-      var backBtn = document.createElement("button");
-      backBtn.type = "button";
-      backBtn.id = "aud-v65-settings-back-btn";
-      backBtn.className = "aud-v57-circle-back-btn aud-v65-emerald-back";
-      backBtn.setAttribute("aria-label", "رجوع");
-      backBtn.setAttribute("title", "العودة للرئيسية");
-      backBtn.innerHTML = RETURN_ARROW_SVG;
-      backBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        triggerOriginalSettingsBack(window.__AUD_V65_SETTINGS_BACK_REF__ || primaryBackBtn);
-      });
-
-      header.appendChild(rightIcon);
-      header.appendChild(titleEl);
-      header.appendChild(backBtn);
-    } else {
-      var tNode = header.querySelector(".aud-v65-title-text");
-      if (tNode && norm(tNode.textContent) !== "شاشة الإعدادات وتخصيص الأعمدة والصلاحيات") {
-        tNode.textContent = "شاشة الإعدادات وتخصيص الأعمدة والصلاحيات";
-      }
-    }
-
-    var cardsGrid = findCardsGridFromCard(sView);
-    if (cardsGrid && cardsGrid.parentElement) {
-      if (header.parentElement !== cardsGrid.parentElement || header.nextElementSibling !== cardsGrid) {
-        cardsGrid.parentElement.insertBefore(header, cardsGrid);
-      }
-    } else {
-      var fallbackHost = sView.querySelector(".aud-v36-injected") || sView.querySelector(".aud-container") || sView;
-      if (header.parentElement !== fallbackHost || fallbackHost.firstElementChild !== header) {
-        fallbackHost.insertBefore(header, fallbackHost.firstElementChild || null);
+  function fixSpellingInAudit(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf("\u0627\u0644\u0645\u0645\u062c\u0645\u0648\u0639\u0647") !== -1) {
+        node.nodeValue = node.nodeValue.replace(/\u0627\u0644\u0645\u0645\u062c\u0645\u0648\u0639\u0647/g, "\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629");
       }
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncSettingsTopHeader);
-  } else {
-    syncSettingsTopHeader();
-  }
-
-  var root = document.body || document.documentElement;
-  if (root) {
-    new MutationObserver(function () {
-      syncSettingsTopHeader();
-    }).observe(root, { childList: true, subtree: true });
-  }
-})();
-</script>
-
-
-<script id="aud-settings-nav-js-v66">
-(function () {
-  if (window.__AUD_SETTINGS_NAV_V66__) return;
-  window.__AUD_SETTINGS_NAV_V66__ = true;
-
-  var lastNavTs = 0;
-
-  function navigateSettingsBackToAuditHome() {
+  function navigateAuditView(targetView, origBtn) {
     var now = Date.now();
-    if (now - lastNavTs < 260) return;
-    lastNavTs = now;
+    if (now - lastNavTime < 260) return;
+    lastNavTime = now;
 
-    // 1. استدعاء دالة التنقل الفعلية للشاشات إن وجدت
-    var routed = false;
+    // 1. إذا كان الزر الأصلي يخرج إلى شاشة التطبيق الرئيسية (خارج قسم التدقيق)
+    if (origBtn) {
+      var dact = origBtn.getAttribute("data-v36-dact");
+      if (dact === "home" && typeof window.__openAppHomeScreen === "function") {
+        try { window.__openAppHomeScreen(); return; } catch (_) {}
+      }
+      if (origBtn.id === "aud-v52-return-btn" && typeof window.__AUD_OPEN_HOME_SYSTEM_V54__ === "function") {
+        try { window.__AUD_OPEN_HOME_SYSTEM_V54__(); return; } catch (_) {}
+      }
+    }
+
+    // 2. التنقل بين شاشات نظام التدقيق (#aud-view-*) عبر الدالة الرسمية showAudView
+    var viewKey = targetView || (origBtn && origBtn.getAttribute("data-aud-nav")) || "home";
     var navFns = ["showAudView", "switchAudView", "openAudView", "audShowView"];
     for (var i = 0; i < navFns.length; i++) {
-      var fn = window[navFns[i]];
-      if (typeof fn === "function") {
+      if (typeof window[navFns[i]] === "function") {
         try {
-          fn("home");
-          routed = true;
+          window[navFns[i]](viewKey);
           break;
         } catch (_) {}
       }
     }
 
-    // 2. ضمان تبديل العرض الفوري بين #aud-view-settings و #aud-view-home دون تفريغ أي بيانات
+    // 3. تنفيذ معالج onclick الأصلي إن كان مخصصاً (مثل العودة من السجلات الخام إلى التحليل)
+    if (origBtn && typeof origBtn.onclick === "function") {
+      try {
+        origBtn.onclick.call(origBtn, new MouseEvent("click", { bubbles: true, cancelable: true }));
+        return;
+      } catch (_) {}
+    }
+
+    // 4. ضمان تحديث الرؤية بصرياً في DOM دون تفريغ أي بيانات
     var auditScreen = document.getElementById("customs-audit-screen");
-    if (auditScreen && auditScreen.style.display === "none") {
-      auditScreen.style.display = "block";
-    }
-
-    var settingsView = document.getElementById("aud-view-settings");
-    var homeView = document.getElementById("aud-view-home");
-
-    if (auditScreen) {
-      var views = auditScreen.querySelectorAll("[id^='aud-view-'], .aud-view");
-      for (var j = 0; j < views.length; j++) {
-        var v = views[j];
-        if (!v || v.id === "aud-view-home") continue;
-        v.style.display = "none";
-        v.classList.remove("active");
-        v.setAttribute("aria-hidden", "true");
-      }
-    } else if (settingsView) {
-      settingsView.style.display = "none";
-      settingsView.classList.remove("active");
-      settingsView.setAttribute("aria-hidden", "true");
-    }
-
-    if (homeView) {
-      homeView.style.display = "block";
-      homeView.classList.add("active");
-      homeView.removeAttribute("hidden");
-      homeView.setAttribute("aria-hidden", "false");
-    }
-
-    // 3. مزامنة حالة التبويب النشط إن وجد وإعادة التمرير للأعلى
-    if (auditScreen) {
-      var navBtns = auditScreen.querySelectorAll("[data-aud-nav]");
-      for (var k = 0; k < navBtns.length; k++) {
-        var nb = navBtns[k];
-        if (nb.getAttribute("data-aud-nav") === "home") {
-          nb.classList.add("active");
+    var targetEl = document.getElementById("aud-view-" + viewKey);
+    if (auditScreen && targetEl) {
+      var allViews = auditScreen.querySelectorAll("[id^='aud-view-'], .aud-view");
+      for (var j = 0; j < allViews.length; j++) {
+        var v = allViews[j];
+        if (!v) continue;
+        if (v === targetEl) {
+          v.style.display = "block";
+          v.classList.add("active");
+          v.removeAttribute("hidden");
+          v.setAttribute("aria-hidden", "false");
         } else {
-          nb.classList.remove("active");
+          v.style.display = "none";
+          v.classList.remove("active");
+          v.setAttribute("aria-hidden", "true");
         }
       }
       auditScreen.scrollTop = 0;
@@ -16822,22 +16331,218 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     try { window.scrollTo(0, 0); } catch (_) {}
   }
 
-  function handleBackTrigger(e) {
+  function isBackButton(el) {
+    if (!el || el.classList.contains("aud-v67-emerald-btn")) return false;
+    if (el.id === "aud-v52-return-btn" || el.id === "aud-exit-to-home") return true;
+    if (el.hasAttribute("data-aud-nav") || el.getAttribute("data-v36-dact") === "home") return true;
+    var lbl = el.getAttribute("aria-label") || norm(el.textContent);
+    if (!lbl || lbl.length > 100) return false;
+    for (var i = 0; i < BACK_PHRASES.length; i++) {
+      if (lbl === BACK_PHRASES[i] || lbl.indexOf(BACK_PHRASES[i]) === 0) return true;
+    }
+    return false;
+  }
+
+  function findCardsGridInSettings(sView) {
+    var nodes = sView.querySelectorAll("button, div, a");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.closest("#aud-v67-settings-header")) continue;
+      var t = norm(el.textContent);
+      if (t.indexOf("إدارة وصلاحيات") !== -1 && t.indexOf("قفل وفتح المجموعات المتاحة") !== -1 && t.length < 90) {
+        var grid = el.parentElement;
+        if (grid && grid.children.length >= 4) return grid;
+      }
+    }
+    return null;
+  }
+
+  function setupSettingsView(sView) {
+    if (!sView) return;
+
+    // إخفاء أزرار الرجوع النصية المكررة داخل شاشة الإعدادات
+    var btns = sView.querySelectorAll("button, a.aud-btn, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.id === "aud-v67-settings-back-btn") continue;
+      if (isBackButton(b)) {
+        b.classList.add("aud-v67-hidden-dup");
+      }
+    }
+
+    // إخفاء أي لافتة عنوان قديمة أو سفلية مكررة داخل شاشة الإعدادات
+    var boxes = sView.querySelectorAll("div, header, section");
+    for (var j = 0; j < boxes.length; j++) {
+      var box = boxes[j];
+      if (!box || box === sView || box.id === "aud-v67-settings-header" || box.closest("#aud-v67-settings-header")) continue;
+      if (box.querySelector("#aud-v67-settings-header")) continue;
+      var txt = norm(box.textContent);
+      if (!txt || txt.length > 140) continue;
+      if (txt.indexOf("إدارة وصلاحيات") !== -1 || txt.indexOf("إعدادات الشاشة") !== -1) continue;
+      if (
+        txt.indexOf("شاشة الإعدادات وتخصيص الأعمدة والصلاحيات") !== -1 ||
+        txt === "الإعدادات وتخصيص الأعمدة والصلاحيات"
+      ) {
+        box.classList.add("aud-v67-hidden-dup");
+      }
+    }
+
+    // إنشاء وتثبيت الهيدر الكحلي العلوي الواحد فوق شبكة البطاقات الأربع
+    var header = document.getElementById("aud-v67-settings-header");
+    if (!header) {
+      header = document.createElement("div");
+      header.id = "aud-v67-settings-header";
+
+      var rightIcon = document.createElement("span");
+      rightIcon.className = "aud-v67-right-icon";
+      rightIcon.innerHTML = SLIDERS_SVG;
+
+      var titleEl = document.createElement("div");
+      titleEl.className = "aud-v67-title-text";
+      titleEl.textContent = "شاشة الإعدادات وتخصيص الأعمدة والصلاحيات";
+
+      var backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.id = "aud-v67-settings-back-btn";
+      backBtn.className = "aud-v67-emerald-btn";
+      backBtn.setAttribute("aria-label", "العودة للرئيسية");
+      backBtn.setAttribute("title", "العودة للرئيسية");
+      backBtn.innerHTML = RETURN_ARROW_SVG;
+
+      header.appendChild(rightIcon);
+      header.appendChild(titleEl);
+      header.appendChild(backBtn);
+    }
+
+    var cardsGrid = findCardsGridInSettings(sView);
+    if (cardsGrid && cardsGrid.parentElement) {
+      if (header.parentElement !== cardsGrid.parentElement || header.nextElementSibling !== cardsGrid) {
+        cardsGrid.parentElement.insertBefore(header, cardsGrid);
+      }
+    } else {
+      var host = sView.querySelector(".aud-v36-injected") || sView.querySelector(".aud-container") || sView;
+      if (header.parentElement !== host || host.firstElementChild !== header) {
+        host.insertBefore(header, host.firstElementChild || null);
+      }
+    }
+  }
+
+  function findSubViewHeader(viewEl) {
+    var sels = [".aud-v36-banner", ".aud-panel-top", ".aud-hero", ".aud-header-card", "[class*='banner']", "[class*='header']"];
+    for (var i = 0; i < sels.length; i++) {
+      var h = viewEl.querySelector(sels[i]);
+      if (h && !h.classList.contains("aud-v67-hidden-dup")) return h;
+    }
+    return null;
+  }
+
+  function setupOtherSubViews(auditScreen) {
+    var views = auditScreen.querySelectorAll("[id^='aud-view-'], .aud-view");
+    for (var i = 0; i < views.length; i++) {
+      var vEl = views[i];
+      if (!vEl || vEl.id === "aud-view-settings" || vEl.id === "aud-view-home") continue;
+
+      var btns = Array.from(vEl.querySelectorAll("button, a.aud-btn, [role='button']"));
+      var owner = btns.find(isBackButton);
+      if (!owner) continue;
+
+      var headerBox = findSubViewHeader(vEl);
+      if (!headerBox) continue;
+
+      if (!headerBox.querySelector(".aud-v67-emerald-btn")) {
+        headerBox.classList.add("aud-v67-header-row");
+        if (!headerBox.querySelector(".aud-v67-header-body")) {
+          var bodyWrap = document.createElement("div");
+          bodyWrap.className = "aud-v67-header-body";
+          while (headerBox.firstChild) {
+            bodyWrap.appendChild(headerBox.firstChild);
+          }
+          headerBox.appendChild(bodyWrap);
+        }
+
+        var emBtn = document.createElement("button");
+        emBtn.type = "button";
+        emBtn.className = "aud-v67-emerald-btn";
+        emBtn.dataset.v67Nav = owner.getAttribute("data-aud-nav") || "home";
+        emBtn.setAttribute("aria-label", norm(owner.textContent) || "عودة");
+        emBtn.setAttribute("title", norm(owner.textContent) || "عودة");
+        emBtn.innerHTML = RETURN_ARROW_SVG;
+        emBtn._v67OrigRef = owner;
+        headerBox.appendChild(emBtn);
+      }
+
+      btns.forEach(function (b) {
+        if (isBackButton(b)) {
+          b.classList.add("aud-v67-hidden-dup");
+        }
+      });
+    }
+  }
+
+  function syncAuditUI() {
+    if (isSyncing) return;
+    var auditScreen = document.getElementById("customs-audit-screen");
+    if (!auditScreen) return;
+
+    isSyncing = true;
+    try {
+      fixSpellingInAudit(auditScreen);
+      setupSettingsView(document.getElementById("aud-view-settings"));
+      setupOtherSubViews(auditScreen);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function scheduleSync() {
+    if (syncScheduled || isSyncing) return;
+    syncScheduled = true;
+    requestAnimationFrame(function () {
+      syncScheduled = false;
+      syncAuditUI();
+    });
+  }
+
+  // مستمع موحد واحد للنقر واللمس لأزرار العودة الدائرية داخل قسم التدقيق فقط
+  function onAuditReturnPress(e) {
     var target = e.target;
     if (!target || !target.closest) return;
-    var backBtn = target.closest("#aud-v65-settings-back-btn");
-    if (!backBtn) return;
+    var emBtn = target.closest("#customs-audit-screen .aud-v67-emerald-btn");
+    if (!emBtn) return;
 
     e.preventDefault();
     e.stopPropagation();
     if (typeof e.stopImmediatePropagation === "function") {
       e.stopImmediatePropagation();
     }
-    navigateSettingsBackToAuditHome();
+
+    if (emBtn.id === "aud-v67-settings-back-btn") {
+      navigateAuditView("home", null);
+    } else {
+      navigateAuditView(emBtn.dataset.v67Nav || "home", emBtn._v67OrigRef || null);
+    }
   }
 
-  document.addEventListener("touchend", handleBackTrigger, { capture: true, passive: false });
-  document.addEventListener("click", handleBackTrigger, true);
+  document.addEventListener("touchend", onAuditReturnPress, { capture: true, passive: false });
+  document.addEventListener("click", onAuditReturnPress, true);
+
+  function initObserver() {
+    syncAuditUI();
+    var auditScreen = document.getElementById("customs-audit-screen");
+    if (auditScreen && !auditScreen.dataset.v67Observed) {
+      auditScreen.dataset.v67Observed = "1";
+      new MutationObserver(scheduleSync).observe(auditScreen, {
+        childList: true,
+        subtree: true
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initObserver);
+  } else {
+    initObserver();
+  }
 })();
 </script>
 
