@@ -6700,6 +6700,225 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="db-folder-redesign-css-v39">
+.dbf-v39-screen {
+  background: #F8FAFC !important;
+  color: #1E293B !important;
+  direction: rtl !important;
+  padding: 24px 18px 32px !important;
+  box-sizing: border-box !important;
+  min-height: 100vh !important;
+  overflow-y: auto !important;
+}
+
+/* ترويسة الشاشة والأيقونة العلوية */
+.dbf-v39-hero {
+  text-align: center !important;
+  margin-bottom: 22px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.dbf-v39-hero-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #1E293B !important;
+  margin-bottom: 10px !important;
+}
+.dbf-v39-hero-title {
+  margin: 0 0 8px 0 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: #1E293B !important;
+  line-height: 1.35 !important;
+}
+.dbf-v39-hero-sub {
+  margin: 0 auto !important;
+  max-width: 310px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #64748B !important;
+  line-height: 1.6 !important;
+}
+
+/* إلغاء المربع الكبير المحيط بالمسار ورسالة الحالة والأزرار وقائمة المجلدات */
+.dbf-v39-unboxed {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* شريط المسار الحالي (/storage/emulated/0) */
+.dbf-v39-path-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  background: #EFF3F8 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 12px !important;
+  direction: ltr !important;
+  text-align: left !important;
+  color: #1E293B !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.dbf-v39-path-bar svg {
+  color: #64748B !important;
+  flex-shrink: 0 !important;
+}
+
+/* شريط حالة العثور على costoms.db وربط dynamic_report.db */
+.dbf-v39-status-pill {
+  background: #DCFCE7 !important;
+  color: #15803D !important;
+  border: 1px solid #BBF7D0 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 14px !important;
+  text-align: center !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.65 !important;
+  box-shadow: none !important;
+}
+.dbf-v39-status-pill.is-warning {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border-color: #FDE68A !important;
+}
+.dbf-v39-status-pill.is-error {
+  background: #FEE2E2 !important;
+  color: #B91C1C !important;
+  border-color: #FECACA !important;
+}
+
+/* صف زري "اختيار المجلد" و "أعلى" بارتفاع موحد */
+.dbf-v39-actions-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+  margin-bottom: 18px !important;
+  direction: rtl !important;
+}
+.dbf-v39-btn-pick {
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  background: linear-gradient(135deg, #0F2942 0%, #115E59 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 12px !important;
+  box-shadow: 0 4px 12px rgba(15, 41, 66, 0.16) !important;
+  cursor: pointer !important;
+}
+.dbf-v39-btn-up {
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  background: #E2E8F0 !important;
+  color: #1E293B !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 12px !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+/* قائمة المجلدات بدون قص أو إطار خارجي */
+.dbf-v39-folder-list {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 24px 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.dbf-v39-folder-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  border-radius: 0 !important;
+  padding: 14px 4px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+.dbf-v39-folder-item:last-child {
+  border-bottom: none !important;
+}
+.dbf-v39-folder-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  color: #1E293B !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+.dbf-v39-folder-right svg {
+  color: #64748B !important;
+  flex-shrink: 0 !important;
+}
+.dbf-v39-folder-open-lbl {
+  color: #64748B !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* زر الحفظ والمتابعة السفلي */
+.dbf-v39-save-btn {
+  width: 100% !important;
+  height: 52px !important;
+  background: linear-gradient(90deg, #0F2942 0%, #115E59 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 14px !important;
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+  box-shadow: 0 6px 16px rgba(15, 41, 66, 0.18) !important;
+  cursor: pointer !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -15897,6 +16116,231 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 
   var obs = new MutationObserver(function () {
     syncV38();
+  });
+  obs.observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+})();
+</script>
+
+
+<script id="db-folder-redesign-js-v39">
+(function () {
+  if (window.__DB_FOLDER_REDESIGN_JS_V39__) return;
+  window.__DB_FOLDER_REDESIGN_JS_V39__ = true;
+
+  var SVG = {
+    dbShield: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11" cy="5" rx="8" ry="3"/><path d="M3 5v6c0 1.35 2.6 2.5 6.2 2.88"/><path d="M19 5v4.5"/><path d="M3 11v6c0 1.48 3.1 2.7 7.2 2.96"/><path d="M16.5 12.2l4.2 1.7v3.4c0 2.6-1.8 4.6-4.2 5.4-2.4-.8-4.2-2.8-4.2-5.4v-3.4l4.2-1.7z"/></svg>',
+    folder: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    upArrow: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'
+  };
+
+  function cleanStr(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function findDbFolderScreenRoot() {
+    var all = Array.from(document.querySelectorAll("div, section, main"));
+    // البحث عن أقرب حاوية شاشة تحتوي "تحديد مجلد قاعدة البيانات" ولا تحتوي شاشة التفعيل المستقلة
+    var candidates = all.filter(function (el) {
+      var t = el.textContent || "";
+      return t.indexOf("تحديد مجلد قاعدة البيانات") !== -1 &&
+             t.indexOf("حفظ المسار والمتابعة") !== -1 &&
+             t.indexOf("تفعيل تطبيق البحث الجمركي") === -1;
+    });
+    if (!candidates.length) return null;
+    // اختيار أضيق حاوية تجمع عنوان الشاشة وزر الحفظ السفلي
+    candidates.sort(function (a, b) {
+      return (a.textContent || "").length - (b.textContent || "").length;
+    });
+    return candidates[0];
+  }
+
+  function restyleFolderRows(listEl) {
+    if (!listEl) return;
+    listEl.classList.add("dbf-v39-folder-list");
+
+    Array.from(listEl.children).forEach(function (row) {
+      var txt = cleanStr(row.textContent);
+      if (!txt) return;
+
+      row.classList.add("dbf-v39-folder-item");
+      row.style.cssText = "";
+
+      if (row.dataset.v39RowStyled) return;
+      row.dataset.v39RowStyled = "1";
+
+      // استخراج اسم المجلد وزر "فتح" مع الحفاظ على سلوك النقر الأصلي للصف
+      var openBtn = Array.from(row.querySelectorAll("button, span, a")).find(function (el) {
+        return cleanStr(el.textContent) === "فتح";
+      });
+      var folderName = txt.replace(/^فتح\s*|\s*فتح$/g, "").trim();
+
+      if (folderName) {
+        var rightSpan = document.createElement("span");
+        rightSpan.className = "dbf-v39-folder-right";
+        rightSpan.innerHTML = SVG.folder + "<span>" + folderName + "</span>";
+
+        var leftSpan = document.createElement("span");
+        leftSpan.className = "dbf-v39-folder-open-lbl";
+        leftSpan.textContent = "فتح";
+
+        // إخفاء المحتوى القديم بصرياً أو استبداله مع الإبقاء على النقر المباشر على الصف
+        row.innerHTML = "";
+        row.appendChild(rightSpan);
+        row.appendChild(leftSpan);
+      }
+    });
+  }
+
+  function enhanceDbFolderScreen() {
+    var root = findDbFolderScreenRoot();
+    if (!root) return;
+
+    root.classList.add("dbf-v39-screen");
+
+    // 1. إلغاء خانة "أدخل كلمة السر" داخل شاشة تحديد المجلد فقط (دون المساس بشاشة التفعيل)
+    Array.from(root.querySelectorAll("input")).forEach(function (inp) {
+      var ph = cleanStr(inp.getAttribute("placeholder") || "");
+      var tp = (inp.getAttribute("type") || "").toLowerCase();
+      var nearTxt = cleanStr((inp.parentElement && inp.parentElement.textContent) || "");
+      if (tp === "password" || ph.indexOf("كلمة السر") !== -1 || ph.indexOf("الرمز") !== -1 || nearTxt.indexOf("كلمة السر") !== -1) {
+        inp.required = false;
+        inp.removeAttribute("required");
+        var box = inp.closest(".form-group, .input-group, .field-wrap, div") || inp;
+        if (box !== root && box.textContent.indexOf("اختيار المجلد") === -1 && box.textContent.indexOf("حفظ المسار") === -1) {
+          box.style.setProperty("display", "none", "important");
+        } else {
+          inp.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+
+    // 2. تنسيق الترويسة العلوية (الأيقونة + العنوان + الوصف)
+    var hEl = Array.from(root.querySelectorAll("h1, h2, h3, div")).find(function (el) {
+      return el.children.length === 0 && cleanStr(el.textContent) === "تحديد مجلد قاعدة البيانات";
+    });
+    if (hEl && !root.querySelector(".dbf-v39-hero")) {
+      var subEl = Array.from(root.querySelectorAll("p, div, span")).find(function (el) {
+        return el !== hEl && el.children.length === 0 &&
+               cleanStr(el.textContent).indexOf("costoms.db") !== -1 &&
+               cleanStr(el.textContent).indexOf("اختر المجلد") !== -1;
+      });
+
+      var hero = document.createElement("div");
+      hero.className = "dbf-v39-hero";
+      hero.innerHTML =
+        '<div class="dbf-v39-hero-icon">' + SVG.dbShield + '</div>' +
+        '<h2 class="dbf-v39-hero-title">تحديد مجلد قاعدة البيانات</h2>' +
+        '<p class="dbf-v39-hero-sub">اختر المجلد الموجود فيه ملف costoms.db و dynamic_report.db</p>';
+
+      var oldHeaderParent = hEl.parentElement;
+      hEl.style.display = "none";
+      if (subEl) subEl.style.display = "none";
+      if (oldHeaderParent && oldHeaderParent !== root && cleanStr(oldHeaderParent.textContent).indexOf("اختيار المجلد") === -1) {
+        oldHeaderParent.style.display = "none";
+      }
+      root.insertBefore(hero, root.firstChild);
+    }
+
+    // 3. إلغاء المربع الكبير المحيط بالمسار ورسالة الحالة والأزرار وقائمة المجلدات
+    Array.from(root.querySelectorAll("div, section, fieldset")).forEach(function (box) {
+      if (box === root || box.classList.contains("dbf-v39-hero")) return;
+      var t = cleanStr(box.textContent);
+      if (t.indexOf("/storage") !== -1 && t.indexOf("اختيار المجلد") !== -1) {
+        box.classList.add("dbf-v39-unboxed");
+      }
+    });
+
+    // 4. تنسيق شريط المسار (/storage/emulated/0)
+    var pathEl = Array.from(root.querySelectorAll("div, span, input")).find(function (el) {
+      var val = el.tagName === "INPUT" ? el.value : cleanStr(el.textContent);
+      return el.children.length <= 2 && /^\/storage\/emulated\/0/.test(cleanStr(val));
+    });
+    if (pathEl && pathEl.tagName !== "INPUT") {
+      pathEl.classList.add("dbf-v39-path-bar");
+      var curPath = cleanStr(pathEl.textContent);
+      if (!pathEl.querySelector("svg") && curPath) {
+        pathEl.innerHTML = SVG.folder + '<span dir="ltr">' + curPath + '</span>';
+      }
+    }
+
+    // 5. تنسيق رسالة الحالة الخضراء (تم العثور على costoms.db...)
+    var statusEl = Array.from(root.querySelectorAll("div, p, span")).find(function (el) {
+      var t = cleanStr(el.textContent);
+      return el.children.length <= 2 &&
+             (t.indexOf("تم العثور على costoms.db") !== -1 || t.indexOf("dynamic_report.db") !== -1) &&
+             t.indexOf("اختر المجلد الموجود") === -1 &&
+             t.indexOf("اختيار المجلد") === -1;
+    });
+    if (statusEl) {
+      statusEl.classList.add("dbf-v39-status-pill");
+      var stTxt = cleanStr(statusEl.textContent);
+      statusEl.classList.remove("is-warning", "is-error");
+      if (stTxt.indexOf("لم يتم") !== -1 || stTxt.indexOf("غير موجود") !== -1) {
+        statusEl.classList.add("is-warning");
+      }
+    }
+
+    // 6. محاذاة زري "اختيار المجلد" و "أعلى" جنباً إلى جنب بنفس الارتفاع
+    var pickBtn = Array.from(root.querySelectorAll("button")).find(function (b) {
+      return cleanStr(b.textContent).indexOf("اختيار المجلد") !== -1;
+    });
+    var upBtn = Array.from(root.querySelectorAll("button")).find(function (b) {
+      return cleanStr(b.textContent) === "أعلى" || cleanStr(b.textContent).indexOf("أعلى") !== -1;
+    });
+
+    if (pickBtn) {
+      pickBtn.classList.add("dbf-v39-btn-pick");
+      if (!pickBtn.dataset.v39IconDone) {
+        pickBtn.dataset.v39IconDone = "1";
+        pickBtn.innerHTML = SVG.folder + "<span>اختيار المجلد</span>";
+      }
+    }
+    if (upBtn) {
+      upBtn.classList.add("dbf-v39-btn-up");
+      if (!upBtn.dataset.v39IconDone) {
+        upBtn.dataset.v39IconDone = "1";
+        upBtn.innerHTML = SVG.upArrow + "<span>أعلى</span>";
+      }
+    }
+    if (pickBtn && upBtn && pickBtn.parentElement === upBtn.parentElement && pickBtn.parentElement !== root) {
+      pickBtn.parentElement.classList.add("dbf-v39-actions-row");
+    }
+
+    // 7. فك تقييد قائمة المجلدات وتنسيق صفوفها (المدخرات، المراجعة، المراجعة اليومية، المسرع...)
+    var listContainer = Array.from(root.querySelectorAll("div, ul")).find(function (el) {
+      if (el === root || el.classList.contains("dbf-v39-unboxed")) return false;
+      var btnsOrRows = Array.from(el.children);
+      return btnsOrRows.length >= 1 &&
+             btnsOrRows.some(function (c) { return cleanStr(c.textContent).indexOf("فتح") !== -1; }) &&
+             cleanStr(el.textContent).indexOf("اختيار المجلد") === -1;
+    });
+    if (listContainer) {
+      restyleFolderRows(listContainer);
+    }
+
+    // 8. تنسيق زر "حفظ المسار والمتابعة لإنشاء حساب"
+    var saveBtn = Array.from(root.querySelectorAll("button")).find(function (b) {
+      return cleanStr(b.textContent).indexOf("حفظ المسار والمتابعة") !== -1;
+    });
+    if (saveBtn) {
+      saveBtn.classList.add("dbf-v39-save-btn");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enhanceDbFolderScreen);
+  } else {
+    enhanceDbFolderScreen();
+  }
+
+  var tId = null;
+  var obs = new MutationObserver(function () {
+    clearTimeout(tId);
+    tId = setTimeout(enhanceDbFolderScreen, 40);
   });
   obs.observe(document.body || document.documentElement, {
     childList: true,
