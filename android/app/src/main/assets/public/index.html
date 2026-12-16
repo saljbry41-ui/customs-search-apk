@@ -6824,6 +6824,28 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-return-icon-css-v56">
+.aud-v56-icon-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 44px !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  gap: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+.aud-v56-icon-btn svg.aud-v56-turn-arrow {
+  width: 22px !important;
+  height: 22px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  pointer-events: none !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -16111,6 +16133,85 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     subtree: true,
     characterData: true
   });
+})();
+</script>
+
+
+<script id="aud-return-icon-js-v56">
+(function () {
+  if (window.__AUD_RETURN_ICON_V56__) return;
+  window.__AUD_RETURN_ICON_V56__ = true;
+
+  var TURN_ARROW_SVG =
+    '<svg class="aud-v56-turn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polyline points="9 14 4 9 9 4"/>' +
+    '<path d="M20 20v-7a4 4 0 0 0-4-4H4"/>' +
+    '</svg>';
+
+  var TARGET_LABELS = [
+    "العودة للرئيسية",
+    "الرئيسية إعدادات الحقول والمجموعات",
+    "العودة للواجهة الرئيسية للتطبيق",
+    "العودة للوحة التدقيق",
+    "عودة للتحليل"
+  ];
+
+  function normText(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function matchesTargetLabel(txt) {
+    if (!txt || txt.length > 90) return false;
+    for (var i = 0; i < TARGET_LABELS.length; i++) {
+      var lbl = TARGET_LABELS[i];
+      if (txt === lbl || txt.indexOf(lbl) === 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function applyTurnIconsToButtons() {
+    var candidates = document.querySelectorAll("button, a.aud-btn, [role='button']");
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      // استثناء زر "عودة" المضاف سابقاً في شريط التحليل العلوي
+      if (el.id === "aud-v52-return-btn") continue;
+      if (el.dataset && el.dataset.v56TurnIconApplied === "1") continue;
+
+      var rawTxt = normText(el.textContent);
+      if (!matchesTargetLabel(rawTxt)) continue;
+
+      // الحفاظ التام على جميع attributes و event listeners السابقة وتغيير المحتوى المرئي فقط
+      if (!el.getAttribute("aria-label")) {
+        el.setAttribute("aria-label", rawTxt);
+      }
+      if (!el.getAttribute("title")) {
+        el.setAttribute("title", rawTxt);
+      }
+      el.classList.add("aud-v56-icon-btn");
+      el.innerHTML = TURN_ARROW_SVG;
+      if (el.dataset) {
+        el.dataset.v56TurnIconApplied = "1";
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyTurnIconsToButtons);
+  } else {
+    applyTurnIconsToButtons();
+  }
+
+  var observerTarget = document.body || document.documentElement;
+  if (observerTarget) {
+    new MutationObserver(function () {
+      applyTurnIconsToButtons();
+    }).observe(observerTarget, {
+      childList: true,
+      subtree: true
+    });
+  }
 })();
 </script>
 
