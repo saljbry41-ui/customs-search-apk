@@ -6996,6 +6996,24 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-settings-nav-css-v66">
+#customs-audit-screen #aud-view-settings #aud-v65-settings-header {
+  pointer-events: auto !important;
+  z-index: 90 !important;
+}
+#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  position: relative !important;
+  z-index: 95 !important;
+}
+#customs-audit-screen #aud-view-settings #aud-v65-settings-header #aud-v65-settings-back-btn * {
+  pointer-events: none !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -16727,6 +16745,99 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       syncSettingsTopHeader();
     }).observe(root, { childList: true, subtree: true });
   }
+})();
+</script>
+
+
+<script id="aud-settings-nav-js-v66">
+(function () {
+  if (window.__AUD_SETTINGS_NAV_V66__) return;
+  window.__AUD_SETTINGS_NAV_V66__ = true;
+
+  var lastNavTs = 0;
+
+  function navigateSettingsBackToAuditHome() {
+    var now = Date.now();
+    if (now - lastNavTs < 260) return;
+    lastNavTs = now;
+
+    // 1. استدعاء دالة التنقل الفعلية للشاشات إن وجدت
+    var routed = false;
+    var navFns = ["showAudView", "switchAudView", "openAudView", "audShowView"];
+    for (var i = 0; i < navFns.length; i++) {
+      var fn = window[navFns[i]];
+      if (typeof fn === "function") {
+        try {
+          fn("home");
+          routed = true;
+          break;
+        } catch (_) {}
+      }
+    }
+
+    // 2. ضمان تبديل العرض الفوري بين #aud-view-settings و #aud-view-home دون تفريغ أي بيانات
+    var auditScreen = document.getElementById("customs-audit-screen");
+    if (auditScreen && auditScreen.style.display === "none") {
+      auditScreen.style.display = "block";
+    }
+
+    var settingsView = document.getElementById("aud-view-settings");
+    var homeView = document.getElementById("aud-view-home");
+
+    if (auditScreen) {
+      var views = auditScreen.querySelectorAll("[id^='aud-view-'], .aud-view");
+      for (var j = 0; j < views.length; j++) {
+        var v = views[j];
+        if (!v || v.id === "aud-view-home") continue;
+        v.style.display = "none";
+        v.classList.remove("active");
+        v.setAttribute("aria-hidden", "true");
+      }
+    } else if (settingsView) {
+      settingsView.style.display = "none";
+      settingsView.classList.remove("active");
+      settingsView.setAttribute("aria-hidden", "true");
+    }
+
+    if (homeView) {
+      homeView.style.display = "block";
+      homeView.classList.add("active");
+      homeView.removeAttribute("hidden");
+      homeView.setAttribute("aria-hidden", "false");
+    }
+
+    // 3. مزامنة حالة التبويب النشط إن وجد وإعادة التمرير للأعلى
+    if (auditScreen) {
+      var navBtns = auditScreen.querySelectorAll("[data-aud-nav]");
+      for (var k = 0; k < navBtns.length; k++) {
+        var nb = navBtns[k];
+        if (nb.getAttribute("data-aud-nav") === "home") {
+          nb.classList.add("active");
+        } else {
+          nb.classList.remove("active");
+        }
+      }
+      auditScreen.scrollTop = 0;
+    }
+    try { window.scrollTo(0, 0); } catch (_) {}
+  }
+
+  function handleBackTrigger(e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var backBtn = target.closest("#aud-v65-settings-back-btn");
+    if (!backBtn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") {
+      e.stopImmediatePropagation();
+    }
+    navigateSettingsBackToAuditHome();
+  }
+
+  document.addEventListener("touchend", handleBackTrigger, { capture: true, passive: false });
+  document.addEventListener("click", handleBackTrigger, true);
 })();
 </script>
 
