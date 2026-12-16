@@ -6919,8 +6919,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-
-<style id="nav-stack-back-css-v40">
+<style id="nav-stack-back-css-v41">
 .nav-v40-back-btn {
   width: 40px !important;
   height: 40px !important;
@@ -6929,8 +6928,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   max-width: 40px !important;
   max-height: 40px !important;
   border-radius: 11px !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
   color: #FFFFFF !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -6939,12 +6938,17 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   margin: 0 !important;
   cursor: pointer !important;
   flex-shrink: 0 !important;
+  position: relative !important;
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
   transition: transform 0.12s ease, background 0.15s ease !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
-  z-index: 20 !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16) !important;
 }
 .nav-v40-back-btn:active {
-  transform: scale(0.94) !important;
+  transform: scale(0.92) !important;
+  background: rgba(255, 255, 255, 0.28) !important;
 }
 .nav-v40-back-btn.is-light-surface {
   background: #EFF3F8 !important;
@@ -6958,18 +6962,20 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   pointer-events: none !important;
 }
 
-/* تنسيق ترويسة الشاشات التي تحتوي أيقونة الرجوع */
 .nav-v40-hdr-bar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
   direction: rtl !important;
+  position: relative !important;
+  z-index: 50 !important;
 }
 .nav-v40-hdr-spacer {
   width: 40px !important;
   height: 40px !important;
   flex-shrink: 0 !important;
+  pointer-events: none !important;
 }
 .nav-v40-floating-top {
   display: flex !important;
@@ -6978,6 +6984,18 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   direction: rtl !important;
   margin-bottom: 10px !important;
   width: 100% !important;
+  position: relative !important;
+  z-index: 50 !important;
+}
+
+/* ضبط عرض حقل "صفحة" ليظهر النص كاملاً دون قص */
+#aud-view-analytics .aud-v36-pag-bar .aud-v36-pag-input {
+  flex: 0 0 58px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  font-size: 11.5px !important;
+  padding: 0 2px !important;
 }
 </style>
 
@@ -16412,18 +16430,17 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-
-<script id="nav-stack-back-js-v40">
+<script id="nav-stack-back-js-v41">
 (function () {
-  if (window.__NAV_STACK_BACK_JS_V40__) return;
-  window.__NAV_STACK_BACK_JS_V40__ = true;
+  if (window.__NAV_STACK_BACK_JS_V41__) return;
+  window.__NAV_STACK_BACK_JS_V41__ = true;
 
-  // أيقونة SVG أحادية اللون: سهم رجوع عربي متجه لليمين
   var BACK_ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>';
 
   var viewStack = [];
   var isNavigatingBack = false;
   var settingsSubOpen = false;
+  var lastBackTs = 0;
 
   function cleanStr(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -16437,14 +16454,28 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return (el.offsetWidth > 0 && el.offsetHeight > 0);
   }
 
+  function ensureParentsVisible(el) {
+    var p = el ? el.parentElement : null;
+    while (p && p !== document.body && p !== document.documentElement) {
+      p.removeAttribute("hidden");
+      p.classList.remove("hidden", "d-none", "aud-hidden");
+      if (window.getComputedStyle(p).display === "none") {
+        p.style.setProperty("display", "block", "important");
+      }
+      p = p.parentElement;
+    }
+  }
+
   function setElVisible(el, show, displayType) {
     if (!el) return;
     if (show) {
+      ensureParentsVisible(el);
       el.removeAttribute("hidden");
       el.classList.remove("hidden", "d-none", "aud-hidden");
       el.classList.add("active");
       el.style.setProperty("display", displayType || "block", "important");
       el.style.setProperty("visibility", "visible", "important");
+      el.style.setProperty("opacity", "1", "important");
     } else {
       el.classList.remove("active", "show", "open", "visible", "current");
       el.style.setProperty("display", "none", "important");
@@ -16461,7 +16492,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     });
   }
 
-  // تحديد حاوية وحدة التدقيق الكاملة للعودة منها إلى شاشة البحث الجمركي الرئيسية
   function getAuditRootContainer() {
     var dash = document.getElementById("aud-view-dashboard");
     if (!dash) return null;
@@ -16477,8 +16507,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   }
 
   function returnToMainSearchScreen() {
-    var auditViews = ["aud-view-dashboard", "aud-view-analytics", "aud-view-raw", "aud-view-settings"];
-    auditViews.forEach(function (id) {
+    ["aud-view-dashboard", "aud-view-analytics", "aud-view-raw", "aud-view-settings"].forEach(function (id) {
       setElVisible(document.getElementById(id), false);
     });
 
@@ -16487,7 +16516,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       setElVisible(audRoot, false);
     }
 
-    // استدعاء زر إغلاق وحدة التدقيق الأصلي إن وجد لضمان تصفير الحالة
     var closeAudBtn = Array.from(document.querySelectorAll("button")).find(function (b) {
       if (b.closest(".nav-v40-back-btn") || b.closest(".aud-v36-injected")) return false;
       var t = cleanStr(b.textContent);
@@ -16497,43 +16525,44 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       try { closeAudBtn.click(); } catch (_) {}
     }
 
-    // التأكد من ظهور شاشة البحث الجمركي الرئيسية
     var searchInp = document.getElementById("searchInput") || document.querySelector("input[type='search'], input[placeholder*='بحث']");
     if (searchInp) {
-      var mainWrap = searchInp.closest("section, main, .container, .app-container, div");
-      if (mainWrap && mainWrap !== document.body) {
-        mainWrap.removeAttribute("hidden");
-        mainWrap.classList.remove("hidden", "d-none");
-        if (window.getComputedStyle(mainWrap).display === "none") {
-          mainWrap.style.setProperty("display", "block", "important");
-        }
-      }
+      ensureParentsVisible(searchInp);
     }
     viewStack.length = 0;
     window.scrollTo(0, 0);
   }
 
-  // اكتشاف النوافذ المنبثقة (Modals) المفتوحة حالياً
+  // اكتشاف النوافذ المنبثقة الفعلية فقط (مع استبعاد حاوية وحدة التدقيق الرئيسية بالكامل)
   function getOpenModals() {
     var modals = [];
     var seen = new Set();
+    var audRoot = getAuditRootContainer();
+    var dashEl = document.getElementById("aud-view-dashboard");
+    var anaEl = document.getElementById("aud-view-analytics");
 
     // 1. نافذة الاختيار المرجعية في وحدة التدقيق (#aud-chk-title)
     var chkTitle = document.getElementById("aud-chk-title");
     if (chkTitle && isElVisible(chkTitle)) {
       var chkModal = chkTitle.closest("[role='dialog'], .modal, .aud-modal, [id*='modal'], [class*='modal'], [style*='fixed']") || chkTitle.parentElement.parentElement;
-      if (chkModal && isElVisible(chkModal) && !seen.has(chkModal)) {
+      if (chkModal && chkModal !== audRoot && (!dashEl || !chkModal.contains(dashEl)) && isElVisible(chkModal) && !seen.has(chkModal)) {
         seen.add(chkModal);
         modals.push(chkModal);
       }
     }
 
-    // 2. أي نافذة منبثقة عامة أو مخصصة مفتوحة
-    var candidates = document.querySelectorAll("[role='dialog'], .modal, .aud-modal, .popup, [id*='modal'], [id*='Modal'], [id*='popup'], [id*='dialog'], [class*='modal'], [class*='dialog']");
+    // 2. أي نافذة منبثقة فرعية مفتوحة فوق الشاشة
+    var candidates = document.querySelectorAll("[role='dialog'], .modal, .aud-modal, [id*='modal'], [id*='Modal'], [id*='dialog'], [class*='modal'], [class*='dialog']");
     candidates.forEach(function (el) {
       if (seen.has(el) || !isElVisible(el)) return;
+      if (el === audRoot) return;
       if (el.id && /^aud-view-(dashboard|analytics|raw|settings)$/.test(el.id)) return;
-      if (el.querySelector("#aud-view-dashboard") && el.querySelector("#searchInput")) return;
+      if (dashEl && el.contains(dashEl)) return;
+      if (anaEl && el.contains(anaEl)) return;
+      if (el.querySelector("#searchInput")) return;
+      // تجاهل العناصر الصغيرة جداً أو الفارغة التي ليست نوافذ حقيقية
+      if (el.offsetWidth < 160 || el.offsetHeight < 100) return;
+
       var st = window.getComputedStyle(el);
       var z = parseInt(st.zIndex || "0", 10);
       if (st.position === "fixed" || st.position === "absolute" || z >= 50 || el.getAttribute("role") === "dialog") {
@@ -16545,9 +16574,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     return modals;
   }
 
-  // اكتشاف الشاشة النشطة حالياً
   function detectCurrentActiveScreen() {
-    // 1. شاشات وحدة التدقيق الأربع
     var audOrder = ["aud-view-raw", "aud-view-analytics", "aud-view-settings", "aud-view-dashboard"];
     for (var i = 0; i < audOrder.length; i++) {
       var el = document.getElementById(audOrder[i]);
@@ -16556,7 +16583,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       }
     }
 
-    // 2. شاشة تحديد مجلد قاعدة البيانات
     var dbfEl = document.querySelector(".dbf-v39-screen") || Array.from(document.querySelectorAll("div, section")).find(function (d) {
       return isElVisible(d) && d.textContent.indexOf("تحديد مجلد قاعدة البيانات") !== -1 && d.textContent.indexOf("حفظ المسار والمتابعة") !== -1;
     });
@@ -16564,7 +16590,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       return { key: "db-folder-screen", kind: "sub-screen", el: dbfEl };
     }
 
-    // 3. نوافذ استعراض السجلات المرحلية (السنوية / الشهرية)
     var stagedEl = Array.from(document.querySelectorAll("div, section")).find(function (d) {
       if (!isElVisible(d) || d === document.body) return false;
       var t = d.textContent || "";
@@ -16583,7 +16608,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var top = viewStack[viewStack.length - 1];
     if (top && top.key === entry.key && top.el === entry.el) return;
 
-    // إزالة التكرار القديم لنفس المفتاح إن وجد وتحديثه في القمة
     viewStack = viewStack.filter(function (item) { return item.key !== entry.key; });
     viewStack.push(entry);
 
@@ -16609,7 +16633,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 
   function closeModalElement(modalEl) {
     if (!modalEl) return;
-    // محاولة الضغط على زر الإغلاق الداخلي للمودال إن وجد (باستثناء زرنا)
     var closeBtn = Array.from(modalEl.querySelectorAll("button, .close, [data-dismiss]")).find(function (b) {
       if (b.classList.contains("nav-v40-back-btn")) return false;
       var t = cleanStr(b.textContent);
@@ -16621,11 +16644,14 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     setElVisible(modalEl, false);
   }
 
-  // دالة الرجوع خطوة واحدة إلى الوراء في سجل التنقل
   window.customsNavGoBack = function () {
+    var now = Date.now();
+    if (now - lastBackTs < 220) return true;
+    lastBackTs = now;
+
     isNavigatingBack = true;
     try {
-      // 1. الأولوية القصوى لإغلاق أي نافذة منبثقة (Modal) مفتوحة فوق الشاشة
+      // 1. إغلاق أي نافذة منبثقة فرعية مفتوحة فوق الشاشة
       var openModals = getOpenModals();
       if (openModals.length > 0) {
         var topModal = openModals[openModals.length - 1];
@@ -16634,7 +16660,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         return true;
       }
 
-      // 2. إذا كانت هناك لوحة فرعية مفتوحة داخل الإعدادات
+      // 2. إغلاق اللوحة الفرعية في الإعدادات إن كانت مفتوحة
       if (settingsSubOpen) {
         settingsSubOpen = false;
         var legacySet = document.getElementById("aud-v36-settings-legacy");
@@ -16647,7 +16673,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         return true;
       }
 
-      // 3. التعامل مع الشاشة الحالية في القمة
+      // 3. تحديد الشاشة الحالية
       var current = detectCurrentActiveScreen();
       if (viewStack.length > 0) {
         var popped = viewStack.pop();
@@ -16687,7 +16713,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         return true;
       }
 
-      // مسار العودة الافتراضي لشاشات وحدة التدقيق الفرعية -> #aud-view-dashboard
+      // مسار العودة المضمون لشاشات التدقيق الفرعية -> #aud-view-dashboard
       if (current.key === "aud-view-analytics" || current.key === "aud-view-settings" || current.key === "aud-view-raw") {
         var fallbackTarget = (current.key === "aud-view-raw" && document.getElementById("aud-ana-tbody") && document.getElementById("aud-ana-tbody").children.length > 0)
           ? document.getElementById("aud-view-analytics")
@@ -16701,13 +16727,28 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         }
       }
 
-      // العودة للشاشة الرئيسية في أي حالة أخرى
       returnToMainSearchScreen();
       return true;
     } finally {
-      setTimeout(function () { isNavigatingBack = false; }, 60);
+      setTimeout(function () { isNavigatingBack = false; }, 120);
     }
   };
+
+  function bindBackAction(el) {
+    if (!el || el.dataset.v41ActionBound) return;
+    el.dataset.v41ActionBound = "1";
+    el.removeAttribute("onclick");
+
+    var handler = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.customsNavGoBack();
+    };
+
+    el.addEventListener("touchend", handler, { capture: true, passive: false });
+    el.addEventListener("click", handler, true);
+  }
 
   function createBackButton(isLightSurface, titleText) {
     var btn = document.createElement("button");
@@ -16716,18 +16757,12 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     btn.title = titleText || "رجوع للنافذة السابقة";
     btn.setAttribute("aria-label", titleText || "رجوع للنافذة السابقة");
     btn.innerHTML = BACK_ARROW_SVG;
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      window.customsNavGoBack();
-    }, true);
+    bindBackAction(btn);
     return btn;
   }
 
-  // حقن أيقونات الرجوع التفاعلية (40x40px) في ترويسة كل شاشة ونافذة منبثقة
   function injectBackIconsEverywhere() {
-    // 1. لوحة سجل المراجعة والترحيل (#aud-view-dashboard) -> العودة لشاشة البحث الجمركي الرئيسية
+    // 1. لوحة سجل المراجعة والترحيل (#aud-view-dashboard)
     var dashView = document.getElementById("aud-view-dashboard");
     if (dashView) {
       var dashBanner = dashView.querySelector(".aud-v36-banner") || dashView.querySelector(".aud-hero, .aud-panel-top");
@@ -16746,7 +16781,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       }
     }
 
-    // 2. شاشة التحليل والتجميع (#aud-view-analytics)
+    // 2. شاشة التحليل والتجميع (#aud-view-analytics) + ربط زر "الرئيسية" بنفس دالة العودة
     var anaView = document.getElementById("aud-view-analytics");
     if (anaView) {
       var anaHdr = anaView.querySelector(".aud-v36-top-header");
@@ -16758,7 +16793,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         var aSp = document.createElement("span");
         aSp.className = "nav-v40-hdr-spacer";
         aRow.appendChild(createBackButton(false, "رجوع للنافذة السابقة"));
-        if (anaTitle && anaTitle.tagName !== "DIV" || (anaTitle && !anaTitle.classList.contains("aud-v36-top-btns"))) {
+        if (anaTitle && (anaTitle.tagName !== "DIV" || !anaTitle.classList.contains("aud-v36-top-btns"))) {
           anaTitle.style.marginBottom = "0";
           anaTitle.style.flex = "1";
           aRow.appendChild(anaTitle);
@@ -16770,6 +16805,15 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         }
         aRow.appendChild(aSp);
         anaHdr.insertBefore(aRow, anaHdr.firstChild);
+      }
+
+      // ربط زر "الرئيسية" في شاشة التحليل بدالة العودة الموحدة أيضاً
+      var anaHomeBtn = anaView.querySelector(".aud-v36-btn-home-top") ||
+        (anaHdr && Array.from(anaHdr.querySelectorAll("button")).find(function (b) {
+          return !b.classList.contains("nav-v40-back-btn") && cleanStr(b.textContent).indexOf("الرئيسية") !== -1;
+        }));
+      if (anaHomeBtn) {
+        bindBackAction(anaHomeBtn);
       }
     }
 
@@ -16816,7 +16860,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       dbfScreen.insertBefore(topBar, dbfScreen.firstChild);
     }
 
-    // 6. نوافذ استعراض السجلات المرحلية (السنوية / الشهرية)
+    // 6. نوافذ استعراض السجلات المرحلية
     var scr = detectCurrentActiveScreen();
     if (scr && scr.key === "staged-records-screen" && scr.el && !scr.el.querySelector(".nav-v40-back-btn")) {
       var stHdr = scr.el.querySelector("h2, h3, .header, .top-bar");
@@ -16835,7 +16879,7 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
       }
     }
 
-    // 7. جميع النوافذ المنبثقة (Modals) المفتوحة (اختيار التقرير، تخصيص الأعمدة، قفل الصلاحيات، الجداول...)
+    // 7. النوافذ المنبثقة (Modals) المفتوحة
     getOpenModals().forEach(function (modalEl) {
       if (modalEl.querySelector(".nav-v40-back-btn")) return;
       var card = modalEl.querySelector(".modal-content, .aud-modal-card, .aud-chk-box, > div") || modalEl;
@@ -16854,9 +16898,11 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
         card.insertBefore(mTop, card.firstChild);
       }
     });
+
+    // ضمان ربط جميع أزرار الرجوع الموجودة مسبقاً
+    document.querySelectorAll(".nav-v40-back-btn").forEach(bindBackAction);
   }
 
-  // تتبّع نقرات البطاقات الفرعية في الإعدادات لتسجيلها في viewStack
   document.addEventListener("click", function (e) {
     var actCard = e.target && e.target.closest("[data-v36-act]");
     if (actCard) {
@@ -16872,7 +16918,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }, 50);
   }, true);
 
-  // ربط زر الرجوع الفعلي لهاتف الأندرويد (Hardware Back Button + Capacitor + Popstate)
   document.addEventListener("backbutton", function (e) {
     if (getOpenModals().length > 0 || settingsSubOpen || detectCurrentActiveScreen() || viewStack.length > 0) {
       if (e && typeof e.preventDefault === "function") e.preventDefault();
@@ -16889,8 +16934,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 
   function attachCapacitorBackListener() {
     var capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if (capApp && typeof capApp.addListener === "function" && !window.__NAV_V40_CAP_BOUND__) {
-      window.__NAV_V40_CAP_BOUND__ = true;
+    if (capApp && typeof capApp.addListener === "function" && !window.__NAV_V41_CAP_BOUND__) {
+      window.__NAV_V41_CAP_BOUND__ = true;
       capApp.addListener("backButton", function () {
         if (!window.customsNavGoBack()) {
           if (typeof capApp.exitApp === "function") capApp.exitApp();
