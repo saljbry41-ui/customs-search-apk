@@ -8,17 +8,12 @@
 #aud-view-dashboard,
 #aud-view-analytics,
 #aud-view-raw,
-#aud-view-settings,
-#results,
-#resultsContainer,
-.results-container,
-.table-responsive {
-  contain: style;
+#aud-view-settings {
+  contain: layout style;
   -webkit-overflow-scrolling: touch;
 }
 #customs-audit-screen table,
-#aud-view-raw table,
-#results table {
+#aud-view-raw table {
   contain: style;
 }
 </style>
@@ -33,17 +28,15 @@
   if (!NativeMO) return;
 
   var sharedEntries = [];
-  var scopedAuditEntries = [];
   var masterObserver = null;
-  var visibilityObserver = null;
+  var masterConfig = { childList: false, subtree: false, attributes: false, characterData: false };
   var rafScheduled = false;
-  var lastAuditVisible = false;
-  var auditPattern = /aud-|customs-audit-screen|showAudView|dynamic_report|syncFiveHeaders|syncAudit/i;
+  var auditPattern = /aud-|customs-audit-screen|showAudView|dynamic_report/i;
 
   function isAuditVisible() {
     var el = document.getElementById("customs-audit-screen");
     if (!el) return false;
-    if (el.hidden || (el.style && el.style.display === "none")) return false;
+    if (el.style && el.style.display === "none") return false;
     return el.offsetParent !== null || el.getClientRects().length > 0;
   }
 
@@ -57,30 +50,6 @@
       }
     }
     return false;
-  }
-
-  function wakeAuditObserversOnOpen() {
-    var nowVisible = isAuditVisible();
-    if (nowVisible && !lastAuditVisible) {
-      var allAudit = sharedEntries.filter(function (e) { return e.isAuditOnly; }).concat(scopedAuditEntries);
-      for (var i = 0; i < allAudit.length; i++) {
-        var entry = allAudit[i];
-        if (!entry) continue;
-        try {
-          entry.callback.call(entry.wrapper, entry.queue.splice(0, entry.queue.length), entry.wrapper);
-        } catch (_) {}
-      }
-    }
-    lastAuditVisible = nowVisible;
-  }
-
-  function ensureVisibilityWatcher() {
-    if (visibilityObserver) return;
-    var auditEl = document.getElementById("customs-audit-screen");
-    if (!auditEl) return;
-    lastAuditVisible = isAuditVisible();
-    visibilityObserver = new NativeMO(wakeAuditObserversOnOpen);
-    visibilityObserver.observe(auditEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
   }
 
   function rebuildMasterObserver() {
@@ -101,19 +70,19 @@
       if (opts.characterData) needChar = true;
     }
 
-    var config = {
+    // مراقبة تغيرات الظهور (style/class/hidden) لاكتشاف فتح شاشة التدقيق فوراً
+    masterConfig = {
       childList: needChild || true,
       subtree: true,
       attributes: true,
       attributeFilter: needAttr ? undefined : ["style", "class", "hidden"],
       characterData: needChar
     };
-    if (!needChar) delete config.characterData;
-    if (needAttr) delete config.attributeFilter;
+    if (!needChar) delete masterConfig.characterData;
+    if (needAttr) delete masterConfig.attributeFilter;
 
     masterObserver = new NativeMO(function (mutations) {
       if (!mutations || mutations.length === 0) return;
-      ensureVisibilityWatcher();
       for (var i = 0; i < sharedEntries.length; i++) {
         var entry = sharedEntries[i];
         if (entry.queue.length < 250) {
@@ -126,27 +95,24 @@
     });
 
     try {
-      masterObserver.observe(document.documentElement, config);
+      masterObserver.observe(document.documentElement, masterConfig);
     } catch (_) {}
   }
 
   function flushSharedEntries() {
     rafScheduled = false;
-    ensureVisibilityWatcher();
-    var auditActive = isAuditVisible();
-    if (auditActive && !lastAuditVisible) {
-      wakeAuditObserversOnOpen();
-    }
-    lastAuditVisible = auditActive;
+    if (sharedEntries.length === 0) return;
 
+    var auditActive = isAuditVisible();
     var snapshot = sharedEntries.slice();
+
     for (var i = 0; i < snapshot.length; i++) {
       var entry = snapshot[i];
       if (!entry || entry.queue.length === 0) continue;
 
       var batch = entry.queue.splice(0, entry.queue.length);
 
-      // إيقاف مراقبات التدقيق أثناء الكتابة في البحث العام ما لم تتأثر حاوية التدقيق
+      // تخطي مراقبات التدقيق أثناء الكتابة في البحث العام ما لم يتم لمس حاوية التدقيق
       if (entry.isAuditOnly && !auditActive && !batchTouchesAudit(batch)) {
         continue;
       }
@@ -190,7 +156,6 @@
     this._callback = callback;
     this._native = null;
     this._entry = null;
-    this._scopedEntry = null;
     this._isAuditOnly = false;
     try {
       this._isAuditOnly = auditPattern.test(String(callback));
@@ -206,9 +171,6 @@
       target === document.body
     ) && !!opts.subtree;
 
-    var auditRoot = document.getElementById("customs-audit-screen");
-    var isAuditTarget = !!(auditRoot && target && (target === auditRoot || (auditRoot.contains && auditRoot.contains(target))));
-
     if (isGlobalRoot) {
       this._entry = {
         callback: this._callback,
@@ -220,30 +182,6 @@
       };
       sharedEntries.push(this._entry);
       rebuildMasterObserver();
-    } else if (isAuditTarget) {
-      var self = this;
-      var scoped = {
-        callback: this._callback,
-        wrapper: this,
-        queue: []
-      };
-      this._scopedEntry = scoped;
-      scopedAuditEntries.push(scoped);
-      ensureVisibilityWatcher();
-      this._native = new NativeMO(function (mutations) {
-        if (!isAuditVisible()) {
-          if (scoped.queue.length < 150) {
-            for (var k = 0; k < mutations.length; k++) scoped.queue.push(mutations[k]);
-          }
-          return;
-        }
-        try {
-          self._callback.call(self, mutations, self);
-        } catch (err) {
-          if (window.console && console.error) console.error("[ScopedAuditObserver]", err);
-        }
-      });
-      this._native.observe(target, opts);
     } else {
       this._native = new NativeMO(this._callback);
       this._native.observe(target, opts);
@@ -254,12 +192,6 @@
     if (this._native) {
       try { this._native.disconnect(); } catch (_) {}
       this._native = null;
-    }
-    if (this._scopedEntry) {
-      var sIdx = scopedAuditEntries.indexOf(this._scopedEntry);
-      if (sIdx !== -1) scopedAuditEntries.splice(sIdx, 1);
-      this._scopedEntry.queue.length = 0;
-      this._scopedEntry = null;
     }
     if (this._entry) {
       var idx = sharedEntries.indexOf(this._entry);
@@ -281,7 +213,6 @@
   window.__GET_OBSERVER_HUB_STATS__ = function () {
     return {
       unifiedGlobalObservers: sharedEntries.length,
-      isolatedAuditObservers: scopedAuditEntries.length,
       nativeEngineCount: masterObserver ? 1 : 0
     };
   };
@@ -289,7 +220,7 @@
 </script>
 
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>واجهة الاستعلام والبحث الجمركي</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
