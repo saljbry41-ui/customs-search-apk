@@ -6228,6 +6228,348 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="aud-three-views-css-v36">
+#aud-view-dashboard,
+#aud-view-analytics,
+#aud-view-settings {
+  background: #F8FAFC !important;
+  color: #0F172A;
+  direction: rtl;
+  font-family: inherit;
+}
+
+.aud-v36-banner {
+  background: #1E293B;
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  margin-bottom: 16px;
+}
+.aud-v36-banner-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.45;
+}
+.aud-v36-banner-sub {
+  margin: 8px 0 0 0;
+  font-size: 13px;
+  color: #CBD5E1;
+  font-weight: 500;
+}
+
+.aud-v36-home-btn {
+  width: 100%;
+  background: #475569 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 14px 18px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer;
+  margin-top: 14px;
+  box-shadow: 0 3px 10px rgba(71, 85, 105, 0.22);
+}
+
+/* الواجهة 3: سجل المراجعة - ترحيل وفهرسة البيانات الجمركية */
+.aud-v36-summary-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.aud-v36-summary-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 14px;
+}
+.aud-v36-summary-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+}
+.aud-v36-summary-tbl th {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  border: 1px solid #334155 !important;
+}
+.aud-v36-summary-tbl td {
+  background: #FFFFFF !important;
+  padding: 13px 14px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #1E293B !important;
+  text-align: center !important;
+  border: 1px solid #E2E8F0 !important;
+}
+.aud-v36-grp-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.aud-v36-cnt-val {
+  color: #059669 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+
+.aud-v36-dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.aud-v36-big-card {
+  border: none !important;
+  border-radius: 16px !important;
+  padding: 20px 12px !important;
+  color: #FFFFFF !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+  cursor: pointer;
+  min-height: 118px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  transition: transform 0.12s ease;
+}
+.aud-v36-big-card:active {
+  transform: scale(0.98);
+}
+.aud-v36-big-card .c-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.aud-v36-big-card .c-sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.35;
+}
+.aud-v36-teal { background: #0D9488 !important; }
+.aud-v36-blue { background: #2563EB !important; }
+.aud-v36-rust { background: #C2410C !important; }
+.aud-v36-amber { background: #D97706 !important; }
+.aud-v36-red { background: #DC2626 !important; }
+
+.aud-v36-settings-link-row {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+.aud-v36-mini-settings-btn {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+  border: 1px solid #334155 !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer;
+}
+
+/* الواجهة 1: شاشة التحليل والتجميع (الشريط العلوي + البحث + الترقيم السفلي) */
+#aud-view-analytics .aud-v36-top-header {
+  background: #1E293B;
+  padding: 12px 10px;
+  border-radius: 0 0 14px 14px;
+  margin-bottom: 8px;
+}
+#aud-view-analytics .aud-v36-top-btns {
+  display: grid;
+  grid-template-columns: 1.05fr 1.1fr 0.95fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#aud-view-analytics .aud-v36-top-btns button {
+  height: 44px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 0 8px !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+#aud-view-analytics #aud-btn-exp-grp {
+  background: #16A34A !important;
+}
+#aud-view-analytics .aud-v36-btn-pick-rep {
+  background: #0D9488 !important;
+}
+#aud-view-analytics .aud-v36-btn-home-top {
+  background: #475569 !important;
+}
+
+#aud-view-analytics .aud-v36-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  direction: rtl;
+}
+#aud-view-analytics .aud-v36-btn-search {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 10px !important;
+  height: 42px !important;
+  padding: 0 12px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+#aud-view-analytics .aud-v36-col-select-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+#aud-view-analytics .aud-v36-col-select-wrap select {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  border: 2px solid #F59E0B !important;
+  box-shadow: 0 0 0 1px #FEF3C7;
+  border-radius: 10px !important;
+  height: 42px !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  min-width: 72px;
+  max-width: 102px;
+}
+#aud-view-analytics .aud-v36-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px !important;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+#aud-view-analytics .aud-v36-btn-clear {
+  width: 42px !important;
+  height: 42px !important;
+  background: #475569 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+#aud-view-analytics .aud-v36-pag-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  background: #F1F5F9 !important;
+  padding: 10px 8px !important;
+  border-top: 1px solid #CBD5E1 !important;
+  direction: rtl !important;
+  flex-wrap: nowrap !important;
+}
+#aud-view-analytics .aud-v36-pag-go {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 9px !important;
+  height: 38px !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#aud-view-analytics .aud-v36-pag-input {
+  width: 54px !important;
+  height: 38px !important;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 9px !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 0 4px !important;
+}
+#aud-view-analytics .aud-v36-pag-dark {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 9px !important;
+  height: 38px !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#aud-view-analytics .aud-v36-pag-sq {
+  width: 36px !important;
+  padding: 0 !important;
+  font-size: 15px !important;
+}
+#aud-view-analytics .aud-v36-pag-status {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: #1E293B !important;
+  white-space: nowrap !important;
+  padding: 0 4px !important;
+  direction: ltr !important;
+}
+</style>
+
 </head>
 <body>
     <div class="container">
@@ -14774,6 +15116,422 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   var obs = new MutationObserver(function () {
     clearTimeout(tId);
     tId = setTimeout(bindAuditExportButtons, 50);
+  });
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+
+<script id="aud-three-views-js-v36">
+(function () {
+  if (window.__AUD_THREE_VIEWS_JS_V36__) return;
+  window.__AUD_THREE_VIEWS_JS_V36__ = true;
+
+  var ICONS = {
+    importDoc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    layers: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    chart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    home: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    sliders: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+    lock: '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    refresh: '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+    db: '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    excelFile: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9.5" y1="12.5" x2="14.5" y2="17.5"/><line x1="14.5" y1="12.5" x2="9.5" y2="17.5"/></svg>',
+    listIcon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+    search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    closeX: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  };
+
+  function cleanStr(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function findButtonByLabels(root, labels) {
+    if (!root) return null;
+    var btns = Array.from(root.querySelectorAll("button, [role='button'], .aud-card, .aud-nav-card"));
+    for (var i = 0; i < labels.length; i++) {
+      var lbl = labels[i];
+      var found = btns.find(function (b) {
+        return !b.closest(".aud-v36-injected") && cleanStr(b.textContent).indexOf(lbl) !== -1;
+      });
+      if (found) return found;
+    }
+    return null;
+  }
+
+  // 1. واجهة التحليل والتجميع (الصورة 1)
+  function upgradeAnalyticsView() {
+    var view = document.getElementById("aud-view-analytics");
+    if (!view) return;
+
+    var expBtn = document.getElementById("aud-btn-exp-grp");
+    var pickBtn = document.getElementById("aud-btn-pick-rep") || findButtonByLabels(view, ["اختيار التقرير"]);
+    var backBtn = findButtonByLabels(view, ["لوحة التدقيق", "الرئيسية", "عودة"]);
+    var titleEl = document.getElementById("aud-ana-title") || view.querySelector(".aud-panel-top, .aud-rep-title");
+    var selEl = view.querySelector("select");
+    var inpEl = view.querySelector("input[type='text'], input[type='search'], input:not([type])");
+    var clrBtn = findButtonByLabels(view, ["✕", "×", "مسح"]) || Array.from(view.querySelectorAll("button")).find(function (b) {
+      return !b.closest(".aud-v36-injected") && cleanStr(b.textContent) === "" && b.querySelector("svg");
+    });
+
+    if (expBtn && !expBtn.dataset.v36Styled) {
+      expBtn.dataset.v36Styled = "1";
+      var curLabel = cleanStr(expBtn.textContent) || "تصدير Excel";
+      expBtn.innerHTML = ICONS.excelFile + "<span>" + curLabel + "</span>";
+    }
+    if (pickBtn && !pickBtn.dataset.v36Styled) {
+      pickBtn.dataset.v36Styled = "1";
+      pickBtn.classList.add("aud-v36-btn-pick-rep");
+      pickBtn.innerHTML = ICONS.listIcon + "<span>اختيار التقرير</span>";
+    }
+    if (backBtn && !backBtn.dataset.v36Styled) {
+      backBtn.dataset.v36Styled = "1";
+      backBtn.classList.add("aud-v36-btn-home-top");
+      backBtn.innerHTML = ICONS.home + "<span>الرئيسية</span>";
+    }
+
+    if (expBtn && !view.querySelector(".aud-v36-top-header")) {
+      var topWrap = document.createElement("div");
+      topWrap.className = "aud-v36-top-header aud-v36-injected";
+
+      if (titleEl) {
+        titleEl.style.cssText = "text-align:center;color:#FACC15;font-weight:800;font-size:15px;margin-bottom:10px;display:block;";
+        topWrap.appendChild(titleEl);
+      }
+
+      var oldContainers = new Set();
+      [expBtn, pickBtn, backBtn, selEl, inpEl, clrBtn].forEach(function (el) {
+        if (el && el.parentElement && el.parentElement !== view && !el.parentElement.querySelector("table")) {
+          oldContainers.add(el.parentElement);
+        }
+      });
+
+      var btnRow = document.createElement("div");
+      btnRow.className = "aud-v36-top-btns";
+      if (expBtn) btnRow.appendChild(expBtn);
+      if (pickBtn) btnRow.appendChild(pickBtn);
+      if (backBtn) btnRow.appendChild(backBtn);
+      topWrap.appendChild(btnRow);
+
+      var searchRow = document.createElement("div");
+      searchRow.className = "aud-v36-search-bar";
+
+      var doSearchBtn = document.createElement("button");
+      doSearchBtn.type = "button";
+      doSearchBtn.className = "aud-v36-btn-search";
+      doSearchBtn.innerHTML = ICONS.search + "<span>بحث</span>";
+      doSearchBtn.addEventListener("click", function () {
+        if (inpEl) inpEl.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      searchRow.appendChild(doSearchBtn);
+
+      if (selEl) {
+        var selWrap = document.createElement("div");
+        selWrap.className = "aud-v36-col-select-wrap";
+        selWrap.appendChild(selEl);
+        searchRow.appendChild(selWrap);
+      }
+
+      if (inpEl) {
+        inpEl.classList.add("aud-v36-search-input");
+        inpEl.placeholder = "أدخل الرمز أو الصنف للبحث...";
+        searchRow.appendChild(inpEl);
+      }
+
+      if (clrBtn) {
+        clrBtn.classList.add("aud-v36-btn-clear");
+        clrBtn.innerHTML = ICONS.closeX;
+        searchRow.appendChild(clrBtn);
+      }
+
+      topWrap.appendChild(searchRow);
+
+      oldContainers.forEach(function (c) {
+        if (cleanStr(c.textContent) === "" && !c.querySelector("table, input, select, button")) {
+          c.style.display = "none";
+        }
+      });
+
+      view.insertBefore(topWrap, view.firstChild);
+    }
+
+    var pagInfo = document.getElementById("aud-pag-info");
+    var prevBtn = document.getElementById("aud-pag-prev");
+    var nextBtn = document.getElementById("aud-pag-next");
+    if (pagInfo && prevBtn && nextBtn) {
+      var pagParent = pagInfo.parentElement;
+      if (pagParent && !pagParent.dataset.v36PagReady) {
+        pagParent.dataset.v36PagReady = "1";
+        pagParent.classList.add("aud-v36-pag-bar");
+
+        var goBtn = document.createElement("button");
+        goBtn.type = "button";
+        goBtn.className = "aud-v36-pag-go";
+        goBtn.innerHTML = "<span>&lsaquo;</span><span>انتقال</span>";
+
+        var pageInp = document.createElement("input");
+        pageInp.type = "number";
+        pageInp.min = "1";
+        pageInp.className = "aud-v36-pag-input";
+        pageInp.placeholder = "صفحة";
+
+        var firstBtn = document.createElement("button");
+        firstBtn.type = "button";
+        firstBtn.className = "aud-v36-pag-dark aud-v36-pag-sq";
+        firstBtn.innerHTML = "&laquo;";
+        firstBtn.title = "الصفحة الأولى";
+
+        var lastBtn = document.createElement("button");
+        lastBtn.type = "button";
+        lastBtn.className = "aud-v36-pag-dark aud-v36-pag-sq";
+        lastBtn.innerHTML = "&raquo;";
+        lastBtn.title = "الصفحة الأخيرة";
+
+        nextBtn.classList.add("aud-v36-pag-dark");
+        nextBtn.innerHTML = "<span>التالي</span><span>&rsaquo;</span>";
+
+        prevBtn.classList.add("aud-v36-pag-dark");
+        prevBtn.innerHTML = "<span>&lsaquo;</span><span>السابق</span>";
+
+        pagInfo.classList.add("aud-v36-pag-status");
+
+        var jumpToPage = function (targetP) {
+          var nat = window.__AUD_NATIVE_V35__;
+          var st = nat && typeof nat.getState === "function" ? nat.getState() : null;
+          if (!st || !Array.isArray(st.filteredRows)) return;
+          var tp = Math.max(1, Math.ceil(st.filteredRows.length / (st.pageSize || 20)));
+          var p = Math.max(1, Math.min(tp, parseInt(targetP, 10) || 1));
+          st.page = p;
+          nat.render();
+        };
+
+        goBtn.addEventListener("click", function () { jumpToPage(pageInp.value); });
+        pageInp.addEventListener("keydown", function (e) { if (e.key === "Enter") jumpToPage(pageInp.value); });
+        firstBtn.addEventListener("click", function () { jumpToPage(1); });
+        lastBtn.addEventListener("click", function () {
+          var nat = window.__AUD_NATIVE_V35__;
+          var st = nat && typeof nat.getState === "function" ? nat.getState() : null;
+          var tp = st && Array.isArray(st.filteredRows) ? Math.max(1, Math.ceil(st.filteredRows.length / (st.pageSize || 20))) : 1;
+          jumpToPage(tp);
+        });
+
+        pagParent.innerHTML = "";
+        pagParent.appendChild(goBtn);
+        pagParent.appendChild(pageInp);
+        pagParent.appendChild(firstBtn);
+        pagParent.appendChild(nextBtn);
+        pagParent.appendChild(pagInfo);
+        pagParent.appendChild(prevBtn);
+        pagParent.appendChild(lastBtn);
+      }
+
+      var rawPagTxt = cleanStr(pagInfo.textContent);
+      if (rawPagTxt.indexOf("/") !== -1 && rawPagTxt.indexOf("of") === -1) {
+        var parts = rawPagTxt.split("/");
+        if (parts.length === 2) {
+          pagInfo.textContent = cleanStr(parts[0]) + " of " + cleanStr(parts[1]);
+        }
+      }
+    }
+  }
+
+  // 2. واجهة الإعدادات وتخصيص الأعمدة والصلاحيات (الصورة 2)
+  function upgradeSettingsView() {
+    var view = document.getElementById("aud-view-settings");
+    if (!view || view.dataset.v36SettingsBuilt) return;
+
+    var origColsBtn = document.getElementById("aud-btn-open-cfg") || findButtonByLabels(view, ["إعدادات الشاشة", "تخصيص الأعمدة", "الأعمدة"]);
+    var origPermBtn = document.getElementById("aud-btn-open-locks") || findButtonByLabels(view, ["إدارة وصلاحيات", "الصلاحيات", "قفل وفتح"]);
+    var origCacheBtn = document.getElementById("aud-btn-reset-cache") || findButtonByLabels(view, ["إعادة ضبط الكاش", "ضبط الكاش", "الكاش"]);
+    var origDbBtn = document.getElementById("aud-btn-open-tables") || findButtonByLabels(view, ["استعراض أو حذف", "الجداول", "حذف"]);
+    var origHomeBtn = findButtonByLabels(view, ["العودة للرئيسية", "لوحة التدقيق", "رجوع", "عودة"]);
+
+    view.dataset.v36SettingsBuilt = "1";
+
+    var shell = document.createElement("div");
+    shell.className = "aud-v36-injected";
+    shell.style.cssText = "padding: 12px;";
+
+    shell.innerHTML =
+      '<div class="aud-v36-banner">' +
+        '<h2 class="aud-v36-banner-title">' + ICONS.sliders + '<span>شاشة الإعدادات وتخصيص الأعمدة والصلاحيات</span></h2>' +
+      '</div>' +
+      '<div class="aud-v36-dash-grid">' +
+        '<button type="button" class="aud-v36-big-card aud-v36-teal" data-v36-act="cols">' +
+          ICONS.sliders +
+          '<div class="c-title">إعدادات الشاشة</div>' +
+          '<div class="c-sub">تخصيص وتوليد التقارير المجمعة</div>' +
+        '</button>' +
+        '<button type="button" class="aud-v36-big-card aud-v36-rust" data-v36-act="perm">' +
+          ICONS.lock +
+          '<div class="c-title">إدارة وصلاحيات</div>' +
+          '<div class="c-sub">قفل وفتح المجموعات المتاحة</div>' +
+        '</button>' +
+        '<button type="button" class="aud-v36-big-card aud-v36-amber" data-v36-act="cache">' +
+          ICONS.refresh +
+          '<div class="c-title">إعادة ضبط الكاش</div>' +
+          '<div class="c-sub">استعادة المخطط ومسح الذاكرة المؤقتة</div>' +
+        '</button>' +
+        '<button type="button" class="aud-v36-big-card aud-v36-red" data-v36-act="db">' +
+          ICONS.db +
+          '<div class="c-title">استعراض أو حذف</div>' +
+          '<div class="c-sub">إدارة الجداول والتقارير في القاعدة</div>' +
+        '</button>' +
+      '</div>' +
+      '<button type="button" class="aud-v36-home-btn" data-v36-act="home">' +
+        ICONS.home + '<span>العودة للرئيسية</span>' +
+      '</button>';
+
+    var legacyWrap = document.createElement("div");
+    legacyWrap.id = "aud-v36-settings-legacy";
+    legacyWrap.style.marginTop = "12px";
+    while (view.firstChild) {
+      legacyWrap.appendChild(view.firstChild);
+    }
+
+    // إخفاء الأزرار والعناوين القديمة المكررة فقط مع إبقاء أي لوحات فرعية قابلة للظهور عند النقر
+    [origColsBtn, origPermBtn, origCacheBtn, origDbBtn, origHomeBtn].forEach(function (b) {
+      if (b) b.style.display = "none";
+    });
+    Array.from(legacyWrap.querySelectorAll(".aud-panel-top, .aud-hero")).forEach(function (el) {
+      el.style.display = "none";
+    });
+
+    view.appendChild(shell);
+    view.appendChild(legacyWrap);
+
+    shell.querySelector('[data-v36-act="cols"]').addEventListener("click", function () { if (origColsBtn) origColsBtn.click(); });
+    shell.querySelector('[data-v36-act="perm"]').addEventListener("click", function () { if (origPermBtn) origPermBtn.click(); });
+    shell.querySelector('[data-v36-act="cache"]').addEventListener("click", function () { if (origCacheBtn) origCacheBtn.click(); });
+    shell.querySelector('[data-v36-act="db"]').addEventListener("click", function () { if (origDbBtn) origDbBtn.click(); });
+    shell.querySelector('[data-v36-act="home"]').addEventListener("click", function () {
+      if (origHomeBtn) origHomeBtn.click();
+      else {
+        var dash = document.getElementById("aud-view-dashboard");
+        if (dash) {
+          view.style.display = "none";
+          dash.style.display = "block";
+        }
+      }
+    });
+  }
+
+  // 3. واجهة سجل المراجعة - ترحيل وفهرسة البيانات الجمركية (الصورة 3)
+  function upgradeDashboardView() {
+    var view = document.getElementById("aud-view-dashboard");
+    if (!view) return;
+
+    if (!view.dataset.v36DashBuilt) {
+      var origImportBtn = document.getElementById("aud-btn-mig-pick") || findButtonByLabels(view, ["اختيار وترحيل", "ترحيل ملف", "استيراد"]);
+      var origAnalyticsBtn = findButtonByLabels(view, ["الانتقال للتحليل", "الاستعراض والتجميع", "التحليل", "التقارير المجمعة"]);
+      var origSettingsBtn = findButtonByLabels(view, ["الإعدادات", "تخصيص الأعمدة", "الصلاحيات"]);
+      var origHomeBtn = findButtonByLabels(view, ["العودة للرئيسية", "الرئيسية", "خروج"]);
+
+      view.dataset.v36DashBuilt = "1";
+
+      var shell = document.createElement("div");
+      shell.className = "aud-v36-injected";
+      shell.style.cssText = "padding: 12px;";
+
+      shell.innerHTML =
+        '<div class="aud-v36-banner">' +
+          '<h2 class="aud-v36-banner-title"><span style="color:#10B981;">' + ICONS.importDoc + '</span><span>سجل المراجعة - ترحيل وفهرسة البيانات الجمركية</span></h2>' +
+          '<p class="aud-v36-banner-sub">استيراد الملفات، المطابقة، وإنشاء الجداول المرجعية الآلية</p>' +
+        '</div>' +
+        '<div class="aud-v36-summary-card">' +
+          '<div class="aud-v36-summary-hdr"><span style="color:#0D9488;">' + ICONS.layers + '</span><span>ملخص المجموعات وعدد السجلات الجاهزة للتحليل</span></div>' +
+          '<table class="aud-v36-summary-tbl">' +
+            '<thead><tr><th>اسم المجموعة</th><th>عدد السجلات</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td><span class="aud-v36-grp-cell">' + ICONS.layers + '<span>المجموعة الأولى</span></span></td><td class="aud-v36-cnt-val" id="aud-v36-grp1-cnt">0</td></tr>' +
+              '<tr><td><span class="aud-v36-grp-cell">' + ICONS.layers + '<span>المجموعة الثانية</span></span></td><td class="aud-v36-cnt-val" id="aud-v36-grp2-cnt">0</td></tr>' +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="aud-v36-dash-grid">' +
+          '<button type="button" class="aud-v36-big-card aud-v36-teal" data-v36-dact="import">' +
+            ICONS.importDoc +
+            '<div class="c-title">اختيار وترحيل ملف</div>' +
+            '<div class="c-sub">استيراد وتخزين في قاعدة البيانات</div>' +
+          '</button>' +
+          '<button type="button" class="aud-v36-big-card aud-v36-blue" data-v36-dact="analytics">' +
+            ICONS.chart +
+            '<div class="c-title">الانتقال للتحليل</div>' +
+            '<div class="c-sub">فتح شاشة الاستعراض والتجميع</div>' +
+          '</button>' +
+        '</div>' +
+        '<button type="button" class="aud-v36-home-btn" data-v36-dact="home">' +
+          ICONS.home + '<span>العودة للرئيسية</span>' +
+        '</button>' +
+        '<div class="aud-v36-settings-link-row">' +
+          '<button type="button" class="aud-v36-mini-settings-btn" data-v36-dact="settings">' +
+            ICONS.sliders + '<span>الإعدادات والصلاحيات</span>' +
+          '</button>' +
+        '</div>';
+
+      var legacyDash = document.createElement("div");
+      legacyDash.id = "aud-v36-dash-legacy";
+      legacyDash.style.display = "none";
+      while (view.firstChild) {
+        legacyDash.appendChild(view.firstChild);
+      }
+      view.appendChild(shell);
+      view.appendChild(legacyDash);
+
+      shell.querySelector('[data-v36-dact="import"]').addEventListener("click", function () {
+        if (origImportBtn) origImportBtn.click();
+      });
+      shell.querySelector('[data-v36-dact="analytics"]').addEventListener("click", function () {
+        if (origAnalyticsBtn) origAnalyticsBtn.click();
+      });
+      shell.querySelector('[data-v36-dact="home"]').addEventListener("click", function () {
+        if (origHomeBtn) origHomeBtn.click();
+      });
+      shell.querySelector('[data-v36-dact="settings"]').addEventListener("click", function () {
+        if (origSettingsBtn) origSettingsBtn.click();
+        else {
+          var sView = document.getElementById("aud-view-settings");
+          if (sView) {
+            view.style.display = "none";
+            sView.style.display = "block";
+          }
+        }
+      });
+    }
+
+    var legacy = document.getElementById("aud-v36-dash-legacy");
+    if (legacy) {
+      var rows = Array.from(legacy.querySelectorAll("tr"));
+      rows.forEach(function (tr) {
+        var txt = cleanStr(tr.textContent);
+        var mNum = txt.match(/(\d[\d,]*)/);
+        if (txt.indexOf("الأولى") !== -1 && mNum) {
+          var c1 = document.getElementById("aud-v36-grp1-cnt");
+          if (c1) c1.textContent = mNum[1];
+        } else if (txt.indexOf("الثانية") !== -1 && mNum) {
+          var c2 = document.getElementById("aud-v36-grp2-cnt");
+          if (c2) c2.textContent = mNum[1];
+        }
+      });
+    }
+  }
+
+  function applyAllThreeViewsUI() {
+    upgradeDashboardView();
+    upgradeAnalyticsView();
+    upgradeSettingsView();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyAllThreeViewsUI);
+  } else {
+    applyAllThreeViewsUI();
+  }
+
+  var tId = null;
+  var obs = new MutationObserver(function () {
+    clearTimeout(tId);
+    tId = setTimeout(applyAllThreeViewsUI, 70);
   });
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
