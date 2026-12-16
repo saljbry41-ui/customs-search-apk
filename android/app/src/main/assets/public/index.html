@@ -6824,21 +6824,21 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
-<style id="aud-unified-emerald-css-v61">
-#customs-audit-screen .aud-v61-header-row {
+<style id="aud-unified-emerald-css-v62">
+#customs-audit-screen .aud-v62-header-row {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
   direction: rtl !important;
 }
-#customs-audit-screen .aud-v61-header-body {
+#customs-audit-screen .aud-v62-header-body {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   text-align: right !important;
 }
-#customs-audit-screen .aud-v61-emerald-btn,
-#aud-v52-return-btn.aud-v61-emerald-btn {
+#customs-audit-screen .aud-v62-emerald-btn,
+#customs-audit-screen #aud-v52-return-btn.aud-v62-emerald-btn {
   flex: 0 0 44px !important;
   width: 44px !important;
   height: 44px !important;
@@ -6846,8 +6846,8 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   max-width: 44px !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  border: 2px solid rgba(167, 243, 208, 0.42) !important;
-  background: radial-gradient(circle at 32% 24%, #2DD4BF 0%, #0D9488 46%, #065F46 82%, #0F172A 100%) !important;
+  border: 2px solid rgba(167, 243, 208, 0.45) !important;
+  background: radial-gradient(circle at 32% 24%, #2DD4BF 0%, #0D9488 46%, #065F46 84%, #0F172A 100%) !important;
   color: #FFFFFF !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -6860,20 +6860,20 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   position: relative !important;
   z-index: 60 !important;
 }
-#customs-audit-screen .aud-v61-emerald-btn:active,
-#aud-v52-return-btn.aud-v61-emerald-btn:active {
+#customs-audit-screen .aud-v62-emerald-btn:active,
+#customs-audit-screen #aud-v52-return-btn.aud-v62-emerald-btn:active {
   transform: scale(0.93) !important;
   filter: brightness(1.08) !important;
 }
-#customs-audit-screen .aud-v61-emerald-btn svg,
-#aud-v52-return-btn.aud-v61-emerald-btn svg {
+#customs-audit-screen .aud-v62-emerald-btn svg,
+#customs-audit-screen #aud-v52-return-btn.aud-v62-emerald-btn svg {
   width: 21px !important;
   height: 21px !important;
   display: block !important;
   flex-shrink: 0 !important;
   pointer-events: none !important;
 }
-#customs-audit-screen .aud-v61-dup-hidden {
+#customs-audit-screen .aud-v62-dup-hidden {
   display: none !important;
 }
 </style>
@@ -16168,10 +16168,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 })();
 </script>
 
-<script id="aud-unified-emerald-js-v61">
+<script id="aud-unified-emerald-js-v62">
 (function () {
-  if (window.__AUD_UNIFIED_EMERALD_V61__) return;
-  window.__AUD_UNIFIED_EMERALD_V61__ = true;
+  if (window.__AUD_UNIFIED_EMERALD_V62__) return;
+  window.__AUD_UNIFIED_EMERALD_V62__ = true;
 
   var EMERALD_ARROW_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -16179,9 +16179,10 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     '<path d="M20 20v-7a4 4 0 0 0-4-4H4"/>' +
     '</svg>';
 
-  var BACK_TEXT_PATTERNS = [
+  var BACK_PHRASES = [
     "العودة للرئيسية",
     "الرئيسية إعدادات الحقول والمجموعات",
+    "الرئيسية العودة للواجهة الرئيسية للتطبيق",
     "العودة للواجهة الرئيسية للتطبيق",
     "العودة للوحة التدقيق",
     "عودة للتحليل",
@@ -16204,17 +16205,18 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     }
   }
 
-  function isAuditScoped(el) {
-    return !!(el && el.closest && el.closest("#customs-audit-screen"));
-  }
+  function isBackButtonCandidate(el, auditRoot) {
+    if (!el || !auditRoot || !auditRoot.contains(el)) return false;
+    if (el.classList && el.classList.contains("aud-v62-emerald-btn")) return false;
+    if (el.id === "aud-v52-return-btn") return true;
+    if (el.id === "aud-exit-to-home") return true;
+    if (el.hasAttribute("data-aud-nav")) return true;
+    if (el.getAttribute("data-v36-dact") === "home") return true;
 
-  function isBackButtonCandidate(el) {
-    if (!el || !isAuditScoped(el)) return false;
-    if (el.classList && el.classList.contains("aud-v61-emerald-btn")) return false;
-    var lbl = (el.dataset && el.dataset.v61OrigLabel) || el.getAttribute("aria-label") || norm(el.textContent);
-    if (!lbl || lbl.length > 100) return false;
-    for (var i = 0; i < BACK_TEXT_PATTERNS.length; i++) {
-      if (lbl === BACK_TEXT_PATTERNS[i] || lbl.indexOf(BACK_TEXT_PATTERNS[i]) === 0) {
+    var lbl = (el.dataset && el.dataset.v62OrigLabel) || el.getAttribute("aria-label") || norm(el.textContent);
+    if (!lbl || lbl.length > 110) return false;
+    for (var i = 0; i < BACK_PHRASES.length; i++) {
+      if (lbl === BACK_PHRASES[i] || lbl.indexOf(BACK_PHRASES[i]) !== -1) {
         return true;
       }
     }
@@ -16237,9 +16239,9 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     if (dact === "home" && typeof window.__openAppHomeScreen === "function") {
       try { window.__openAppHomeScreen(); return; } catch (_) {}
     }
-    origBtn.dataset.v61Bypass = "1";
+    origBtn.dataset.v62Bypass = "1";
     try { origBtn.click(); } finally {
-      setTimeout(function () { delete origBtn.dataset.v61Bypass; }, 0);
+      setTimeout(function () { delete origBtn.dataset.v62Bypass; }, 0);
     }
   }
 
@@ -16255,19 +16257,25 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     ];
     for (var i = 0; i < sels.length; i++) {
       var h = viewEl.querySelector(sels[i]);
-      if (h) return h;
+      if (h && !h.classList.contains("aud-v62-dup-hidden")) return h;
+    }
+    // احتياطي: أول بطاقة عنوان علوية داخل الحاوية حتى لا يختفي زر العودة في أي شاشة مثل #aud-view-home
+    var host = viewEl.querySelector(".aud-v36-injected") || viewEl.querySelector(".aud-container") || viewEl;
+    var first = host ? host.firstElementChild : null;
+    if (first && first.tagName === "DIV" && !first.querySelector(".aud-card-btn") && norm(first.textContent).length > 0) {
+      return first;
     }
     return null;
   }
 
   function attachEmeraldCircle(hostBox, origBtn, btnId) {
-    if (!hostBox || !origBtn) return;
-    if (hostBox.querySelector(".aud-v61-emerald-btn")) return;
+    if (!hostBox || !origBtn) return false;
+    if (hostBox.querySelector(".aud-v62-emerald-btn")) return true;
 
-    hostBox.classList.add("aud-v61-header-row");
-    if (!hostBox.querySelector(".aud-v61-header-body")) {
+    hostBox.classList.add("aud-v62-header-row");
+    if (!hostBox.querySelector(".aud-v62-header-body")) {
       var bodyWrap = document.createElement("div");
-      bodyWrap.className = "aud-v61-header-body";
+      bodyWrap.className = "aud-v62-header-body";
       while (hostBox.firstChild) {
         bodyWrap.appendChild(hostBox.firstChild);
       }
@@ -16277,9 +16285,9 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     var emBtn = document.createElement("button");
     emBtn.type = "button";
     emBtn.id = btnId;
-    emBtn.className = "aud-v61-emerald-btn";
-    emBtn.setAttribute("aria-label", origBtn.dataset.v61OrigLabel || "عودة");
-    emBtn.setAttribute("title", origBtn.dataset.v61OrigLabel || "عودة");
+    emBtn.className = "aud-v62-emerald-btn";
+    emBtn.setAttribute("aria-label", origBtn.dataset.v62OrigLabel || "عودة");
+    emBtn.setAttribute("title", origBtn.dataset.v62OrigLabel || "عودة");
     emBtn.innerHTML = EMERALD_ARROW_SVG;
     emBtn.addEventListener("click", function (e) {
       e.preventDefault();
@@ -16288,55 +16296,84 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     });
 
     hostBox.appendChild(emBtn);
+    return true;
   }
 
-  function syncAuditEmeraldButtons() {
+  function syncAllAuditWindows() {
     var auditRoot = document.getElementById("customs-audit-screen");
     if (!auditRoot) return;
 
     fixLabels(auditRoot);
 
-    document.querySelectorAll("[id^='aud-v57-banner-'], .aud-v58-fallback-banner").forEach(function (el) {
-      el.remove();
-    });
+    // إزالة أي شريط عنوان مكرر في أسفل شاشة الإعدادات
+    var settingsView = document.getElementById("aud-view-settings");
+    if (settingsView) {
+      var sBoxes = Array.from(settingsView.querySelectorAll("div")).filter(function (d) {
+        var t = norm(d.textContent);
+        return (t === "الإعدادات وتخصيص الأعمدة والصلاحيات" || (t.indexOf("الإعدادات وتخصيص الأعمدة والصلاحيات") !== -1 && t.length < 90)) &&
+               !d.querySelector(".aud-card-btn");
+      });
+      for (var k = 1; k < sBoxes.length; k++) {
+        if (!sBoxes[0].contains(sBoxes[k])) {
+          sBoxes[k].classList.add("aud-v62-dup-hidden");
+          sBoxes[k].style.setProperty("display", "none", "important");
+        }
+      }
+    }
 
     var allBtns = Array.from(auditRoot.querySelectorAll("button, a.aud-btn, [role='button']"));
     var backBtns = [];
 
     allBtns.forEach(function (btn) {
-      if (!isBackButtonCandidate(btn)) return;
-      var lbl = (btn.dataset && btn.dataset.v61OrigLabel) || btn.getAttribute("aria-label") || norm(btn.textContent);
-      if (btn.dataset && !btn.dataset.v61OrigLabel) {
-        btn.dataset.v61OrigLabel = lbl;
+      if (!isBackButtonCandidate(btn, auditRoot)) return;
+      var lbl = (btn.dataset && btn.dataset.v62OrigLabel) || btn.getAttribute("aria-label") || norm(btn.textContent);
+      if (btn.dataset && !btn.dataset.v62OrigLabel) {
+        btn.dataset.v62OrigLabel = lbl;
       }
-      if (!btn.dataset.v61Guard) {
-        btn.dataset.v61Guard = "1";
+      if (!btn.getAttribute("aria-label")) {
+        btn.setAttribute("aria-label", lbl);
+      }
+      if (!btn.dataset.v62Guard) {
+        btn.dataset.v62Guard = "1";
         btn.addEventListener("click", function (e) {
-          if (btn.dataset.v61Bypass === "1") return;
+          if (btn.dataset.v62Bypass === "1") return;
           e.preventDefault();
           e.stopPropagation();
           runOriginalRoute(btn);
         }, true);
       }
-      btn.classList.add("aud-v61-dup-hidden");
-      btn.style.setProperty("display", "none", "important");
       backBtns.push(btn);
     });
 
-    var views = Array.from(auditRoot.querySelectorAll("[id^='aud-view-']"));
+    // تعميم الزر الدائري الأخضر المتدرج في عنوان كل نافذة/شاشة داخل نظام التدقيق
+    var views = Array.from(auditRoot.querySelectorAll("[id^='aud-view-'], .aud-view"));
     views.forEach(function (vEl, idx) {
       var owner = backBtns.find(function (b) { return vEl.contains(b); });
       if (!owner) return;
+
+      // في شاشة السجلات الخام (#aud-view-raw) أو التحليل (#aud-view-analytics)، لو كان الزر داخل شريط علوي مباشر نحوله مباشرة أو ندمجه في العنوان
       var headerBox = findViewHeader(vEl);
+      var mounted = false;
       if (headerBox) {
-        attachEmeraldCircle(headerBox, owner, "aud-v61-em-" + (vEl.id || idx));
+        mounted = attachEmeraldCircle(headerBox, owner, "aud-v62-em-" + (vEl.id || ("view-" + idx)));
+      }
+
+      if (mounted) {
+        backBtns.forEach(function (b) {
+          if (vEl.contains(b) && !b.classList.contains("aud-v62-emerald-btn")) {
+            b.classList.add("aud-v62-dup-hidden");
+            b.style.setProperty("display", "none", "important");
+          }
+        });
+      } else if (owner.id === "aud-v52-return-btn") {
+        owner.classList.add("aud-v62-emerald-btn");
+        owner.innerHTML = EMERALD_ARROW_SVG;
       }
     });
 
-    // إبقاء زر رجوع دائري أخضر واحد فقط في شاشة الإعدادات وتنظيف التكرار السفلي
-    var settingsView = document.getElementById("aud-view-settings");
+    // ضمان وجود زر رجوع دائري أخضر واحد فقط في شاشة الإعدادات
     if (settingsView) {
-      var emBtns = Array.from(settingsView.querySelectorAll(".aud-v61-emerald-btn"));
+      var emBtns = Array.from(settingsView.querySelectorAll(".aud-v62-emerald-btn"));
       for (var i = 1; i < emBtns.length; i++) {
         emBtns[i].remove();
       }
@@ -16344,15 +16381,15 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncAuditEmeraldButtons);
+    document.addEventListener("DOMContentLoaded", syncAllAuditWindows);
   } else {
-    syncAuditEmeraldButtons();
+    syncAllAuditWindows();
   }
 
   var target = document.body || document.documentElement;
   if (target) {
     new MutationObserver(function () {
-      syncAuditEmeraldButtons();
+      syncAllAuditWindows();
     }).observe(target, { childList: true, subtree: true });
   }
 })();
