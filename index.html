@@ -6943,8 +6943,433 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+
+<style id="v73-calc-radar-css">
+.v73-svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* بطاقة الرادار المباشر + مدخل حاسبة الرسوم في الواجهة الرئيسية */
+#v73-hub-panel {
+  direction: rtl;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 10px auto;
+  max-width: 680px;
+  color: #F8FAFC;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+}
+.v73-radar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v73-radar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #38BDF8;
+}
+.v73-radar-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #E2E8F0;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v73-radar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v73-radar-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 11px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v73-radar-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  min-width: 0;
+}
+.v73-radar-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #CBD5E1;
+}
+.v73-radar-file {
+  font-family: monospace;
+  font-size: 10px;
+  color: #94A3B8;
+  direction: ltr;
+  text-align: right;
+}
+.v73-radar-val {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #34D399;
+  white-space: nowrap;
+}
+.v73-open-calc-main-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #0D9488 0%, #065F46 100%);
+  border: 1px solid rgba(167, 243, 208, 0.4);
+  color: #FFFFFF;
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(6, 95, 70, 0.3);
+}
+.v73-open-calc-main-btn:active {
+  transform: scale(0.98);
+}
+
+/* زر «احسب الرسوم» داخل نتائج البحث العام */
+.v73-row-calc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #0F766E;
+  color: #FFFFFF;
+  border: 1px solid rgba(153, 246, 228, 0.45);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  margin: 2px;
+}
+.v73-row-calc-btn:active {
+  transform: scale(0.95);
+}
+
+/* شاشة حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS) */
+#v73-calc-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: #0F172A;
+  color: #F8FAFC;
+  overflow-y: auto;
+  direction: rtl;
+  padding: 12px 12px 36px;
+}
+#v73-calc-overlay.open {
+  display: block;
+}
+.v73-calc-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.v73-calc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #1E293B;
+  border-radius: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+.v73-calc-topbar-title {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #FBBF24;
+}
+.v73-emerald-back {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 999px;
+  border: 2px solid rgba(167, 243, 208, 0.45);
+  background: radial-gradient(circle at 32% 24%, #2DD4BF 0%, #0D9488 46%, #065F46 84%, #0F172A 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.v73-hs-banner {
+  display: none;
+  background: rgba(13, 148, 136, 0.18);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  color: #99F6E4;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.v73-card {
+  background: #1E293B;
+  border-radius: 14px;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.v73-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.v73-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+.v73-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v73-field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #FBBF24;
+}
+.v73-input {
+  width: 100%;
+  height: 38px;
+  background: #0F172A;
+  color: #FFFFFF;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  outline: none;
+}
+.v73-input:focus {
+  border-color: #38BDF8;
+}
+.v73-hint {
+  font-size: 10px;
+  color: #94A3B8;
+  text-align: center;
+}
+.v73-res-box {
+  background: #0F172A;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.v73-res-lbl {
+  font-size: 10.5px;
+  color: #94A3B8;
+  margin-bottom: 3px;
+}
+.v73-res-val {
+  font-size: 15px;
+  font-weight: 800;
+}
+.v73-btn-decomp {
+  width: 100%;
+  height: 42px;
+  background: #1E293B;
+  border: 1px solid #FBBF24;
+  color: #FBBF24;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.v73-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 8px;
+}
+.v73-act-btn {
+  height: 40px;
+  border: none;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+/* النوافذ المنبثقة للتفكيك وتشخيص الأخطاء */
+.v73-modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99995;
+  background: rgba(2, 6, 23, 0.82);
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  direction: rtl;
+}
+.v73-modal-bg.open {
+  display: flex;
+}
+.v73-modal-box {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  background: #1E293B;
+  border: 1px solid #FBBF24;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.v73-modal-hd {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.4);
+  font-size: 13px;
+  font-weight: 800;
+  color: #FBBF24;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.v73-modal-bd {
+  padding: 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.v73-modal-ft {
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+}
+.v73-d-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.72);
+  font-size: 11.5px;
+}
+.v73-d-row.hi {
+  background: rgba(30, 58, 95, 0.9);
+  font-weight: 800;
+}
+.v73-err-pre {
+  background: #090D16;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  font-family: monospace;
+  font-size: 11.5px;
+  color: #FCA5A5;
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+</style>
+
 </head>
 <body>
+
+<svg id="v73-svg-sprite" xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+  <symbol id="ico-v73-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2.5" width="16" height="19" rx="2.5"/>
+    <rect x="7.5" y="6" width="9" height="3.5" rx="0.8"/>
+    <line x1="8" y1="13" x2="8.01" y2="13"/><line x1="12" y1="13" x2="12.01" y2="13"/><line x1="16" y1="13" x2="16.01" y2="13"/>
+    <line x1="8" y1="17" x2="8.01" y2="17"/><line x1="12" y1="17" x2="12.01" y2="17"/><line x1="16" y1="17" x2="16.01" y2="17"/>
+  </symbol>
+  <symbol id="ico-v73-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20a8 8 0 0 1 0-16"/>
+    <path d="M12 16.5a4.5 4.5 0 0 1 0-9"/>
+    <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+    <line x1="13.5" y1="10.5" x2="19" y2="5"/>
+  </symbol>
+  <symbol id="ico-v73-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/>
+    <path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"/>
+    <path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>
+  </symbol>
+  <symbol id="ico-v73-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 3 21 7.5 12 12 3 7.5 12 3"/>
+    <polyline points="3 12 12 16.5 21 12"/>
+    <polyline points="3 16.5 12 21 21 16.5"/>
+  </symbol>
+  <symbol id="ico-v73-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/>
+    <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/>
+    <polyline points="20 4 20 8.5 15.5 8.5"/>
+    <polyline points="4 20 4 15.5 8.5 15.5"/>
+  </symbol>
+  <symbol id="ico-v73-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 14 4 9 9 4"/>
+    <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+  </symbol>
+  <symbol id="ico-v73-clear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+  </symbol>
+  <symbol id="ico-v73-test" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 3h6"/>
+    <path d="M10 3v6.2L5.5 17.5A1.8 1.8 0 0 0 7.1 20h9.8a1.8 1.8 0 0 0 1.6-2.5L14 9.2V3"/>
+    <line x1="7.5" y1="15" x2="16.5" y2="15"/>
+  </symbol>
+  <symbol id="ico-v73-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="11" height="11" rx="2"/>
+    <path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>
+  </symbol>
+  <symbol id="ico-v73-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 3 22 20 2 20 12 3"/>
+    <line x1="12" y1="9.5" x2="12" y2="14"/>
+    <line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+</svg>
+
+
     <div class="container">
         <div class="header-top-bar" style="position:relative;">
             <span class="header-title">
@@ -16619,6 +17044,534 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     document.addEventListener("DOMContentLoaded", initObserver);
   } else {
     initObserver();
+  }
+})();
+</script>
+
+
+<script id="v73-calc-radar-js">
+(function () {
+  if (window.__V73_CALC_RADAR_INIT__) return;
+  window.__V73_CALC_RADAR_INIT__ = true;
+
+  var lastCalcV73 = {};
+  var currentDiagErr = "";
+  var syncScheduled = false;
+
+  function svgUse(id, size) {
+    var s = size || 16;
+    return '<svg class="v73-svg" style="width:' + s + 'px;height:' + s + 'px;" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  }
+
+  function fmtVal(v) {
+    var val = parseFloat(v) || 0;
+    if (Math.abs(val - Math.round(val)) < 1e-5) {
+      return Math.round(val).toLocaleString("en-US");
+    }
+    return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function decomposeThreeCycles(amount) {
+    var totalVal = Math.max(0, parseFloat(amount) || 0);
+    var intPart = Math.floor(totalVal);
+    var decimalPart = totalVal - intPart;
+    var millions = Math.floor(intPart / 1000000) * 1000000;
+    var rem = intPart % 1000000;
+    var thousands = Math.floor(rem / 1000) * 1000;
+    var units = (rem % 1000) + decimalPart;
+    var millions_half = millions / 2.0;
+    var thousands_half = thousands / 2.0;
+    var units_half = units / 2.0;
+    return {
+      millions_half: millions_half,
+      thousands_half: thousands_half,
+      units_half: units_half,
+      total_decomp: millions_half + thousands_half + units_half
+    };
+  }
+
+  function calculateV73() {
+    var inVal = document.getElementById("v73-in-val");
+    if (!inVal) return;
+
+    var c_val = parseFloat(inVal.value) || 0;
+    var c_rate = parseFloat(document.getElementById("v73-in-rate").value) || 0;
+    var duty_rate = (parseFloat(document.getElementById("v73-in-duty").value) || 0) / 100.0;
+    var tax_rate = (parseFloat(document.getElementById("v73-in-tax").value) || 0) / 100.0;
+    var agreed = String(document.getElementById("v73-in-agr").value || "").trim().toUpperCase();
+
+    var cif_yer = c_val * c_rate;
+    var is_els = (agreed === "ELS");
+    var divisor = is_els ? 2.0 : 1.0;
+
+    var customs_fee = ((c_val * c_rate) / divisor) * duty_rate;
+    var fee_for_base = is_els ? (customs_fee * 2.0) : customs_fee;
+    var decomp = decomposeThreeCycles(fee_for_base);
+
+    var part1 = c_val * 2.139 * c_rate;
+    var part2 = fee_for_base;
+    var part3 = decomp.total_decomp;
+    var total_tax_base = part1 + part2 + part3;
+    var total_tax_amount = total_tax_base * tax_rate;
+
+    document.getElementById("v73-out-cif").textContent = fmtVal(cif_yer);
+    document.getElementById("v73-out-duty").textContent = fmtVal(customs_fee);
+    document.getElementById("v73-out-base").textContent = fmtVal(total_tax_base);
+    document.getElementById("v73-out-tax").textContent = fmtVal(total_tax_amount);
+
+    lastCalcV73 = {
+      cif_yer: cif_yer,
+      is_els: is_els,
+      customs_fee: customs_fee,
+      fee_for_base: fee_for_base,
+      decomp: decomp,
+      part1: part1,
+      part2: part2,
+      part3: part3,
+      total_tax_base: total_tax_base,
+      tax_rate: tax_rate,
+      total_tax_amount: total_tax_amount
+    };
+  }
+
+  function openDecompModalV73() {
+    calculateV73();
+    var d = lastCalcV73;
+    var rows = [
+      ["القيمة الجمركية بالريال (القيمة × الصرف)", fmtVal(d.cif_yer), false, "#F8FAFC"],
+      ["شرط الاتفاقية المطبق", d.is_els ? "ELS (المقسوم: 2)" : "فارغة (المقسوم: 1)", false, "#F8FAFC"],
+      ["مبلغ الرسوم الجمركية المحتسب", fmtVal(d.customs_fee), true, "#38BDF8"],
+      ["الرسوم بعد شرط الاتفاقية (× 2 لو ELS)", fmtVal(d.fee_for_base), false, "#F8FAFC"],
+      ["تفكيك دورة الملايين (÷ 2)", fmtVal(d.decomp.millions_half), false, "#F8FAFC"],
+      ["تفكيك دورة الألوف (÷ 2)", fmtVal(d.decomp.thousands_half), false, "#FB923C"],
+      ["تفكيك دورة الوحدات (÷ 2)", fmtVal(d.decomp.units_half), false, "#FB923C"],
+      ["إجمالي ناتج تفكيك الرسوم", fmtVal(d.decomp.total_decomp), true, "#FB923C"],
+      ["الجزء 1 (القيمة × 2.139 × الصرف)", fmtVal(d.part1), false, "#F8FAFC"],
+      ["الجزء 2 (الرسوم بعد شرط الاتفاقية)", fmtVal(d.part2), false, "#F8FAFC"],
+      ["الجزء 3 (ناتج تفكيك الرسوم)", fmtVal(d.part3), false, "#F8FAFC"],
+      ["إجمالي أساس الاحتساب (الوعاء الضريبي)", fmtVal(d.total_tax_base), true, "#FBBF24"],
+      ["فئة الضريبة المطبقة (%)", (Number((d.tax_rate * 100).toFixed(2))) + "%", false, "#F8FAFC"],
+      ["إجمالي الضريبة المستحقة النهائية", fmtVal(d.total_tax_amount), true, "#34D399"]
+    ];
+
+    var body = document.getElementById("v73-decomp-body");
+    body.innerHTML = rows.map(function (r) {
+      return '<div class="v73-d-row ' + (r[2] ? "hi" : "") + '">' +
+        '<span style="color:' + (r[2] ? "#FBBF24" : "#E2E8F0") + '">' + r[0] + '</span>' +
+        '<span style="font-family:monospace;direction:ltr;color:' + r[3] + '">' + r[1] + '</span>' +
+        '</div>';
+    }).join("");
+    document.getElementById("v73-decomp-modal").classList.add("open");
+  }
+
+  window.__showAppDiagnosticAlert = function (title, errText, isError) {
+    currentDiagErr = String(errText || "");
+    document.getElementById("v73-diag-title").textContent = title || "تنبيه";
+    var body = document.getElementById("v73-diag-body");
+    if (isError) {
+      body.innerHTML = '<div class="v73-err-pre">' + currentDiagErr.replace(/</g, "&lt;") + '</div>';
+    } else {
+      body.innerHTML = '<div style="font-size:13px;white-space:pre-line;color:#F8FAFC;">' + currentDiagErr + '</div>';
+    }
+    document.getElementById("v73-diag-copy-btn").style.display = isError ? "inline-flex" : "none";
+    document.getElementById("v73-diag-modal").classList.add("open");
+  };
+
+  function ensureOverlaysMounted() {
+    if (!document.getElementById("v73-calc-overlay")) {
+      var ov = document.createElement("div");
+      ov.id = "v73-calc-overlay";
+      ov.innerHTML =
+        '<div class="v73-calc-wrap">' +
+          '<div class="v73-calc-topbar">' +
+            '<span style="width:24px;height:24px;color:#34D399;display:inline-flex;align-items:center;justify-content:center;">' + svgUse("ico-v73-calc", 22) + '</span>' +
+            '<div class="v73-calc-topbar-title">حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</div>' +
+            '<button type="button" id="v73-calc-close-btn" class="v73-emerald-back" aria-label="عودة" title="عودة">' + svgUse("ico-v73-back", 20) + '</button>' +
+          '</div>' +
+          '<div id="v73-hs-banner" class="v73-hs-banner"></div>' +
+          '<div class="v73-card">' +
+            '<div class="v73-card-head" style="color:#38BDF8;">' + svgUse("ico-v73-calc", 16) + '<span>مدخلات الاحتساب وفئات التعريفة</span></div>' +
+            '<div class="v73-grid-2">' +
+              '<div class="v73-field"><label>القيمة بالعملة الأجنبية</label><input type="number" step="any" id="v73-in-val" class="v73-input" value="2000"></div>' +
+              '<div class="v73-field"><label>الاتفاقية (ELS أو فارغة)</label><input type="text" id="v73-in-agr" class="v73-input" value="ELS"><span class="v73-hint">تخفيض 50% للرسوم</span></div>' +
+              '<div class="v73-field"><label>سعر الصرف (افتراضي: 250.5)</label><input type="number" step="any" id="v73-in-rate" class="v73-input" value="250.5"></div>' +
+              '<div class="v73-field"><label>فئة الرسوم الجمركية (%)</label><input type="number" step="any" id="v73-in-duty" class="v73-input" value="10"></div>' +
+            '</div>' +
+            '<div class="v73-field"><label>فئة الرسوم الضريبية (%)</label><input type="number" step="any" id="v73-in-tax" class="v73-input" value="5"></div>' +
+          '</div>' +
+          '<div class="v73-card">' +
+            '<div class="v73-card-head" style="color:#FBBF24;">' + svgUse("ico-v73-layers", 16) + '<span>ملخص الرسوم والضرائب الإجمالية</span></div>' +
+            '<div class="v73-grid-2">' +
+              '<div class="v73-res-box"><div class="v73-res-lbl">إجمالي القيمة الجمركية (ريال)</div><div class="v73-res-val" id="v73-out-cif" style="color:#F8FAFC;">0</div></div>' +
+              '<div class="v73-res-box"><div class="v73-res-lbl">إجمالي الرسوم الجمركية</div><div class="v73-res-val" id="v73-out-duty" style="color:#38BDF8;">0</div></div>' +
+              '<div class="v73-res-box"><div class="v73-res-lbl">إجمالي القيمة الضريبية (الوعاء)</div><div class="v73-res-val" id="v73-out-base" style="color:#FBBF24;">0</div></div>' +
+              '<div class="v73-res-box"><div class="v73-res-lbl">إجمالي الضريبة المستحقة</div><div class="v73-res-val" id="v73-out-tax" style="color:#34D399;">0</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" id="v73-btn-open-decomp" class="v73-btn-decomp">' + svgUse("ico-v73-layers", 16) + '<span>عرض تفاصيل تفكيك الوعاء الضريبي (14 بنداً - ELS)</span></button>' +
+          '<div class="v73-actions">' +
+            '<button type="button" id="v73-btn-clear" class="v73-act-btn" style="background:#451A1E;color:#FCA5A5;">' + svgUse("ico-v73-clear", 15) + '<span>تفريغ</span></button>' +
+            '<button type="button" id="v73-btn-sample" class="v73-act-btn" style="background:#1E3A5F;color:#7DD3FC;">' + svgUse("ico-v73-test", 15) + '<span>مثال المطابقة</span></button>' +
+            '<button type="button" id="v73-btn-recalc" class="v73-act-btn" style="background:#14532D;color:#6EE7B7;">' + svgUse("ico-v73-refresh", 15) + '<span>إعادة الحساب</span></button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(ov);
+
+      ["v73-in-val", "v73-in-agr", "v73-in-rate", "v73-in-duty", "v73-in-tax"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", calculateV73);
+      });
+      document.getElementById("v73-calc-close-btn").onclick = function () {
+        document.getElementById("v73-calc-overlay").classList.remove("open");
+      };
+      document.getElementById("v73-btn-open-decomp").onclick = openDecompModalV73;
+      document.getElementById("v73-btn-recalc").onclick = calculateV73;
+      document.getElementById("v73-btn-clear").onclick = function () {
+        document.getElementById("v73-in-val").value = "";
+        document.getElementById("v73-in-agr").value = "";
+        document.getElementById("v73-in-rate").value = "250.5";
+        document.getElementById("v73-in-duty").value = "0";
+        document.getElementById("v73-in-tax").value = "0";
+        document.getElementById("v73-hs-banner").style.display = "none";
+        calculateV73();
+      };
+      document.getElementById("v73-btn-sample").onclick = function () {
+        document.getElementById("v73-in-val").value = "2000";
+        document.getElementById("v73-in-agr").value = "ELS";
+        document.getElementById("v73-in-rate").value = "250.5";
+        document.getElementById("v73-in-duty").value = "10";
+        document.getElementById("v73-in-tax").value = "5";
+        document.getElementById("v73-hs-banner").style.display = "none";
+        calculateV73();
+      };
+    }
+
+    if (!document.getElementById("v73-decomp-modal")) {
+      var dm = document.createElement("div");
+      dm.id = "v73-decomp-modal";
+      dm.className = "v73-modal-bg";
+      dm.innerHTML =
+        '<div class="v73-modal-box">' +
+          '<div class="v73-modal-hd">' + svgUse("ico-v73-layers", 16) + '<span>تفاصيل تفكيك الوعاء الضريبي وتطبيق اتفاقية ELS</span></div>' +
+          '<div class="v73-modal-bd" id="v73-decomp-body"></div>' +
+          '<div class="v73-modal-ft"><button type="button" id="v73-decomp-close" class="v73-act-btn" style="width:100%;background:#334155;color:#F8FAFC;">إغلاق النافذة</button></div>' +
+        '</div>';
+      document.body.appendChild(dm);
+      dm.onclick = function (e) { if (e.target === dm) dm.classList.remove("open"); };
+      document.getElementById("v73-decomp-close").onclick = function () { dm.classList.remove("open"); };
+    }
+
+    if (!document.getElementById("v73-diag-modal")) {
+      var am = document.createElement("div");
+      am.id = "v73-diag-modal";
+      am.className = "v73-modal-bg";
+      am.innerHTML =
+        '<div class="v73-modal-box" style="border-color:#38BDF8;">' +
+          '<div class="v73-modal-hd" style="color:#38BDF8;border-bottom-color:rgba(56,189,248,0.4);">' + svgUse("ico-v73-alert", 16) + '<span id="v73-diag-title">تنبيه</span></div>' +
+          '<div class="v73-modal-bd" id="v73-diag-body"></div>' +
+          '<div class="v73-modal-ft">' +
+            '<button type="button" id="v73-diag-copy-btn" class="v73-act-btn" style="flex:1;background:#1E3A5F;color:#38BDF8;display:none;">' + svgUse("ico-v73-copy", 15) + '<span>نسخ الخطأ</span></button>' +
+            '<button type="button" id="v73-diag-ok-btn" class="v73-act-btn" style="flex:1;background:#334155;color:#F8FAFC;">موافق</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(am);
+      document.getElementById("v73-diag-ok-btn").onclick = function () { am.classList.remove("open"); };
+      document.getElementById("v73-diag-copy-btn").onclick = function () {
+        var span = this.querySelector("span");
+        var done = function () {
+          if (span) span.textContent = "تم النسخ";
+          setTimeout(function () { if (span) span.textContent = "نسخ الخطأ"; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentDiagErr).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = currentDiagErr;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+      };
+    }
+  }
+
+  window.__openCustomsCalculator = function (opts) {
+    ensureOverlaysMounted();
+    var o = opts || {};
+    var banner = document.getElementById("v73-hs-banner");
+
+    if (o.duty !== undefined && o.duty !== null && !isNaN(Number(o.duty))) {
+      document.getElementById("v73-in-duty").value = String(Number(o.duty));
+    }
+    if (o.tax !== undefined && o.tax !== null && !isNaN(Number(o.tax))) {
+      document.getElementById("v73-in-tax").value = String(Number(o.tax));
+    }
+    if (o.hsCode || o.desc) {
+      var parts = [];
+      if (o.hsCode) parts.push("البند الجمركي: " + o.hsCode);
+      if (o.duty !== undefined && o.duty !== null) parts.push("فئة الرسوم: " + o.duty + "%");
+      if (o.tax !== undefined && o.tax !== null) parts.push("فئة الضريبة: " + o.tax + "%");
+      banner.textContent = parts.join("  •  ");
+      banner.style.display = "block";
+    } else {
+      banner.style.display = "none";
+    }
+
+    calculateV73();
+    document.getElementById("v73-calc-overlay").classList.add("open");
+  };
+
+  // ==================== 2. رادار قواعد البيانات المباشر عبر CustomsNative ====================
+  function resolveDbPaths() {
+    var customsPath = "";
+    var auditPath = "";
+    try {
+      if (typeof window.getCustomsDbPath === "function") customsPath = window.getCustomsDbPath() || "";
+      else if (typeof DB_PATH !== "undefined") customsPath = DB_PATH || "";
+    } catch (_) {}
+
+    if (!customsPath) {
+      try {
+        var stored = localStorage.getItem("customs_db_path") ||
+                     localStorage.getItem("db_path") ||
+                     localStorage.getItem("selected_db_folder") || "";
+        if (stored) {
+          customsPath = stored.endsWith(".db") ? stored : (stored.replace(/\/+$/, "") + "/costoms.db");
+        }
+      } catch (_) {}
+    }
+    if (!customsPath) customsPath = "/storage/emulated/0/Bas/costoms.db";
+
+    try {
+      if (typeof window.getAuditDbPath === "function") auditPath = window.getAuditDbPath() || "";
+      else if (typeof AUDIT_DB_PATH !== "undefined") auditPath = AUDIT_DB_PATH || "";
+    } catch (_) {}
+
+    if (!auditPath && customsPath) {
+      auditPath = customsPath.replace(/[^/]+$/, "dynamic_report.db");
+    }
+    return { customsPath: customsPath, auditPath: auditPath };
+  }
+
+  async function execNativeSql(dbPath, sql) {
+    var native = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative;
+    if (!native || !dbPath) return null;
+    var res = await native.executeSql({ dbPath: dbPath, sql: sql, params: [] });
+    if (res && res.error) return null;
+    return (res && (res.rows || res.data)) ? (res.rows || res.data) : [];
+  }
+
+  async function refreshDatabaseRadar() {
+    var cEl = document.getElementById("v73-cnt-costoms");
+    var aEl = document.getElementById("v73-cnt-audit");
+    if (!cEl || !aEl) return;
+
+    var paths = resolveDbPaths();
+    cEl.textContent = "جاري الفحص...";
+    aEl.textContent = "جاري الفحص...";
+
+    try {
+      var cTables = await execNativeSql(
+        paths.customsPath,
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%';"
+      );
+      if (!cTables || !cTables.length) {
+        cEl.textContent = "بانتظار الربط";
+      } else {
+        var maxCnt = 0;
+        for (var i = 0; i < cTables.length; i++) {
+          var tn = cTables[i].name;
+          var r = await execNativeSql(paths.customsPath, "SELECT COUNT(*) AS cnt FROM [" + tn + "];");
+          var n = (r && r[0] && Number(r[0].cnt)) ? Number(r[0].cnt) : 0;
+          if (n > maxCnt) maxCnt = n;
+        }
+        cEl.textContent = maxCnt.toLocaleString("en-US") + " سجل";
+      }
+    } catch (_) {
+      cEl.textContent = "غير متصل";
+    }
+
+    try {
+      var aTables = await execNativeSql(
+        paths.auditPath,
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'system_groups' AND name != 'custom_reports_registry' AND name NOT LIKE 'rpt_%';"
+      );
+      if (!aTables) {
+        aEl.textContent = "بانتظار الربط";
+      } else {
+        var totalAud = 0;
+        for (var j = 0; j < aTables.length; j++) {
+          var atn = aTables[j].name;
+          var ar = await execNativeSql(paths.auditPath, "SELECT COUNT(*) AS cnt FROM [" + atn + "];");
+          totalAud += (ar && ar[0] && Number(ar[0].cnt)) ? Number(ar[0].cnt) : 0;
+        }
+        var repR = await execNativeSql(paths.auditPath, "SELECT COUNT(*) AS cnt FROM custom_reports_registry;");
+        var repCnt = (repR && repR[0] && Number(repR[0].cnt)) ? Number(repR[0].cnt) : 0;
+        aEl.textContent = totalAud.toLocaleString("en-US") + " سجل (" + repCnt + " تقرير)";
+      }
+    } catch (_) {
+      aEl.textContent = "0 سجل";
+    }
+  }
+
+  function mountHubPanelOnHome() {
+    if (document.getElementById("v73-hub-panel")) return;
+
+    // البحث عن حاوية الواجهة الرئيسية أو البحث العام (بعيداً عن شاشات الدخول والتفعيل والتدقيق)
+    var anchor =
+      document.getElementById("aud-open-btn") ||
+      document.querySelector("[data-open-audit]") ||
+      document.getElementById("searchInput") ||
+      document.querySelector("input[type='search'], input[placeholder*='بحث'], input[placeholder*='البند']");
+
+    if (!anchor) return;
+    if (anchor.closest("#customs-audit-screen") || anchor.closest("#login-screen") || anchor.closest("#activation-screen")) return;
+
+    var host = anchor.closest(".card, .search-box, .header, .main-container, section, div") || anchor.parentElement;
+    if (!host || !host.parentElement) return;
+
+    var panel = document.createElement("div");
+    panel.id = "v73-hub-panel";
+    panel.innerHTML =
+      '<div class="v73-radar-head">' +
+        '<span class="v73-radar-title">' + svgUse("ico-v73-radar", 16) + '<span>رادار قواعد البيانات المباشر</span></span>' +
+        '<button type="button" id="v73-radar-refresh" class="v73-radar-refresh-btn">' + svgUse("ico-v73-refresh", 13) + '<span>تحديث</span></button>' +
+      '</div>' +
+      '<div class="v73-radar-grid">' +
+        '<div class="v73-radar-box">' +
+          '<div class="v73-radar-meta"><span class="v73-radar-lbl">التعريفة والبحث العام</span><span class="v73-radar-file">costoms.db</span></div>' +
+          '<div class="v73-radar-val" id="v73-cnt-costoms">...</div>' +
+        '</div>' +
+        '<div class="v73-radar-box">' +
+          '<div class="v73-radar-meta"><span class="v73-radar-lbl">التدقيق والتحليل</span><span class="v73-radar-file">dynamic_report.db</span></div>' +
+          '<div class="v73-radar-val" id="v73-cnt-audit" style="color:#38BDF8;">...</div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" id="v73-open-calc-btn" class="v73-open-calc-main-btn">' +
+        svgUse("ico-v73-calc", 18) +
+        '<span>حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</span>' +
+      '</button>';
+
+    host.parentElement.insertBefore(panel, host.nextSibling);
+
+    document.getElementById("v73-open-calc-btn").onclick = function () {
+      window.__openCustomsCalculator();
+    };
+    document.getElementById("v73-radar-refresh").onclick = function () {
+      refreshDatabaseRadar();
+    };
+    refreshDatabaseRadar();
+  }
+
+  // ==================== 3. ربط نتائج البحث العام (costoms.db) بزر «احسب الرسوم» ====================
+  function parseRateNumber(txt) {
+    var m = String(txt || "").replace(/,/g, ".").match(/(\d+(?:\.\d+)?)/);
+    return m ? parseFloat(m[1]) : null;
+  }
+
+  function extractTariffRatesFromRow(tr, headers) {
+    var cells = Array.from(tr.querySelectorAll("td"));
+    var duty = null;
+    var tax = null;
+    var hsCode = "";
+
+    for (var i = 0; i < cells.length; i++) {
+      var val = String(cells[i].textContent || "").trim();
+      var h = String(headers[i] || "").trim();
+      if (!val || val === "-") continue;
+
+      if (!hsCode && /(?:بند|رمز|hs)/i.test(h) && /\d{4,}/.test(val)) {
+        hsCode = val.replace(/\s+/g, "");
+      }
+      if (duty === null && /(?:رسم|رسوم|تعريفة|duty)/i.test(h) && !/(?:بند|رمز|مبيعات|ضريب)/i.test(h)) {
+        duty = parseRateNumber(val);
+      }
+      if (tax === null && /(?:ضريب|مبيعات|tax|vat)/i.test(h)) {
+        tax = parseRateNumber(val);
+      }
+    }
+
+    return {
+      hsCode: hsCode,
+      duty: duty !== null ? duty : 10,
+      tax: tax !== null ? tax : 5
+    };
+  }
+
+  function bindSearchResultsCalculatorButtons() {
+    var tables = document.querySelectorAll("table");
+    for (var t = 0; t < tables.length; t++) {
+      var tbl = tables[t];
+      if (tbl.closest("#customs-audit-screen") || tbl.closest("#v73-calc-overlay")) continue;
+      var bodyRows = tbl.querySelectorAll("tbody tr");
+      if (!bodyRows.length) continue;
+
+      var ths = Array.from(tbl.querySelectorAll("thead th"));
+      var headers = ths.map(function (th) { return String(th.textContent || "").trim(); });
+
+      // التحقق من أن الجدول يخص بيانات جمركية (يحتوي على عمود بند أو رسم أو ضريبة)
+      var isTariffTable = headers.some(function (h) {
+        return /(?:بند|رمز|رسم|رسوم|ضريب|صنف|بيان|hs|duty|tax)/i.test(h);
+      });
+      if (!isTariffTable) continue;
+
+      var headRow = tbl.querySelector("thead tr");
+      if (headRow && !headRow.querySelector(".v73-th-calc")) {
+        var th = document.createElement("th");
+        th.className = "v73-th-calc";
+        th.textContent = "الحاسبة";
+        headRow.appendChild(th);
+      }
+
+      for (var r = 0; r < bodyRows.length; r++) {
+        var tr = bodyRows[r];
+        if (tr.querySelector(".v73-row-calc-btn")) continue;
+        var info = extractTariffRatesFromRow(tr, headers);
+        var td = document.createElement("td");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "v73-row-calc-btn";
+        btn.innerHTML = svgUse("ico-v73-calc", 13) + '<span>احسب الرسوم</span>';
+        (function (rowInfo) {
+          btn.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.__openCustomsCalculator(rowInfo);
+          };
+        })(info);
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+    }
+  }
+
+  function syncAllV73() {
+    ensureOverlaysMounted();
+    mountHubPanelOnHome();
+    bindSearchResultsCalculatorButtons();
+  }
+
+  function scheduleSyncV73() {
+    if (syncScheduled) return;
+    syncScheduled = true;
+    requestAnimationFrame(function () {
+      syncScheduled = false;
+      syncAllV73();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      syncAllV73();
+      if (document.body) {
+        new MutationObserver(scheduleSyncV73).observe(document.body, { childList: true, subtree: true });
+      }
+    });
+  } else {
+    syncAllV73();
+    if (document.body) {
+      new MutationObserver(scheduleSyncV73).observe(document.body, { childList: true, subtree: true });
+    }
   }
 })();
 </script>
