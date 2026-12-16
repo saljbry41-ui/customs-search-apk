@@ -1,6 +1,294 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+
+<style id="app-perf-hub-css-v71">
+#customs-audit-screen,
+#aud-view-home,
+#aud-view-dashboard,
+#aud-view-analytics,
+#aud-view-raw,
+#aud-view-settings,
+#results,
+#resultsContainer,
+.results-container,
+.table-responsive {
+  contain: style;
+  -webkit-overflow-scrolling: touch;
+}
+#customs-audit-screen table,
+#aud-view-raw table,
+#results table {
+  contain: style;
+}
+</style>
+
+
+<script id="app-perf-hub-js-v71">
+(function () {
+  if (window.__APP_OBSERVER_HUB_V71__) return;
+  window.__APP_OBSERVER_HUB_V71__ = true;
+
+  var NativeMO = window.MutationObserver || window.WebKitMutationObserver;
+  if (!NativeMO) return;
+
+  var sharedEntries = [];
+  var scopedAuditEntries = [];
+  var masterObserver = null;
+  var visibilityObserver = null;
+  var rafScheduled = false;
+  var lastAuditVisible = false;
+  var auditPattern = /aud-|customs-audit-screen|showAudView|dynamic_report|syncFiveHeaders|syncAudit/i;
+
+  function isAuditVisible() {
+    var el = document.getElementById("customs-audit-screen");
+    if (!el) return false;
+    if (el.hidden || (el.style && el.style.display === "none")) return false;
+    return el.offsetParent !== null || el.getClientRects().length > 0;
+  }
+
+  function batchTouchesAudit(mutations) {
+    var auditEl = document.getElementById("customs-audit-screen");
+    if (!auditEl) return false;
+    for (var i = 0; i < mutations.length; i++) {
+      var t = mutations[i].target;
+      if (t && (t === auditEl || (auditEl.contains && auditEl.contains(t)))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function wakeAuditObserversOnOpen() {
+    var nowVisible = isAuditVisible();
+    if (nowVisible && !lastAuditVisible) {
+      var allAudit = sharedEntries.filter(function (e) { return e.isAuditOnly; }).concat(scopedAuditEntries);
+      for (var i = 0; i < allAudit.length; i++) {
+        var entry = allAudit[i];
+        if (!entry) continue;
+        try {
+          entry.callback.call(entry.wrapper, entry.queue.splice(0, entry.queue.length), entry.wrapper);
+        } catch (_) {}
+      }
+    }
+    lastAuditVisible = nowVisible;
+  }
+
+  function ensureVisibilityWatcher() {
+    if (visibilityObserver) return;
+    var auditEl = document.getElementById("customs-audit-screen");
+    if (!auditEl) return;
+    lastAuditVisible = isAuditVisible();
+    visibilityObserver = new NativeMO(wakeAuditObserversOnOpen);
+    visibilityObserver.observe(auditEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+  }
+
+  function rebuildMasterObserver() {
+    if (masterObserver) {
+      try { masterObserver.disconnect(); } catch (_) {}
+      masterObserver = null;
+    }
+    if (sharedEntries.length === 0) return;
+
+    var needChild = false;
+    var needAttr = false;
+    var needChar = false;
+
+    for (var i = 0; i < sharedEntries.length; i++) {
+      var opts = sharedEntries[i].options || {};
+      if (opts.childList) needChild = true;
+      if (opts.attributes) needAttr = true;
+      if (opts.characterData) needChar = true;
+    }
+
+    var config = {
+      childList: needChild || true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: needAttr ? undefined : ["style", "class", "hidden"],
+      characterData: needChar
+    };
+    if (!needChar) delete config.characterData;
+    if (needAttr) delete config.attributeFilter;
+
+    masterObserver = new NativeMO(function (mutations) {
+      if (!mutations || mutations.length === 0) return;
+      ensureVisibilityWatcher();
+      for (var i = 0; i < sharedEntries.length; i++) {
+        var entry = sharedEntries[i];
+        if (entry.queue.length < 250) {
+          for (var m = 0; m < mutations.length; m++) {
+            entry.queue.push(mutations[m]);
+          }
+        }
+      }
+      scheduleFlush();
+    });
+
+    try {
+      masterObserver.observe(document.documentElement, config);
+    } catch (_) {}
+  }
+
+  function flushSharedEntries() {
+    rafScheduled = false;
+    ensureVisibilityWatcher();
+    var auditActive = isAuditVisible();
+    if (auditActive && !lastAuditVisible) {
+      wakeAuditObserversOnOpen();
+    }
+    lastAuditVisible = auditActive;
+
+    var snapshot = sharedEntries.slice();
+    for (var i = 0; i < snapshot.length; i++) {
+      var entry = snapshot[i];
+      if (!entry || entry.queue.length === 0) continue;
+
+      var batch = entry.queue.splice(0, entry.queue.length);
+
+      // إيقاف مراقبات التدقيق أثناء الكتابة في البحث العام ما لم تتأثر حاوية التدقيق
+      if (entry.isAuditOnly && !auditActive && !batchTouchesAudit(batch)) {
+        continue;
+      }
+
+      var opts = entry.options || {};
+      var filtered = [];
+      for (var j = 0; j < batch.length; j++) {
+        var mut = batch[j];
+        if (mut.type === "childList" && opts.childList) {
+          filtered.push(mut);
+        } else if (mut.type === "attributes" && opts.attributes) {
+          filtered.push(mut);
+        } else if (mut.type === "characterData" && opts.characterData) {
+          filtered.push(mut);
+        } else if (entry.isAuditOnly && mut.type === "attributes" && mut.target && mut.target.id === "customs-audit-screen") {
+          filtered.push(mut);
+        }
+      }
+
+      if (filtered.length > 0) {
+        try {
+          entry.callback.call(entry.wrapper, filtered, entry.wrapper);
+        } catch (err) {
+          if (window.console && console.error) console.error("[ObserverHub]", err);
+        }
+      }
+    }
+  }
+
+  function scheduleFlush() {
+    if (rafScheduled) return;
+    rafScheduled = true;
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(flushSharedEntries);
+    } else {
+      setTimeout(flushSharedEntries, 16);
+    }
+  }
+
+  function UnifiedMutationObserver(callback) {
+    this._callback = callback;
+    this._native = null;
+    this._entry = null;
+    this._scopedEntry = null;
+    this._isAuditOnly = false;
+    try {
+      this._isAuditOnly = auditPattern.test(String(callback));
+    } catch (_) {}
+  }
+
+  UnifiedMutationObserver.prototype.observe = function (target, options) {
+    this.disconnect();
+    var opts = options || { childList: true };
+    var isGlobalRoot = (
+      target === document ||
+      target === document.documentElement ||
+      target === document.body
+    ) && !!opts.subtree;
+
+    var auditRoot = document.getElementById("customs-audit-screen");
+    var isAuditTarget = !!(auditRoot && target && (target === auditRoot || (auditRoot.contains && auditRoot.contains(target))));
+
+    if (isGlobalRoot) {
+      this._entry = {
+        callback: this._callback,
+        target: target,
+        options: opts,
+        wrapper: this,
+        isAuditOnly: this._isAuditOnly,
+        queue: []
+      };
+      sharedEntries.push(this._entry);
+      rebuildMasterObserver();
+    } else if (isAuditTarget) {
+      var self = this;
+      var scoped = {
+        callback: this._callback,
+        wrapper: this,
+        queue: []
+      };
+      this._scopedEntry = scoped;
+      scopedAuditEntries.push(scoped);
+      ensureVisibilityWatcher();
+      this._native = new NativeMO(function (mutations) {
+        if (!isAuditVisible()) {
+          if (scoped.queue.length < 150) {
+            for (var k = 0; k < mutations.length; k++) scoped.queue.push(mutations[k]);
+          }
+          return;
+        }
+        try {
+          self._callback.call(self, mutations, self);
+        } catch (err) {
+          if (window.console && console.error) console.error("[ScopedAuditObserver]", err);
+        }
+      });
+      this._native.observe(target, opts);
+    } else {
+      this._native = new NativeMO(this._callback);
+      this._native.observe(target, opts);
+    }
+  };
+
+  UnifiedMutationObserver.prototype.disconnect = function () {
+    if (this._native) {
+      try { this._native.disconnect(); } catch (_) {}
+      this._native = null;
+    }
+    if (this._scopedEntry) {
+      var sIdx = scopedAuditEntries.indexOf(this._scopedEntry);
+      if (sIdx !== -1) scopedAuditEntries.splice(sIdx, 1);
+      this._scopedEntry.queue.length = 0;
+      this._scopedEntry = null;
+    }
+    if (this._entry) {
+      var idx = sharedEntries.indexOf(this._entry);
+      if (idx !== -1) sharedEntries.splice(idx, 1);
+      this._entry.queue.length = 0;
+      this._entry = null;
+      rebuildMasterObserver();
+    }
+  };
+
+  UnifiedMutationObserver.prototype.takeRecords = function () {
+    if (this._native) return this._native.takeRecords();
+    if (this._entry) return this._entry.queue.splice(0, this._entry.queue.length);
+    return [];
+  };
+
+  window.MutationObserver = UnifiedMutationObserver;
+  window.WebKitMutationObserver = UnifiedMutationObserver;
+  window.__GET_OBSERVER_HUB_STATS__ = function () {
+    return {
+      unifiedGlobalObservers: sharedEntries.length,
+      isolatedAuditObservers: scopedAuditEntries.length,
+      nativeEngineCount: masterObserver ? 1 : 0
+    };
+  };
+})();
+</script>
+
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>واجهة الاستعلام والبحث الجمركي</title>
