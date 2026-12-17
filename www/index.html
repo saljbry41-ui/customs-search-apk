@@ -9581,6 +9581,58 @@ button.acc-submit-btn {
   letter-spacing: 0.2px !important;
 }
 </style>
+<style id="aud-settings-fab-home-css">
+/* تحويل زر العودة للرئيسية في شاشة الإعدادات وتخصيص الأعمدة والصلاحيات فقط إلى زر دائري عائم (CSS نقي) */
+button.aud-v36-home-btn[data-v36-act="home"] {
+  position: fixed !important;
+  bottom: max(20px, env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: #1E293B !important;
+  background-image: none !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25) !important;
+  z-index: 9999 !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+button.aud-v36-home-btn[data-v36-act="home"]:active {
+  transform: translateX(-50%) scale(0.95) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3) !important;
+}
+
+button.aud-v36-home-btn[data-v36-act="home"] span {
+  display: none !important;
+}
+
+button.aud-v36-home-btn[data-v36-act="home"] svg {
+  width: 24px !important;
+  height: 24px !important;
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  fill: none !important;
+  margin: 0 !important;
+}
+
+/* مساحة سفلية آمنة لمحتوى شاشة الإعدادات حتى لا يغطي الزر العائم أي بطاقة عند التمرير */
+.aud-v36-injected:has(button.aud-v36-home-btn[data-v36-act="home"]) {
+  padding-bottom: 96px !important;
+}
+</style>
 </head>
 <body>
 
