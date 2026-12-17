@@ -15632,110 +15632,7 @@ body #v77-alert-modal {
     audState.rawRows = matched;
     audState.rawCols = cols;
     window.__AUD_GET_RAW_ROWS__ = function () { return audState.rawRows || []; };
-    if (!window.__AUD_NATIVE_FETCH_STAGE_RAW__) {
-      window.__AUD_NATIVE_FETCH_STAGE_RAW__ = async function (stageObj) {
-        try {
-          if (!stageObj || !audState || !audState.activeReport) return { cols: [], rows: [] };
-          var repLocal = audState.activeReport;
-          var tablesLocal = [];
-          try { tablesLocal = await getAuditTables(); } catch (_) { return { cols: [], rows: [] }; }
-          if (!tablesLocal.length) return { cols: [], rows: [] };
 
-          var allCfgL = loadAllCfg();
-          var cfgL = allCfgL[repLocal.group_name] || {};
-          var fColL = cfgL.filter_col || '';
-          var fValsL = Array.isArray(cfgL.filter_vals) ? cfgL.filter_vals : [];
-          var fSetL = (fColL && fValsL.length)
-            ? new Set(fValsL.map(function (v) { return cleanVal(v, fColL); }))
-            : null;
-
-          var gColsL = Array.isArray(audState.grpCols)
-            ? audState.grpCols.filter(function (c) {
-                return c !== 'من_تاريخ' && c !== 'إلى_تاريخ' && c !== 'العدد_التكرار' &&
-                       c !== 'إجمالي حالات البند' && c !== 'اجمالي حالات البند';
-              })
-            : [];
-
-          var wherePartsL = [];
-          var paramsL = [];
-          gColsL.forEach(function (col) {
-            var rv = (stageObj[col] !== undefined && stageObj[col] !== null) ? stageObj[col] : '-';
-            var exp = cleanVal(rv, col);
-            if (exp === '-') {
-              wherePartsL.push(
-                "([" + col + "] IS NULL OR TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) IN ('', '-', 'nan', 'NaN', 'NAN', 'none', 'None', 'NONE'))"
-              );
-            } else if (isTariffCol(col)) {
-              var dg = exp.replace(/\D/g, '');
-              var nlz = dg.replace(/^0+/, '') || '0';
-              if (nlz !== '0') {
-                wherePartsL.push(
-                  "(REPLACE(REPLACE(REPLACE(TRIM(CAST([" + col + "] AS TEXT)), '.', ''), ' ', ''), '-', '') LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
-                );
-                paramsL.push('%' + nlz + '%', Number(nlz));
-              }
-            } else {
-              var ct = exp.replace(/[\r\n]+/g, ' ').trim();
-              var nv = Number(ct);
-              if (!isNaN(nv) && ct !== '') {
-                wherePartsL.push(
-                  "(TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
-                );
-                paramsL.push('%' + ct + '%', nv);
-              } else {
-                wherePartsL.push(
-                  "TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ?"
-                );
-                paramsL.push('%' + ct + '%');
-              }
-            }
-          });
-
-          function matchExact(list) {
-            return list.filter(function (row) {
-              if (fSetL && !fSetL.has(cleanVal(row[fColL], fColL))) return false;
-              for (var k = 0; k < gColsL.length; k++) {
-                var col = gColsL[k];
-                var rv = (stageObj[col] !== undefined && stageObj[col] !== null) ? stageObj[col] : '-';
-                if (cleanVal(row[col], col) !== cleanVal(rv, col)) return false;
-              }
-              return true;
-            });
-          }
-
-          var wSql = wherePartsL.length ? (' WHERE ' + wherePartsL.join(' AND ')) : '';
-          var cand = [];
-          for (var ti = 0; ti < tablesLocal.length; ti++) {
-            var prt = await auditSql('SELECT * FROM [' + tablesLocal[ti] + ']' + wSql + ';', paramsL);
-            cand = cand.concat(prt || []);
-          }
-          var matchedL = matchExact(cand);
-
-          var expCnt = Number(stageObj['العدد_التكرار'] || 0) || 0;
-          if (expCnt > 0 && matchedL.length < expCnt && wSql) {
-            var fullCand = [];
-            for (var tj = 0; tj < tablesLocal.length; tj++) {
-              var fp = await auditSql('SELECT * FROM [' + tablesLocal[tj] + '];');
-              fullCand = fullCand.concat(fp || []);
-            }
-            var fm = matchExact(fullCand);
-            if (fm.length > matchedL.length) matchedL = fm;
-          }
-
-          var allC = matchedL.length
-            ? Object.keys(matchedL[0]).filter(function (c) { return !INTERNAL_COLS[c]; })
-            : [];
-          var colsL = (cfgL && cfgL.details && cfgL.details.length)
-            ? cfgL.details.filter(function (c) { return allC.indexOf(c) !== -1; })
-            : allC;
-          if (!colsL.length) colsL = allC;
-
-          return { cols: colsL, rows: matchedL };
-        } catch (err) {
-          return { cols: [], rows: [] };
-        }
-      };
-    }
 
     var countLabel = expectedCount > 0
       ? (matched.length + ' من ' + expectedCount + ' سجل خام')
@@ -15900,7 +15797,122 @@ body #v77-alert-modal {
       if (audState.page < tp) { audState.page++; renderAnalyticsTable(); }
     };
     document.getElementById('aud-btn-open-raw').onclick = openRawStageView;
-    document.getElementById('aud-btn-exp-grp').onclick = function () {
+    window.__AUD_NATIVE_FETCH_STAGE_RAW__ = async function (stageObj) {
+    try {
+      if (!stageObj || !audState || !audState.activeReport) {
+        return { cols: [], rows: [], error: 'لا يوجد تقرير نشط' };
+      }
+      var repLocal = audState.activeReport;
+
+      var tablesLocal = [];
+      try {
+        var tRows = await auditSql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';");
+        tablesLocal = (tRows || [])
+          .map(function (r) { return r && (r.name || r.NAME || Object.values(r)[0]); })
+          .filter(function (n) { return n && typeof n === 'string'; });
+      } catch (eTbl) {
+        return { cols: [], rows: [], error: 'تعذر قراءة جداول قاعدة البيانات: ' + (eTbl && eTbl.message ? eTbl.message : eTbl) };
+      }
+      if (!tablesLocal.length) {
+        return { cols: [], rows: [], error: 'لا توجد جداول في قاعدة البيانات' };
+      }
+
+      var allCfgL = (typeof loadAllCfg === 'function') ? loadAllCfg() : {};
+      var cfgL = allCfgL[repLocal.group_name] || {};
+      var fColL = cfgL.filter_col || '';
+      var fValsL = Array.isArray(cfgL.filter_vals) ? cfgL.filter_vals : [];
+      var fSetL = (fColL && fValsL.length)
+        ? new Set(fValsL.map(function (v) { return cleanVal(v, fColL); }))
+        : null;
+
+      var gColsL = Array.isArray(audState.grpCols)
+        ? audState.grpCols.filter(function (c) {
+            return c !== 'من_تاريخ' && c !== 'إلى_تاريخ' && c !== 'العدد_التكرار' &&
+                   c !== 'إجمالي حالات البند' && c !== 'اجمالي حالات البند';
+          })
+        : [];
+
+      var wherePartsL = [];
+      var paramsL = [];
+      gColsL.forEach(function (col) {
+        var rv = (stageObj[col] !== undefined && stageObj[col] !== null) ? stageObj[col] : '-';
+        var exp = cleanVal(rv, col);
+        if (exp === '-') {
+          wherePartsL.push(
+            "([" + col + "] IS NULL OR TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) IN ('', '-', 'nan', 'NaN', 'NAN', 'none', 'None', 'NONE'))"
+          );
+        } else if (isTariffCol(col)) {
+          var dg = exp.replace(/\D/g, '');
+          var nlz = dg.replace(/^0+/, '') || '0';
+          if (nlz !== '0') {
+            wherePartsL.push(
+              "(REPLACE(REPLACE(REPLACE(TRIM(CAST([" + col + "] AS TEXT)), '.', ''), ' ', ''), '-', '') LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
+            );
+            paramsL.push('%' + nlz + '%', Number(nlz));
+          }
+        } else {
+          var ct = exp.replace(/[\r\n]+/g, ' ').trim();
+          var nv = Number(ct);
+          if (!isNaN(nv) && ct !== '') {
+            wherePartsL.push(
+              "(TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
+            );
+            paramsL.push('%' + ct + '%', nv);
+          } else {
+            wherePartsL.push(
+              "TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ?"
+            );
+            paramsL.push('%' + ct + '%');
+          }
+        }
+      });
+
+      function matchExact(list) {
+        return list.filter(function (row) {
+          if (fSetL && !fSetL.has(cleanVal(row[fColL], fColL))) return false;
+          for (var k = 0; k < gColsL.length; k++) {
+            var col = gColsL[k];
+            var rv = (stageObj[col] !== undefined && stageObj[col] !== null) ? stageObj[col] : '-';
+            if (cleanVal(row[col], col) !== cleanVal(rv, col)) return false;
+          }
+          return true;
+        });
+      }
+
+      var wSql = wherePartsL.length ? (' WHERE ' + wherePartsL.join(' AND ')) : '';
+      var cand = [];
+      for (var ti = 0; ti < tablesLocal.length; ti++) {
+        var prt = await auditSql('SELECT * FROM [' + tablesLocal[ti] + ']' + wSql + ';', paramsL);
+        cand = cand.concat(prt || []);
+      }
+      var matchedL = matchExact(cand);
+
+      var expCnt = Number(stageObj['العدد_التكرار'] || 0) || 0;
+      if (expCnt > 0 && matchedL.length < expCnt && wSql) {
+        var fullCand = [];
+        for (var tj = 0; tj < tablesLocal.length; tj++) {
+          var fp = await auditSql('SELECT * FROM [' + tablesLocal[tj] + '];');
+          fullCand = fullCand.concat(fp || []);
+        }
+        var fm = matchExact(fullCand);
+        if (fm.length > matchedL.length) matchedL = fm;
+      }
+
+      var allC = matchedL.length
+        ? Object.keys(matchedL[0]).filter(function (c) { return !INTERNAL_COLS[c]; })
+        : [];
+      var colsL = (cfgL && cfgL.details && cfgL.details.length)
+        ? cfgL.details.filter(function (c) { return allC.indexOf(c) !== -1; })
+        : allC;
+      if (!colsL.length) colsL = allC;
+
+      return { cols: colsL, rows: matchedL, error: '' };
+    } catch (err) {
+      return { cols: [], rows: [], error: (err && err.message ? err.message : String(err)) };
+    }
+  };
+
+  document.getElementById('aud-btn-exp-grp').onclick = function () {
       if (!audState.activeReport) { notify('لا يوجد تقرير محدد'); return; }
       var rows = audState.selectedKeys.size
         ? audState.filteredRows.filter(function (r) { return audState.selectedKeys.has(rowKey(r)); })
@@ -18054,6 +18066,7 @@ body #v77-alert-modal {
         var rawPack = { cols: [], rows: [] };
         if (typeof rawFetcher === "function") {
           rawPack = await rawFetcher(sourceObjs[si]);
+          if (rawPack && rawPack.error) window.__AUD_LAST_RAW_ERR__ = rawPack.error;
         }
         var stageRawRows = (rawPack && Array.isArray(rawPack.rows)) ? rawPack.rows : [];
         var stageCols = (rawPack && Array.isArray(rawPack.cols)) ? rawPack.cols : [];
@@ -18298,10 +18311,13 @@ body #v77-alert-modal {
       var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_مع_الخام_" + new Date().toISOString().slice(0, 10) + ".xlsx";
 
       var savedPath = await saveUsingGeneralSearchBridge(safeFile, b64);
+      var rawWarn = (totalExportedRaw === 0 && window.__AUD_LAST_RAW_ERR__)
+        ? ("\nملاحظة الخام: " + window.__AUD_LAST_RAW_ERR__)
+        : "";
       alert(
         "تم تصدير التقرير بنجاح (ورقة واحدة جانبية RTL)\n" +
         "الصفوف المجمّعة: " + matrix.length + "\n" +
-        "السجلات الخام المرفقة: " + totalExportedRaw + "\n" +
+        "السجلات الخام المرفقة: " + totalExportedRaw + rawWarn + "\n" +
         "المسار:\n" + savedPath
       );
     } catch (err) {
