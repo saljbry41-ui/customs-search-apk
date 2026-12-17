@@ -7718,6 +7718,479 @@ body #app-home-screen .ahs-footer-text {
 }
 </style>
 
+<style id="v82-search-results-skin-css">
+/* ==========================================================================
+   v82: Unified light card & navy CSS skin for #searchView & #resultsTable
+   Pure CSS only — zero JS edits, zero display/overflow overrides on toggles.
+   ========================================================================== */
+
+/* خلفية مريحة لمنطقة البحث */
+body #searchView {
+  background: var(--app-bg, #F8FAFC) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+}
+
+/* بطاقة الفلاتر البيضاء الموحدة */
+body #searchView .flat-filter-layout {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: var(--app-radius-card, 18px) !important;
+  box-shadow: var(--app-shadow-card, 0 8px 20px rgba(15, 23, 42, 0.06)) !important;
+  padding: 16px 14px !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+}
+body #searchView .flat-filter-layout .search-grid,
+body #searchView .flat-filter-layout .date-bar {
+  gap: 10px !important;
+}
+
+/* حقول الإدخال والأيقونات البادئة */
+body #searchView .flat-filter-layout .input-icon-wrap .input-leading-icon {
+  color: var(--app-muted, #64748B) !important;
+}
+body #searchView .flat-filter-layout .input-icon-wrap:focus-within .input-leading-icon {
+  color: var(--app-navy, #1E293B) !important;
+}
+body #searchView .flat-filter-layout input.gray-input,
+body #searchView .flat-filter-layout input.date-input {
+  background: var(--app-bg, #F8FAFC) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 12px !important;
+  min-height: 44px !important;
+  box-shadow: none !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+body #searchView .flat-filter-layout input.gray-input::placeholder,
+body #searchView .flat-filter-layout input.date-input::placeholder {
+  color: var(--app-muted, #64748B) !important;
+}
+body #searchView .flat-filter-layout input.gray-input:focus,
+body #searchView .flat-filter-layout input.date-input:focus {
+  background: var(--app-surface, #FFFFFF) !important;
+  border-color: var(--app-navy, #1E293B) !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.08) !important;
+  outline: none !important;
+}
+
+/* أزرار الفلاتر السبعة — تتجاوز أولوية main-ui-hierarchy-css (2,1,2) بـ (2,2,2) */
+body #searchView .flat-filter-layout button#descriptionBtn.ui-btn-filter,
+body #searchView .flat-filter-layout button#chapterBtn.ui-btn-filter,
+body #searchView .flat-filter-layout button#rsImporterBtn.ui-btn-filter,
+body #searchView .flat-filter-layout button#importerBtn.ui-btn-filter,
+body #searchView .flat-filter-layout button#appraiserBtn.ui-btn-filter,
+body #searchView .flat-filter-layout button#originBtn.ui-btn-filter,
+body #searchView .flat-filter-layout button#centerBtn.ui-btn-filter {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 12px !important;
+  min-height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  text-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease !important;
+}
+body #searchView .flat-filter-layout button#descriptionBtn.ui-btn-filter:active,
+body #searchView .flat-filter-layout button#chapterBtn.ui-btn-filter:active,
+body #searchView .flat-filter-layout button#rsImporterBtn.ui-btn-filter:active,
+body #searchView .flat-filter-layout button#importerBtn.ui-btn-filter:active,
+body #searchView .flat-filter-layout button#appraiserBtn.ui-btn-filter:active,
+body #searchView .flat-filter-layout button#originBtn.ui-btn-filter:active,
+body #searchView .flat-filter-layout button#centerBtn.ui-btn-filter:active {
+  transform: scale(0.98) !important;
+  background: var(--app-bg, #F8FAFC) !important;
+  border-color: var(--app-navy, #1E293B) !important;
+}
+
+/* زر الفلاتر المتقدمة (لا يلمس display أو max-height الخاصة بـ #advancedFiltersBox) */
+body #searchView .flat-filter-layout button#toggleAdvancedFiltersBtn {
+  background: var(--app-bg, #F8FAFC) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px dashed #94A3B8 !important;
+  border-radius: 12px !important;
+  min-height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, border-color 0.12s ease !important;
+}
+body #searchView .flat-filter-layout button#toggleAdvancedFiltersBtn:active {
+  transform: scale(0.98) !important;
+  border-color: var(--app-emerald, #0D9488) !important;
+}
+body #searchView .flat-filter-layout #advancedFiltersBox {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  gap: 10px !important;
+}
+
+/* زر المسح (أبيض بحد دلالي هادئ) */
+body #searchView .flat-filter-layout button#clearFieldsBtn {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-danger, #BE123C) !important;
+  border: 1px solid #FECDD3 !important;
+  border-radius: 12px !important;
+  min-height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+body #searchView .flat-filter-layout button#clearFieldsBtn:active {
+  transform: scale(0.98) !important;
+  background: #FFF1F2 !important;
+}
+
+/* زر الاستيراد (أبيض بحد زمردي متناغم — يتجاوز style المباشر #0f766e) */
+body #searchView .flat-filter-layout button#openImportModalBtn {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: #0F766E !important;
+  border: 1px solid #99F6E4 !important;
+  border-radius: 12px !important;
+  min-height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+body #searchView .flat-filter-layout button#openImportModalBtn:active {
+  transform: scale(0.98) !important;
+  background: #F0FDFA !important;
+}
+body #searchView .flat-filter-layout button#openImportModalBtn svg {
+  color: #0F766E !important;
+  stroke: #0F766E !important;
+}
+
+/* زر البحث الرئيسي الكحلي */
+body #searchView .flat-filter-layout .bottom-actions button#mainSearchBtn {
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--app-navy, #1E293B) !important;
+  border-radius: var(--app-radius-btn, 14px) !important;
+  min-height: 48px !important;
+  font-weight: 800 !important;
+  font-size: 1rem !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16) !important;
+  text-shadow: none !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+body #searchView .flat-filter-layout .bottom-actions button#mainSearchBtn:active {
+  transform: scale(0.98) !important;
+  background: var(--app-navy-deep, #0F172A) !important;
+}
+
+/* شريط الحالة (لا يلمس display/visibility الخاصة بـ .status-visible) */
+body #searchView #statusBar {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-right: 4px solid var(--app-emerald, #0D9488) !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* صف إجراءات النتائج (لا يلمس display الخاصة بـ #mainResultsActionsRow) */
+body #mainResultsActionsRow {
+  gap: 10px !important;
+}
+body #mainResultsActionsRow button#exportReportToggleBtn,
+body #mainResultsActionsRow button#btn_stats {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: var(--app-radius-btn, 14px) !important;
+  min-height: 44px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+body #mainResultsActionsRow button#exportReportToggleBtn:active,
+body #mainResultsActionsRow button#btn_stats:active {
+  transform: scale(0.98) !important;
+  background: var(--app-bg, #F8FAFC) !important;
+}
+
+/* أزرار شريط التصدير (لا يلمس display/max-height الخاصة بـ #exportDrawerBar) */
+body #exportDrawerBar {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+  gap: 8px !important;
+}
+body #exportDrawerBar button#btn_excel {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: #0F766E !important;
+  border: 1px solid #99F6E4 !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body #exportDrawerBar button#btn_excel_pivot {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body #exportDrawerBar button#btn_pdf {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-danger, #BE123C) !important;
+  border: 1px solid #FECDD3 !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body #exportDrawerBar button:active {
+  transform: scale(0.98) !important;
+}
+
+/* نافذة النتائج والجدول — تتجاوز أولوية ui-sky-clean-updates-css (2,1,3) بـ (3,1,3) */
+body #resultsWindowModal .results-window-card {
+  background: var(--app-bg, #F8FAFC) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: var(--app-radius-card, 18px) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+}
+body #resultsWindowModal .results-window-card .table-container {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 14px !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable {
+  background: var(--app-surface, #FFFFFF) !important;
+  color: var(--app-navy, #1E293B) !important;
+  border-color: var(--app-border, #E2E8F0) !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable thead#tableHeader,
+body #resultsWindowModal .results-window-card #resultsTable thead#tableHeader tr {
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable thead#tableHeader tr th,
+body #resultsWindowModal .results-window-card #resultsTable thead#tableHeader tr th.v77-th-calc {
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable tbody#tableBody tr {
+  background: var(--app-surface, #FFFFFF) !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable tbody#tableBody tr:nth-child(even) {
+  background: var(--app-bg, #F8FAFC) !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable tbody#tableBody tr td {
+  color: var(--app-navy, #1E293B) !important;
+  border-bottom: 1px solid var(--app-border, #E2E8F0) !important;
+  border-left-color: #EEF2F6 !important;
+  border-right-color: #EEF2F6 !important;
+}
+
+/* زر «احسب الرسوم» المدمج داخل كل صف في #resultsTable */
+body #resultsWindowModal .results-window-card #resultsTable tbody#tableBody td.v77-td-calc .v77-row-calc-btn {
+  background: #F0FDFA !important;
+  background-image: none !important;
+  color: #0F766E !important;
+  border: 1.5px solid var(--app-emerald, #0D9488) !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+body #resultsWindowModal .results-window-card #resultsTable tbody#tableBody td.v77-td-calc .v77-row-calc-btn:active {
+  transform: scale(0.95) !important;
+  background: #CCFBF1 !important;
+}
+
+/* شريط التنقل بين الصفحات (#resultsMiddlePager) */
+body #resultsWindowModal .results-window-card #resultsMiddlePager {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  color: var(--app-navy, #1E293B) !important;
+}
+body #resultsWindowModal .results-window-card #resultsMiddlePager #resultsWinSummary,
+body #resultsWindowModal .results-window-card #resultsMiddlePager #pageIndicatorText {
+  color: var(--app-navy, #1E293B) !important;
+  font-weight: 800 !important;
+}
+body #resultsWindowModal .results-window-card #resultsMiddlePager button.pager-arrow-btn {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 38px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body #resultsWindowModal .results-window-card #resultsMiddlePager button.pager-arrow-btn:disabled {
+  opacity: 0.45 !important;
+  color: var(--app-muted, #64748B) !important;
+}
+body #resultsWindowModal .results-window-card #resultsMiddlePager button.pager-arrow-btn:not(:disabled):active {
+  transform: scale(0.97) !important;
+  background: var(--app-bg, #F8FAFC) !important;
+}
+body #resultsWindowModal .results-window-card #resultsMiddlePager input#jumpPageInput {
+  background: var(--app-bg, #F8FAFC) !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+</style>
+
+<style id="app-design-tokens-css">
+:root {
+  --app-bg: #F8FAFC;
+  --app-surface: #FFFFFF;
+  --app-border: #E2E8F0;
+  --app-navy: #1E293B;
+  --app-navy-deep: #0F172A;
+  --app-muted: #64748B;
+  --app-emerald: #0D9488;
+  --app-emerald-deep: #064E4B;
+  --app-warn: #B45309;
+  --app-danger: #BE123C;
+  --app-radius-card: 18px;
+  --app-radius-btn: 14px;
+  --app-shadow-card: 0 8px 20px rgba(15, 23, 42, 0.06);
+  --app-shadow-head: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+
+/* زر العودة الدائري الزمردي الموحّد */
+.app-btn-back {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(204, 251, 241, 0.7);
+  background: radial-gradient(circle at 32% 26%, #2DD4BF 0%, var(--app-emerald) 48%, var(--app-emerald-deep) 92%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(6, 78, 75, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.12s ease;
+}
+.app-btn-back:active { transform: scale(0.93); filter: brightness(1.06); }
+
+/* بطاقة تفاعلية موحّدة */
+.app-action-tile {
+  background: var(--app-surface);
+  color: var(--app-navy);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-shadow-card);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.app-action-tile:active {
+  transform: scale(0.97);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  border-color: #CBD5E1;
+}
+
+/* زر أداة خطي مع شارة عدّاد اختيارية */
+.app-icon-pill {
+  position: relative;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.app-icon-pill[data-active="1"] {
+  border-color: var(--app-emerald);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+.app-icon-pill.is-loading svg { animation: appSpin 0.7s linear infinite; }
+.app-icon-pill[data-count]:not([data-count="0"])::after {
+  content: attr(data-count);
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--app-emerald);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* زر رئيسي / حساس */
+.app-btn-primary {
+  min-height: 46px;
+  border-radius: var(--app-radius-btn);
+  border: 1px solid var(--app-navy);
+  background: var(--app-navy);
+  color: #FFFFFF;
+  font-weight: 800;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.app-btn-primary:active { transform: scale(0.98); background: var(--app-navy-deep); }
+
+.app-btn-danger {
+  min-height: 44px;
+  border-radius: var(--app-radius-btn);
+  border: 1px solid #FECDD3;
+  background: var(--app-surface);
+  color: var(--app-danger);
+  font-weight: 700;
+}
+
+/* توحيد كل أيقونات SVG الخطية */
+.app-ico {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+@keyframes appSpin { to { transform: rotate(360deg); } }
+</style>
 </head>
 <body>
 
