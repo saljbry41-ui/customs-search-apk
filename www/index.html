@@ -7344,193 +7344,165 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 </style>
 
 
-<style id="v79-home-skin-css">
-/* خلفية الواجهة الرئيسية الرمادية الفاتحة النظيفة */
+<style id="v80-home-skin-css">
+/* خلفية #homeView الرمادية الفاتحة والتمرير العمودي دون فرض display عند الإخفاء */
 #homeView {
   background: #F8FAFC !important;
   background-image: none !important;
   color: #1E293B !important;
-}
-
-/* الشريط العلوي / الترويسة بالكحلي الداكن #1E293B */
-#homeView [data-v79-role="header"] {
-  background: #1E293B !important;
-  background-image: linear-gradient(135deg, #0F172A 0%, #1E293B 65%, #24354F 100%) !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.22) !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
-}
-#homeView [data-v79-role="header"][data-v79-has-overlap="1"] {
-  padding-bottom: 24px !important;
-}
-#homeView [data-v79-role="header"] h1,
-#homeView [data-v79-role="header"] h2,
-#homeView [data-v79-role="header"] h3,
-#homeView [data-v79-role="header"] strong,
-#homeView [data-v79-role="header"] span,
-#homeView [data-v79-role="header"] p,
-#homeView [data-v79-role="header"] small,
-#homeView [data-v79-role="header"] a,
-#homeView [data-v79-role="header"] button {
-  color: #FFFFFF !important;
-  text-shadow: none !important;
-}
-#homeView [data-v79-role="header"] p,
-#homeView [data-v79-role="header"] small {
-  opacity: 0.88 !important;
-}
-#homeView [data-v79-role="header"] button,
-#homeView [data-v79-role="header"] .icon-btn,
-#homeView [data-v79-role="header"] .btn {
-  background: rgba(255, 255, 255, 0.10) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
-  border-radius: 10px !important;
-  box-shadow: none !important;
-}
-#homeView [data-v79-role="header"] img[data-v79-role="logo-badge"] {
-  background: #FFFFFF !important;
-  border-radius: 16px !important;
-  padding: 5px !important;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.26) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 12px 12px 34px !important;
   box-sizing: border-box !important;
 }
-#homeView [data-v79-role="header"] .v79-white-stroke {
-  stroke: #FFFFFF !important;
-}
-#homeView [data-v79-role="header"] .v79-white-fill {
-  fill: #FFFFFF !important;
-}
-
-/* شبكة المربعات مع تداخل علوي لطيف فوق أسفل الشريط الداكن عند ملاءمة الترتيب */
-#homeView [data-v79-role="card-grid"] {
+#homeView[style*="display: block"],
+#homeView[style*="display:block"],
+#homeView[style*="display: flex"],
+#homeView[style*="display:flex"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
   gap: 14px !important;
 }
-#homeView [data-v79-role="card-grid"][data-v79-overlap="1"] {
-  margin-top: -16px !important;
-  position: relative !important;
-  z-index: 6 !important;
+
+/* الترويسة الحالية داخل #homeView بالكحلي المسطّح #1E293B */
+#homeView > h2 {
+  width: 100% !important;
+  max-width: 540px !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+  box-sizing: border-box !important;
 }
 
-/* المربعات / البطاقات البيضاء الدائرية الحواف بظل ناعم #FFFFFF */
-#homeView [data-v79-role="card"] {
+/* زر البحث الرئيسي كمربع أبيض ناعم مطابق لهوية البطاقات */
+#homeView #homeSearchBtn {
+  width: 100% !important;
+  max-width: 540px !important;
+  min-height: 62px !important;
+  margin: 0 !important;
+  padding: 16px 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
   background: #FFFFFF !important;
   background-image: none !important;
+  color: #1E293B !important;
   border: 1px solid #E2E8F0 !important;
   border-radius: 18px !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.065), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-  color: #1E293B !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
   transition: transform 0.12s ease, box-shadow 0.12s ease !important;
-  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box !important;
 }
-#homeView [data-v79-role="card"]:active {
+#homeView #homeSearchBtn:active {
   transform: scale(0.98) !important;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
 }
-#homeView [data-v79-role="card"] * {
-  text-shadow: none !important;
-}
-#homeView [data-v79-role="card"] h1,
-#homeView [data-v79-role="card"] h2,
-#homeView [data-v79-role="card"] h3,
-#homeView [data-v79-role="card"] strong,
-#homeView [data-v79-role="card"] .card-title,
-#homeView [data-v79-role="card"] .title {
+#homeView #homeSearchBtn svg {
   color: #1E293B !important;
-  font-weight: 800 !important;
-}
-#homeView [data-v79-role="card"] p,
-#homeView [data-v79-role="card"] small,
-#homeView [data-v79-role="card"] .card-desc,
-#homeView [data-v79-role="card"] .subtitle,
-#homeView [data-v79-role="card"] .desc {
-  color: #64748B !important;
-}
-#homeView [data-v79-role="card-icon-wrap"] {
   background: transparent !important;
-  background-image: none !important;
   border: none !important;
   box-shadow: none !important;
-  color: #1E293B !important;
-}
-#homeView svg[data-v79-role="card-svg"] {
-  color: #1E293B !important;
-  filter: none !important;
-}
-#homeView .v79-navy-stroke {
-  stroke: #1E293B !important;
-}
-#homeView .v79-navy-fill {
-  fill: #1E293B !important;
+  flex-shrink: 0 !important;
 }
 
-/* تحويل نصوص الوضع الداكن المكشوفة على الخلفية الفاتحة إلى درجات واضحة */
-#homeView .v79-text-dark {
-  color: #1E293B !important;
-  text-shadow: none !important;
-}
-#homeView .v79-text-muted {
-  color: #475569 !important;
-  text-shadow: none !important;
-}
-
-/* إعادة تلوين شريط الفوتر / التنقل السفلي الموجود (إن وجد) للأبيض النظيف */
-#homeView [data-v79-role="footer"] {
-  background: #FFFFFF !important;
-  background-image: none !important;
-  border-top: 1px solid #E2E8F0 !important;
-  box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.045) !important;
-  color: #1E293B !important;
-}
-#homeView [data-v79-role="footer"] * {
-  color: #334155 !important;
-  text-shadow: none !important;
-}
-
-/* مواءمة بطاقة رادار قواعد البيانات وزر الحاسبة (v77) مع نفس الهوية البيضاء الرسمية */
+/* بطاقة رادار قواعد البيانات والحاسبة (#v77-home-hud) */
 #homeView #v77-home-hud {
+  width: 100% !important;
+  max-width: 540px !important;
+  margin: 0 !important;
+  padding: 14px !important;
   background: #FFFFFF !important;
   background-image: none !important;
+  color: #1E293B !important;
   border: 1px solid #E2E8F0 !important;
   border-radius: 18px !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-  color: #1E293B !important;
-  padding: 14px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+  box-sizing: border-box !important;
+}
+#homeView #v77-home-hud .v77-radar-head {
+  gap: 10px !important;
+  margin-bottom: 14px !important;
 }
 #homeView #v77-home-hud .v77-radar-title {
   color: #1E293B !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
 }
+#homeView #v77-home-hud #v77-radar-refresh,
 #homeView #v77-home-hud .v77-radar-refresh-btn {
   background: #F8FAFC !important;
-  border: 1px solid #CBD5E1 !important;
+  background-image: none !important;
   color: #1E293B !important;
-  border-radius: 10px !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  padding: 5px 10px !important;
+  transition: transform 0.12s ease !important;
+}
+#homeView #v77-home-hud #v77-radar-refresh:active,
+#homeView #v77-home-hud .v77-radar-refresh-btn:active {
+  transform: scale(0.98) !important;
+}
+#homeView #v77-home-hud .v77-radar-grid {
+  gap: 14px !important;
+  margin-bottom: 14px !important;
 }
 #homeView #v77-home-hud .v77-radar-box {
   background: #F8FAFC !important;
+  background-image: none !important;
   border: 1px solid #E2E8F0 !important;
-  border-radius: 12px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  padding: 10px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 #homeView #v77-home-hud .v77-radar-lbl {
   color: #1E293B !important;
+  font-weight: 700 !important;
 }
 #homeView #v77-home-hud .v77-radar-file {
   color: #64748B !important;
+  overflow-wrap: anywhere !important;
 }
-#homeView #v77-home-hud #v77-cnt-costoms {
-  color: #0F766E !important;
-}
+#homeView #v77-home-hud .v77-radar-val,
+#homeView #v77-home-hud #v77-cnt-costoms,
 #homeView #v77-home-hud #v77-cnt-audit {
   color: #1E293B !important;
+  font-weight: 800 !important;
+  flex-shrink: 0 !important;
 }
+
+/* زر الحاسبة الرئيسي داخل #v77-home-hud بالكحلي المسطّح #1E293B */
+#homeView #v77-home-hud #v77-open-calc-btn,
 #homeView #v77-home-hud .v77-open-calc-main-btn {
   background: #1E293B !important;
-  background-image: linear-gradient(135deg, #1E293B 0%, #0F172A 100%) !important;
-  border: 1px solid #1E293B !important;
+  background-image: none !important;
   color: #FFFFFF !important;
+  border: 1px solid #1E293B !important;
   border-radius: 14px !important;
-  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
+  text-shadow: none !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+#homeView #v77-home-hud #v77-open-calc-btn:active,
+#homeView #v77-home-hud .v77-open-calc-main-btn:active {
+  transform: scale(0.98) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18) !important;
 }
 </style>
 
@@ -17863,276 +17835,6 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
     document.addEventListener("DOMContentLoaded", bootV77);
   } else {
     bootV77();
-  }
-})();
-</script>
-
-
-<script id="v79-home-skin-js">
-(function () {
-  if (window.__V79_HOME_SKIN_INIT__) return;
-  window.__V79_HOME_SKIN_INIT__ = true;
-
-  var queued = false;
-  var PROTECT_RE = /(modal|drawer|overlay|sidebar|backdrop|toast|dialog|alert|popup|sheet|v77-calc-overlay|v77-decomp-modal|v77-alert-modal|resultsTable)/i;
-
-  function parseRgba(str) {
-    var m = String(str || "").match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-    if (!m) return null;
-    return {
-      r: parseFloat(m[1]),
-      g: parseFloat(m[2]),
-      b: parseFloat(m[3]),
-      a: m[4] === undefined ? 1 : parseFloat(m[4])
-    };
-  }
-
-  function lum(c) {
-    return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-  }
-
-  function isProtected(el) {
-    if (!el || el.nodeType !== 1) return true;
-    if (el.id === "v77-home-hud" || (el.closest && el.closest("#v77-home-hud"))) return true;
-    var cur = el;
-    while (cur && cur.id !== "homeView" && cur !== document.body) {
-      var sig = (cur.id || "") + " " + (typeof cur.className === "string" ? cur.className : "");
-      if (PROTECT_RE.test(sig)) return true;
-      cur = cur.parentElement;
-    }
-    return false;
-  }
-
-  function hasDirectText(el) {
-    for (var i = 0; i < el.childNodes.length; i++) {
-      var n = el.childNodes[i];
-      if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim().length > 0) return true;
-    }
-    return false;
-  }
-
-  function getEffectiveBg(el, stopEl) {
-    var cur = el;
-    while (cur && cur.nodeType === 1) {
-      var cs = window.getComputedStyle(cur);
-      var c = parseRgba(cs.backgroundColor);
-      if (c && c.a >= 0.65) return c;
-      if (cur === stopEl) break;
-      cur = cur.parentElement;
-    }
-    return { r: 248, g: 250, b: 252, a: 1 };
-  }
-
-  function colorizeSvg(svg, mode) {
-    if (!svg || svg.hasAttribute("data-v79-keep-color")) return;
-    if (mode === "card") {
-      svg.setAttribute("data-v79-role", "card-svg");
-    }
-    var shapes = svg.querySelectorAll("path, circle, rect, ellipse, line, polyline, polygon");
-    var hasDarkFilledBox = false;
-    if (mode === "card") {
-      for (var k = 0; k < shapes.length; k++) {
-        var scs = window.getComputedStyle(shapes[k]);
-        var fc = parseRgba(scs.fill);
-        if (fc && fc.a > 0.7 && lum(fc) < 100 && (shapes[k].tagName === "rect" || shapes[k].tagName === "circle")) {
-          hasDarkFilledBox = true;
-          break;
-        }
-      }
-    }
-    for (var i = 0; i < shapes.length; i++) {
-      var sh = shapes[i];
-      var cs = window.getComputedStyle(sh);
-      var rawStroke = String(sh.getAttribute("stroke") || "").trim().toLowerCase();
-      var rawFill = String(sh.getAttribute("fill") || "").trim().toLowerCase();
-
-      if (cs.stroke && cs.stroke !== "none" && rawStroke !== "none") {
-        var stc = parseRgba(cs.stroke);
-        if (stc && stc.a > 0.15) {
-          if (mode === "card" && lum(stc) > 85) sh.classList.add("v79-navy-stroke");
-          if (mode === "header" && lum(stc) < 170) sh.classList.add("v79-white-stroke");
-        }
-      }
-      if (cs.fill && cs.fill !== "none" && rawFill !== "none") {
-        var flc = parseRgba(cs.fill);
-        if (flc && flc.a > 0.15) {
-          if (mode === "card" && !(hasDarkFilledBox && lum(flc) > 220)) {
-            if (lum(flc) > 85) sh.classList.add("v79-navy-fill");
-          }
-          if (mode === "header" && lum(flc) < 170) {
-            sh.classList.add("v79-white-fill");
-          }
-        }
-      }
-    }
-  }
-
-  function tagHomeView() {
-    var hv = document.getElementById("homeView");
-    if (!hv) return;
-
-    var searchBtn = hv.querySelector("#homeSearchBtn");
-    var header = null;
-
-    // 1. وسم الترويسة / الشريط العلوي
-    var hdrCands = hv.querySelectorAll("header, .home-header, .app-header, .topbar, .top-bar, .hero, .home-hero, [class*='home-header'], [class*='app-bar'], [class*='appbar']");
-    for (var i = 0; i < hdrCands.length; i++) {
-      var cand = hdrCands[i];
-      if (isProtected(cand)) continue;
-      if (searchBtn && cand.contains(searchBtn)) continue;
-      if (cand.querySelector("#v77-home-hud")) continue;
-      header = cand;
-      break;
-    }
-    if (!header && hv.firstElementChild) {
-      var fc = hv.firstElementChild;
-      if (!isProtected(fc) && !(searchBtn && fc.contains(searchBtn)) && !fc.querySelector("#v77-home-hud") && fc.tagName !== "FOOTER" && fc.tagName !== "NAV") {
-        header = fc;
-      }
-    }
-    if (header) {
-      header.setAttribute("data-v79-role", "header");
-      var hImgs = header.querySelectorAll("img");
-      for (var m = 0; m < hImgs.length; m++) {
-        var r = hImgs[m].getBoundingClientRect();
-        if (r.width === 0 || (r.width >= 26 && r.width <= 160)) {
-          hImgs[m].setAttribute("data-v79-role", "logo-badge");
-        }
-      }
-      var hSvgs = header.querySelectorAll("svg");
-      for (var s = 0; s < hSvgs.length; s++) {
-        if (!hSvgs[s].closest("[data-v79-role='logo-badge']")) {
-          colorizeSvg(hSvgs[s], "header");
-        }
-      }
-    }
-
-    // 2. وسم الفوتر / شريط التنقل السفلي إن كان موجوداً
-    var ftrCands = hv.querySelectorAll("footer, nav, .home-footer, .bottom-nav, [class*='footer']");
-    for (var f = 0; f < ftrCands.length; f++) {
-      var fcand = ftrCands[f];
-      if (isProtected(fcand)) continue;
-      if (searchBtn && fcand.contains(searchBtn)) continue;
-      if (fcand.querySelector("#v77-home-hud")) continue;
-      fcand.setAttribute("data-v79-role", "footer");
-    }
-
-    // 3. وسم المربعات الرئيسية الموجودة فعلياً (بدءاً من #homeSearchBtn وأشقائه)
-    var cards = [];
-    var cardGrid = null;
-    if (searchBtn && !isProtected(searchBtn)) {
-      var targetCard = searchBtn;
-      while (targetCard && targetCard.parentElement && targetCard.parentElement !== hv) {
-        var par = targetCard.parentElement;
-        if (isProtected(par) || par.getAttribute("data-v79-role") === "header") break;
-        var parKids = Array.from(par.children).filter(function (c) {
-          return c.id !== "v77-home-hud" && c.getAttribute("data-v79-role") !== "header" && c.getAttribute("data-v79-role") !== "footer";
-        });
-        if (parKids.length === 1 && (par.tagName === "DIV" || par.tagName === "SECTION" || par.tagName === "ARTICLE")) {
-          targetCard = par;
-          continue;
-        }
-        break;
-      }
-      var gp = targetCard.parentElement;
-      if (gp && gp !== hv && !isProtected(gp)) {
-        var sibs = Array.from(gp.children).filter(function (c) {
-          if (c.id === "v77-home-hud" || isProtected(c)) return false;
-          if (c.getAttribute("data-v79-role") === "header" || c.getAttribute("data-v79-role") === "footer") return false;
-          return c.tagName === "BUTTON" || c.tagName === "A" || c.hasAttribute("onclick") || c.getAttribute("role") === "button" || /(card|tile|btn|box|item)/i.test(String(c.className || ""));
-        });
-        if (sibs.length >= 2 && sibs.length <= 6) {
-          cards = sibs;
-          if (!gp.querySelector("#v77-home-hud")) {
-            cardGrid = gp;
-            cardGrid.setAttribute("data-v79-role", "card-grid");
-          }
-        } else {
-          cards = [targetCard];
-        }
-      } else {
-        cards = [targetCard];
-      }
-    }
-
-    var extraCards = hv.querySelectorAll(".home-card, .main-card, .action-card, .feature-card, .menu-card, .quick-card, .card, .tile");
-    for (var e = 0; e < extraCards.length; e++) {
-      var ec = extraCards[e];
-      if (isProtected(ec)) continue;
-      if (ec.getAttribute("data-v79-role") === "header" || ec.getAttribute("data-v79-role") === "footer") continue;
-      if (ec.querySelector("#v77-home-hud")) continue;
-      if (cards.indexOf(ec) === -1 && !cards.some(function (existing) { return existing.contains(ec) || ec.contains(existing); })) {
-        cards.push(ec);
-      }
-    }
-
-    for (var ci = 0; ci < cards.length; ci++) {
-      var card = cards[ci];
-      card.setAttribute("data-v79-role", "card");
-      var wraps = card.querySelectorAll("div, span");
-      for (var w = 0; w < wraps.length; w++) {
-        var wr = wraps[w];
-        if (wr.querySelector("svg") && !wr.querySelector("button, input, p, h1, h2, h3") && String(wr.textContent || "").trim().length <= 2) {
-          wr.setAttribute("data-v79-role", "card-icon-wrap");
-        }
-      }
-      var svgs = card.querySelectorAll("svg");
-      for (var si = 0; si < svgs.length; si++) {
-        colorizeSvg(svgs[si], "card");
-      }
-    }
-
-    // 4. تطبيق التداخل الخفيف فقط إذا كانت شبكة البطاقات تلي الترويسة مباشرة
-    if (header && cardGrid && header.nextElementSibling === cardGrid) {
-      header.setAttribute("data-v79-has-overlap", "1");
-      cardGrid.setAttribute("data-v79-overlap", "1");
-    }
-
-    // 5. تصحيح أي نصوص فاتحة على خلفيات فاتحة داخل #homeView (خارج الترويسة و#v77-home-hud)
-    var texts = hv.querySelectorAll("h1, h2, h3, h4, p, span, div, label, strong, small, a, button");
-    for (var t = 0; t < texts.length; t++) {
-      var el = texts[t];
-      if (!hasDirectText(el)) continue;
-      if (isProtected(el)) continue;
-      if (el.closest("[data-v79-role='header'], [data-v79-role='footer']")) continue;
-      var bg = getEffectiveBg(el, hv);
-      if (lum(bg) < 170) continue;
-      var fg = parseRgba(window.getComputedStyle(el).color);
-      if (fg && fg.a > 0.25 && lum(fg) >= 175) {
-        var fs = parseFloat(window.getComputedStyle(el).fontSize) || 13;
-        var fw = parseInt(window.getComputedStyle(el).fontWeight, 10) || 400;
-        if (el.tagName === "H1" || el.tagName === "H2" || el.tagName === "H3" || el.tagName === "STRONG" || fw >= 600 || fs >= 13.5) {
-          el.classList.add("v79-text-dark");
-        } else {
-          el.classList.add("v79-text-muted");
-        }
-      }
-    }
-  }
-
-  function scheduleTag() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () {
-      queued = false;
-      tagHomeView();
-    });
-  }
-
-  function bootV79() {
-    tagHomeView();
-    setTimeout(tagHomeView, 350);
-    setTimeout(tagHomeView, 1200);
-    var hv = document.getElementById("homeView");
-    if (hv) {
-      new MutationObserver(scheduleTag).observe(hv, { childList: true, subtree: true });
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootV79);
-  } else {
-    bootV79();
   }
 })();
 </script>
