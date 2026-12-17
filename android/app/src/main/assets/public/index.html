@@ -7506,6 +7506,218 @@ body, #home-screen, #main-menu, #view-home, #login-screen, #user-login-screen, #
 }
 </style>
 
+<style id="v81-app-home-skin-css">
+/* خلفية #app-home-screen الفاتحة النظيفة والتمرير العمودي دون المساس بقاعدة display */
+body #app-home-screen,
+body.app-custom-theme #app-home-screen,
+body.app-theme-dark #app-home-screen {
+  background: #F8FAFC !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* الترويسة العلوية بالكحلي الداكن #1E293B دون تدرجات أو توهّجات */
+body #app-home-screen .ahs-hero,
+body.app-custom-theme #app-home-screen .ahs-hero,
+body.app-theme-dark #app-home-screen .ahs-hero {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+  border-bottom: none !important;
+}
+body #app-home-screen .ahs-hero::before,
+body #app-home-screen .ahs-hero::after {
+  background: none !important;
+  opacity: 0 !important;
+}
+body #app-home-screen .ahs-top-bar {
+  color: #FFFFFF !important;
+}
+body #app-home-screen #ahsMenuBtn,
+body #app-home-screen .ahs-menu-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 12px !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform 0.12s ease !important;
+}
+body #app-home-screen #ahsMenuBtn:active,
+body #app-home-screen .ahs-menu-btn:active {
+  transform: scale(0.98) !important;
+}
+body #app-home-screen #ahsMenuBtn svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  fill: none !important;
+}
+
+/* إطار الشعار المتداخل والعنوان الرئيسي والفاصل */
+body #app-home-screen #ahsAvatarBox,
+body #app-home-screen .ahs-avatar-box {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+}
+body #app-home-screen .ahs-avatar-box img {
+  border-radius: 14px !important;
+}
+body #app-home-screen .ahs-main-title,
+body.app-theme-dark #app-home-screen .ahs-main-title {
+  color: #1E293B !important;
+  text-shadow: none !important;
+}
+body #app-home-screen .ahs-divider,
+body.app-custom-theme #app-home-screen .ahs-divider {
+  background: #1E293B !important;
+  background-image: none !important;
+  opacity: 0.22 !important;
+}
+
+/* حاوية البطاقات: توحيد المسافات gap: 14px والمحاذاة دون قصّ */
+body #app-home-screen .ahs-actions-wrap {
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+  padding: 20px 16px 18px !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  box-sizing: border-box !important;
+}
+
+/* صف البطاقتين (#home-dual-cards-row) المنشأ داخل #app-home-screen */
+body #app-home-screen #home-dual-cards-row.home-dual-actions-grid {
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+body #app-home-screen #home-dual-cards-row > .dual-action-tile {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+  padding: 18px 12px !important;
+  gap: 10px !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+body #app-home-screen #home-dual-cards-row > .dual-action-tile:active {
+  transform: scale(0.98) !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+}
+body #app-home-screen #home-dual-cards-row .dual-action-icon-box {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #1E293B !important;
+}
+body #app-home-screen #home-dual-cards-row .dual-action-icon-box svg {
+  color: #1E293B !important;
+  stroke: #1E293B !important;
+  fill: none !important;
+}
+body #app-home-screen #home-dual-cards-row .dual-action-title {
+  color: #1E293B !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+body #app-home-screen #home-dual-cards-row .dual-action-desc {
+  color: #64748B !important;
+  text-shadow: none !important;
+}
+
+/* البطاقتان الأصليتان (#ahsSearchBtn و #ahsAuditBtn) بنفس المظهر الأبيض */
+body #app-home-screen #ahsSearchBtn,
+body #app-home-screen #ahsAuditBtn,
+body.app-custom-theme #app-home-screen .ahs-search-card,
+body.app-custom-theme #app-home-screen .ahs-audit-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+  text-shadow: none !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+body #app-home-screen #ahsSearchBtn:active,
+body #app-home-screen #ahsAuditBtn:active {
+  transform: scale(0.98) !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+}
+body #app-home-screen .ahs-card-icon,
+body #app-home-screen .ahs-card-arrow {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #1E293B !important;
+}
+body #app-home-screen .ahs-card-icon svg,
+body #app-home-screen .ahs-card-arrow svg {
+  color: #1E293B !important;
+  stroke: #1E293B !important;
+  fill: none !important;
+}
+body #app-home-screen .ahs-card-title {
+  color: #1E293B !important;
+  text-shadow: none !important;
+}
+body #app-home-screen .ahs-card-sub {
+  color: #64748B !important;
+  text-shadow: none !important;
+}
+
+/* بطاقة / زر الخروج (#ahsLogoutBtn) بنفس الهوية البيضاء والأيقونة الكحلية الموحدة */
+body #app-home-screen #ahsLogoutBtn,
+body #app-home-screen .ahs-logout-btn {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+body #app-home-screen #ahsLogoutBtn:active,
+body #app-home-screen .ahs-logout-btn:active {
+  transform: scale(0.98) !important;
+  background: #F8FAFC !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+}
+body #app-home-screen .ahs-logout-icon {
+  background: transparent !important;
+  border: none !important;
+  color: #1E293B !important;
+}
+body #app-home-screen #ahsLogoutBtn svg {
+  color: #1E293B !important;
+  stroke: #1E293B !important;
+  fill: none !important;
+}
+
+/* التذييل */
+body #app-home-screen .ahs-footer-bar {
+  background: #CBD5E1 !important;
+  background-image: none !important;
+}
+body #app-home-screen .ahs-footer-text {
+  color: #64748B !important;
+}
+</style>
+
 </head>
 <body>
 
