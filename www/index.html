@@ -8065,6 +8065,469 @@ body #resultsWindowModal .results-window-card #resultsMiddlePager input#jumpPage
 }
 </style>
 
+<style id="v83-audit-ui-skin-css">
+/* ==========================================================================
+   v83: Unified light card & navy CSS skin for #customs-audit-screen
+   Pure CSS only — zero JS edits, zero display/visibility changes on views,
+   modals, or .aud-v67-hidden-dup.
+   ========================================================================== */
+
+/* خلفية موحّدة لنظام التدقيق */
+body #customs-audit-screen,
+body.app-custom-theme #customs-audit-screen {
+  background: var(--app-bg, #F8FAFC) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+}
+body #customs-audit-screen .aud-container {
+  background: transparent !important;
+}
+
+/* الزر الدائري الزمردي الموحّد المطابق للتصميم المرجعي */
+body #customs-audit-screen .aud-v67-emerald-btn {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  border: 1.8px solid rgba(204, 251, 241, 0.72) !important;
+  background: radial-gradient(circle at 32% 26%, #2DD4BF 0%, var(--app-emerald, #0D9488) 48%, var(--app-emerald-deep, #064E4B) 90%, #042F2E 100%) !important;
+  box-shadow: 0 4px 12px rgba(6, 78, 75, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.36) !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.12s ease, filter 0.12s ease !important;
+}
+body #customs-audit-screen .aud-v67-emerald-btn:active {
+  transform: scale(0.93) !important;
+  filter: brightness(1.07) !important;
+}
+body #customs-audit-screen .aud-v67-emerald-btn svg {
+  width: 21px !important;
+  height: 21px !important;
+  stroke: #FFFFFF !important;
+  fill: none !important;
+}
+
+/* ترويسات جميع شاشات التدقيق بالكحلي الداكن #1E293B */
+body #customs-audit-screen #aud-view-home .aud-hero,
+body.app-custom-theme #customs-audit-screen #aud-view-home .aud-hero,
+body #customs-audit-screen #aud-view-migration .aud-hero,
+body.app-custom-theme #customs-audit-screen #aud-view-migration .aud-hero,
+body #customs-audit-screen #aud-view-dashboard .aud-v36-banner,
+body.app-custom-theme #customs-audit-screen #aud-view-dashboard .aud-v36-banner,
+body #customs-audit-screen #aud-view-dashboard .aud-hero,
+body.app-custom-theme #customs-audit-screen #aud-view-dashboard .aud-hero,
+body #customs-audit-screen #aud-view-settings .aud-hero,
+body.app-custom-theme #customs-audit-screen #aud-view-settings .aud-hero,
+body #customs-audit-screen #aud-view-settings .aud-v36-banner,
+body.app-custom-theme #customs-audit-screen #aud-view-settings .aud-v36-banner {
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: var(--app-radius-card, 18px) !important;
+  padding: 16px 18px !important;
+  box-shadow: var(--app-shadow-head, 0 4px 14px rgba(15, 23, 42, 0.14)) !important;
+}
+body #customs-audit-screen .aud-hero h2,
+body #customs-audit-screen .aud-v36-banner .aud-v36-banner-title {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+body #customs-audit-screen .aud-hero p,
+body #customs-audit-screen .aud-v36-banner .aud-v36-banner-sub {
+  color: rgba(241, 245, 249, 0.84) !important;
+}
+body #customs-audit-screen .aud-v36-banner .aud-v36-banner-title svg {
+  stroke: #FFFFFF !important;
+}
+
+/* تثبيت رأس الإعدادات (#aud-v67-settings-header) في أعلى #aud-view-settings */
+body #customs-audit-screen #aud-view-settings,
+body #customs-audit-screen #aud-view-settings .aud-container {
+  overflow: visible !important;
+}
+body #customs-audit-screen #aud-view-settings #aud-v67-settings-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 90 !important;
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+  border-radius: var(--app-radius-card, 18px) !important;
+  padding: 14px 16px !important;
+  margin: 0 0 14px 0 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16) !important;
+}
+body #customs-audit-screen #aud-view-settings #aud-v67-settings-header .aud-v67-title-text {
+  color: #FFFFFF !important;
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+}
+
+/* 1) مؤشرات الأداء KPI في #aud-view-home */
+body #customs-audit-screen #aud-view-home .aud-kpi-row {
+  gap: 10px !important;
+  margin: 14px 0 !important;
+}
+body #customs-audit-screen #aud-view-home .aud-kpi-row .aud-kpi-card {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 16px !important;
+  padding: 12px 8px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+body #customs-audit-screen #aud-view-home #aud-kpi-rec {
+  color: var(--app-navy, #1E293B) !important;
+}
+body #customs-audit-screen #aud-view-home #aud-kpi-grp {
+  color: #0F766E !important;
+}
+body #customs-audit-screen #aud-view-home #aud-kpi-rep {
+  color: var(--app-warn, #B45309) !important;
+}
+body #customs-audit-screen #aud-view-home .aud-kpi-lbl {
+  color: var(--app-muted, #64748B) !important;
+  font-weight: 700 !important;
+}
+
+/* توحيد شبكات البطاقات داخل #aud-view-home و #aud-view-migration و #aud-view-dashboard و #aud-view-settings */
+body #customs-audit-screen .aud-grid-2x2,
+body #customs-audit-screen .aud-v36-dash-grid {
+  gap: 12px !important;
+}
+body #customs-audit-screen button.aud-card-btn,
+body #customs-audit-screen button.aud-v36-big-card {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: var(--app-radius-card, 18px) !important;
+  box-shadow: var(--app-shadow-card, 0 8px 20px rgba(15, 23, 42, 0.06)) !important;
+  text-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease !important;
+}
+body #customs-audit-screen button.aud-card-btn:active,
+body #customs-audit-screen button.aud-v36-big-card:active {
+  transform: scale(0.97) !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  border-color: #CBD5E1 !important;
+}
+body #customs-audit-screen button.aud-card-btn .t,
+body #customs-audit-screen button.aud-v36-big-card .c-title {
+  color: var(--app-navy, #1E293B) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+body #customs-audit-screen button.aud-card-btn .s,
+body #customs-audit-screen button.aud-v36-big-card .c-sub {
+  color: var(--app-muted, #64748B) !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+body #customs-audit-screen button.aud-v36-big-card svg {
+  stroke: var(--app-navy, #1E293B) !important;
+  color: var(--app-navy, #1E293B) !important;
+}
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-teal svg {
+  stroke: #0F766E !important;
+  color: #0F766E !important;
+}
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-rust svg,
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-amber svg {
+  stroke: var(--app-warn, #B45309) !important;
+  color: var(--app-warn, #B45309) !important;
+}
+
+/* تمييز البطاقات الحساسة والخروج بهدوء (#aud-exit-to-home وبطاقات الحذف) */
+body #customs-audit-screen button#aud-exit-to-home.aud-card-btn,
+body #customs-audit-screen button#aud-btn-open-tables.aud-card-btn,
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-red {
+  border-color: #FECDD3 !important;
+}
+body #customs-audit-screen button#aud-exit-to-home.aud-card-btn .t,
+body #customs-audit-screen button#aud-btn-open-tables.aud-card-btn .t,
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-red .c-title {
+  color: var(--app-danger, #BE123C) !important;
+}
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-red svg {
+  stroke: var(--app-danger, #BE123C) !important;
+  color: var(--app-danger, #BE123C) !important;
+}
+body #customs-audit-screen button#aud-exit-to-home.aud-card-btn:active,
+body #customs-audit-screen button#aud-btn-open-tables.aud-card-btn:active,
+body #customs-audit-screen button.aud-v36-big-card.aud-v36-red:active {
+  background: #FFF1F2 !important;
+}
+
+/* بطاقات الملخص البيضاء داخل #aud-view-migration و #aud-view-dashboard */
+body #customs-audit-screen .aud-white-card,
+body #customs-audit-screen .aud-v36-summary-card {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: var(--app-radius-card, 18px) !important;
+  box-shadow: var(--app-shadow-card, 0 8px 20px rgba(15, 23, 42, 0.06)) !important;
+  color: var(--app-navy, #1E293B) !important;
+}
+body #customs-audit-screen .aud-v36-summary-hdr {
+  color: var(--app-navy, #1E293B) !important;
+  border-bottom: 1px solid var(--app-border, #E2E8F0) !important;
+  font-weight: 800 !important;
+}
+body #customs-audit-screen .aud-v36-cnt-val {
+  color: #0F766E !important;
+  font-weight: 800 !important;
+}
+
+/* أزرار التنقل السفلية والفرعية الموحّدة داخل نظام التدقيق */
+body #customs-audit-screen button.aud-v36-home-btn,
+body #customs-audit-screen button.aud-v36-mini-settings-btn,
+body #customs-audit-screen button.aud-btn.slate {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: var(--app-radius-btn, 14px) !important;
+  min-height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important;
+  text-shadow: none !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+body #customs-audit-screen button.aud-v36-home-btn:active,
+body #customs-audit-screen button.aud-v36-mini-settings-btn:active,
+body #customs-audit-screen button.aud-btn.slate:active {
+  transform: scale(0.98) !important;
+  background: var(--app-bg, #F8FAFC) !important;
+}
+body #customs-audit-screen button.aud-v36-home-btn svg,
+body #customs-audit-screen button.aud-v36-mini-settings-btn svg {
+  stroke: var(--app-navy, #1E293B) !important;
+}
+
+/* 2) شاشة التحليل (#aud-view-analytics) و 3) شاشة السجلات الخام (#aud-view-raw) */
+body #customs-audit-screen #aud-view-analytics .aud-panel-top,
+body.app-custom-theme #customs-audit-screen #aud-view-analytics .aud-panel-top,
+body #customs-audit-screen #aud-view-raw .aud-panel-top,
+body.app-custom-theme #customs-audit-screen #aud-view-raw .aud-panel-top {
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  gap: 10px !important;
+  box-shadow: var(--app-shadow-head, 0 4px 14px rgba(15, 23, 42, 0.14)) !important;
+}
+body #customs-audit-screen #aud-view-analytics #aud-ana-title {
+  background: rgba(255, 255, 255, 0.09) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+body #customs-audit-screen #aud-view-raw #aud-raw-title {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+/* حقول البحث داخل #aud-view-analytics */
+body #customs-audit-screen #aud-view-analytics select#aud-search-col,
+body #customs-audit-screen #aud-view-analytics input#aud-search-inp {
+  background: var(--app-surface, #FFFFFF) !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 40px !important;
+  font-weight: 600 !important;
+}
+body #customs-audit-screen #aud-view-analytics input#aud-search-inp::placeholder {
+  color: var(--app-muted, #64748B) !important;
+}
+body #customs-audit-screen #aud-view-analytics button#aud-search-clear {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 10px !important;
+  min-height: 40px !important;
+}
+
+/* توحيد أزرار الألوان داخل شاشات التدقيق والنوافذ */
+body #customs-audit-screen button.aud-btn.green,
+body #customs-audit-screen button#aud-btn-exp-grp,
+body #customs-audit-screen button#aud-btn-exp-raw {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: #0F766E !important;
+  border: 1px solid #99F6E4 !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+body #customs-audit-screen button.aud-btn.teal,
+body #customs-audit-screen button.aud-btn.blue,
+body #customs-audit-screen button.aud-btn.dark,
+body #customs-audit-screen button#aud-btn-pick-rep {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+body #customs-audit-screen button.aud-btn.red {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-danger, #BE123C) !important;
+  border: 1px solid #FECDD3 !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+body #customs-audit-screen button#aud-v52-return-btn {
+  background: linear-gradient(135deg, var(--app-emerald, #0D9488) 0%, var(--app-emerald-deep, #064E4B) 100%) !important;
+  background-image: linear-gradient(135deg, var(--app-emerald, #0D9488) 0%, var(--app-emerald-deep, #064E4B) 100%) !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid rgba(204, 251, 241, 0.55) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 10px rgba(6, 78, 75, 0.28) !important;
+}
+body #customs-audit-screen button#aud-v52-return-btn:active {
+  transform: scale(0.96) !important;
+  filter: brightness(1.06) !important;
+}
+
+/* الجداول داخل جميع شاشات التدقيق — تتجاوز ui-sky-clean-updates-css (2,1,4) */
+body #customs-audit-screen .aud-table-wrap {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+body #customs-audit-screen #aud-view-analytics div.aud-table-wrap table thead,
+body #customs-audit-screen #aud-view-analytics div.aud-table-wrap table thead tr,
+body #customs-audit-screen #aud-view-analytics div.aud-table-wrap table thead tr th,
+body #customs-audit-screen #aud-view-migration div.aud-table-wrap table thead,
+body #customs-audit-screen #aud-view-migration div.aud-table-wrap table thead tr,
+body #customs-audit-screen #aud-view-migration div.aud-table-wrap table thead tr th,
+body #customs-audit-screen #aud-view-raw div.aud-table-wrap table thead,
+body #customs-audit-screen #aud-view-raw div.aud-table-wrap table thead tr,
+body #customs-audit-screen #aud-view-raw div.aud-table-wrap table thead tr th,
+body #customs-audit-screen #aud-view-dashboard .aud-v36-summary-card table.aud-v36-summary-tbl thead,
+body #customs-audit-screen #aud-view-dashboard .aud-v36-summary-card table.aud-v36-summary-tbl thead tr,
+body #customs-audit-screen #aud-view-dashboard .aud-v36-summary-card table.aud-v36-summary-tbl thead tr th {
+  background: var(--app-navy, #1E293B) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+body #customs-audit-screen #aud-view-analytics div.aud-table-wrap table tbody tr,
+body #customs-audit-screen #aud-view-migration div.aud-table-wrap table tbody tr,
+body #customs-audit-screen #aud-view-raw div.aud-table-wrap table tbody tr,
+body #customs-audit-screen #aud-view-dashboard .aud-v36-summary-card table.aud-v36-summary-tbl tbody tr {
+  background: var(--app-surface, #FFFFFF) !important;
+}
+body #customs-audit-screen #aud-view-analytics div.aud-table-wrap table tbody tr:nth-child(even),
+body #customs-audit-screen #aud-view-migration div.aud-table-wrap table tbody tr:nth-child(even),
+body #customs-audit-screen #aud-view-raw div.aud-table-wrap table tbody tr:nth-child(even),
+body #customs-audit-screen #aud-view-dashboard .aud-v36-summary-card table.aud-v36-summary-tbl tbody tr:nth-child(even) {
+  background: var(--app-bg, #F8FAFC) !important;
+}
+body #customs-audit-screen #aud-view-analytics div.aud-table-wrap table tbody tr td,
+body #customs-audit-screen #aud-view-migration div.aud-table-wrap table tbody tr td,
+body #customs-audit-screen #aud-view-raw div.aud-table-wrap table tbody tr td,
+body #customs-audit-screen #aud-view-dashboard .aud-v36-summary-card table.aud-v36-summary-tbl tbody tr td {
+  color: var(--app-navy, #1E293B) !important;
+  border-bottom: 1px solid var(--app-border, #E2E8F0) !important;
+}
+
+/* شريط التنقل بين الصفحات في #aud-view-analytics */
+body #customs-audit-screen #aud-view-analytics .aud-pag-bar,
+body #customs-audit-screen #aud-view-analytics .aud-v36-pag-bar {
+  background: var(--app-surface, #FFFFFF) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  padding: 8px 10px !important;
+  color: var(--app-navy, #1E293B) !important;
+}
+body #customs-audit-screen #aud-view-analytics #aud-pag-info {
+  color: var(--app-navy, #1E293B) !important;
+  font-weight: 800 !important;
+}
+body #customs-audit-screen #aud-view-analytics #aud-pag-prev,
+body #customs-audit-screen #aud-view-analytics #aud-pag-next {
+  background: var(--app-surface, #FFFFFF) !important;
+  background-image: none !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 38px !important;
+  font-weight: 800 !important;
+}
+body #customs-audit-screen #aud-view-analytics .aud-v36-pag-input {
+  background: var(--app-bg, #F8FAFC) !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+/* النوافذ المنبثقة داخل نظام التدقيق (#aud-modal-*) */
+body #customs-audit-screen .aud-modal-bg {
+  background: rgba(15, 23, 42, 0.48) !important;
+}
+body #customs-audit-screen .aud-modal-bg .aud-modal {
+  background: var(--app-surface, #FFFFFF) !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid var(--app-border, #E2E8F0) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22) !important;
+}
+body #customs-audit-screen .aud-modal-bg .aud-modal .aud-modal-title {
+  background: var(--app-navy, #1E293B) !important;
+  color: #FFFFFF !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  margin-bottom: 12px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+}
+body #customs-audit-screen .aud-modal-bg .aud-modal input,
+body #customs-audit-screen .aud-modal-bg .aud-modal select {
+  background: var(--app-bg, #F8FAFC) !important;
+  color: var(--app-navy, #1E293B) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 42px !important;
+}
+body #customs-audit-screen .aud-modal-bg .aud-modal input:focus,
+body #customs-audit-screen .aud-modal-bg .aud-modal select:focus {
+  background: var(--app-surface, #FFFFFF) !important;
+  border-color: var(--app-navy, #1E293B) !important;
+  outline: none !important;
+}
+body #customs-audit-screen .aud-modal-bg .aud-modal button.aud-btn.blue,
+body #customs-audit-screen .aud-modal-bg .aud-modal button.aud-btn.teal {
+  background: var(--app-navy, #1E293B) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--app-navy, #1E293B) !important;
+}
+</style>
+
 <style id="app-design-tokens-css">
 :root {
   --app-bg: #F8FAFC;
