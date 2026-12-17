@@ -15811,10 +15811,10 @@ body #v77-alert-modal {
           .map(function (r) { return r && (r.name || r.NAME || Object.values(r)[0]); })
           .filter(function (n) { return n && typeof n === 'string'; });
       } catch (eTbl) {
-        return { cols: [], rows: [], error: 'تعذر قراءة جداول قاعدة البيانات: ' + (eTbl && eTbl.message ? eTbl.message : eTbl) };
+        return { cols: [], rows: [], error: 'تعذر قراءة جداول dynamic_report.db' };
       }
       if (!tablesLocal.length) {
-        return { cols: [], rows: [], error: 'لا توجد جداول في قاعدة البيانات' };
+        return { cols: [], rows: [], error: 'لا توجد جداول داخل dynamic_report.db' };
       }
 
       var allCfgL = (typeof loadAllCfg === 'function') ? loadAllCfg() : {};
@@ -15879,25 +15879,21 @@ body #v77-alert-modal {
         });
       }
 
+      // استعلام آمن مع LIMIT 500 ومنع المسح الكامل (SELECT * بدون WHERE)
       var wSql = wherePartsL.length ? (' WHERE ' + wherePartsL.join(' AND ')) : '';
       var cand = [];
       for (var ti = 0; ti < tablesLocal.length; ti++) {
-        var prt = await auditSql('SELECT * FROM [' + tablesLocal[ti] + ']' + wSql + ';', paramsL);
-        cand = cand.concat(prt || []);
-      }
-      var matchedL = matchExact(cand);
-
-      var expCnt = Number(stageObj['العدد_التكرار'] || 0) || 0;
-      if (expCnt > 0 && matchedL.length < expCnt && wSql) {
-        var fullCand = [];
-        for (var tj = 0; tj < tablesLocal.length; tj++) {
-          var fp = await auditSql('SELECT * FROM [' + tablesLocal[tj] + '];');
-          fullCand = fullCand.concat(fp || []);
+        try {
+          var prt = await auditSql('SELECT * FROM [' + tablesLocal[ti] + ']' + wSql + ' LIMIT 500;', paramsL);
+          if (Array.isArray(prt) && prt.length) {
+            cand = cand.concat(prt);
+          }
+        } catch (eQ) {
+          // تخطّي الجداول التي لا تملك أعمدة التجميع بدلاً من إسقاط التطبيق
         }
-        var fm = matchExact(fullCand);
-        if (fm.length > matchedL.length) matchedL = fm;
       }
 
+      var matchedL = matchExact(cand);
       var allC = matchedL.length
         ? Object.keys(matchedL[0]).filter(function (c) { return !INTERNAL_COLS[c]; })
         : [];
@@ -15911,6 +15907,7 @@ body #v77-alert-modal {
       return { cols: [], rows: [], error: (err && err.message ? err.message : String(err)) };
     }
   };
+
 
   document.getElementById('aud-btn-exp-grp').onclick = function () {
       if (!audState.activeReport) { notify('لا يوجد تقرير محدد'); return; }
