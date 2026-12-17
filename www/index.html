@@ -9509,6 +9509,78 @@ body #v77-alert-modal {
 
 @keyframes appSpin { to { transform: rotate(360deg); } }
 </style>
+<style id="acc-create-visual-redesign-v40">
+/* إعادة تصميم الهوية البصرية لشاشة إنشاء الحساب فقط (CSS نقي بدون تغيير DOM أو JS) */
+#acc-create-screen,
+.acc-create-wrap,
+.acc-create-card {
+  background: #F8FAFC !important;
+  padding-top: max(22px, env(safe-area-inset-top)) !important;
+  box-sizing: border-box !important;
+}
+
+.acc-avatar-box,
+#acc-avatar-box {
+  border-radius: 20px !important;
+  border: 1.5px solid #CBD5E1 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;
+  overflow: hidden !important;
+}
+
+.acc-avatar-hint {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
+  padding: 6px 0 !important;
+}
+
+.acc-capsule-input {
+  width: 100% !important;
+  max-width: 340px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  border: 1px solid #CBD5E1 !important;
+  background: #FFFFFF !important;
+  color: #1E293B !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  box-sizing: border-box !important;
+}
+
+.acc-capsule-input:focus {
+  outline: none !important;
+  border-color: #0D9488 !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14) !important;
+}
+
+.acc-capsule-input::placeholder {
+  color: #64748B !important;
+  font-weight: 500 !important;
+}
+
+#acc-create-submit,
+#acc-btn-create,
+button.acc-create-btn,
+button.acc-submit-btn {
+  width: 100% !important;
+  max-width: 340px !important;
+  height: 50px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: linear-gradient(135deg, #1E293B 0%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16) !important;
+  letter-spacing: 0.2px !important;
+}
+</style>
 </head>
 <body>
 
