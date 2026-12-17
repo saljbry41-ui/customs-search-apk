@@ -15632,6 +15632,110 @@ body #v77-alert-modal {
     audState.rawRows = matched;
     audState.rawCols = cols;
     window.__AUD_GET_RAW_ROWS__ = function () { return audState.rawRows || []; };
+    if (!window.__AUD_NATIVE_FETCH_STAGE_RAW__) {
+      window.__AUD_NATIVE_FETCH_STAGE_RAW__ = async function (stageObj) {
+        try {
+          if (!stageObj || !audState || !audState.activeReport) return { cols: [], rows: [] };
+          var repLocal = audState.activeReport;
+          var tablesLocal = [];
+          try { tablesLocal = await getAuditTables(); } catch (_) { return { cols: [], rows: [] }; }
+          if (!tablesLocal.length) return { cols: [], rows: [] };
+
+          var allCfgL = loadAllCfg();
+          var cfgL = allCfgL[repLocal.group_name] || {};
+          var fColL = cfgL.filter_col || '';
+          var fValsL = Array.isArray(cfgL.filter_vals) ? cfgL.filter_vals : [];
+          var fSetL = (fColL && fValsL.length)
+            ? new Set(fValsL.map(function (v) { return cleanVal(v, fColL); }))
+            : null;
+
+          var gColsL = Array.isArray(audState.grpCols)
+            ? audState.grpCols.filter(function (c) {
+                return c !== 'من_تاريخ' && c !== 'إلى_تاريخ' && c !== 'العدد_التكرار' &&
+                       c !== 'إجمالي حالات البند' && c !== 'اجمالي حالات البند';
+              })
+            : [];
+
+          var wherePartsL = [];
+          var paramsL = [];
+          gColsL.forEach(function (col) {
+            var rv = (stageObj[col] !== undefined && stageObj[col] !== null) ? stageObj[col] : '-';
+            var exp = cleanVal(rv, col);
+            if (exp === '-') {
+              wherePartsL.push(
+                "([" + col + "] IS NULL OR TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) IN ('', '-', 'nan', 'NaN', 'NAN', 'none', 'None', 'NONE'))"
+              );
+            } else if (isTariffCol(col)) {
+              var dg = exp.replace(/\D/g, '');
+              var nlz = dg.replace(/^0+/, '') || '0';
+              if (nlz !== '0') {
+                wherePartsL.push(
+                  "(REPLACE(REPLACE(REPLACE(TRIM(CAST([" + col + "] AS TEXT)), '.', ''), ' ', ''), '-', '') LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
+                );
+                paramsL.push('%' + nlz + '%', Number(nlz));
+              }
+            } else {
+              var ct = exp.replace(/[\r\n]+/g, ' ').trim();
+              var nv = Number(ct);
+              if (!isNaN(nv) && ct !== '') {
+                wherePartsL.push(
+                  "(TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ? OR CAST([" + col + "] AS REAL) = ?)"
+                );
+                paramsL.push('%' + ct + '%', nv);
+              } else {
+                wherePartsL.push(
+                  "TRIM(REPLACE(REPLACE(CAST([" + col + "] AS TEXT), CHAR(13), ''), CHAR(10), '')) LIKE ?"
+                );
+                paramsL.push('%' + ct + '%');
+              }
+            }
+          });
+
+          function matchExact(list) {
+            return list.filter(function (row) {
+              if (fSetL && !fSetL.has(cleanVal(row[fColL], fColL))) return false;
+              for (var k = 0; k < gColsL.length; k++) {
+                var col = gColsL[k];
+                var rv = (stageObj[col] !== undefined && stageObj[col] !== null) ? stageObj[col] : '-';
+                if (cleanVal(row[col], col) !== cleanVal(rv, col)) return false;
+              }
+              return true;
+            });
+          }
+
+          var wSql = wherePartsL.length ? (' WHERE ' + wherePartsL.join(' AND ')) : '';
+          var cand = [];
+          for (var ti = 0; ti < tablesLocal.length; ti++) {
+            var prt = await auditSql('SELECT * FROM [' + tablesLocal[ti] + ']' + wSql + ';', paramsL);
+            cand = cand.concat(prt || []);
+          }
+          var matchedL = matchExact(cand);
+
+          var expCnt = Number(stageObj['العدد_التكرار'] || 0) || 0;
+          if (expCnt > 0 && matchedL.length < expCnt && wSql) {
+            var fullCand = [];
+            for (var tj = 0; tj < tablesLocal.length; tj++) {
+              var fp = await auditSql('SELECT * FROM [' + tablesLocal[tj] + '];');
+              fullCand = fullCand.concat(fp || []);
+            }
+            var fm = matchExact(fullCand);
+            if (fm.length > matchedL.length) matchedL = fm;
+          }
+
+          var allC = matchedL.length
+            ? Object.keys(matchedL[0]).filter(function (c) { return !INTERNAL_COLS[c]; })
+            : [];
+          var colsL = (cfgL && cfgL.details && cfgL.details.length)
+            ? cfgL.details.filter(function (c) { return allC.indexOf(c) !== -1; })
+            : allC;
+          if (!colsL.length) colsL = allC;
+
+          return { cols: colsL, rows: matchedL };
+        } catch (err) {
+          return { cols: [], rows: [] };
+        }
+      };
+    }
 
     var countLabel = expectedCount > 0
       ? (matched.length + ' من ' + expectedCount + ' سجل خام')
@@ -17885,6 +17989,8 @@ body #v77-alert-modal {
   // تصدير شاشة التحليل والتجميع (يدعم التحديد الكلي عبر جميع الصفحات الـ 252 + التحديد الفردي)
   window.export_grouped_excel = async function () {
     var btn = document.getElementById("aud-btn-exp-grp");
+    if (btn && btn.dataset.v35Exporting === "1") return;
+
     var view = document.getElementById("aud-view-analytics") || (btn ? btn.closest(".aud-view, section, .aud-container") : document);
     var tbl = view ? view.querySelector("table") : null;
     if (!tbl) {
@@ -17903,10 +18009,11 @@ body #v77-alert-modal {
 
     var nat = window.__AUD_NATIVE_V35__;
     var st = nat && typeof nat.getState === "function" ? nat.getState() : null;
+    var sourceObjs = [];
     var matrix = [];
 
     if (st && Array.isArray(st.filteredRows) && st.filteredRows.length > 0) {
-      var sourceObjs = (st.selectedKeys && st.selectedKeys.size > 0)
+      sourceObjs = (st.selectedKeys && st.selectedKeys.size > 0)
         ? st.filteredRows.filter(function (r) { return st.selectedKeys.has(nat.rowKey(r)); })
         : st.filteredRows;
       matrix = sourceObjs.map(function (item) { return mapRowObjectToArray(item, headers); }).filter(function (r) { return r.length > 0; });
@@ -17917,7 +18024,7 @@ body #v77-alert-modal {
       return;
     }
 
-    var topTitleEl = view.querySelector(".aud-panel-top, .aud-rep-title, .aud-hero h2, h2, h3");
+    var topTitleEl = view.querySelector("#aud-ana-title, .aud-panel-top, .aud-rep-title, .aud-hero h2, h2, h3");
     var detectedTitle = "";
     if (topTitleEl) {
       var clone = topTitleEl.cloneNode(true);
@@ -17928,11 +18035,40 @@ body #v77-alert-modal {
 
     if (btn) {
       btn.dataset.v35Exporting = "1";
-      btn.textContent = "جارٍ تصدير (" + matrix.length + ")...";
+      btn.textContent = "جارٍ تجهيز (" + matrix.length + ")...";
     }
 
     try {
       await new Promise(function (r) { setTimeout(r, 20); });
+
+      // جلب السجلات الخام لكل صف مجمّع (أو للصفوف المحددة فقط)
+      var rawFetcher = window.__AUD_NATIVE_FETCH_STAGE_RAW__;
+      var rawPerStage = [];
+      var rawHeaders = [];
+      var rawHeaderSet = new Set();
+
+      for (var si = 0; si < sourceObjs.length; si++) {
+        if (btn) {
+          btn.textContent = "جلب الخام (" + (si + 1) + "/" + sourceObjs.length + ")...";
+        }
+        var rawPack = { cols: [], rows: [] };
+        if (typeof rawFetcher === "function") {
+          rawPack = await rawFetcher(sourceObjs[si]);
+        }
+        var stageRawRows = (rawPack && Array.isArray(rawPack.rows)) ? rawPack.rows : [];
+        var stageCols = (rawPack && Array.isArray(rawPack.cols)) ? rawPack.cols : [];
+        stageCols.forEach(function (c) {
+          var cname = cleanStr(c);
+          if (cname && !rawHeaderSet.has(cname)) {
+            rawHeaderSet.add(cname);
+            rawHeaders.push(cname);
+          }
+        });
+        rawPerStage.push(stageRawRows);
+        if ((si + 1) % 5 === 0) {
+          await new Promise(function (r) { setTimeout(r, 0); });
+        }
+      }
 
       var hsIdx = headers.findIndex(function (h) {
         return h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1 && h.indexOf("اجمالي") === -1;
@@ -17949,6 +18085,9 @@ body #v77-alert-modal {
       var toIdx = headers.findIndex(function (h) {
         return h.indexOf("إلى_تاريخ") !== -1 || h.indexOf("الى_تاريخ") !== -1 || h.indexOf("إلى تاريخ") !== -1;
       });
+      var rawHsIdx = rawHeaders.findIndex(function (h) {
+        return h.indexOf("البند") !== -1 && h.indexOf("إجمالي") === -1 && h.indexOf("اجمالي") === -1;
+      });
 
       matrix.forEach(function (r) {
         if (hsIdx !== -1 && r[hsIdx] && r[hsIdx] !== "-") {
@@ -17963,11 +18102,44 @@ body #v77-alert-modal {
         if (!fixedCols.has(c)) groupingCols.push(c);
       }
 
+      // تخطيط الأعمدة أفقياً داخل ورقة واحدة (RTL):
+      // [0 .. grpCount-1] = الملخص المجمّع (يمين)
+      // [sepIdx]          = عمود فاصل ضيق (إن وُجدت أعمدة خام)
+      // [rawStart .. end] = السجلات الخام التفصيلية (يسار)
+      var grpCount = headers.length;
+      var hasRawSection = rawHeaders.length > 0;
+      var sepIdx = hasRawSection ? grpCount : -1;
+      var rawStart = hasRawSection ? (grpCount + 1) : grpCount;
+      var totalCols = grpCount + (hasRawSection ? (1 + rawHeaders.length) : 0);
+
+      // حساب نطاق الصفوف الفعلي (Excel row numbers starting at 3) لكل صف مجمّع
+      var stageSpans = [];
+      var curRow = 3;
+      for (var idx = 0; idx < matrix.length; idx++) {
+        var rList = rawPerStage[idx] || [];
+        var span = rList.length > 0 ? rList.length : 1;
+        stageSpans.push({ start: curRow, end: curRow + span - 1, span: span, rawRows: rList });
+        curRow += span;
+      }
+
       var merges = [];
-      var totalCols = headers.length;
       if (totalCols > 1) merges.push("A1:" + colToLetter(totalCols - 1) + "1");
 
+      // دمج عمودي لخلايا الأعمدة الثابتة (من_تاريخ، إلى_تاريخ، العدد_التكرار) لكل صف مجمّع
       var nRows = matrix.length;
+      for (var sr = 0; sr < nRows; sr++) {
+        var sp = stageSpans[sr];
+        if (sp.span > 1) {
+          for (var fc = 0; fc < grpCount; fc++) {
+            if (fc === fromIdx || fc === toIdx || fc === countIdx) {
+              merges.push(colToLetter(fc) + sp.start + ":" + colToLetter(fc) + sp.end);
+            }
+          }
+        }
+      }
+
+      // دمج الخلايا المتشابهة عمودياً في أعمدة التجميع (بشرط تطابق قيم الآباء)
+      // ودمج «إجمالي حالات البند» بما يطابق عمود البند التعريفي
       groupingCols.forEach(function (colIdx, gOrder) {
         var r0 = 0;
         while (r0 < nRows) {
@@ -17975,21 +18147,21 @@ body #v77-alert-modal {
           var base = matrix[r0][colIdx];
           if (base && base !== "-") {
             while (r1 < nRows && matrix[r1][colIdx] === base) {
-              var ancestors_match = true;
+              var ancestorsMatch = true;
               for (var p = 0; p < gOrder; p++) {
                 var prevC = groupingCols[p];
                 if (matrix[r1][prevC] !== matrix[r0][prevC]) {
-                  ancestors_match = false;
+                  ancestorsMatch = false;
                   break;
                 }
               }
-              if (!ancestors_match) break;
+              if (!ancestorsMatch) break;
               r1++;
             }
           }
-          if (r1 - r0 > 1) {
-            var xlStart = r0 + 3;
-            var xlEnd = r1 + 2;
+          var xlStart = stageSpans[r0].start;
+          var xlEnd = stageSpans[r1 - 1].end;
+          if (xlEnd > xlStart) {
             merges.push(colToLetter(colIdx) + xlStart + ":" + colToLetter(colIdx) + xlEnd);
             if (colIdx === hsIdx && totalCasesIdx !== -1) {
               merges.push(colToLetter(totalCasesIdx) + xlStart + ":" + colToLetter(totalCasesIdx) + xlEnd);
@@ -17999,7 +18171,19 @@ body #v77-alert-modal {
         }
       });
 
+      // ضمان دمج عمود «إجمالي حالات البند» حتى إن لم يُدمج البند مع صف مجاور
+      if (hsIdx === -1 && totalCasesIdx !== -1) {
+        for (var tc = 0; tc < nRows; tc++) {
+          var stc = stageSpans[tc];
+          if (stc.span > 1) {
+            merges.push(colToLetter(totalCasesIdx) + stc.start + ":" + colToLetter(totalCasesIdx) + stc.end);
+          }
+        }
+      }
+
       var rowsXml = [];
+
+      // الصف 1: عنوان التقرير مدمج بخلفية داكنة (#1E293B) وخط أبيض عريض (s="1")
       var r1Cells = [];
       for (var i1 = 0; i1 < totalCols; i1++) {
         var ref1 = colToLetter(i1) + "1";
@@ -18007,36 +18191,101 @@ body #v77-alert-modal {
           ? '<c r="' + ref1 + '" s="1" t="inlineStr"><is><t>' + xmlEsc(reportTitle) + '</t></is></c>'
           : '<c r="' + ref1 + '" s="1"/>');
       }
-      rowsXml.push('<row r="1" ht="35" customHeight="1">' + r1Cells.join("") + '</row>');
+      rowsXml.push('<row r="1" ht="36" customHeight="1">' + r1Cells.join("") + '</row>');
 
-      var r2Cells = headers.map(function (h, i2) {
-        return '<c r="' + colToLetter(i2) + '2" s="2" t="inlineStr"><is><t>' + xmlEsc(h) + '</t></is></c>';
-      });
+      // الصف 2: ترويسة الأعمدة (تمييز ترويسة الخام والعمود الفاصل)
+      var r2Cells = [];
+      for (var h1 = 0; h1 < grpCount; h1++) {
+        r2Cells.push('<c r="' + colToLetter(h1) + '2" s="2" t="inlineStr"><is><t>' + xmlEsc(headers[h1]) + '</t></is></c>');
+      }
+      if (hasRawSection) {
+        r2Cells.push('<c r="' + colToLetter(sepIdx) + '2" s="1" t="inlineStr"><is><t></t></is></c>');
+        for (var h2 = 0; h2 < rawHeaders.length; h2++) {
+          r2Cells.push('<c r="' + colToLetter(rawStart + h2) + '2" s="2" t="inlineStr"><is><t>' + xmlEsc(rawHeaders[h2]) + '</t></is></c>');
+        }
+      }
       rowsXml.push('<row r="2" ht="28" customHeight="1">' + r2Cells.join("") + '</row>');
 
-      matrix.forEach(function (row, ri) {
-        var xlR = ri + 3;
-        var cells = row.map(function (val, ci) {
-          var ref = colToLetter(ci) + xlR;
-          if (ci === hsIdx) {
-            return '<c r="' + ref + '" s="4" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
+      // الصفوف 3+: صفوف السجلات الخام مقابل كل صف مجمّع
+      var totalExportedRaw = 0;
+      for (var ri = 0; ri < nRows; ri++) {
+        var gRow = matrix[ri];
+        var spanInfo = stageSpans[ri];
+        totalExportedRaw += spanInfo.rawRows.length;
+
+        for (var sub = 0; sub < spanInfo.span; sub++) {
+          var xlR = spanInfo.start + sub;
+          var cells = [];
+
+          // الجانب الأيمن: أعمدة الملخص المجمّع
+          for (var ci = 0; ci < grpCount; ci++) {
+            var ref = colToLetter(ci) + xlR;
+            var val = (sub === 0) ? (gRow[ci] != null ? gRow[ci] : "-") : "";
+            if (ci === hsIdx) {
+              cells.push('<c r="' + ref + '" s="4" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>');
+            } else if (sub === 0 && (ci === countIdx || ci === totalCasesIdx)) {
+              var iv = parseInt(String(val).replace(/[^\d-]/g, ""), 10);
+              if (!isNaN(iv)) {
+                cells.push('<c r="' + ref + '" s="5"><v>' + iv + '</v></c>');
+              } else {
+                cells.push('<c r="' + ref + '" s="3" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>');
+              }
+            } else {
+              cells.push('<c r="' + ref + '" s="3" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>');
+            }
           }
-          if (ci === countIdx || ci === totalCasesIdx) {
-            var iv = parseInt(String(val).replace(/[^\d-]/g, ""), 10);
-            if (!isNaN(iv)) return '<c r="' + ref + '" s="5"><v>' + iv + '</v></c>';
+
+          // العمود الفاصل + الجانب الأيسر (السجلات الخام التفصيلية)
+          if (hasRawSection) {
+            cells.push('<c r="' + colToLetter(sepIdx) + xlR + '" s="1"/>');
+            var rawRec = spanInfo.rawRows[sub] || null;
+            for (var rci = 0; rci < rawHeaders.length; rci++) {
+              var rRef = colToLetter(rawStart + rci) + xlR;
+              var rColName = rawHeaders[rci];
+              var rVal = rawRec && rawRec[rColName] !== undefined && rawRec[rColName] !== null && String(rawRec[rColName]).trim() !== ""
+                ? String(rawRec[rColName])
+                : "";
+              if (rci === rawHsIdx && rVal) {
+                var rd = rVal.replace(/\D/g, "");
+                if (rd.length > 0 && rd.length <= 8) rVal = rd.padStart(8, "0");
+                cells.push('<c r="' + rRef + '" s="4" t="inlineStr"><is><t>' + xmlEsc(rVal) + '</t></is></c>');
+              } else {
+                cells.push('<c r="' + rRef + '" s="3" t="inlineStr"><is><t>' + xmlEsc(rVal) + '</t></is></c>');
+              }
+            }
           }
-          return '<c r="' + ref + '" s="3" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
-        });
-        rowsXml.push('<row r="' + xlR + '" ht="24" customHeight="1">' + cells.join("") + '</row>');
+
+          rowsXml.push('<row r="' + xlR + '" ht="23" customHeight="1">' + cells.join("") + '</row>');
+        }
+      }
+
+      // عرض الأعمدة
+      var colDefs = [];
+      for (var c1 = 0; c1 < grpCount; c1++) {
+        var w1 = (c1 === hsIdx) ? 18 : Math.max(15, headers[c1].length + 6);
+        colDefs.push('<col min="' + (c1 + 1) + '" max="' + (c1 + 1) + '" width="' + w1 + '" customWidth="1"/>');
+      }
+      if (hasRawSection) {
+        colDefs.push('<col min="' + (sepIdx + 1) + '" max="' + (sepIdx + 1) + '" width="3.5" customWidth="1"/>');
+        for (var c2 = 0; c2 < rawHeaders.length; c2++) {
+          var w2 = (c2 === rawHsIdx) ? 18 : Math.max(14, rawHeaders[c2].length + 5);
+          colDefs.push('<col min="' + (rawStart + c2 + 1) + '" max="' + (rawStart + c2 + 1) + '" width="' + w2 + '" customWidth="1"/>');
+        }
+      }
+      var colsXml = '<cols>' + colDefs.join("") + '</cols>';
+
+      // إزالة أي دمج مكرر
+      var uniqueMerges = [];
+      var seenM = new Set();
+      merges.forEach(function (m) {
+        if (!seenM.has(m)) {
+          seenM.add(m);
+          uniqueMerges.push(m);
+        }
       });
 
-      var colsXml = '<cols>' + headers.map(function (h, i) {
-        var w = (i === hsIdx) ? 18 : Math.max(15, h.length + 6);
-        return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
-      }).join("") + '</cols>';
-
-      var mergeXml = merges.length
-        ? '<mergeCells count="' + merges.length + '">' + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join("") + '</mergeCells>'
+      var mergeXml = uniqueMerges.length
+        ? '<mergeCells count="' + uniqueMerges.length + '">' + uniqueMerges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join("") + '</mergeCells>'
         : '';
 
       var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -18045,11 +18294,16 @@ body #v77-alert-modal {
         colsXml + '<sheetData>' + rowsXml.join("") + '</sheetData>' + mergeXml +
         '</worksheet>';
 
-      var b64 = packageSheetToXlsxBase64("التقرير_المجمع", sheetXml);
-      var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+      var b64 = packageSheetToXlsxBase64("التقرير_المجمع_مع_الخام", sheetXml);
+      var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_مع_الخام_" + new Date().toISOString().slice(0, 10) + ".xlsx";
 
       var savedPath = await saveUsingGeneralSearchBridge(safeFile, b64);
-      alert("تم تصدير (" + matrix.length + " سجل) وحفظ ملف Excel بنجاح في:\n" + savedPath);
+      alert(
+        "تم تصدير التقرير بنجاح (ورقة واحدة جانبية RTL)\n" +
+        "الصفوف المجمّعة: " + matrix.length + "\n" +
+        "السجلات الخام المرفقة: " + totalExportedRaw + "\n" +
+        "المسار:\n" + savedPath
+      );
     } catch (err) {
       alert("تعذر حفظ ملف Excel:\n" + (err && err.message ? err.message : err));
     } finally {
@@ -18057,6 +18311,7 @@ body #v77-alert-modal {
       refreshSelectAllHeaderUI();
     }
   };
+
 
   // تصدير السجلات الخام (#aud-view-raw) بنفس المسار والآلية السابقة
   window.export_raw_excel_offline = async function () {
