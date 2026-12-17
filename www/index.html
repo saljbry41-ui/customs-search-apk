@@ -18067,6 +18067,7 @@ body #v77-alert-modal {
         if (typeof rawFetcher === "function") {
           rawPack = await rawFetcher(sourceObjs[si]);
           if (rawPack && rawPack.error) window.__AUD_LAST_RAW_ERR__ = rawPack.error;
+          if (rawPack && rawPack.error) window.__AUD_LAST_RAW_ERR__ = rawPack.error;
         }
         var stageRawRows = (rawPack && Array.isArray(rawPack.rows)) ? rawPack.rows : [];
         var stageCols = (rawPack && Array.isArray(rawPack.cols)) ? rawPack.cols : [];
