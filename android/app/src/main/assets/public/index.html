@@ -13403,33 +13403,32 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
   }
 
   function buildYearWhere(dateCol, yearStr) {
+    var c = '"' + dateCol + '"';
     return {
-      clause: '"' + dateCol + '" LIKE ?',
-      params: ['%' + yearStr + '%']
+      clause: '(' + c + ' >= ? AND ' + c + ' <= ?)',
+      params: [yearStr + '-01-01', yearStr + '-12-31']
     };
   }
 
   function buildMonthWhere(dateCol, yearStr, monthNum) {
     var mm = String(monthNum).padStart(2, '0');
-    var m1 = String(parseInt(monthNum, 10));
     var c = '"' + dateCol + '"';
-    var patterns = [
-      yearStr + '-' + mm + '%',
-      yearStr + '/' + mm + '%',
-      '%-' + mm + '-' + yearStr + '%',
-      '%/' + mm + '/' + yearStr + '%',
-      '%.' + mm + '.' + yearStr + '%'
-    ];
-    if (m1 !== mm) {
-      patterns.push(yearStr + '-' + m1 + '-%');
-      patterns.push(yearStr + '/' + m1 + '/%');
-      patterns.push('%-' + m1 + '-' + yearStr + '%');
-      patterns.push('%/' + m1 + '/' + yearStr + '%');
-    }
+    var startDate = yearStr + '-' + mm + '-01';
+    var endDate = yearStr + '-' + mm + '-31';
     return {
-      clause: '(' + patterns.map(function () { return c + ' LIKE ?'; }).join(' OR ') + ')',
-      params: patterns
+      clause: '(' + c + ' >= ? AND ' + c + ' <= ?)',
+      params: [startDate, endDate]
     };
+  }
+
+  async function ensureYmDateIndex(meta) {
+    if (!meta || !meta.tableName || !meta.dateCol) return;
+    if (window.__ymDateIdxReady === meta.tableName + ':' + meta.dateCol) return;
+    try {
+      var idxName = 'idx_ym_' + meta.tableName.replace(/[^a-zA-Z0-9_]/g, '_') + '_date';
+      await execDb('CREATE INDEX IF NOT EXISTS "' + idxName + '" ON "' + meta.tableName + '" ("' + meta.dateCol + '")', []);
+      window.__ymDateIdxReady = meta.tableName + ':' + meta.dateCol;
+    } catch (e) {}
   }
 
   function getYearsRange() {
@@ -13496,6 +13495,7 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 
     try {
       var meta = await resolveDbMeta();
+      await ensureYmDateIndex(meta);
       if (!meta.dateCol) throw new Error('لم يتم العثور على عمود تاريخ في الجدول.');
       var parts = monthKey.split('-');
       var w = buildMonthWhere(meta.dateCol, parts[0], parts[1]);
@@ -13666,10 +13666,30 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
       }
 
       delBtn.onclick = async function () {
-        if (!confirm('تحذير: سيتم حذف جميع السجلات المرحّلة لشهر ' + monthKey + ' من قاعدة البيانات (customs.db). هل أنت متأكد؟')) return;
-        await execDb('DELETE FROM "' + meta.tableName + '" WHERE ' + w.clause, w.params);
-        modal.style.display = 'none';
-        renderPanel();
+        if (!confirm('تحذير: سيتم حذف جميع السجلات المرحّلة لشهر ' + monthKey + ' من قاعدة البيانات (costoms.db). هل أنت متأكد؟')) return;
+        var allDelBtns = document.querySelectorAll('.ym-btn-del, #ym-records-del-month');
+        var origText = delBtn.textContent;
+        allDelBtns.forEach(function (b) { b.disabled = true; b.style.opacity = '0.6'; });
+        delBtn.textContent = 'جارٍ حذف سجلات ' + monthKey + '...';
+        countEl.textContent = 'جارٍ الحذف السريع عبر الفهرس...';
+        try {
+          await ensureYmDateIndex(meta);
+          await execDb('DELETE FROM "' + meta.tableName + '" WHERE ' + w.clause, w.params);
+          modal.style.display = 'none';
+          // تحديث عدّاد الشهر المحذوف فقط في الجدول لتجنب إعادة فحص 12 شهراً
+          var rowBtn = document.querySelector('[data-ym-del-month="' + monthKey + '"]');
+          if (rowBtn && rowBtn.closest('tr')) {
+            var tds = rowBtn.closest('tr').querySelectorAll('td');
+            if (tds.length >= 2) tds[1].textContent = '0';
+          } else {
+            renderPanel();
+          }
+        } catch (delErr) {
+          alert('خطأ أثناء الحذف: ' + (delErr.message || delErr));
+        } finally {
+          allDelBtns.forEach(function (b) { b.disabled = false; b.style.opacity = ''; });
+          delBtn.textContent = origText;
+        }
       };
 
       await loadMonthPage(1);
