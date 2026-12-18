@@ -13558,27 +13558,55 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
     } else if (t.dataset && t.dataset.ymShowYear) {
       currentView = { level: 'months', year: t.dataset.ymShowYear, monthKey: null };
       renderPanel();
-    } else if (t.dataset && t.dataset.ymDelYear) {
+     } else if (t.dataset && t.dataset.ymDelYear) {
       var yr = t.dataset.ymDelYear;
-      if (!confirm('تحذير: سيتم حذف جميع سجلات سنة ' + yr + ' من قاعدة البيانات (customs.db). هل أنت متأكد؟')) return;
+      if (!confirm('تحذير: سيتم حذف جميع سجلات سنة ' + yr + ' من قاعدة البيانات (costoms.db). هل أنت متأكد؟')) return;
+      var allDelY = document.querySelectorAll('.ym-btn-del, #ym-records-del-month');
+      var origTY = t.textContent;
+      allDelY.forEach(function (b) { b.disabled = true; b.style.opacity = '0.6'; });
+      t.textContent = 'جارٍ الحذف...';
       try {
         var meta = await resolveDbMeta();
+        if (typeof ensureYmDateIndex === 'function') await ensureYmDateIndex(meta);
         var wy = buildYearWhere(meta.dateCol, yr);
         await execDb('DELETE FROM "' + meta.tableName + '" WHERE ' + wy.clause, wy.params);
-        renderPanel();
-      } catch (err) { alert(err.message || err); }
+        var trY = t.closest('tr');
+        if (trY) {
+          var tdsY = trY.querySelectorAll('td');
+          if (tdsY.length >= 2) tdsY[1].textContent = '0';
+        }
+      } catch (err) {
+        alert('خطأ أثناء الحذف: ' + (err.message || err));
+      } finally {
+        allDelY.forEach(function (b) { b.disabled = false; b.style.opacity = ''; });
+        t.textContent = origTY;
+      }
     } else if (t.dataset && t.dataset.ymShowMonth) {
       openMonthRecordsModal(t.dataset.ymShowMonth);
     } else if (t.dataset && t.dataset.ymDelMonth) {
       var mk = t.dataset.ymDelMonth;
-      if (!confirm('تحذير: سيتم حذف جميع سجلات شهر ' + mk + ' من قاعدة البيانات (customs.db). هل أنت متأكد؟')) return;
+      if (!confirm('تحذير: سيتم حذف جميع سجلات شهر ' + mk + ' من قاعدة البيانات (costoms.db). هل أنت متأكد؟')) return;
+      var allDelM = document.querySelectorAll('.ym-btn-del, #ym-records-del-month');
+      var origTM = t.textContent;
+      allDelM.forEach(function (b) { b.disabled = true; b.style.opacity = '0.6'; });
+      t.textContent = 'جارٍ الحذف...';
       try {
         var meta2 = await resolveDbMeta();
+        if (typeof ensureYmDateIndex === 'function') await ensureYmDateIndex(meta2);
         var parts = mk.split('-');
         var wm = buildMonthWhere(meta2.dateCol, parts[0], parts[1]);
         await execDb('DELETE FROM "' + meta2.tableName + '" WHERE ' + wm.clause, wm.params);
-        renderPanel();
-      } catch (err) { alert(err.message || err); }
+        var trM = t.closest('tr');
+        if (trM) {
+          var tdsM = trM.querySelectorAll('td');
+          if (tdsM.length >= 2) tdsM[1].textContent = '0';
+        }
+      } catch (err) {
+        alert('خطأ أثناء الحذف: ' + (err.message || err));
+      } finally {
+        allDelM.forEach(function (b) { b.disabled = false; b.style.opacity = ''; });
+        t.textContent = origTM;
+      }
     }
   });
 
