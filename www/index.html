@@ -20384,18 +20384,32 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function getDynamicDbPath() {
+    var keys = ["customs_db_path", "dbPath", "db_path", "selectedDbPath"];
+    for (var i = 0; i < keys.length; i++) {
+      var v = (localStorage.getItem(keys[i]) || "").trim();
+      if (v) {
+        return v.toLowerCase().endsWith(".db") ? v : (v.replace(/\/+$/, "") + "/costoms.db");
+      }
+    }
+    return "/storage/emulated/0/Bas/costoms.db";
+  }
+
   async function execMainSql(sql, params) {
     params = params || [];
     if (typeof window.runSql === "function") return await window.runSql(sql, params);
-    if (typeof window.executeSql === "function") return await window.executeSql(sql, params);
-    if (window.CustomsNative && typeof window.CustomsNative.query === "function") {
-      return await window.CustomsNative.query({ sql: sql, params: params });
-    }
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) {
-      var res = await window.Capacitor.Plugins.CustomsNative.executeQuery({ sql: sql, params: params });
-      return (res && res.rows) ? res.rows : (res || []);
+      var plugin = window.Capacitor.Plugins.CustomsNative;
+      var dbPath = getDynamicDbPath();
+      if (typeof plugin.executeSql === "function") {
+        var res = await plugin.executeSql({ dbPath: dbPath, sql: sql, params: params });
+        if (res && Array.isArray(res.rows)) return res.rows;
+        if (res && Array.isArray(res.data)) return res.data;
+        if (Array.isArray(res)) return res;
+        return [];
+      }
     }
-    throw new Error("تعذر الوصول إلى جسر قاعدة البيانات costoms.db");
+    throw new Error("تعذر الوصول إلى جسر قاعدة البيانات costoms.db (executeSql)");
   }
 
   async function resolveTargetTable() {
