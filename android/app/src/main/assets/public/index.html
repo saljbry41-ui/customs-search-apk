@@ -20621,7 +20621,7 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
   }
 
   async function commitBatchImport(table, rows, addedCols, mappedCols, skippedCols) {
-    setProgress(45, "جارٍ تجهيز الأعمدة...");
+    setProgress(40, "جارٍ تجهيز الأعمدة...");
     for (var a = 0; a < addedCols.length; a++) {
       await execMainSql("ALTER TABLE [" + table + "] ADD COLUMN [" + addedCols[a] + "] TEXT;");
     }
@@ -20630,36 +20630,70 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
     var maxId = (maxRes && maxRes[0] && (maxRes[0].mx || maxRes[0].MX)) ? Number(maxRes[0].mx || maxRes[0].MX) : 0;
     var startId = maxId + 1;
 
-    var BATCH = 200;
+    // توحيد قائمة الأعمدة وجملة INSERT واحدة لكل الدفعات
+    var sourceCols = [];
+    var seenTargets = {};
+    if (rows.length > 0) {
+      Object.keys(rows[0]).forEach(function (col) {
+        if (col === "id" || skippedCols.indexOf(col) !== -1) return;
+        var targetCol = mappedCols[col] || col;
+        if (!seenTargets[targetCol]) {
+          seenTargets[targetCol] = true;
+          sourceCols.push({ src: col, tgt: targetCol, isDate: IMP2_DATE_COLS.indexOf(targetCol) !== -1 });
+        }
+      });
+    }
+    if (!sourceCols.length) {
+      throw new Error("لا توجد أعمدة صالحة للاستيراد.");
+    }
+
+    var sqlCols = sourceCols.map(function (c) { return "[" + c.tgt + "]"; }).join(",");
+    var placeholders = sourceCols.map(function () { return "?"; }).join(",");
+    var insertSql = "INSERT INTO [" + table + "] (" + sqlCols + ") VALUES (" + placeholders + ");";
+
+    var plugin = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative)
+      ? window.Capacitor.Plugins.CustomsNative : null;
+    var useBulk = !!(plugin && typeof plugin.bulkInsert === "function");
+    var dbPath = getDynamicDbPath();
+
+    var BATCH = useBulk ? 500 : 100;
     var total = rows.length;
     var imported = 0;
+
     for (var i = 0; i < total; i += BATCH) {
       var chunk = rows.slice(i, i + BATCH);
+      var batchRows = [];
       for (var j = 0; j < chunk.length; j++) {
-        var src = chunk[j];
-        var cols = [];
-        var vals = [];
-        Object.keys(src).forEach(function (col) {
-          if (col === "id" || skippedCols.indexOf(col) !== -1) return;
-          var targetCol = mappedCols[col] || col;
-          var v = src[col];
-          if (IMP2_DATE_COLS.indexOf(targetCol) !== -1) v = validateDateText(v);
-          cols.push("[" + targetCol + "]");
-          vals.push(v === undefined ? null : v);
-        });
-        if (!cols.length) continue;
-        var ph = cols.map(function () { return "?"; }).join(",");
-        await execMainSql("INSERT INTO [" + table + "] (" + cols.join(",") + ") VALUES (" + ph + ");", vals);
-        imported++;
+        var r = chunk[j];
+        var vals = new Array(sourceCols.length);
+        for (var k = 0; k < sourceCols.length; k++) {
+          var meta = sourceCols[k];
+          var v = r[meta.src];
+          if (meta.isDate) v = validateDateText(v);
+          vals[k] = (v === undefined) ? null : v;
+        }
+        batchRows.push(vals);
       }
-      var pct = 50 + Math.round(((i + chunk.length) / Math.max(1, total)) * 45);
-      setProgress(pct, "جارٍ إدخال الدفعات: " + Math.min(i + chunk.length, total) + " / " + total);
+
+      if (useBulk) {
+        var res = await plugin.bulkInsert({ dbPath: dbPath, sql: insertSql, rows: batchRows });
+        imported += (res && typeof res.inserted === "number") ? res.inserted : batchRows.length;
+      } else {
+        for (var m = 0; m < batchRows.length; m++) {
+          await execMainSql(insertSql, batchRows[m]);
+          imported++;
+        }
+      }
+
+      var done = Math.min(i + chunk.length, total);
+      var pct = 45 + Math.round((done / Math.max(1, total)) * 50);
+      setProgress(pct, "إدخال سريع: " + done + " / " + total);
     }
 
     localStorage.setItem(IMP2_LAST_KEY, JSON.stringify({ table: table, count: imported, startId: startId }));
     var sample = await execMainSql("SELECT * FROM [" + table + "] WHERE id >= ? ORDER BY id DESC LIMIT 3;", [startId]);
     setProgress(100, "اكتمل الاستيراد بنجاح");
-    setStatus("تم استيراد " + imported + " سجل بنجاح إلى جدول " + table + ".", "#0F766E");
+    setStatus("تم استيراد " + imported + " سجل بنجاح إلى جدول " + table + (useBulk ? " (bulkInsert)." : "."), "#0F766E");
     renderSummary(imported, addedCols, mappedCols, skippedCols, Array.isArray(sample) ? sample : []);
   }
 
