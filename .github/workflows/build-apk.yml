@@ -83,6 +83,8 @@ jobs:
           npx cap add android
           npm run setup-android
           npx cap sync android
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">هلال - apk</string>|' android/app/src/main/res/values/strings.xml
+          sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">هلال - apk</string>|' android/app/src/main/res/values/strings.xml
           rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
           cp -rf assets-icons/res/* android/app/src/main/res/
 
