@@ -9633,72 +9633,126 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
   padding-bottom: 96px !important;
 }
 </style>
-<style id="import-modal-clean-ui-v1">
-/* إصلاح تنسيق نافذة استيراد وإدارة السجلات فقط بدون تعديل الوظائف أو المسارات */
-#importDataModal > div {
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-}
-
-#importDataModal input[type="number"],
-#importStartIdInput,
-#importEndIdInput {
-  width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  text-align: center !important;
-}
-
-#importFileInput {
-  width: 100% !important;
-  box-sizing: border-box !important;
-  background: #F8FAFC !important;
-  border: 1.5px dashed #CBD5E1 !important;
-  border-radius: 12px !important;
-  padding: 10px !important;
-  font-size: 13px !important;
-  color: #1E293B !important;
-}
-
-#importFileInput::file-selector-button {
-  background: #1E293B !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 8px !important;
-  padding: 7px 14px !important;
-  margin-left: 10px !important;
-  font-weight: 700 !important;
-  font-size: 12.5px !important;
-  cursor: pointer !important;
-}
-
-#importProgressWrap {
-  display: none;
+<style id="import-modal-v2-css">
+#importDataModal * { box-sizing: border-box; }
+.imp2-card {
   width: 100%;
-  margin: 8px 0 10px;
-  box-sizing: border-box;
-}
-#importProgressTrack {
-  width: 100%;
-  height: 8px;
-  background: #E2E8F0;
-  border-radius: 999px;
+  max-width: 540px;
+  margin: 18px auto;
+  background: #F8FAFC;
+  color: #1E293B;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
   overflow: hidden;
+  font-family: inherit;
 }
-#importProgressBar {
-  width: 0%;
-  height: 100%;
+.imp2-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 12px;
+}
+.imp2-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.imp2-icon-badge {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #1E293B; color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.imp2-title { margin: 0; font-size: 16px; font-weight: 800; color: #1E293B; }
+.imp2-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; }
+.imp2-close {
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+}
+.imp2-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.imp2-pill {
+  font-size: 11.5px; font-weight: 700; padding: 4px 10px;
+  border-radius: 999px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;
+}
+.imp2-pill-teal { background: #F0FDFA; border-color: #99F6E4; color: #0F766E; }
+.imp2-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px 12px; margin-bottom: 10px;
+  background: #FFFFFF; border: 1.5px dashed #94A3B8; border-radius: 14px;
+  color: #1E293B; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.imp2-dropzone svg { color: #0D9488; }
+.imp2-dropzone input[type="file"] { display: none; }
+.imp2-enc-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font-size: 12px; font-weight: 700; color: #475569;
+}
+.imp2-enc-row select {
+  flex: 1; min-width: 0; height: 38px; padding: 0 10px;
+  border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; font-size: 12.5px;
+}
+.imp2-status {
+  background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+  padding: 9px 12px; font-size: 12.5px; font-weight: 600; color: #334155;
+  margin-bottom: 10px; min-height: 36px; line-height: 1.5; word-break: break-word;
+}
+.imp2-prog-wrap { margin-bottom: 10px; }
+.imp2-prog-track { width: 100%; height: 9px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+.imp2-prog-bar {
+  width: 0%; height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, #0D9488 0%, #1E293B 100%);
-  border-radius: 999px;
   transition: width 0.2s ease;
 }
-#importProgressText {
-  font-size: 12px;
-  color: #475569;
-  font-weight: 600;
-  margin-top: 4px;
-  text-align: center;
+.imp2-prog-text { font-size: 11.5px; font-weight: 700; color: #475569; text-align: center; margin-top: 4px; }
+.imp2-map-box {
+  background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 14px;
+  padding: 12px; margin-bottom: 12px;
 }
+.imp2-map-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.imp2-map-head strong { font-size: 13.5px; color: #1E293B; }
+.imp2-map-head span { font-size: 11.5px; color: #64748B; }
+.imp2-map-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; margin-bottom: 10px; }
+.imp2-map-row {
+  background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 8px;
+}
+.imp2-map-col-name { font-size: 13px; font-weight: 800; color: #1E293B; margin-bottom: 6px; }
+.imp2-map-controls { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.imp2-map-select {
+  width: 100%; min-width: 0; height: 36px; padding: 0 8px;
+  border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; color: #1E293B; font-size: 12px;
+}
+.imp2-map-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.imp2-summary-box {
+  background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 10px; font-size: 12px; color: #0F172A; line-height: 1.6;
+}
+.imp2-sample-item {
+  background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px;
+  padding: 6px 8px; margin-top: 6px; font-size: 11.5px; color: #334155; word-break: break-word;
+}
+.imp2-main-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.imp2-divider { height: 1px; background: #E2E8F0; margin: 12px 0; }
+.imp2-section-title { font-size: 13px; font-weight: 800; color: #1E293B; margin-bottom: 8px; }
+.imp2-range-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.imp2-input {
+  width: 100%; min-width: 0; height: 44px; padding: 0 10px;
+  border: 1px solid #CBD5E1; border-radius: 12px; background: #FFFFFF;
+  color: #1E293B; font-size: 13.5px; font-weight: 600; text-align: center;
+}
+.imp2-input:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14); }
+.imp2-range-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.imp2-btn {
+  width: 100%; min-width: 0; height: 44px; border: none; border-radius: 12px;
+  font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; padding: 0 10px;
+}
+.imp2-btn-primary { background: linear-gradient(135deg, #1E293B 0%, #0D9488 100%); color: #FFFFFF; }
+.imp2-btn-teal { background: #0D9488; color: #FFFFFF; }
+.imp2-btn-navy { background: #1E293B; color: #FFFFFF; }
+.imp2-btn-amber { background: #FFFFFF; color: #B45309; border: 1px solid #F59E0B; }
+.imp2-btn-danger { background: #DC2626; color: #FFFFFF; }
+.imp2-btn-outline { background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; }
 </style>
 </head>
 <body>
@@ -11271,47 +11325,98 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 </script>
 
 
-<div id="importDataModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:10050; padding:14px; overflow-y:auto;">
-  <div style="max-width:540px; margin:20px auto; background:var(--ui-card,#ffffff); color:var(--ui-text,#0f172a); border-radius:16px; padding:16px; box-shadow:0 12px 30px rgba(0,0,0,0.25);">
-    <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--ui-border-soft,#e2e8f0); padding-bottom:10px; margin-bottom:12px;">
-      <strong style="font-size:16px;">استيراد وإدارة السجلات</strong>
-      <button type="button" onclick="closeImportModal()" style="background:transparent; border:none; font-size:20px; color:var(--ui-muted,#475569); cursor:pointer;">✕</button>
-    </div>
-
-    <div style="font-size:12.5px; color:var(--ui-muted,#475569); margin-bottom:10px;">
-      الصيغ المدعومة: CSV, JSON, XML (و Excel إذا كانت مكتبة XLSX متاحة)
-    </div>
-
-    <input type="file" id="importFileInput" accept=".csv,.json,.xml,.xlsx,.xls" style="width:100%; padding:10px; border:1.5px dashed var(--ui-border,#cbd5e1); border-radius:12px; margin-bottom:10px;" onchange="handleImportFileSelect(event)">
-
-    <div id="importStatusBox" style="font-size:13px; font-weight:600; margin:8px 0; min-height:22px;"></div>
-    <div id="importProgressWrap"><div id="importProgressTrack"><div id="importProgressBar"></div></div><div id="importProgressText">0%</div></div>
-
-    <!-- قسم إدارة الأعمدة الجديدة -->
-    <div id="importColumnMappingBox" style="display:none; border:1px solid var(--ui-border,#cbd5e1); border-radius:12px; padding:10px; margin:10px 0; max-height:240px; overflow-y:auto;">
-      <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">إدارة الأعمدة الجديدة (اختر إجراء لكل عمود):</div>
-      <div id="importColumnMappingList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-
-    <button type="button" id="runImportBtn" onclick="executeImportProcess()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:10px;" class="ui-btn-outline">
-      معالجة واستيراد الملف
-    </button>
-
-    <button type="button" onclick="undoLastImport()" style="width:100%; padding:10px; background:#d97706; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:14px;" class="ui-btn-outline">
-      تراجع عن آخر استيراد
-    </button>
-
-    <div style="border-top:1px solid var(--ui-border-soft,#e2e8f0); padding-top:12px;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-        <input type="number" id="importStartIdInput" placeholder="بداية النطاق (ID)" style="padding:10px; border:1px solid var(--ui-border,#cbd5e1); border-radius:10px;">
-        <input type="number" id="importEndIdInput" placeholder="نهاية النطاق (ID)" style="padding:10px; border:1px solid var(--ui-border,#cbd5e1); border-radius:10px;">
+<div id="importDataModal" dir="rtl" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); backdrop-filter:blur(3px); z-index:10050; padding:14px; overflow-y:auto; box-sizing:border-box;">
+  <div class="imp2-card">
+    <div class="imp2-header">
+      <div class="imp2-title-wrap">
+        <span class="imp2-icon-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        <div>
+          <h3 class="imp2-title">استيراد وإدارة السجلات</h3>
+          <div class="imp2-sub">قاعدة البيانات المستهدفة: costoms.db</div>
+        </div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" onclick="fetchLastRecordId()" style="padding:10px; background:#0284c7; color:#fff; border:none; border-radius:10px; font-weight:700;">📋 عرض آخر سجل</button>
-        <button type="button" onclick="deleteRecordRange()" style="padding:10px; background:#dc2626; color:#fff; border:none; border-radius:10px; font-weight:700;">🗑️ حذف سجلات</button>
+      <button type="button" class="imp2-close" onclick="closeImportModal()" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="imp2-meta-row">
+      <span class="imp2-pill">CSV • JSON • XML • Excel</span>
+      <span class="imp2-pill imp2-pill-teal" id="imp2TargetTableBadge">الجدول: جارٍ الفحص...</span>
+    </div>
+
+    <label class="imp2-dropzone" for="importFileInput">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <span id="imp2FileNameLabel">اضغط لاختيار ملف للاستيراد (CSV, JSON, XML, XLSX)</span>
+      <input type="file" id="importFileInput" accept=".csv,.json,.xml,.xlsx,.xls">
+    </label>
+
+    <div class="imp2-enc-row">
+      <label for="imp2EncodingSelect">ترميز CSV العربي:</label>
+      <select id="imp2EncodingSelect">
+        <option value="auto">تلقائي (UTF-8 / Windows-1256 / ISO-8859-6 / UTF-16)</option>
+        <option value="utf-8">UTF-8</option>
+        <option value="windows-1256">Windows-1256</option>
+        <option value="iso-8859-6">ISO-8859-6</option>
+        <option value="utf-16">UTF-16</option>
+      </select>
+    </div>
+
+    <div id="importStatusBox" class="imp2-status">جاهز لاختيار ملف أو إدارة السجلات.</div>
+
+    <div id="importProgressWrap" class="imp2-prog-wrap" style="display:none;">
+      <div class="imp2-prog-track"><div id="importProgressBar" class="imp2-prog-bar"></div></div>
+      <div id="importProgressText" class="imp2-prog-text">0%</div>
+    </div>
+
+    <div id="importColumnMappingBox" class="imp2-map-box" style="display:none;">
+      <div class="imp2-map-head">
+        <strong>إدارة الأعمدة الجديدة</strong>
+        <span>اختر إجراءً لكل عمود قبل المتابعة</span>
       </div>
+      <div id="importColumnMappingList" class="imp2-map-list"></div>
+      <div class="imp2-map-actions">
+        <button type="button" id="imp2ConfirmMapBtn" class="imp2-btn imp2-btn-teal">تأكيد الاستيراد</button>
+        <button type="button" id="imp2CancelMapBtn" class="imp2-btn imp2-btn-outline">إلغاء</button>
+      </div>
+    </div>
+
+    <div id="imp2SummaryBox" class="imp2-summary-box" style="display:none;"></div>
+
+    <div class="imp2-main-actions">
+      <button type="button" id="runImportBtn" class="imp2-btn imp2-btn-primary" onclick="executeImportProcess()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        <span>معالجة واستيراد الملف</span>
+      </button>
+      <button type="button" class="imp2-btn imp2-btn-amber" onclick="undoLastImport()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        <span>تراجع عن آخر استيراد</span>
+      </button>
+    </div>
+
+    <div class="imp2-divider"></div>
+    <div class="imp2-section-title">إدارة وحذف نطاق السجلات (ID)</div>
+
+    <div class="imp2-range-grid">
+      <input type="number" id="importStartIdInput" class="imp2-input" placeholder="بداية النطاق (ID)">
+      <input type="number" id="importEndIdInput" class="imp2-input" placeholder="نهاية النطاق (ID)">
+    </div>
+
+    <div class="imp2-range-actions">
+      <button type="button" class="imp2-btn imp2-btn-navy" onclick="fetchLastRecordId()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+        <span>عرض آخر سجل</span>
+      </button>
+      <button type="button" class="imp2-btn imp2-btn-danger" onclick="deleteRecordRange()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        <span>حذف سجلات</span>
+      </button>
     </div>
   </div>
+</div>
+
 </div>
 
 <script id="import-modal-script">
@@ -20245,5 +20350,455 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 })();
 </script>
 
+<script id="import-modal-v2-js">
+(function () {
+  var IMP2_DATE_COLS = ["تاريخ البيان", "تاريخ الايصال", "تاريخ الإيصال"];
+  var IMP2_LAST_KEY = "imp2_last_import_meta";
+  var IMP2_TARGET_TABLE = null;
+
+  function setStatus(msg, color) {
+    var box = document.getElementById("importStatusBox");
+    if (!box) return;
+    box.textContent = msg;
+    box.style.color = color || "#334155";
+  }
+
+  function setProgress(pct, label) {
+    var wrap = document.getElementById("importProgressWrap");
+    var bar = document.getElementById("importProgressBar");
+    var txt = document.getElementById("importProgressText");
+    if (!wrap || !bar || !txt) return;
+    var p = Math.max(0, Math.min(100, Math.round(pct)));
+    wrap.style.display = "block";
+    bar.style.width = p + "%";
+    txt.textContent = label ? (label + " (" + p + "%)") : (p + "%");
+  }
+
+  function hideProgress() {
+    var wrap = document.getElementById("importProgressWrap");
+    if (wrap) wrap.style.display = "none";
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  async function execMainSql(sql, params) {
+    params = params || [];
+    if (typeof window.runSql === "function") return await window.runSql(sql, params);
+    if (typeof window.executeSql === "function") return await window.executeSql(sql, params);
+    if (window.CustomsNative && typeof window.CustomsNative.query === "function") {
+      return await window.CustomsNative.query({ sql: sql, params: params });
+    }
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative) {
+      var res = await window.Capacitor.Plugins.CustomsNative.executeQuery({ sql: sql, params: params });
+      return (res && res.rows) ? res.rows : (res || []);
+    }
+    throw new Error("تعذر الوصول إلى جسر قاعدة البيانات costoms.db");
+  }
+
+  async function resolveTargetTable() {
+    if (IMP2_TARGET_TABLE) return IMP2_TARGET_TABLE;
+    var rows = await execMainSql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';");
+    var list = (Array.isArray(rows) ? rows : [])
+      .map(function (r) { return r && (r.name || r.NAME || Object.values(r)[0]); })
+      .filter(function (n) { return n && typeof n === "string"; });
+    var preferred = list.find(function (n) { return n === "users"; }) ||
+                    list.find(function (n) { return n === "customs"; }) ||
+                    list.find(function (n) { return n === "data"; }) ||
+                    list[0] || "users";
+    IMP2_TARGET_TABLE = preferred;
+    var badge = document.getElementById("imp2TargetTableBadge");
+    if (badge) badge.textContent = "الجدول: " + preferred;
+    return preferred;
+  }
+
+  async function getExistingColumns(table) {
+    var rows = await execMainSql("PRAGMA table_info([" + table + "]);");
+    return (Array.isArray(rows) ? rows : [])
+      .map(function (r) { return r && (r.name || r.NAME || Object.values(r)[1]); })
+      .filter(function (c) { return c && c !== "id"; });
+  }
+
+  function validateDateText(dateStr) {
+    if (dateStr === null || dateStr === undefined) return null;
+    var s = String(dateStr).trim();
+    if (!s || /^(none|nan|null|-)$/i.test(s)) return null;
+    var parts;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
+      parts = s.split("-");
+      return parts[0] + "-" + parts[1].padStart(2, "0") + "-" + parts[2].padStart(2, "0");
+    }
+    if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(s)) {
+      parts = s.split("-");
+      return parts[2] + "-" + parts[1].padStart(2, "0") + "-" + parts[0].padStart(2, "0");
+    }
+    if (/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(s)) {
+      parts = s.split("/");
+      return parts[0] + "-" + parts[1].padStart(2, "0") + "-" + parts[2].padStart(2, "0");
+    }
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
+      parts = s.split("/");
+      return parts[2] + "-" + parts[1].padStart(2, "0") + "-" + parts[0].padStart(2, "0");
+    }
+    if (/^\d{8}$/.test(s)) {
+      return parseInt(s.slice(0, 4), 10) > 1900
+        ? (s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8))
+        : (s.slice(4, 8) + "-" + s.slice(2, 4) + "-" + s.slice(0, 2));
+    }
+    return s;
+  }
+
+  function cleanColName(name) {
+    var c = String(name || "").toLowerCase().replace(/[_\s\-\.]/g, "");
+    var rep = { date: "تاريخ", name: "اسم", id: "رقم", number: "رقم", amount: "مبلغ", price: "سعر", quantity: "كمية" };
+    Object.keys(rep).forEach(function (k) { c = c.split(k).join(rep[k]); });
+    return c;
+  }
+
+  function levenshtein(a, b) {
+    if (a.length < b.length) { var t = a; a = b; b = t; }
+    if (!b.length) return a.length;
+    var prev = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 0; i < a.length; i++) {
+      var cur = [i + 1];
+      for (var k = 0; k < b.length; k++) {
+        cur[k + 1] = Math.min(prev[k + 1] + 1, cur[k] + 1, prev[k] + (a[i] === b[k] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function findSimilarColumns(existingCols, newCols) {
+    var map = {};
+    newCols.forEach(function (nc) {
+      var nClean = cleanColName(nc);
+      var bestCol = "";
+      var bestScore = 0;
+      existingCols.forEach(function (ec) {
+        var eClean = cleanColName(ec);
+        var score = 0;
+        if (nClean === eClean) score = 1;
+        else if (nClean && eClean && (nClean.indexOf(eClean) !== -1 || eClean.indexOf(nClean) !== -1)) score = 0.9;
+        else {
+          var mx = Math.max(nClean.length, eClean.length) || 1;
+          score = 1 - (levenshtein(nClean, eClean) / mx);
+        }
+        if (score > 0.72 && score > bestScore) { bestScore = score; bestCol = ec; }
+      });
+      if (bestCol) map[nc] = bestCol;
+    });
+    return map;
+  }
+
+  function decodeBuffer(buf, encMode) {
+    if (encMode && encMode !== "auto") {
+      return new TextDecoder(encMode).decode(buf);
+    }
+    var list = ["utf-8", "windows-1256", "iso-8859-6", "utf-16"];
+    for (var i = 0; i < list.length; i++) {
+      try {
+        var dec = new TextDecoder(list[i], { fatal: list[i] === "utf-8" });
+        var txt = dec.decode(buf);
+        if (txt && txt.indexOf("\uFFFD") === -1) return txt;
+      } catch (e) {}
+    }
+    return new TextDecoder("utf-8").decode(buf);
+  }
+
+  function parseCsvText(text) {
+    var lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(function (l) { return l.trim() !== ""; });
+    if (!lines.length) return [];
+    function splitLine(line) {
+      var out = [], cur = "", inQ = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === "," && !inQ) {
+          out.push(cur.trim()); cur = "";
+        } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+    var headers = splitLine(lines[0]).map(function (h) { return h.replace(/^\uFEFF/, "").trim(); });
+    var rows = [];
+    for (var r = 1; r < lines.length; r++) {
+      var vals = splitLine(lines[r]);
+      var obj = {};
+      headers.forEach(function (h, idx) {
+        var v = vals[idx] !== undefined ? vals[idx].trim() : "";
+        obj[h] = (/^(null|none|nan|)$/i.test(v)) ? null : v;
+      });
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  async function parseSelectedFile(file) {
+    var name = (file.name || "").toLowerCase();
+    var encSel = document.getElementById("imp2EncodingSelect");
+    var encMode = encSel ? encSel.value : "auto";
+    setProgress(15, "جارٍ قراءة الملف...");
+    var buf = await file.arrayBuffer();
+
+    if (name.endsWith(".csv")) {
+      var txt = decodeBuffer(buf, encMode);
+      return parseCsvText(txt);
+    }
+    if (name.endsWith(".json")) {
+      var data = JSON.parse(decodeBuffer(buf, encMode));
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === "object") {
+        var keys = Object.keys(data);
+        for (var i = 0; i < keys.length; i++) {
+          if (Array.isArray(data[keys[i]])) return data[keys[i]];
+        }
+        return [data];
+      }
+      throw new Error("صيغة JSON غير مدعومة");
+    }
+    if (name.endsWith(".xml")) {
+      var xmlTxt = decodeBuffer(buf, encMode);
+      var doc = new DOMParser().parseFromString(xmlTxt, "text/xml");
+      var root = doc.documentElement;
+      var out = [];
+      for (var c = 0; c < root.children.length; c++) {
+        var item = root.children[c], row = {};
+        for (var k = 0; k < item.children.length; k++) {
+          row[item.children[k].tagName] = item.children[k].textContent || null;
+        }
+        out.push(row);
+      }
+      return out;
+    }
+    if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+      if (!window.XLSX) throw new Error("مكتبة XLSX غير متوفرة لقراءة ملفات Excel");
+      var wb = window.XLSX.read(buf, { type: "array" });
+      var sheet = wb.Sheets[wb.SheetNames[0]];
+      return window.XLSX.utils.sheet_to_json(sheet, { defval: null });
+    }
+    throw new Error("صيغة الملف غير مدعومة. استخدم CSV أو JSON أو XML أو Excel.");
+  }
+
+  function renderSummary(importedCount, addedCols, mappedCols, skippedCols, sampleRows) {
+    var box = document.getElementById("imp2SummaryBox");
+    if (!box) return;
+    var parts = [
+      "<strong>ملخص الاستيراد:</strong>",
+      "• السجلات المستوردة: <b>" + importedCount + "</b>",
+      "• أعمدة مضافة: <b>" + addedCols.length + "</b> | معيّنة: <b>" + Object.keys(mappedCols).length + "</b> | متخطاة: <b>" + skippedCols.length + "</b>"
+    ];
+    if (sampleRows && sampleRows.length) {
+      parts.push("<div style='margin-top:6px;font-weight:700;'>عينة من آخر " + sampleRows.length + " سجلات:</div>");
+      sampleRows.forEach(function (r) {
+        var keys = Object.keys(r).slice(0, 5);
+        var txt = keys.map(function (k) { return esc(k) + ": " + esc(r[k]); }).join(" | ");
+        parts.push("<div class='imp2-sample-item'>" + txt + "</div>");
+      });
+    }
+    box.innerHTML = parts.join("<br>");
+    box.style.display = "block";
+  }
+
+  async function commitBatchImport(table, rows, addedCols, mappedCols, skippedCols) {
+    setProgress(45, "جارٍ تجهيز الأعمدة...");
+    for (var a = 0; a < addedCols.length; a++) {
+      await execMainSql("ALTER TABLE [" + table + "] ADD COLUMN [" + addedCols[a] + "] TEXT;");
+    }
+
+    var maxRes = await execMainSql("SELECT MAX(id) AS mx FROM [" + table + "];");
+    var maxId = (maxRes && maxRes[0] && (maxRes[0].mx || maxRes[0].MX)) ? Number(maxRes[0].mx || maxRes[0].MX) : 0;
+    var startId = maxId + 1;
+
+    var BATCH = 200;
+    var total = rows.length;
+    var imported = 0;
+    for (var i = 0; i < total; i += BATCH) {
+      var chunk = rows.slice(i, i + BATCH);
+      for (var j = 0; j < chunk.length; j++) {
+        var src = chunk[j];
+        var cols = [];
+        var vals = [];
+        Object.keys(src).forEach(function (col) {
+          if (col === "id" || skippedCols.indexOf(col) !== -1) return;
+          var targetCol = mappedCols[col] || col;
+          var v = src[col];
+          if (IMP2_DATE_COLS.indexOf(targetCol) !== -1) v = validateDateText(v);
+          cols.push("[" + targetCol + "]");
+          vals.push(v === undefined ? null : v);
+        });
+        if (!cols.length) continue;
+        var ph = cols.map(function () { return "?"; }).join(",");
+        await execMainSql("INSERT INTO [" + table + "] (" + cols.join(",") + ") VALUES (" + ph + ");", vals);
+        imported++;
+      }
+      var pct = 50 + Math.round(((i + chunk.length) / Math.max(1, total)) * 45);
+      setProgress(pct, "جارٍ إدخال الدفعات: " + Math.min(i + chunk.length, total) + " / " + total);
+    }
+
+    localStorage.setItem(IMP2_LAST_KEY, JSON.stringify({ table: table, count: imported, startId: startId }));
+    var sample = await execMainSql("SELECT * FROM [" + table + "] WHERE id >= ? ORDER BY id DESC LIMIT 3;", [startId]);
+    setProgress(100, "اكتمل الاستيراد بنجاح");
+    setStatus("تم استيراد " + imported + " سجل بنجاح إلى جدول " + table + ".", "#0F766E");
+    renderSummary(imported, addedCols, mappedCols, skippedCols, Array.isArray(sample) ? sample : []);
+  }
+
+  function showMappingUI(table, rows, existingCols, newCols) {
+    var box = document.getElementById("importColumnMappingBox");
+    var list = document.getElementById("importColumnMappingList");
+    var confirmBtn = document.getElementById("imp2ConfirmMapBtn");
+    var cancelBtn = document.getElementById("imp2CancelMapBtn");
+    if (!box || !list || !confirmBtn || !cancelBtn) return;
+
+    var similar = findSimilarColumns(existingCols, newCols);
+    list.innerHTML = "";
+    newCols.forEach(function (nc, idx) {
+      var suggested = similar[nc] || "";
+      var row = document.createElement("div");
+      row.className = "imp2-map-row";
+      var opts = '<option value="">-- اختر عموداً موجوداً --</option>' +
+        existingCols.map(function (ec) {
+          return '<option value="' + esc(ec) + '"' + (ec === suggested ? ' selected' : '') + '>' + esc(ec) + '</option>';
+        }).join("");
+      row.innerHTML =
+        '<div class="imp2-map-col-name">' + esc(nc) + (suggested ? ' <span style="color:#0D9488;font-size:11px;">(مقترح: ' + esc(suggested) + ')</span>' : '') + '</div>' +
+        '<div class="imp2-map-controls">' +
+          '<select class="imp2-map-select" data-imp2-act="' + idx + '">' +
+            '<option value="add">إضافة كعمود جديد</option>' +
+            '<option value="map"' + (suggested ? ' selected' : '') + '>تعيين إلى عمود موجود</option>' +
+            '<option value="skip">تخطي العمود</option>' +
+          '</select>' +
+          '<select class="imp2-map-select" data-imp2-target="' + idx + '">' + opts + '</select>' +
+        '</div>';
+      list.appendChild(row);
+    });
+
+    box.style.display = "block";
+    setStatus("تم اكتشاف " + newCols.length + " عمود جديد. يرجى تأكيد الإجراء لكل عمود.", "#B45309");
+
+    confirmBtn.onclick = async function () {
+      var added = [], skipped = [], mapped = {};
+      for (var i = 0; i < newCols.length; i++) {
+        var act = list.querySelector('[data-imp2-act="' + i + '"]').value;
+        var tgt = list.querySelector('[data-imp2-target="' + i + '"]').value;
+        if (act === "add") added.push(newCols[i]);
+        else if (act === "skip") skipped.push(newCols[i]);
+        else if (act === "map") {
+          if (!tgt) { setStatus("يرجى اختيار العمود الهدف للعمود: " + newCols[i], "#DC2626"); return; }
+          mapped[newCols[i]] = tgt;
+        }
+      }
+      box.style.display = "none";
+      try {
+        await commitBatchImport(table, rows, added, mapped, skipped);
+      } catch (e) {
+        setStatus("خطأ أثناء الاستيراد: " + (e.message || e), "#DC2626");
+      }
+    };
+    cancelBtn.onclick = function () {
+      box.style.display = "none";
+      hideProgress();
+      setStatus("تم إلغاء عملية الاستيراد.", "#64748B");
+    };
+  }
+
+  window.openImportModal = async function () {
+    var m = document.getElementById("importDataModal");
+    if (m) m.style.display = "block";
+    try { await resolveTargetTable(); } catch (e) {}
+  };
+
+  window.closeImportModal = function () {
+    var m = document.getElementById("importDataModal");
+    if (m) m.style.display = "none";
+  };
+
+  window.executeImportProcess = async function () {
+    var inp = document.getElementById("importFileInput");
+    var file = inp && inp.files && inp.files[0];
+    if (!file) { setStatus("يرجى اختيار ملف أولاً.", "#DC2626"); return; }
+    try {
+      document.getElementById("imp2SummaryBox").style.display = "none";
+      document.getElementById("importColumnMappingBox").style.display = "none";
+      var table = await resolveTargetTable();
+      var rows = await parseSelectedFile(file);
+      if (!rows.length) { setStatus("الملف لا يحتوي على سجلات صالحة.", "#DC2626"); hideProgress(); return; }
+
+      var existingCols = await getExistingColumns(table);
+      var fileCols = Object.keys(rows[0]).filter(function (c) { return c !== "id"; });
+      var newCols = fileCols.filter(function (c) { return existingCols.indexOf(c) === -1; });
+
+      if (newCols.length) {
+        setProgress(35, "بانتظار مطابقة الأعمدة الجديدة...");
+        showMappingUI(table, rows, existingCols, newCols);
+        return;
+      }
+      await commitBatchImport(table, rows, [], {}, []);
+    } catch (e) {
+      hideProgress();
+      setStatus("خطأ: " + (e && e.message ? e.message : e), "#DC2626");
+    }
+  };
+
+  window.undoLastImport = async function () {
+    try {
+      var raw = localStorage.getItem(IMP2_LAST_KEY);
+      if (!raw) { setStatus("لا توجد عملية استيراد سابقة للتراجع عنها.", "#B45309"); return; }
+      var meta = JSON.parse(raw);
+      await execMainSql("DELETE FROM [" + meta.table + "] WHERE id >= ?;", [meta.startId]);
+      localStorage.removeItem(IMP2_LAST_KEY);
+      setStatus("تم التراجع عن آخر استيراد (" + meta.count + " سجل).", "#0F766E");
+    } catch (e) {
+      setStatus("خطأ في التراجع: " + (e.message || e), "#DC2626");
+    }
+  };
+
+  window.fetchLastRecordId = async function () {
+    try {
+      var table = await resolveTargetTable();
+      var res = await execMainSql("SELECT MAX(id) AS mx FROM [" + table + "];");
+      var mx = (res && res[0] && (res[0].mx || res[0].MX)) ? Number(res[0].mx || res[0].MX) : 0;
+      if (mx) {
+        document.getElementById("importEndIdInput").value = String(mx);
+        setStatus("آخر رقم سجل في جدول " + table + ": " + mx, "#0F766E");
+      } else {
+        setStatus("لا توجد سجلات في جدول " + table + ".", "#B45309");
+      }
+    } catch (e) {
+      setStatus("خطأ في عرض آخر سجل: " + (e.message || e), "#DC2626");
+    }
+  };
+
+  window.deleteRecordRange = async function () {
+    var s = parseInt(document.getElementById("importStartIdInput").value, 10);
+    var eId = parseInt(document.getElementById("importEndIdInput").value, 10);
+    if (isNaN(s) || isNaN(eId) || s > eId) {
+      setStatus("يرجى إدخال نطاق ID صحيح (البداية <= النهاية).", "#DC2626");
+      return;
+    }
+    try {
+      var table = await resolveTargetTable();
+      await execMainSql("DELETE FROM [" + table + "] WHERE id BETWEEN ? AND ?;", [s, eId]);
+      setStatus("تم حذف السجلات من " + s + " إلى " + eId + " في جدول " + table + ".", "#0F766E");
+    } catch (err) {
+      setStatus("خطأ أثناء الحذف: " + (err.message || err), "#DC2626");
+    }
+  };
+
+  document.addEventListener("change", function (ev) {
+    if (ev.target && ev.target.id === "importFileInput") {
+      var lbl = document.getElementById("imp2FileNameLabel");
+      var f = ev.target.files && ev.target.files[0];
+      if (lbl) lbl.textContent = f ? ("تم اختيار: " + f.name) : "اضغط لاختيار ملف للاستيراد (CSV, JSON, XML, XLSX)";
+    }
+  });
+})();
+</script>
 </body>
 </html>
