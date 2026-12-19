@@ -9710,31 +9710,95 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 </style>
 
 <style id="imp3-ux-polish">
-  /* 1. السماح لبطاقة النافذة الرئيسية بالتمرير العمودي بدون ضغط عناصرها */
+  /* 1. خلفية النافذة والبطاقة الرئيسية بهوية عصرية نظيفة */
   #imp3-modal .imp3-card {
     max-height: 92vh !important;
     overflow-y: auto !important;
+    background: #FFFFFF !important;
+    border-radius: 18px !important;
+    padding: 18px 16px !important;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22) !important;
+    border: 1px solid #E2E8F0 !important;
+    gap: 12px !important;
   }
 
-  /* 2. تكبير مساحة صندوق الأعمدة الجديدة ومنع انضغاطه */
+  /* 2. رأس النافذة والشارات العلوية */
+  #imp3-modal .imp3-title {
+    color: #0F172A !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.2px !important;
+  }
+  #imp3-modal .imp3-sub {
+    color: #64748B !important;
+    font-size: 12px !important;
+    margin-top: 2px !important;
+  }
+
+  /* 3. منطقة اختيار الملف (Dropzone) */
+  #imp3-modal .imp3-drop {
+    background: #F8FAFC !important;
+    border: 1.5px dashed #94A3B8 !important;
+    border-radius: 14px !important;
+    padding: 16px 12px !important;
+    transition: border-color 0.2s, background 0.2s !important;
+  }
+  #imp3-modal .imp3-drop:active {
+    background: #F1F5F9 !important;
+    border-color: #1E293B !important;
+  }
+
+  /* 4. حقول الإدخال وقائمة الترميز */
+  #imp3-modal .imp3-input,
+  #imp3-modal select {
+    height: 44px !important;
+    border-radius: 10px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #0F172A !important;
+    font-size: 13px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 5. شريط التقدم ورسالة الحالة */
+  #imp3-modal #imp3-progress-wrap {
+    height: 10px !important;
+    border-radius: 999px !important;
+    background: #E2E8F0 !important;
+    overflow: hidden !important;
+  }
+  #imp3-modal #imp3-progress-bar {
+    height: 100% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #0F766E, #14B8A6) !important;
+    transition: width 0.25s ease !important;
+  }
+  #imp3-modal #imp3-status {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+
+  /* 6. صندوق الأعمدة الجديدة واضح ومريح مع تمرير داخلي */
   #imp3-modal #imp3-map-box {
-    min-height: 380px !important;
-    max-height: 60vh !important;
+    min-height: 220px !important;
+    max-height: 360px !important;
     flex-shrink: 0 !important;
     overflow-y: auto !important;
-    padding: 14px 12px !important;
-    margin-top: 8px !important;
-    margin-bottom: 12px !important;
+    padding: 12px 10px !important;
+    margin: 4px 0 8px 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 10px !important;
     background: #F8FAFC !important;
     border: 1px solid #CBD5E1 !important;
     border-radius: 12px !important;
     box-sizing: border-box !important;
   }
-
-  /* 3. منع انضغاط أو قص بطاقة كل عمود ليظهر الاسم كاملاً فوق الأزرار الثلاثة */
   #imp3-modal #imp3-map-box > div {
     flex-shrink: 0 !important;
     display: flex !important;
@@ -9743,26 +9807,53 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
     padding: 12px 10px !important;
     background: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
-    border-radius: 8px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
     overflow: visible !important;
     box-sizing: border-box !important;
   }
 
-  /* توحيد ارتفاع وحجم خط زري «عرض آخر سجل (MAX ID)» و«حذف النطاق» */
+  /* 7. توحيد الأزرار الرئيسية والفرعية والسفلية */
+  #imp3-modal #imp3-start-btn,
+  #imp3-modal #imp3-confirm-map-btn,
+  #imp3-modal #imp3-undo-btn,
   #imp3-modal #imp3-last-id-btn,
   #imp3-modal #imp3-del-range-btn {
-    min-height: 44px !important;
-    height: 44px !important;
-    font-size: 12.5px !important;
+    min-height: 46px !important;
+    height: 46px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
     white-space: nowrap !important;
-    padding: 0 10px !important;
+    padding: 0 12px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: 7px !important;
+    box-sizing: border-box !important;
   }
 
-  /* إخفاء زر «معالجة واستيراد الملف» تلقائياً عندما يكون زر «تأكيد إجراءات الأعمدة» ظاهراً */
+  #imp3-modal #imp3-start-btn,
+  #imp3-modal #imp3-confirm-map-btn {
+    background: #1E293B !important;
+    color: #F8FAFC !important;
+    border: none !important;
+  }
+
+  #imp3-modal #imp3-undo-btn,
+  #imp3-modal #imp3-last-id-btn {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+    border: 1.5px solid #CBD5E1 !important;
+  }
+
+  #imp3-modal #imp3-del-range-btn {
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+  }
+
+  /* 8. إخفاء زر «معالجة واستيراد الملف» تلقائياً عندما يكون زر «تأكيد إجراءات الأعمدة» ظاهراً */
   #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="block"]) #imp3-start-btn,
   #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="inline"]) #imp3-start-btn,
   #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="flex"]) #imp3-start-btn {
