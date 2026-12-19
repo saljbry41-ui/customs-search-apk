@@ -11060,7 +11060,7 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
             if (winSummary) winSummary.innerText = `إجمالي النتائج: ${formatNum(data.total_records)}`;
             let headerHtml = '<tr>';
             data.columns.forEach(col => { headerHtml += `<th>${escapeHtml(col)}</th>`; });
-            headerHtml += '<th>تفاصيل</th></tr>';
+            headerHtml += '<th>تفاصيل</th><th>حذف</th></tr>';
             tableHeader.innerHTML = headerHtml;
 
             let bodyHtml = '';
@@ -11070,7 +11070,7 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
                     let val = row[col] !== undefined && row[col] !== null ? row[col] : '-';
                     bodyHtml += `<td>${escapeHtml(val)}</td>`;
                 });
-                bodyHtml += `<td><button class="btn btn-primary ui-btn-outline" style="padding: 3px 8px; font-size: 0.72rem; width: auto; border-radius: 5px;" onclick="showDetails(${row.id})">${svgIcon('eye', '', 'svg-icon-sm')}<span>تفاصيل</span></button></td></tr>`;
+                bodyHtml += `<td><button class="btn btn-primary ui-btn-outline" style="padding: 3px 8px; font-size: 0.72rem; width: auto; border-radius: 5px;" onclick="showDetails(${row.id})">${svgIcon('eye', '', 'svg-icon-sm')}<span>تفاصيل</span></button></td><td><button type="button" class="btn btn-red ui-btn-danger" style="padding: 3px 8px; font-size: 0.72rem; width: auto; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;" onclick="deleteSearchRecord(${row.id}, this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>حذف</span></button></td></tr>`;
             });
             tableBody.innerHTML = bodyHtml;
             const scrollBox = document.querySelector('.results-window-body .table-container');
@@ -20715,6 +20715,72 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
     };
   });
 })();
+</script>
+<script id="search-row-delete-js">
+window.deleteSearchRecord = async function (recordId, btn) {
+  if (recordId === undefined || recordId === null || recordId === '') {
+    alert('تعذر تحديد رقم السجل (ID).');
+    return;
+  }
+  if (!confirm('تحذير: سيتم حذف السجل رقم ' + recordId + ' نهائياً من قاعدة البيانات (costoms.db). هل أنت متأكد؟')) return;
+
+  var origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    btn.textContent = 'جارٍ الحذف...';
+  }
+
+  try {
+    var plugin = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative)
+      ? window.Capacitor.Plugins.CustomsNative : null;
+    if (!plugin || typeof plugin.executeSql !== 'function') {
+      throw new Error('جسر CustomsNative.executeSql غير متاح.');
+    }
+
+    var dbPath = '/storage/emulated/0/Bas/costoms.db';
+    var keys = ['customs_db_path', 'dbPath', 'db_path', 'selectedDbPath'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = (localStorage.getItem(keys[i]) || '').trim();
+      if (v) {
+        dbPath = v.toLowerCase().endsWith('.db') ? v : (v.replace(/\/+$/, '') + '/costoms.db');
+        break;
+      }
+    }
+
+    var tablesRes = await plugin.executeSql({
+      dbPath: dbPath,
+      sql: "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';",
+      params: []
+    });
+    var tRows = (tablesRes && Array.isArray(tablesRes.rows)) ? tablesRes.rows :
+                ((tablesRes && Array.isArray(tablesRes.data)) ? tablesRes.data : (Array.isArray(tablesRes) ? tablesRes : []));
+    var tNames = tRows.map(function (r) { return r.name || r.NAME || Object.values(r)[0]; }).filter(Boolean);
+    var tableName = tNames.indexOf('users') !== -1 ? 'users' : (tNames[0] || 'users');
+
+    await plugin.executeSql({ dbPath: dbPath, sql: 'PRAGMA busy_timeout = 5000;', params: [] }).catch(function () {});
+    await plugin.executeSql({
+      dbPath: dbPath,
+      sql: 'DELETE FROM "' + tableName + '" WHERE id = ?;',
+      params: [recordId]
+    });
+
+    if (btn) {
+      var tr = btn.closest('tr');
+      if (tr) tr.remove();
+    }
+    if (typeof setStatusMessage === 'function') {
+      setStatusMessage('check', 'تم حذف السجل رقم ' + recordId + ' بنجاح.');
+    }
+  } catch (err) {
+    alert('حدث خطأ أثناء الحذف: ' + (err.message || err));
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '';
+      btn.innerHTML = origHtml;
+    }
+  }
+};
 </script>
 </body>
 </html>
