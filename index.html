@@ -9710,27 +9710,45 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 </style>
 
 <style id="imp3-ux-polish">
-  /* تحسين صندوق الأعمدة الجديدة ليكون واضحاً ومريحاً مع تمرير داخلي */
-  #imp3-modal #imp3-map-box {
-    max-height: 220px !important;
+  /* 1. السماح لبطاقة النافذة الرئيسية بالتمرير العمودي بدون ضغط عناصرها */
+  #imp3-modal .imp3-card {
+    max-height: 92vh !important;
     overflow-y: auto !important;
-    padding: 8px !important;
-    gap: 8px !important;
+  }
+
+  /* 2. تكبير مساحة صندوق الأعمدة الجديدة ومنع انضغاطه */
+  #imp3-modal #imp3-map-box {
+    min-height: 220px !important;
+    max-height: 360px !important;
+    flex-shrink: 0 !important;
+    overflow-y: auto !important;
+    padding: 12px 10px !important;
+    margin-top: 6px !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
     background: #F8FAFC !important;
     border: 1px solid #CBD5E1 !important;
     border-radius: 10px !important;
+    box-sizing: border-box !important;
   }
+
+  /* 3. منع انضغاط أو قص بطاقة كل عمود ليظهر الاسم كاملاً فوق الأزرار الثلاثة */
   #imp3-modal #imp3-map-box > div {
+    flex-shrink: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
-    padding: 10px !important;
+    gap: 8px !important;
+    padding: 12px 10px !important;
     background: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
     border-radius: 8px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
   }
 
-  /* توحيد ارتفاع وحجم خط زري «عرض آخر سجل (MAX ID)» و«حذف النطاق» على سطر واحد */
+  /* توحيد ارتفاع وحجم خط زري «عرض آخر سجل (MAX ID)» و«حذف النطاق» */
   #imp3-modal #imp3-last-id-btn,
   #imp3-modal #imp3-del-range-btn {
     min-height: 44px !important;
