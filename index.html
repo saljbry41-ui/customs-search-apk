@@ -9844,6 +9844,11 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
                 <div class="search-grid">
                     
                     <button type="button" id="clearFieldsBtn" class="btn btn-red ui-btn-danger" onclick="clearFields()">مسح المعلومات</button>
+<button type="button" id="openImportModalBtn" class="btn ui-btn-outline" onclick="openImportModal()" style="background:#1E293B; color:#F8FAFC; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  <span>استيراد</span>
+</button>
+
 </div>
 
                 <div class="bottom-actions" style="grid-template-columns: 1fr;">
@@ -20776,5 +20781,28 @@ window.deleteSearchRecord = async function (recordId, btn) {
   }
 };
 </script>
+
+<script id="imp3-bridge-override">
+(function() {
+  var origOpen = window.openImportModal;
+  window.openImportModal = function() {
+    var imp3 = document.getElementById("imp3-modal") || document.getElementById("importDataModal");
+    if (imp3) {
+      imp3.style.display = "flex";
+      return;
+    }
+    if (typeof origOpen === "function") origOpen();
+  };
+  var origClose = window.closeImportModal;
+  window.closeImportModal = function() {
+    var m1 = document.getElementById("imp3-modal");
+    var m2 = document.getElementById("importDataModal");
+    if (m1) m1.style.display = "none";
+    if (m2) m2.style.display = "none";
+    if (typeof origClose === "function" && !m1 && !m2) origClose();
+  };
+})();
+</script>
+
 </body>
 </html>
