@@ -9708,6 +9708,50 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
   padding: 10px; font-size: 11px; color: #1E293B; display: none; white-space: pre-wrap; max-height: 180px; overflow-y: auto;
 }
 </style>
+
+<style id="imp3-ux-polish">
+  /* تحسين صندوق الأعمدة الجديدة ليكون واضحاً ومريحاً مع تمرير داخلي */
+  #imp3-modal #imp3-map-box {
+    max-height: 220px !important;
+    overflow-y: auto !important;
+    padding: 8px !important;
+    gap: 8px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+  }
+  #imp3-modal #imp3-map-box > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 10px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 8px !important;
+  }
+
+  /* توحيد ارتفاع وحجم خط زري «عرض آخر سجل (MAX ID)» و«حذف النطاق» على سطر واحد */
+  #imp3-modal #imp3-last-id-btn,
+  #imp3-modal #imp3-del-range-btn {
+    min-height: 44px !important;
+    height: 44px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  /* إخفاء زر «معالجة واستيراد الملف» تلقائياً عندما يكون زر «تأكيد إجراءات الأعمدة» ظاهراً */
+  #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="block"]) #imp3-start-btn,
+  #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="inline"]) #imp3-start-btn,
+  #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="flex"]) #imp3-start-btn {
+    display: none !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -20801,6 +20845,56 @@ window.deleteSearchRecord = async function (recordId, btn) {
     if (m2) m2.style.display = "none";
     if (typeof origClose === "function" && !m1 && !m2) origClose();
   };
+})();
+</script>
+
+
+<script id="imp3-ux-polish-js">
+(function () {
+  var undoSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  function applyPolish() {
+    // 1. تحديث أيقونة زر التراجع إلى Undo
+    var undoBtn = document.getElementById("imp3-undo-btn");
+    if (undoBtn && !undoBtn.dataset.undoIconFixed) {
+      undoBtn.innerHTML = undoSvg + '<span>تراجع عن آخر استيراد</span>';
+      undoBtn.style.display = "inline-flex";
+      undoBtn.style.alignItems = "center";
+      undoBtn.style.justifyContent = "center";
+      undoBtn.style.gap = "8px";
+      undoBtn.dataset.undoIconFixed = "1";
+    }
+
+    // 2. اختصار نص خيار الترميز التلقائي إلى «تلقائي (عربي + UTF-8)»
+    var selects = document.querySelectorAll("#imp3-modal select");
+    selects.forEach(function (sel) {
+      for (var i = 0; i < sel.options.length; i++) {
+        var opt = sel.options[i];
+        if (/Windows-1256|ISO-8859-6/.test(opt.text) && /تلقائي/.test(opt.text)) {
+          opt.text = "تلقائي (عربي + UTF-8)";
+        }
+      }
+    });
+
+    // 3. ضمان عدم ازدواجية زري التأكيد والمعالجة في نفس الوقت
+    var confirmBtn = document.getElementById("imp3-confirm-map-btn");
+    var startBtn = document.getElementById("imp3-start-btn");
+    if (confirmBtn && startBtn) {
+      var confirmVisible = window.getComputedStyle(confirmBtn).display !== "none";
+      startBtn.style.display = confirmVisible ? "none" : "";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    applyPolish();
+    var confirmBtn = document.getElementById("imp3-confirm-map-btn");
+    if (confirmBtn && window.MutationObserver) {
+      new MutationObserver(applyPolish).observe(confirmBtn, { attributes: true, attributeFilter: ["style", "class"] });
+    }
+    var modal = document.getElementById("imp3-modal");
+    if (modal && window.MutationObserver) {
+      new MutationObserver(applyPolish).observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
+    }
+  });
 })();
 </script>
 
