@@ -20807,18 +20807,20 @@ window.deleteSearchRecord = async function (recordId, btn) {
 
 
 <!-- تحسين واجهة إدارة الأعمدة الجديدة (#imp3-map-box) -->
+<!-- تحسين وإصلاح واجهة إدارة الأعمدة الجديدة (#imp3-map-box) -->
 <style id="imp3-ux-polish">
   #imp3-modal,
   #imp3-modal * {
     box-sizing: border-box;
   }
 
+  /* 1. حاوية الأعمدة الجديدة */
   #imp3-modal #imp3-map-box {
     display: flex !important;
     flex-direction: column !important;
     gap: 10px !important;
     padding: 12px !important;
-    min-height: 250px !important;
+    min-height: 220px !important;
     max-height: 390px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -20830,6 +20832,23 @@ window.deleteSearchRecord = async function (recordId, btn) {
     -webkit-overflow-scrolling: touch;
   }
 
+  /* رسالة المطابقة عندما لا توجد أعمدة جديدة */
+  #imp3-match-notice {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: 1px solid #BBF7D0;
+    background: #F0FDF4;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 700;
+    direction: rtl;
+  }
+
+  /* منع قصّ نصوص التنبيه */
   #imp3-modal .imp3-status,
   #imp3-modal #imp3-status,
   #imp3-modal #imp3-map-title {
@@ -20839,6 +20858,7 @@ window.deleteSearchRecord = async function (recordId, btn) {
     line-height: 1.6 !important;
   }
 
+  /* 2. شريط الإجراءات الجماعية والعدّاد */
   #imp3-bulk-toolbar {
     display: flex;
     align-items: center;
@@ -20883,6 +20903,7 @@ window.deleteSearchRecord = async function (recordId, btn) {
   .imp3-bulk-btn[data-bulk="add"] { border-color: #BBF7D0; background: #F0FDF4; color: #166534; }
   .imp3-bulk-btn[data-bulk="skip"] { border-color: #FECACA; background: #FEF2F2; color: #991B1B; }
 
+  /* 3. بطاقة كل عمود جديد */
   #imp3-map-box .imp3-col-card,
   #imp3-map-box > div:not(#imp3-bulk-toolbar) {
     background: #FFFFFF !important;
@@ -20903,6 +20924,7 @@ window.deleteSearchRecord = async function (recordId, btn) {
     justify-content: space-between;
     gap: 8px;
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .imp3-col-name {
@@ -20910,6 +20932,8 @@ window.deleteSearchRecord = async function (recordId, btn) {
     font-weight: 700;
     color: #1E293B;
     word-break: break-word;
+    flex: 1;
+    min-width: 120px;
   }
 
   .imp3-col-badge {
@@ -20927,6 +20951,7 @@ window.deleteSearchRecord = async function (recordId, btn) {
   .imp3-col-badge.is-skip { background: #FEE2E2; color: #991B1B; }
   .imp3-col-badge.is-map { background: #DBEAFE; color: #1E3A8A; }
 
+  /* 4. صف أزرار الاختيار الثلاثة المتساوي */
   #imp3-map-box .imp3-seg-row,
   #imp3-map-box .imp3-actions {
     display: grid !important;
@@ -20943,13 +20968,13 @@ window.deleteSearchRecord = async function (recordId, btn) {
     border: 1px solid #CBD5E1 !important;
     background: #F8FAFC !important;
     color: #334155 !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     font-weight: 600 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 4px !important;
-    padding: 0 6px !important;
+    padding: 0 5px !important;
     cursor: pointer !important;
     white-space: nowrap !important;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -20979,6 +21004,7 @@ window.deleteSearchRecord = async function (recordId, btn) {
     color: #1E3A8A !important;
   }
 
+  /* 5. القائمة المنسدلة للعمود المقابل */
   #imp3-map-box select {
     width: 100% !important;
     height: 40px !important;
@@ -20995,10 +21021,13 @@ window.deleteSearchRecord = async function (recordId, btn) {
 <script id="imp3-ux-polish-js">
 (function () {
   const ICONS = {
-    add: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
-    skip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
-    map: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>'
+    add: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    skip: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+    map: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>',
+    check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
   };
+
+  let lastCardCount = 0;
 
   function getCards(box) {
     return Array.from(box.children).filter(el => el.id !== 'imp3-bulk-toolbar' && el.tagName === 'DIV');
@@ -21011,6 +21040,28 @@ window.deleteSearchRecord = async function (recordId, btn) {
     if (d === 'skip' || t.includes('تخطي')) return 'skip';
     if (d === 'map' || t.includes('تعيين')) return 'map';
     return '';
+  }
+
+  function ensureMatchNotice(box) {
+    let notice = document.getElementById('imp3-match-notice');
+    if (!notice && box.parentElement) {
+      notice = document.createElement('div');
+      notice.id = 'imp3-match-notice';
+      notice.innerHTML = ICONS.check + '<span>جميع الأعمدة مطابقة للجدول — جاري الاستيراد...</span>';
+      box.parentElement.insertBefore(notice, box);
+    }
+    return notice;
+  }
+
+  function showMatchNotice(show) {
+    const box = document.getElementById('imp3-map-box');
+    if (!box) return;
+    const notice = ensureMatchNotice(box);
+    if (!notice) return;
+    notice.style.display = show ? 'flex' : 'none';
+    if (show) {
+      notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   function updateCardVisuals(card) {
@@ -21083,18 +21134,23 @@ window.deleteSearchRecord = async function (recordId, btn) {
           match.click();
         }
       });
-      refreshBox();
+      refreshBox(false);
     });
 
     box.prepend(tb);
   }
 
-  function refreshBox() {
+  function refreshBox(allowScroll) {
     const box = document.getElementById('imp3-map-box');
     if (!box) return;
     const cards = getCards(box);
-    if (!cards.length) return;
 
+    if (!cards.length) {
+      lastCardCount = 0;
+      return;
+    }
+
+    showMatchNotice(false);
     ensureToolbar(box);
 
     let doneCount = 0;
@@ -21127,35 +21183,64 @@ window.deleteSearchRecord = async function (recordId, btn) {
     if (counter) {
       counter.textContent = 'تم تحديد ' + doneCount + ' من ' + cards.length;
     }
+
+    // التمرير التلقائي عند ظهور الأعمدة الجديدة لأول مرة
+    if (allowScroll && lastCardCount === 0 && cards.length > 0) {
+      setTimeout(() => {
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+    lastCardCount = cards.length;
   }
 
+  // عند الضغط على زر «معالجة واستيراد الملف»، تحقق بعد قليل إذا لم تظهر أعمدة جديدة
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#imp3-map-box button:not(.imp3-bulk-btn)');
-    if (!btn) return;
-    const card = btn.closest('#imp3-map-box > div');
-    if (!card) return;
-    const type = detectActionType(btn);
-    if (!type) return;
-    card.querySelectorAll('button:not(.imp3-bulk-btn)').forEach(b => {
-      b.classList.remove('is-selected-add', 'is-selected-skip', 'is-selected-map');
-    });
-    btn.classList.add('is-selected-' + type);
-    setTimeout(refreshBox, 30);
+    const target = e.target.closest('#imp3-modal button');
+    if (!target) return;
+
+    const btnTxt = (target.textContent || '').trim();
+    if (btnTxt.includes('معالجة واستيراد')) {
+      showMatchNotice(false);
+      setTimeout(() => {
+        const box = document.getElementById('imp3-map-box');
+        if (!box) return;
+        const cards = getCards(box);
+        if (cards.length > 0) {
+          refreshBox(true);
+        } else {
+          showMatchNotice(true);
+        }
+      }, 900);
+      return;
+    }
+
+    if (target.closest('#imp3-map-box') && !target.classList.contains('imp3-bulk-btn')) {
+      const card = target.closest('#imp3-map-box > div');
+      if (!card) return;
+      const type = detectActionType(target);
+      if (!type) return;
+      card.querySelectorAll('button:not(.imp3-bulk-btn)').forEach(b => {
+        b.classList.remove('is-selected-add', 'is-selected-skip', 'is-selected-map');
+      });
+      target.classList.add('is-selected-' + type);
+      setTimeout(() => refreshBox(false), 30);
+    }
   });
 
   document.addEventListener('change', (e) => {
     if (e.target.closest('#imp3-map-box select')) {
-      setTimeout(refreshBox, 20);
+      setTimeout(() => refreshBox(false), 20);
     }
   });
 
-  const observer = new MutationObserver(() => refreshBox());
+  const observer = new MutationObserver(() => refreshBox(true));
 
   document.addEventListener('DOMContentLoaded', () => {
     const box = document.getElementById('imp3-map-box');
     if (box) {
+      ensureMatchNotice(box);
       observer.observe(box, { childList: true });
-      refreshBox();
+      refreshBox(false);
     }
   });
 })();
