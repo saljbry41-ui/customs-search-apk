@@ -21080,9 +21080,14 @@ window.deleteSearchRecord = async function (recordId, btn) {
     const headerIdx = [];
     rawHeaders.forEach((h, i) => {
       if (!h) return;
-      if (seen.has(h)) throw new Error("تم العثور على اسم عمود مكرر في الملف: " + h);
-      seen.add(h);
-      headerIdx.push({ name: h, idx: i });
+      let colName = h;
+      let dupN = 1;
+      while (seen.has(colName.toLowerCase())) {
+        colName = h + "." + dupN;
+        dupN++;
+      }
+      seen.add(colName.toLowerCase());
+      headerIdx.push({ name: colName, idx: i });
     });
     if (!headerIdx.length) throw new Error("لم يتم العثور على رؤوس أعمدة صالحة.");
     const dataRows = rows.slice(1).map((r) => {
@@ -21238,9 +21243,14 @@ window.deleteSearchRecord = async function (recordId, btn) {
     const headerIdx = [];
     rawHeaders.forEach((h, i) => {
       if (!h) return;
-      if (seen.has(h)) throw new Error("تم العثور على اسم عمود مكرر في Excel: " + h);
-      seen.add(h);
-      headerIdx.push({ name: h, idx: i });
+      let colName = h;
+      let dupN = 1;
+      while (seen.has(colName.toLowerCase())) {
+        colName = h + "." + dupN;
+        dupN++;
+      }
+      seen.add(colName.toLowerCase());
+      headerIdx.push({ name: colName, idx: i });
     });
     const rows = matrix.slice(1).map((r) => {
       const obj = {};

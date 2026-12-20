@@ -9615,9 +9615,549 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 </style>
 
 
-<style id="clear-btn-fullrow-fix">
-body #searchView .search-grid:has(> #clearFieldsBtn){grid-template-columns:1fr!important}
-body #searchView .search-grid > #clearFieldsBtn{grid-column:1/-1!important;flex:1 1 100%!important;width:100%!important}
+<style id="cimp-css">
+body #searchView .search-grid:has(> #clearFieldsBtn):has(> #openImportModalBtn) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+}
+body #searchView .search-grid button#openImportModalBtn.cimp-trigger-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1.5px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  box-shadow: 0 2px 6px rgba(30, 41, 59, 0.14) !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, opacity 0.12s ease !important;
+}
+body #searchView .search-grid button#openImportModalBtn.cimp-trigger-btn:active {
+  transform: scale(0.98) !important;
+  opacity: 0.92 !important;
+}
+body #searchView .search-grid button#openImportModalBtn.cimp-trigger-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: none !important;
+  stroke: #F8FAFC !important;
+  stroke-width: 1.9 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  flex-shrink: 0 !important;
+}
+
+.cimp-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(2px);
+  padding: 14px;
+  align-items: center;
+  justify-content: center;
+  direction: rtl;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.cimp-overlay.open { display: flex; }
+#cimp-modal { z-index: 10050; }
+#cimp-col-modal { z-index: 10060; }
+#cimp-sample-modal { z-index: 10070; }
+
+.cimp-overlay *, .cimp-overlay *::before, .cimp-overlay *::after {
+  box-sizing: border-box;
+}
+.cimp-dialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.28);
+  color: #0F172A;
+}
+.cimp-head {
+  background: #1E293B;
+  color: #F8FAFC;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.cimp-head-main { min-width: 0; flex: 1; }
+.cimp-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cimp-title svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #F8FAFC;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.cimp-meta {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #CBD5E1;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.cimp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.14);
+  border: 1px solid rgba(248, 250, 252, 0.22);
+  color: #F8FAFC;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.cimp-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 250, 252, 0.22);
+  background: rgba(248, 250, 252, 0.08);
+  color: #F8FAFC;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+.cimp-x svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cimp-body {
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.cimp-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cimp-card-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1E293B;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cimp-card-title svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #1E293B;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.cimp-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 82px;
+  padding: 12px;
+  border: 1.5px dashed #94A3B8;
+  border-radius: 10px;
+  background: #F8FAFC;
+  text-align: center;
+  cursor: pointer;
+}
+.cimp-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.cimp-drop svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #1E293B;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cimp-drop-txt {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1E293B;
+  word-break: break-word;
+}
+.cimp-drop-sub {
+  font-size: 0.72rem;
+  color: #64748B;
+}
+.cimp-field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cimp-lbl {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #475569;
+}
+.cimp-select, .cimp-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  border: 1px solid #CBD5E1;
+  border-radius: 9px;
+  background: #F8FAFC;
+  color: #0F172A;
+  font-size: 0.84rem;
+  font-family: inherit;
+  outline: none;
+}
+.cimp-select:focus, .cimp-input:focus {
+  border-color: #1E293B;
+  background: #FFFFFF;
+}
+.cimp-prog-wrap {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+.cimp-prog-bar {
+  width: 0%;
+  height: 100%;
+  background: #1E293B;
+  border-radius: 999px;
+  transition: width 0.16s ease;
+}
+.cimp-status {
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: #334155;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 36px;
+  word-break: break-word;
+}
+.cimp-status.err {
+  color: #B91C1C;
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+.cimp-status.ok {
+  color: #0F766E;
+  background: #F0FDFA;
+  border-color: #99F6E4;
+}
+.cimp-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.cimp-btn:active:not(:disabled) { transform: scale(0.985); }
+.cimp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.cimp-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.cimp-btn-primary {
+  background: #1E293B;
+  color: #F8FAFC;
+  border-color: #1E293B;
+}
+.cimp-btn-soft {
+  background: #F8FAFC;
+  color: #1E293B;
+  border-color: #CBD5E1;
+}
+.cimp-btn-danger {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FECACA;
+}
+.cimp-btn-mgr {
+  justify-content: space-between;
+  background: #FFFFFF;
+  color: #1E293B;
+  border: 1.5px solid #1E293B;
+}
+.cimp-btn-mgr.complete {
+  background: #F0FDFA;
+  color: #0F766E;
+  border-color: #0F766E;
+}
+.cimp-btn-mgr-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.cimp-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #1E293B;
+  border: 1px solid #CBD5E1;
+  white-space: nowrap;
+}
+.cimp-btn-mgr.complete .cimp-pill {
+  background: #CCFBF1;
+  color: #0F766E;
+  border-color: #99F6E4;
+}
+.cimp-locked {
+  opacity: 0.52;
+}
+.cimp-hidden { display: none !important; }
+.cimp-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cimp-maxid-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cimp-maxid-row .cimp-btn { flex: 1; }
+.cimp-maxid-val {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  color: #1E293B;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Sub-modal toolbar & column cards */
+.cimp-toolbar {
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cimp-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cimp-msg { font-size: 0.76rem; font-weight: 600; color: #475569; }
+.cimp-msg.ok { color: #0F766E; }
+.cimp-msg.warn { color: #B45309; }
+.cimp-bulk {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cimp-tbtn {
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1E293B;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cimp-tbtn.accent {
+  background: #1E293B;
+  border-color: #1E293B;
+  color: #F8FAFC;
+}
+.cimp-col-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 11px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cimp-col-card.done { border-color: #0F766E; }
+.cimp-col-card.err { border-color: #DC2626; background: #FEF2F2; }
+.cimp-cname {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #1E293B;
+  word-break: break-word;
+}
+.cimp-sug {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1E293B;
+  font-size: 0.73rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cimp-sug svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.cimp-acts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cimp-act {
+  min-height: 38px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cimp-act.active {
+  background: #1E293B;
+  border-color: #1E293B;
+  color: #F8FAFC;
+}
+.cimp-err-box {
+  display: none;
+  white-space: pre-line;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.cimp-err-box.open { display: block; }
+.cimp-foot {
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cimp-hint { font-size: 0.75rem; font-weight: 600; color: #475569; text-align: center; }
+.cimp-hint.ok { color: #0F766E; }
+.cimp-hint.warn { color: #B45309; }
+
+/* Summary & Sample */
+.cimp-sumgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.cimp-sumbox {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.cimp-sumnum { font-size: 1.15rem; font-weight: 800; color: #1E293B; }
+.cimp-sumlbl { font-size: 0.72rem; color: #64748B; margin-top: 2px; }
+.cimp-kv {
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr;
+  gap: 5px 10px;
+  font-size: 0.77rem;
+  line-height: 1.45;
+}
+.cimp-k { color: #64748B; font-weight: 600; word-break: break-word; }
+.cimp-v { color: #0F172A; font-weight: 600; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -9755,6 +10295,7 @@ body #searchView .search-grid > #clearFieldsBtn{grid-column:1/-1!important;flex:
                 <div class="search-grid">
                     
                     <button type="button" id="clearFieldsBtn" class="btn btn-red ui-btn-danger" onclick="clearFields()">مسح المعلومات</button>
+                    <button type="button" id="openImportModalBtn" class="btn ui-btn-outline cimp-trigger-btn" onclick="openImportModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>استيراد</span></button>
 
 </div>
 
@@ -19980,5 +20521,1442 @@ window.deleteSearchRecord = async function (recordId, btn) {
 
 
 
+<div id="cimp-modal" class="cimp-overlay" role="dialog" aria-modal="true" aria-labelledby="cimp-modal-title">
+  <div class="cimp-dialog">
+    <div class="cimp-head">
+      <div class="cimp-head-main">
+        <h3 class="cimp-title" id="cimp-modal-title">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>استيراد وإدارة السجلات</span>
+        </h3>
+        <div class="cimp-meta">
+          <span id="cimp-db-lbl">قاعدة البيانات: غير محددة</span>
+          <span class="cimp-badge" id="cimp-table-badge">الجدول: —</span>
+        </div>
+      </div>
+      <button type="button" class="cimp-x" id="cimp-close-btn" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="cimp-body">
+      <div class="cimp-card">
+        <h4 class="cimp-card-title">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>استيراد ملف بيانات</span>
+        </h4>
+        <label class="cimp-drop" for="cimp-file-input">
+          <input type="file" id="cimp-file-input" accept=".csv,.xlsx,.xls,.json,.xml">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="cimp-drop-txt" id="cimp-file-name">اضغط لاختيار ملف للاستيراد</span>
+          <span class="cimp-drop-sub">CSV ، Excel (.xlsx / .xls) ، JSON ، XML</span>
+        </label>
+        <div class="cimp-field-row">
+          <label class="cimp-lbl" for="cimp-enc-select">ترميز الملف النصي</label>
+          <select id="cimp-enc-select" class="cimp-select">
+            <option value="auto">تلقائي (UTF-8 / UTF-16 / Windows-1256)</option>
+            <option value="utf-8">UTF-8</option>
+            <option value="utf-16">UTF-16</option>
+            <option value="windows-1256">Windows-1256 (عربي)</option>
+            <option value="iso-8859-6">ISO-8859-6 (عربي)</option>
+          </select>
+        </div>
+        <div class="cimp-prog-wrap" aria-label="تقدم الاستيراد">
+          <div class="cimp-prog-bar" id="cimp-prog-bar"></div>
+        </div>
+        <div class="cimp-status" id="cimp-status">جاهز لاستيراد البيانات.</div>
+        <button type="button" class="cimp-btn cimp-btn-mgr cimp-hidden" id="cimp-mgr-btn">
+          <span class="cimp-btn-mgr-main">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="16" rx="1.5"/><path d="M9 12h6"/><path d="m12.5 9.5 2.5 2.5-2.5 2.5"/></svg>
+            <span>إدارة الأعمدة الجديدة</span>
+          </span>
+          <span class="cimp-pill" id="cimp-mgr-cnt">تم تحديد 0 من 0</span>
+        </button>
+        <button type="button" class="cimp-btn cimp-btn-primary cimp-hidden" id="cimp-confirm-btn">
+          <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+          <span>تأكيد إجراءات الأعمدة ومتابعة الاستيراد</span>
+        </button>
+        <button type="button" class="cimp-btn cimp-btn-primary" id="cimp-process-btn">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>معالجة واستيراد الملف</span>
+        </button>
+        <button type="button" class="cimp-btn cimp-btn-soft" id="cimp-undo-btn" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6.4 2.6L3 13"/></svg>
+          <span>تراجع عن آخر استيراد</span>
+        </button>
+      </div>
+      <div class="cimp-card">
+        <h4 class="cimp-card-title">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span>إدارة السجلات وحذف نطاق (ID)</span>
+        </h4>
+        <div class="cimp-grid2">
+          <div class="cimp-field-row">
+            <label class="cimp-lbl" for="cimp-start-id">بداية النطاق (ID)</label>
+            <input type="text" inputmode="numeric" id="cimp-start-id" class="cimp-input" placeholder="مثال: 1001">
+          </div>
+          <div class="cimp-field-row">
+            <label class="cimp-lbl" for="cimp-end-id">نهاية النطاق (ID)</label>
+            <input type="text" inputmode="numeric" id="cimp-end-id" class="cimp-input" placeholder="مثال: 1500">
+          </div>
+        </div>
+        <div class="cimp-maxid-row">
+          <button type="button" class="cimp-btn cimp-btn-soft" id="cimp-maxid-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            <span>عرض آخر سجل (MAX ID)</span>
+          </button>
+          <span class="cimp-maxid-val" id="cimp-maxid-pill">—</span>
+        </div>
+        <button type="button" class="cimp-btn cimp-btn-danger" id="cimp-delete-btn">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <span>حذف النطاق المحدد</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cimp-col-modal" class="cimp-overlay" role="dialog" aria-modal="true" aria-labelledby="cimp-col-title">
+  <div class="cimp-dialog">
+    <div class="cimp-head">
+      <div class="cimp-head-main">
+        <h4 class="cimp-title" id="cimp-col-title">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="16" rx="1.5"/><path d="M9 12h6"/><path d="m12.5 9.5 2.5 2.5-2.5 2.5"/></svg>
+          <span>إدارة الأعمدة الجديدة</span>
+        </h4>
+        <div class="cimp-meta">اختر إجراءً صريحاً لكل عمود جديد (إضافة / تخطي / تعيين لموجود)</div>
+      </div>
+      <button type="button" class="cimp-x" id="cimp-col-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="cimp-toolbar">
+      <div class="cimp-stats">
+        <span class="cimp-pill" id="cimp-sub-cnt">تم تحديد 0 من 0</span>
+        <span class="cimp-msg" id="cimp-sub-msg"></span>
+      </div>
+      <div class="cimp-bulk">
+        <button type="button" class="cimp-tbtn" id="cimp-add-all">إضافة الكل</button>
+        <button type="button" class="cimp-tbtn" id="cimp-skip-all">تخطي الكل</button>
+        <button type="button" class="cimp-tbtn accent" id="cimp-smart-all">الاقتراحات الذكية</button>
+      </div>
+    </div>
+    <div class="cimp-body" id="cimp-col-body"></div>
+    <div class="cimp-foot">
+      <div class="cimp-hint" id="cimp-sub-hint"></div>
+      <button type="button" class="cimp-btn cimp-btn-primary" id="cimp-col-save">
+        <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+        <span>حفظ الاختيارات وإغلاق</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="cimp-sample-modal" class="cimp-overlay" role="dialog" aria-modal="true" aria-labelledby="cimp-smp-title">
+  <div class="cimp-dialog">
+    <div class="cimp-head">
+      <div class="cimp-head-main">
+        <h4 class="cimp-title" id="cimp-smp-title">
+          <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+          <span>ملخص الاستيراد والعينة</span>
+        </h4>
+        <div class="cimp-meta">ملخص العمليات وآخر 3 سجلات أُدرجت فعلياً</div>
+      </div>
+      <button type="button" class="cimp-x" id="cimp-smp-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="cimp-body" id="cimp-smp-body"></div>
+    <div class="cimp-foot">
+      <button type="button" class="cimp-btn cimp-btn-primary" id="cimp-smp-ok">
+        <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+        <span>موافق</span>
+      </button>
+    </div>
+  </div>
+</div>
+<script id="cimp-js">
+(function () {
+  "use strict";
+
+  const DB_PATH_KEYS = ["customs_ui_theme", "customs_db_path", "db_path", "customs_user_account_v1", "audit_db_path_v1", "customs_custom_db_path", "customs_save_dir", "customs_reports_dir", "customs_db_dir", "custom_db_dir", "db_folder_path", "dbFolder", "dbPath", "selected_db_folder", "selectedDbPath", "selected_db_path"];
+  const SUPPORTED_EXT = [".csv", ".xlsx", ".xls", ".json", ".xml"];
+  const AUTO_ENCODINGS = ["utf-8", "utf-16", "windows-1256", "iso-8859-6", "windows-1252"];
+  const NULL_TOKENS = new Set(["", "null", "none", "nan"]);
+  const UNDO_KEY = "cimp_last_import_range";
+  const BATCH_SIZE = 500;
+  const DATE_COLS_NORM = new Set(["تاريخالبيان", "تاريخالايصال"]);
+  const TABLE_HINT_COLS = new Set([
+    "تاريخالبيان", "تاريخالايصال", "رقمالبيان", "المستورد",
+    "رقمالمستورد", "اسمالمستورد", "الوصف", "البند", "المنشا", "المركز"
+  ]);
+  const BASIC_SAMPLE_COLS = ["اسم", "تاريخ البيان", "تاريخ الايصال", "مبلغ"];
+  const WORD_MAP = {
+    date: "تاريخ", name: "اسم", id: "رقم", number: "رقم",
+    amount: "مبلغ", price: "سعر", quantity: "كمية", qty: "كمية",
+    total: "اجمالي", weight: "وزن", code: "رمز", type: "نوع",
+    desc: "وصف", description: "وصف"
+  };
+  const SVG_SPARK = '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>';
+
+  const state = {
+    dbPath: "",
+    tableName: "",
+    idCol: "id",
+    hasIdCol: false,
+    existingCols: [],
+    selectedFile: null,
+    pending: null,
+    decisions: {},
+    suggestions: {},
+    busy: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function quoteIdent(name) {
+    return '"' + String(name).replace(/"/g, '""') + '"';
+  }
+
+  function toAsciiDigits(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  }
+
+  function normalizeDbPath(raw) {
+    if (!raw) return "";
+    const s0 = String(raw).trim();
+    if (!s0 || s0.startsWith("{") || s0.startsWith("[")) return "";
+    let s = s0.startsWith("/") ? s0 : (s0.includes("/") ? "/" + s0 : "");
+    if (!s) return "";
+    s = s.replace(/\/+$/, "");
+    const low = s.toLowerCase();
+    if (low.endsWith("dynamic_report.db")) return "";
+    if (!low.endsWith(".db")) {
+      s += "/costoms.db";
+    } else if (!low.endsWith("costoms.db")) {
+      return "";
+    }
+    return s;
+  }
+
+  function resolveDbPath() {
+    try {
+      if (window.CustomsTools && typeof window.CustomsTools.getDbPath === "function") {
+        const p = normalizeDbPath(window.CustomsTools.getDbPath());
+        if (p) return p;
+      }
+    } catch (_) {}
+
+    for (const k of DB_PATH_KEYS) {
+      try {
+        const p = normalizeDbPath(localStorage.getItem(k));
+        if (p) return p;
+      } catch (_) {}
+    }
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.startsWith("cimp_")) continue;
+        const v = String(localStorage.getItem(k) || "").trim();
+        if (v.toLowerCase().endsWith("costoms.db")) {
+          const p = normalizeDbPath(v);
+          if (p) return p;
+        }
+      }
+    } catch (_) {}
+    return "";
+  }
+
+  function getPlugin() {
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative)
+      || window.CustomsNative || null;
+  }
+
+  function extractRows(res) {
+    if (!res) return [];
+    let data = res;
+    if (typeof data === "string") {
+      try { data = JSON.parse(data); } catch (_) { return []; }
+    }
+    if (Array.isArray(data)) return data;
+    for (const k of ["rows", "values", "data", "result", "records"]) {
+      if (Array.isArray(data[k])) return data[k];
+      if (typeof data[k] === "string") {
+        try {
+          const parsed = JSON.parse(data[k]);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (_) {}
+      }
+    }
+    return [];
+  }
+
+  function rowVal(row, key, fallbackIdx) {
+    if (!row) return undefined;
+    if (Array.isArray(row)) return row[fallbackIdx !== undefined ? fallbackIdx : 0];
+    if (key && Object.prototype.hasOwnProperty.call(row, key)) return row[key];
+    const lk = String(key || "").toLowerCase();
+    for (const k of Object.keys(row)) {
+      if (k.toLowerCase() === lk) return row[k];
+    }
+    const vals = Object.values(row);
+    return vals[fallbackIdx !== undefined ? fallbackIdx : 0];
+  }
+
+  async function execSql(sql, params) {
+    const plugin = getPlugin();
+    if (!plugin || typeof plugin.executeSql !== "function") {
+      throw new Error("إضافة CustomsNative.executeSql غير متاحة.");
+    }
+    if (!state.dbPath) {
+      throw new Error("لم يتم تحديد مسار قاعدة البيانات costoms.db في التطبيق بعد.");
+    }
+    const res = await plugin.executeSql({
+      dbPath: state.dbPath,
+      sql,
+      params: params || []
+    });
+    if (res && (res.ok === false || res.success === false || res.error)) {
+      throw new Error(String(res.error || res.message || "خطأ في تنفيذ SQL."));
+    }
+    return extractRows(res);
+  }
+
+  async function bulkInsertBatch(table, cols, rowsObjs) {
+    const plugin = getPlugin();
+    if (!plugin || typeof plugin.bulkInsert !== "function") {
+      throw new Error("إضافة CustomsNative.bulkInsert غير متاحة.");
+    }
+    if (!state.dbPath) {
+      throw new Error("لم يتم تحديد مسار قاعدة البيانات costoms.db في التطبيق بعد.");
+    }
+    const sql = "INSERT INTO " + quoteIdent(table)
+      + " (" + cols.map(quoteIdent).join(", ") + ") VALUES ("
+      + cols.map(() => "?").join(", ") + ")";
+    const rows = rowsObjs.map((obj) => cols.map((c) => (obj[c] === undefined ? null : obj[c])));
+    const res = await plugin.bulkInsert({ dbPath: state.dbPath, sql, rows });
+    if (res && (res.ok === false || res.success === false || res.error)) {
+      throw new Error(String(res.error || res.message || "فشل إدراج الدفعة عبر bulkInsert."));
+    }
+    const ins = Number(res && res.inserted);
+    return Number.isFinite(ins) && ins >= 0 ? ins : rowsObjs.length;
+  }
+
+  function cleanColumnName(name) {
+    let c = String(name || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/[_\s\-\.]+/g, "");
+    for (const [en, ar] of Object.entries(WORD_MAP)) {
+      c = c.replaceAll(en, ar);
+    }
+    return c;
+  }
+
+  function levenshtein(a, b) {
+    if (a.length < b.length) [a, b] = [b, a];
+    if (!b.length) return a.length;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 0; i < a.length; i++) {
+      const curr = [i + 1];
+      for (let j = 0; j < b.length; j++) {
+        curr.push(Math.min(prev[j + 1] + 1, curr[j] + 1, prev[j] + (a[i] !== b[j] ? 1 : 0)));
+      }
+      prev = curr;
+    }
+    return prev[b.length];
+  }
+
+  function calculateSimilarity(a, b) {
+    const na = cleanColumnName(a);
+    const nb = cleanColumnName(b);
+    if (!na || !nb) return 0;
+    if (na === nb) return 1.0;
+    if (Math.min(na.length, nb.length) >= 3 && (na.includes(nb) || nb.includes(na))) return 0.9;
+    return 1.0 - levenshtein(na, nb) / Math.max(na.length, nb.length, 1);
+  }
+
+  function findBestColumnMatch(newCol, existingCols) {
+    let best = null;
+    for (const ex of existingCols) {
+      const score = calculateSimilarity(newCol, ex);
+      if (!best || score > best.score) best = { col: ex, score };
+    }
+    return best && best.score >= 0.65 ? best : null;
+  }
+
+  async function discoverTableInfo() {
+    const rows = await execSql(
+      "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'",
+      []
+    );
+    const candidates = rows
+      .map((r) => ({
+        name: String(rowVal(r, "name", 0) || "").trim(),
+        sql: String(rowVal(r, "sql", 1) || "")
+      }))
+      .filter((t) => t.name && !/using\s+fts/i.test(t.sql) && !/_(content|segments|segdir|docsize|stat|idx|data|config)$/i.test(t.name));
+
+    if (!candidates.length) return { table: "", cols: [], idCol: "id", hasIdCol: false };
+
+    let best = null;
+    for (const t of candidates) {
+      try {
+        const info = await execSql("PRAGMA table_info(" + quoteIdent(t.name) + ")", []);
+        const rawCols = info.map((r) => String(rowVal(r, "name", 1) || "").trim()).filter(Boolean);
+        const idColFound = rawCols.find((c) => c.toLowerCase() === "id") || "";
+        const nonIdCols = rawCols.filter((c) => c.toLowerCase() !== "id");
+
+        let score = nonIdCols.length;
+        for (const c of nonIdCols) {
+          if (TABLE_HINT_COLS.has(cleanColumnName(c))) score += 100;
+        }
+        if (t.name.toLowerCase() === "users") score += 2;
+        if (t.name.toLowerCase() === "no" && candidates.length > 1) score -= 5;
+
+        if (!best || score > best.score) {
+          best = {
+            score,
+            table: t.name,
+            cols: nonIdCols,
+            idCol: idColFound || "id",
+            hasIdCol: !!idColFound
+          };
+        }
+      } catch (_) {}
+    }
+    return best || { table: "", cols: [], idCol: "id", hasIdCol: false };
+  }
+
+  async function fetchTableCols(table) {
+    const info = await execSql("PRAGMA table_info(" + quoteIdent(table) + ")", []);
+    const rawCols = info.map((r) => String(rowVal(r, "name", 1) || "").trim()).filter(Boolean);
+    const idColFound = rawCols.find((c) => c.toLowerCase() === "id") || "";
+    return {
+      cols: rawCols.filter((c) => c.toLowerCase() !== "id"),
+      idCol: idColFound || "id",
+      hasIdCol: !!idColFound
+    };
+  }
+
+  function cleanCellValue(v) {
+    if (v === null || v === undefined) return null;
+    const s = String(typeof v === "object" ? JSON.stringify(v) : v).trim();
+    return NULL_TOKENS.has(s.toLowerCase()) ? null : s;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function validateDateText(raw) {
+    const cleaned = cleanCellValue(raw);
+    if (cleaned === null) return null;
+    let s = toAsciiDigits(cleaned).replace(/[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?$/, "");
+    const patterns = [
+      /^\d{4}-\d{1,2}-\d{1,2}$/,
+      /^\d{1,2}-\d{1,2}-\d{4}$/,
+      /^\d{1,2}\/\d{1,2}\/\d{4}$/,
+      /^\d{4}\/\d{1,2}\/\d{1,2}$/,
+      /^\d{8}$/,
+      /^\d{1,2}\s+\d{1,2}\s+\d{4}$/
+    ];
+    if (!patterns.some((p) => p.test(s))) return cleaned;
+    let y, m, d;
+    if (s.includes("-")) {
+      const p = s.split("-");
+      if (p[0].length === 4) { [y, m, d] = p; } else { [d, m, y] = p; }
+    } else if (s.includes("/")) {
+      const p = s.split("/");
+      if (p[0].length === 4) { [y, m, d] = p; } else { [d, m, y] = p; }
+    } else if (/\s/.test(s)) {
+      [d, m, y] = s.trim().split(/\s+/);
+    } else {
+      if (parseInt(s.slice(0, 4), 10) > 1900) {
+        y = s.slice(0, 4); m = s.slice(4, 6); d = s.slice(6, 8);
+      } else {
+        d = s.slice(0, 2); m = s.slice(2, 4); y = s.slice(4, 8);
+      }
+    }
+    const mi = parseInt(m, 10), di = parseInt(d, 10);
+    if (mi < 1 || mi > 12 || di < 1 || di > 31) return cleaned;
+    return y + "-" + pad2(mi) + "-" + pad2(di);
+  }
+
+  function isDateCol(col) {
+    return DATE_COLS_NORM.has(cleanColumnName(col));
+  }
+
+  function detectUtf16(bytes) {
+    if (bytes.length >= 2) {
+      if (bytes[0] === 0xFF && bytes[1] === 0xFE) return "utf-16le";
+      if (bytes[0] === 0xFE && bytes[1] === 0xFF) return "utf-16be";
+    }
+    const sample = Math.min(bytes.length, 512);
+    if (sample < 4) return null;
+    let evenZero = 0, oddZero = 0;
+    for (let i = 0; i < sample; i++) {
+      if (bytes[i] === 0) { if (i % 2 === 0) evenZero++; else oddZero++; }
+    }
+    const half = sample / 2;
+    if (oddZero / half > 0.25 && evenZero / half < 0.05) return "utf-16le";
+    if (evenZero / half > 0.25 && oddZero / half < 0.05) return "utf-16be";
+    return null;
+  }
+
+  function decodeBuffer(buffer, chosen) {
+    const bytes = new Uint8Array(buffer);
+    const encSel = chosen && chosen !== "auto"
+      ? [chosen, ...AUTO_ENCODINGS.filter((e) => e !== chosen)]
+      : AUTO_ENCODINGS;
+    for (const enc of encSel) {
+      try {
+        if (enc === "utf-8") {
+          return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
+        }
+        if (enc === "utf-16") {
+          const u16 = detectUtf16(bytes);
+          if (!u16 && chosen !== "utf-16") continue;
+          return new TextDecoder(u16 || "utf-16le").decode(bytes).replace(/^\uFEFF/, "");
+        }
+        const text = new TextDecoder(enc).decode(bytes).replace(/^\uFEFF/, "");
+        if (text && !text.includes("\uFFFD")) return text;
+      } catch (_) {}
+    }
+    return new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
+  }
+
+  function parseCsvText(text) {
+    const firstLine = text.split(/\r?\n/).find((l) => l.trim().length > 0) || "";
+    const countDelim = (ch) => {
+      let c = 0, q = false;
+      for (let i = 0; i < firstLine.length; i++) {
+        if (firstLine[i] === '"') q = !q;
+        else if (!q && firstLine[i] === ch) c++;
+      }
+      return c;
+    };
+    const delims = [[",", countDelim(",")], [";", countDelim(";")], ["\t", countDelim("\t")]];
+    delims.sort((a, b) => b[1] - a[1]);
+    const delim = delims[0][1] > 0 ? delims[0][0] : ",";
+
+    const rows = [];
+    let row = [], field = "", inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQ = false;
+        } else field += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === delim) { row.push(field); field = ""; }
+        else if (ch === "\r" || ch === "\n") {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); field = "";
+          if (row.some((c) => c.trim() !== "")) rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+    }
+    row.push(field);
+    if (row.some((c) => c.trim() !== "")) rows.push(row);
+    if (!rows.length) throw new Error("الملف فارغ أو لا يحتوي على صفوف.");
+
+    const rawHeaders = rows[0].map((h) => String(h || "").replace(/^\uFEFF/, "").trim());
+    const seen = new Set();
+    const headerIdx = [];
+    rawHeaders.forEach((h, i) => {
+      if (!h) return;
+      let colName = h;
+      let dupN = 1;
+      while (seen.has(colName.toLowerCase())) {
+        colName = h + "." + dupN;
+        dupN++;
+      }
+      seen.add(colName.toLowerCase());
+      headerIdx.push({ name: colName, idx: i });
+    });
+    if (!headerIdx.length) throw new Error("لم يتم العثور على رؤوس أعمدة صالحة.");
+    const dataRows = rows.slice(1).map((r) => {
+      const obj = {};
+      for (const h of headerIdx) obj[h.name] = cleanCellValue(r[h.idx]);
+      return obj;
+    });
+    return { headers: headerIdx.map((h) => h.name), rows: dataRows };
+  }
+
+  function rowsFromObjects(list) {
+    if (!list.length) throw new Error("الملف لا يحتوي على سجلات للاستيراد.");
+    const headerSet = new Set();
+    list.forEach((item) => {
+      if (item && typeof item === "object" && !Array.isArray(item)) {
+        Object.keys(item).forEach((k) => {
+          const clean = String(k || "").replace(/^\uFEFF/, "").trim();
+          if (clean) headerSet.add(clean);
+        });
+      }
+    });
+    const headers = Array.from(headerSet);
+    if (!headers.length) throw new Error("تعذر استخراج أسماء الأعمدة من الملف.");
+    const rows = list.map((item) => {
+      const obj = {};
+      headers.forEach((h) => { obj[h] = cleanCellValue(item ? item[h] : null); });
+      return obj;
+    });
+    return { headers, rows };
+  }
+
+  function parseJsonData(text) {
+    const data = JSON.parse(text);
+    let list;
+    if (Array.isArray(data)) list = data;
+    else if (data && typeof data === "object") {
+      const arrVal = Object.values(data).find((v) => Array.isArray(v));
+      list = arrVal ? arrVal : [data];
+    } else throw new Error("صيغة JSON غير مدعومة.");
+    return rowsFromObjects(list);
+  }
+
+  function parseXmlData(text) {
+    const doc = new DOMParser().parseFromString(text, "text/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw new Error("ملف XML غير صالح.");
+    const root = doc.documentElement;
+    if (!root || !root.children.length) throw new Error("ملف XML لا يحتوي على سجلات.");
+    let items = Array.from(root.children);
+    if (items.length === 1 && items[0].children.length && items[0].children[0].children.length) {
+      items = Array.from(items[0].children);
+    }
+    const list = [];
+    for (let i = 0; i < items.length; i++) {
+      const rec = {};
+      Array.from(items[i].children).forEach((ch) => { rec[ch.tagName] = ch.textContent; });
+      list.push(rec);
+      if (i % 500 === 0 && items.length > 0) {
+        setProgress(15 + Math.round((i / items.length) * 20), "جاري معالجة XML: " + (i + 1) + " / " + items.length);
+      }
+    }
+    return rowsFromObjects(list);
+  }
+
+  async function readXlsxOffline(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("ملف XLSX غير صالح.");
+    const cdCount = view.getUint16(eocd + 10, true);
+    let cdOff = view.getUint32(eocd + 16, true);
+    const entries = {};
+    const td = new TextDecoder("utf-8");
+    for (let i = 0; i < cdCount; i++) {
+      if (view.getUint32(cdOff, true) !== 0x02014b50) break;
+      const method = view.getUint16(cdOff + 10, true);
+      const compSize = view.getUint32(cdOff + 20, true);
+      const nameLen = view.getUint16(cdOff + 28, true);
+      const extraLen = view.getUint16(cdOff + 30, true);
+      const commentLen = view.getUint16(cdOff + 32, true);
+      const locOff = view.getUint32(cdOff + 42, true);
+      const name = td.decode(bytes.subarray(cdOff + 46, cdOff + 46 + nameLen));
+      entries[name] = { method, compSize, locOff };
+      cdOff += 46 + nameLen + extraLen + commentLen;
+    }
+    async function readEntry(entry) {
+      const loc = entry.locOff;
+      if (view.getUint32(loc, true) !== 0x04034b50) throw new Error("ترويسة XLSX داخلية غير صالحة.");
+      const start = loc + 30 + view.getUint16(loc + 26, true) + view.getUint16(loc + 28, true);
+      const raw = bytes.subarray(start, start + entry.compSize);
+      if (entry.method === 0) return td.decode(raw);
+      if (entry.method === 8) {
+        if (typeof DecompressionStream !== "function") {
+          throw new Error("قراءة XLSX دون اتصال تتطلب دعم DecompressionStream أو مكتبة SheetJS.");
+        }
+        const ds = new DecompressionStream("deflate-raw");
+        const outPromise = new Response(ds.readable).arrayBuffer();
+        const w = ds.writable.getWriter();
+        w.write(raw).catch(() => {});
+        w.close().catch(() => {});
+        return td.decode(await outPromise);
+      }
+      throw new Error("طريقة ضغط XLSX غير مدعومة.");
+    }
+    const sheets = Object.keys(entries)
+      .filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(n))
+      .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+    if (!sheets.length) throw new Error("لا توجد أوراق عمل داخل ملف XLSX.");
+    const parser = new DOMParser();
+    const shared = [];
+    if (entries["xl/sharedStrings.xml"]) {
+      const sDoc = parser.parseFromString(await readEntry(entries["xl/sharedStrings.xml"]), "text/xml");
+      Array.from(sDoc.getElementsByTagName("si")).forEach((si) => {
+        shared.push(Array.from(si.getElementsByTagName("t")).map((t) => t.textContent || "").join(""));
+      });
+    }
+    const wDoc = parser.parseFromString(await readEntry(entries[sheets[0]]), "text/xml");
+    const colIdx = (ref) => {
+      const m = String(ref || "").match(/^([A-Za-z]+)/);
+      if (!m) return -1;
+      let idx = 0;
+      for (let i = 0; i < m[1].length; i++) idx = idx * 26 + (m[1].toUpperCase().charCodeAt(i) - 64);
+      return idx - 1;
+    };
+    const matrix = Array.from(wDoc.getElementsByTagName("row")).map((rEl) => {
+      const arr = [];
+      let nextIdx = 0;
+      Array.from(rEl.getElementsByTagName("c")).forEach((cEl) => {
+        const refIdx = colIdx(cEl.getAttribute("r"));
+        const idx = refIdx >= 0 ? refIdx : nextIdx;
+        nextIdx = idx + 1;
+        const t = cEl.getAttribute("t");
+        let v = "";
+        if (t === "s") {
+          const vEl = cEl.getElementsByTagName("v")[0];
+          v = vEl ? (shared[Number(vEl.textContent)] || "") : "";
+        } else if (t === "inlineStr") {
+          v = Array.from(cEl.getElementsByTagName("t")).map((x) => x.textContent || "").join("");
+        } else {
+          const vEl = cEl.getElementsByTagName("v")[0];
+          v = vEl ? (vEl.textContent || "") : "";
+          if (t === "b") v = v === "1" ? "TRUE" : "FALSE";
+        }
+        arr[idx] = v;
+      });
+      return arr;
+    }).filter((r) => r.some((x) => String(x || "").trim() !== ""));
+    if (matrix.length < 2) throw new Error("ورقة Excel فارغة أو لا تحتوي على بيانات.");
+    const rawHeaders = matrix[0].map((h) => String(h || "").replace(/^\uFEFF/, "").trim());
+    const seen = new Set();
+    const headerIdx = [];
+    rawHeaders.forEach((h, i) => {
+      if (!h) return;
+      let colName = h;
+      let dupN = 1;
+      while (seen.has(colName.toLowerCase())) {
+        colName = h + "." + dupN;
+        dupN++;
+      }
+      seen.add(colName.toLowerCase());
+      headerIdx.push({ name: colName, idx: i });
+    });
+    const rows = matrix.slice(1).map((r) => {
+      const obj = {};
+      headerIdx.forEach((h) => { obj[h.name] = cleanCellValue(r[h.idx]); });
+      return obj;
+    });
+    return { headers: headerIdx.map((h) => h.name), rows };
+  }
+
+  async function parseSelectedFile(file) {
+    const name = String(file.name || "");
+    const dot = name.lastIndexOf(".");
+    const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
+    if (!SUPPORTED_EXT.includes(ext)) {
+      throw new Error("صيغة الملف غير مدعومة: " + (ext || "بدون امتداد") + ". الصيغ المدعومة: CSV, Excel, JSON, XML.");
+    }
+    const enc = ($("cimp-enc-select") && $("cimp-enc-select").value) || "auto";
+    setProgress(5, "جاري قراءة الملف (" + ext + ")...");
+    const buf = await file.arrayBuffer();
+    if (ext === ".csv") {
+      setProgress(18, "جاري فك ترميز CSV وتنظيف القيم...");
+      return parseCsvText(decodeBuffer(buf, enc));
+    }
+    if (ext === ".json") {
+      setProgress(18, "جاري تحليل بيانات JSON...");
+      return parseJsonData(decodeBuffer(buf, enc));
+    }
+    if (ext === ".xml") {
+      setProgress(15, "جاري تحليل بيانات XML...");
+      return parseXmlData(decodeBuffer(buf, enc));
+    }
+    setProgress(15, "جاري قراءة ملف Excel...");
+    if (window.XLSX && typeof window.XLSX.read === "function") {
+      const wb = window.XLSX.read(buf, { type: "array", raw: false });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const list = window.XLSX.utils.sheet_to_json(ws, { defval: null, raw: false });
+      return rowsFromObjects(list);
+    }
+    if (ext === ".xlsx") return await readXlsxOffline(buf);
+    throw new Error("ملف .xls الثنائي يتطلب مكتبة SheetJS أو حفظه بصيغة .xlsx أو .csv.");
+  }
+
+  function setStatus(msg, tone) {
+    const el = $("cimp-status");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "cimp-status" + (tone ? " " + tone : "");
+  }
+
+  function setProgress(pct, msg, tone) {
+    const bar = $("cimp-prog-bar");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    if (msg !== undefined) setStatus(msg, tone || "");
+  }
+
+  function updateHeader() {
+    const dbLbl = $("cimp-db-lbl");
+    const tblBadge = $("cimp-table-badge");
+    if (dbLbl) dbLbl.textContent = "قاعدة البيانات: " + (state.dbPath || "غير محددة");
+    if (tblBadge) tblBadge.textContent = "الجدول: " + (state.tableName || "—");
+  }
+
+  function getUndoRecord() {
+    try {
+      const raw = localStorage.getItem(UNDO_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function saveUndoRecord(rec) {
+    try { localStorage.setItem(UNDO_KEY, JSON.stringify(rec)); } catch (_) {}
+    refreshUndoBtn();
+  }
+
+  function clearUndoRecord() {
+    try { localStorage.removeItem(UNDO_KEY); } catch (_) {}
+    refreshUndoBtn();
+  }
+
+  function refreshUndoBtn() {
+    const btn = $("cimp-undo-btn");
+    if (!btn) return;
+    const rec = getUndoRecord();
+    btn.disabled = !rec || !rec.count;
+  }
+
+  function getUnresolvedCols() {
+    if (!state.pending) return [];
+    const list = [];
+    for (const col of state.pending.newCols) {
+      const dec = state.decisions[col] || { action: null, target: "" };
+      if (dec.action === "add" || dec.action === "skip") continue;
+      if (dec.action === "map" && dec.target && state.existingCols.includes(dec.target)) continue;
+      list.push(col);
+    }
+    return list;
+  }
+
+  function syncCounters() {
+    const hasPending = !!(state.pending && state.pending.newCols.length);
+    const total = hasPending ? state.pending.newCols.length : 0;
+    const unresolved = hasPending ? getUnresolvedCols() : [];
+    const doneCount = total - unresolved.length;
+    const allDone = hasPending && unresolved.length === 0;
+    const txt = "تم تحديد " + doneCount + " من " + total;
+
+    const mc = $("cimp-mgr-cnt"); if (mc) mc.textContent = txt;
+    const sc = $("cimp-sub-cnt"); if (sc) sc.textContent = txt;
+
+    const hint = $("cimp-sub-hint");
+    if (hint) {
+      hint.textContent = !hasPending ? "" : allDone
+        ? "تم حسم جميع الأعمدة — احفظ الاختيارات ثم اضغط تأكيد إجراءات الأعمدة."
+        : "تبقى " + unresolved.length + " عمود بحاجة إلى تحديد إجراء صريح.";
+      hint.className = "cimp-hint " + (allDone ? "ok" : "warn");
+    }
+
+    const mgrBtn = $("cimp-mgr-btn");
+    const confirmBtn = $("cimp-confirm-btn");
+    const processBtn = $("cimp-process-btn");
+    if (mgrBtn) {
+      mgrBtn.classList.toggle("cimp-hidden", !hasPending);
+      mgrBtn.classList.toggle("complete", allDone);
+    }
+    if (confirmBtn) {
+      confirmBtn.classList.toggle("cimp-hidden", !hasPending);
+      confirmBtn.classList.toggle("cimp-locked", hasPending && !allDone);
+    }
+    if (processBtn) {
+      processBtn.classList.toggle("cimp-hidden", hasPending);
+    }
+  }
+
+  function setSubMsg(text, cls) {
+    const m = $("cimp-sub-msg");
+    if (!m) return;
+    m.textContent = text;
+    m.className = "cimp-msg" + (cls ? " " + cls : "");
+  }
+
+  function showSubError(text) {
+    const err = $("cimp-sub-err");
+    if (!err) return;
+    err.textContent = text || "";
+    err.classList.toggle("open", !!text);
+  }
+
+  function renderColCards() {
+    const body = $("cimp-col-body");
+    if (!body || !state.pending) return;
+    body.innerHTML = '<div class="cimp-err-box" id="cimp-sub-err"></div>';
+
+    state.pending.newCols.forEach((col, idx) => {
+      const dec = state.decisions[col] || { action: null, target: "" };
+      const sug = state.suggestions[col] || null;
+      const isOk = dec.action === "add" || dec.action === "skip" || (dec.action === "map" && !!dec.target);
+
+      const card = document.createElement("div");
+      card.className = "cimp-col-card" + (isOk ? " done" : "");
+      card.dataset.colIdx = String(idx);
+
+      let inner = '<div class="cimp-cname">' + escHtml(col) + '</div>';
+      if (sug) {
+        inner += '<button type="button" class="cimp-sug" data-role="sug">'
+          + SVG_SPARK + '<span>اقتراح ذكي: ' + escHtml(sug.col) + ' (' + Math.round(sug.score * 100) + '%)</span></button>';
+      }
+      inner += '<div class="cimp-acts">'
+        + '<button type="button" class="cimp-act' + (dec.action === "add" ? " active" : "") + '" data-act="add">إضافة كعمود جديد</button>'
+        + '<button type="button" class="cimp-act' + (dec.action === "skip" ? " active" : "") + '" data-act="skip">تخطي</button>'
+        + '<button type="button" class="cimp-act' + (dec.action === "map" ? " active" : "") + '" data-act="map">تعيين لموجود</button>'
+        + '</div>';
+      if (dec.action === "map") {
+        let opts = '<option value="">-- اختر عموداً موجوداً في ' + escHtml(state.tableName) + ' --</option>';
+        state.existingCols.forEach((ex) => {
+          opts += '<option value="' + escHtml(ex) + '"' + (dec.target === ex ? " selected" : "") + '>' + escHtml(ex) + '</option>';
+        });
+        inner += '<select class="cimp-select" data-role="sel">' + opts + '</select>';
+      }
+      card.innerHTML = inner;
+
+      const sugBtn = card.querySelector('[data-role="sug"]');
+      if (sugBtn) {
+        sugBtn.addEventListener("click", () => {
+          state.decisions[col] = { action: "map", target: sug.col };
+          showSubError("");
+          renderColCards();
+        });
+      }
+      card.querySelectorAll(".cimp-act").forEach((b) => {
+        b.addEventListener("click", () => {
+          const act = b.dataset.act;
+          const prev = state.decisions[col] || { action: null, target: "" };
+          state.decisions[col] = act === "map"
+            ? { action: "map", target: prev.action === "map" ? prev.target : "" }
+            : { action: act, target: "" };
+          showSubError("");
+          renderColCards();
+        });
+      });
+      const sel = card.querySelector('[data-role="sel"]');
+      if (sel) {
+        sel.addEventListener("change", () => {
+          state.decisions[col] = { action: "map", target: sel.value };
+          showSubError("");
+          card.classList.toggle("done", !!sel.value);
+          card.classList.remove("err");
+          syncCounters();
+        });
+      }
+      body.appendChild(card);
+    });
+    syncCounters();
+  }
+
+  function openColModal() {
+    if (!state.pending) return;
+    renderColCards();
+    $("cimp-col-modal").classList.add("open");
+  }
+
+  function closeColModal() {
+    $("cimp-col-modal").classList.remove("open");
+    syncCounters();
+  }
+
+  function bulkDecision(act) {
+    if (!state.pending) return;
+    state.pending.newCols.forEach((c) => { state.decisions[c] = { action: act, target: "" }; });
+    showSubError("");
+    setSubMsg(act === "add" ? "تم تحديد إضافة الكل" : "تم تحديد تخطي الكل", "ok");
+    renderColCards();
+  }
+
+  function applySmartAll() {
+    if (!state.pending) return;
+    let count = 0;
+    state.pending.newCols.forEach((c) => {
+      const s = state.suggestions[c];
+      if (s) { state.decisions[c] = { action: "map", target: s.col }; count++; }
+    });
+    showSubError("");
+    const rem = state.pending.newCols.length - count;
+    setSubMsg(
+      count ? "طُبّق " + count + " اقتراح ذكي" + (rem ? " (تبقى " + rem + ")" : "") : "لا توجد أعمدة متشابهة بما يكفي",
+      count ? "ok" : "warn"
+    );
+    renderColCards();
+  }
+
+  async function refreshContext(resetPending) {
+    state.dbPath = resolveDbPath();
+    if (resetPending) {
+      state.pending = null;
+      state.decisions = {};
+      state.suggestions = {};
+      syncCounters();
+    }
+    updateHeader();
+    refreshUndoBtn();
+    if (!state.dbPath) {
+      state.tableName = "";
+      state.existingCols = [];
+      state.hasIdCol = false;
+      updateHeader();
+      return;
+    }
+    try {
+      const info = await discoverTableInfo();
+      if (info.table !== state.tableName) {
+        state.pending = null;
+        state.decisions = {};
+      }
+      state.tableName = info.table;
+      state.existingCols = info.cols;
+      state.idCol = info.idCol;
+      state.hasIdCol = info.hasIdCol;
+      updateHeader();
+      syncCounters();
+    } catch (e) {
+      setStatus("تعذر قراءة بيانات القاعدة الحالية: " + (e.message || e), "err");
+    }
+  }
+
+  async function checkDbReady() {
+    if (!state.dbPath) {
+      setStatus("يرجى تحديد مجلد قاعدة البيانات (costoms.db) أولاً من إعدادات التطبيق.", "err");
+      return false;
+    }
+    try {
+      await execSql("SELECT 1 AS ok", []);
+      return true;
+    } catch (e) {
+      setStatus("تعذر الوصول إلى قاعدة البيانات: " + (e.message || e), "err");
+      return false;
+    }
+  }
+
+  async function handleProcess() {
+    if (state.busy) return;
+    if (!state.selectedFile) {
+      setStatus("يرجى اختيار ملف أولاً (CSV / Excel / JSON / XML).", "err");
+      return;
+    }
+    state.busy = true;
+    try {
+      await refreshContext(true);
+      if (!state.dbPath || !state.tableName) {
+        setStatus("تعذر تحديد قاعدة البيانات costoms.db أو الجدول الفعلي.", "err");
+        return;
+      }
+      const parsed = await parseSelectedFile(state.selectedFile);
+      if (!parsed.rows.length) throw new Error("الملف لا يحتوي على أي سجلات للاستيراد.");
+
+      parsed.headers.forEach((h) => {
+        if (isDateCol(h)) {
+          parsed.rows.forEach((r) => { r[h] = validateDateText(r[h]); });
+        }
+      });
+
+      setProgress(35, "جاري مقارنة الأعمدة مع جدول (" + state.tableName + ")...");
+      const tInfo = await fetchTableCols(state.tableName);
+      state.existingCols = tInfo.cols;
+      state.idCol = tInfo.idCol;
+      state.hasIdCol = tInfo.hasIdCol;
+
+      const exSet = new Set(state.existingCols);
+      const fileColsNoId = parsed.headers.filter((h) => h.toLowerCase() !== "id");
+      const newCols = fileColsNoId.filter((h) => !exSet.has(h));
+
+      if (newCols.length > 0) {
+        state.pending = { headers: fileColsNoId, rows: parsed.rows, newCols };
+        state.decisions = {};
+        state.suggestions = {};
+        newCols.forEach((col) => {
+          state.decisions[col] = { action: null, target: "" };
+          const best = findBestColumnMatch(col, state.existingCols);
+          if (best) state.suggestions[col] = best;
+        });
+        setProgress(40, "توقف الاستيراد التلقائي: عُثر على " + newCols.length + " عمود جديد بحاجة لاختيار إجراء.");
+        setSubMsg("تم اكتشاف " + newCols.length + " عمود جديد", "");
+        syncCounters();
+        openColModal();
+        return;
+      }
+
+      await executeImport(fileColsNoId, parsed.rows, [], [], {});
+    } catch (e) {
+      setProgress(0, "خطأ: " + (e.message || e), "err");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function handleConfirmCols() {
+    if (state.busy || !state.pending) return;
+    const unresolved = getUnresolvedCols();
+    if (unresolved.length > 0) {
+      openColModal();
+      showSubError("يرجى تحديد إجراء لكل عمود من الأعمدة التالية:\n- " + unresolved.join("\n- "));
+      const body = $("cimp-col-body");
+      if (body) {
+        unresolved.forEach((u) => {
+          const i = state.pending.newCols.indexOf(u);
+          const card = body.querySelector('[data-col-idx="' + i + '"]');
+          if (card) card.classList.add("err");
+        });
+        const firstIdx = state.pending.newCols.indexOf(unresolved[0]);
+        const firstCard = body.querySelector('[data-col-idx="' + firstIdx + '"]');
+        if (firstCard) firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setStatus("لم يتم الاستيراد: توجد " + unresolved.length + " أعمدة غير محسومة.", "err");
+      return;
+    }
+
+    const added = [], skipped = [], mapped = {}, targetSources = {};
+    for (const h of state.pending.headers) {
+      if (state.existingCols.includes(h)) targetSources[h] = [h];
+    }
+    for (const col of state.pending.newCols) {
+      const dec = state.decisions[col];
+      if (dec.action === "add") {
+        added.push(col);
+        targetSources[col] = (targetSources[col] || []).concat(col);
+      } else if (dec.action === "skip") {
+        skipped.push(col);
+      } else if (dec.action === "map") {
+        mapped[col] = dec.target;
+        targetSources[dec.target] = (targetSources[dec.target] || []).concat(col);
+      }
+    }
+
+    const dupes = Object.entries(targetSources).filter(([, srcs]) => srcs.length > 1);
+    if (dupes.length > 0) {
+      openColModal();
+      showSubError("تعارض في تعيين الأعمدة (أكثر من عمود يشير لنفس الهدف):\n"
+        + dupes.map(([tgt, srcs]) => "- " + tgt + ": " + srcs.join(" ، ")).join("\n"));
+      setStatus("تعذر المتابعة بسبب تكرار تعيين نفس العمود الهدف.", "err");
+      return;
+    }
+
+    state.busy = true;
+    try {
+      const finalCols = [];
+      for (const h of state.pending.headers) {
+        if (skipped.includes(h)) continue;
+        finalCols.push(mapped[h] || h);
+      }
+      const transformedRows = state.pending.rows.map((r) => {
+        const out = {};
+        for (const h of state.pending.headers) {
+          if (skipped.includes(h)) continue;
+          const dest = mapped[h] || h;
+          out[dest] = isDateCol(dest) ? validateDateText(r[h]) : r[h];
+        }
+        return out;
+      });
+      closeColModal();
+      await executeImport(finalCols, transformedRows, added, skipped, mapped);
+    } catch (e) {
+      setStatus("خطأ أثناء تنفيذ إجراءات الأعمدة: " + (e.message || e), "err");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function executeImport(finalCols, rows, addedCols, skippedCols, mappedCols) {
+    if (!(await checkDbReady())) return;
+    const tbl = state.tableName;
+    const idCol = state.idCol;
+
+    if (addedCols.length) {
+      setProgress(45, "جاري إضافة " + addedCols.length + " عمود جديد إلى الجدول...");
+      const tInfo = await fetchTableCols(tbl);
+      const exSet = new Set(tInfo.cols);
+      for (const col of addedCols) {
+        if (!exSet.has(col)) {
+          await execSql("ALTER TABLE " + quoteIdent(tbl) + " ADD COLUMN " + quoteIdent(col) + " TEXT", []);
+          exSet.add(col);
+        }
+      }
+      state.existingCols = (await fetchTableCols(tbl)).cols;
+    }
+
+    let startId = null;
+    if (state.hasIdCol) {
+      const maxRows = await execSql("SELECT MAX(" + quoteIdent(idCol) + ") AS max_id FROM " + quoteIdent(tbl), []);
+      const maxId = Number(rowVal(maxRows[0], "max_id", 0) || 0);
+      startId = maxId + 1;
+    }
+    const insertCols = state.hasIdCol ? [idCol, ...finalCols] : finalCols.slice();
+    let inserted = 0;
+    let lastId = state.hasIdCol ? startId - 1 : null;
+
+    try {
+      for (let offset = 0; offset < rows.length; offset += BATCH_SIZE) {
+        const chunk = rows.slice(offset, offset + BATCH_SIZE).map((r, j) => {
+          const obj = Object.assign({}, r);
+          if (state.hasIdCol) obj[idCol] = startId + offset + j;
+          return obj;
+        });
+        const batchIns = await bulkInsertBatch(tbl, insertCols, chunk);
+        inserted += batchIns;
+        if (state.hasIdCol) lastId = startId + offset + chunk.length - 1;
+        const pct = 50 + Math.round((Math.min(offset + chunk.length, rows.length) / rows.length) * 45);
+        setProgress(pct, "جاري إدراج الدفعات: " + inserted + " / " + rows.length + " سجل");
+        await new Promise((res) => setTimeout(res, 0));
+      }
+    } catch (err) {
+      if (state.hasIdCol && inserted > 0 && lastId >= startId) {
+        saveUndoRecord({ dbPath: state.dbPath, table: tbl, idCol, startId, endId: lastId, count: inserted, ts: Date.now() });
+      }
+      throw new Error("توقف الاستيراد عند السجل " + (inserted + 1) + (state.hasIdCol && inserted > 0 ? " (يمكن التراجع عن " + inserted + " سجل)" : "") + ": " + (err.message || err));
+    }
+
+    const endId = state.hasIdCol ? startId + rows.length - 1 : null;
+    if (state.hasIdCol) {
+      saveUndoRecord({ dbPath: state.dbPath, table: tbl, idCol, startId, endId, count: inserted, ts: Date.now() });
+      const endInp = $("cimp-end-id"); if (endInp) endInp.value = String(endId);
+      const pill = $("cimp-maxid-pill"); if (pill) pill.textContent = "ID: " + endId;
+    }
+
+    state.pending = null;
+    state.decisions = {};
+    state.suggestions = {};
+    syncCounters();
+
+    const rangeNote = state.hasIdCol ? " (ID: " + startId + " إلى " + endId + ")" : "";
+    setProgress(100, "تم استيراد " + inserted + " سجل بنجاح" + rangeNote + ".", "ok");
+    await showSampleModal(tbl, idCol, startId, endId, inserted, addedCols, skippedCols, mappedCols);
+  }
+
+  async function showSampleModal(tbl, idCol, startId, endId, totalImported, addedCols, skippedCols, mappedCols) {
+    const body = $("cimp-smp-body");
+    if (!body) return;
+    const mappedCount = Object.keys(mappedCols || {}).length;
+    let html = '<div class="cimp-sumgrid">'
+      + '<div class="cimp-sumbox"><div class="cimp-sumnum">' + totalImported + '</div><div class="cimp-sumlbl">سجلات مستوردة</div></div>'
+      + '<div class="cimp-sumbox"><div class="cimp-sumnum">' + addedCols.length + '</div><div class="cimp-sumlbl">أعمدة مضافة</div></div>'
+      + '<div class="cimp-sumbox"><div class="cimp-sumnum">' + mappedCount + '</div><div class="cimp-sumlbl">أعمدة معيّنة</div></div>'
+      + '<div class="cimp-sumbox"><div class="cimp-sumnum">' + skippedCols.length + '</div><div class="cimp-sumlbl">أعمدة متخطاة</div></div>'
+      + '</div>';
+
+    if (state.hasIdCol && startId !== null && endId !== null) {
+      html += '<div class="cimp-col-card done"><div class="cimp-cname">نطاق السجلات (ID)</div><div class="cimp-v">من ' + startId + ' إلى ' + endId + ' في جدول ' + escHtml(tbl) + '</div></div>';
+    }
+    if (addedCols.length) {
+      html += '<div class="cimp-col-card"><div class="cimp-cname">الأعمدة المضافة</div><div class="cimp-v">' + escHtml(addedCols.join(" ، ")) + '</div></div>';
+    }
+    if (mappedCount) {
+      const pairs = Object.entries(mappedCols).map(([k, v]) => k + " <- " + v).join("\n");
+      html += '<div class="cimp-col-card"><div class="cimp-cname">الأعمدة المعيّنة</div><div class="cimp-v" style="white-space:pre-line">' + escHtml(pairs) + '</div></div>';
+    }
+
+    if (state.hasIdCol && startId !== null && endId !== null) {
+      try {
+        const sample = await execSql(
+          "SELECT * FROM " + quoteIdent(tbl) + " WHERE " + quoteIdent(idCol) + " BETWEEN ? AND ? ORDER BY " + quoteIdent(idCol) + " DESC LIMIT 3",
+          [startId, endId]
+        );
+        sample.forEach((row) => {
+          if (!row || Array.isArray(row)) return;
+          const ordered = [];
+          const used = new Set([idCol]);
+          addedCols.forEach((c) => { if (row[c] != null && row[c] !== "") { ordered.push([c, row[c]]); used.add(c); } });
+          BASIC_SAMPLE_COLS.forEach((c) => { if (!used.has(c) && row[c] != null && row[c] !== "") { ordered.push([c, row[c]]); used.add(c); } });
+          let extra = 0;
+          Object.keys(row).forEach((c) => {
+            if (!used.has(c) && extra < 5 && row[c] != null && row[c] !== "") { ordered.push([c, row[c]]); used.add(c); extra++; }
+          });
+          const kv = ordered.map(([k, v]) => '<div class="cimp-k">' + escHtml(k) + '</div><div class="cimp-v">' + escHtml(v) + '</div>').join("");
+          html += '<div class="cimp-col-card done"><div class="cimp-cname">السجل ID: ' + escHtml(row[idCol]) + '</div><div class="cimp-kv">' + (kv || '<span class="cimp-v">—</span>') + '</div></div>';
+        });
+      } catch (_) {}
+    }
+
+    body.innerHTML = html;
+    $("cimp-sample-modal").classList.add("open");
+  }
+
+  async function handleUndo() {
+    if (state.busy) return;
+    const rec = getUndoRecord();
+    if (!rec || rec.startId == null || rec.endId == null) {
+      setStatus("لا توجد عملية استيراد محفوظة للتراجع عنها.", "err");
+      return;
+    }
+    await refreshContext(false);
+    if (rec.dbPath && state.dbPath && rec.dbPath !== state.dbPath) {
+      setStatus("لا يمكن التراجع: آخر عملية استيراد تمت على قاعدة مختلفة (" + rec.dbPath + ").", "err");
+      return;
+    }
+    const tbl = rec.table || state.tableName;
+    const idCol = rec.idCol || state.idCol || "id";
+    if (!confirm("تأكيد التراجع عن آخر استيراد: حذف السجلات من ID " + rec.startId + " إلى " + rec.endId + " من جدول " + tbl + "؟")) return;
+
+    state.busy = true;
+    try {
+      if (!(await checkDbReady())) return;
+      const cntRows = await execSql(
+        "SELECT COUNT(*) AS cnt FROM " + quoteIdent(tbl) + " WHERE " + quoteIdent(idCol) + " BETWEEN ? AND ?",
+        [rec.startId, rec.endId]
+      );
+      const count = Number(rowVal(cntRows[0], "cnt", 0) || 0);
+      await execSql(
+        "DELETE FROM " + quoteIdent(tbl) + " WHERE " + quoteIdent(idCol) + " BETWEEN ? AND ?",
+        [rec.startId, rec.endId]
+      );
+      clearUndoRecord();
+      setStatus("تم التراجع وحذف " + count + " سجل (ID: " + rec.startId + " إلى " + rec.endId + ").", "ok");
+    } catch (e) {
+      setStatus("خطأ أثناء التراجع: " + (e.message || e), "err");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function handleMaxId() {
+    if (state.busy) return;
+    await refreshContext(false);
+    if (!state.tableName || !state.hasIdCol) {
+      setStatus("تعذر العثور على جدول أو عمود ID.", "err");
+      return;
+    }
+    try {
+      const rows = await execSql("SELECT MAX(" + quoteIdent(state.idCol) + ") AS max_id FROM " + quoteIdent(state.tableName), []);
+      const maxId = rowVal(rows[0], "max_id", 0);
+      const pill = $("cimp-maxid-pill");
+      if (maxId === null || maxId === undefined || maxId === "") {
+        if (pill) pill.textContent = "فارغ";
+        setStatus("لا توجد سجلات في جدول " + state.tableName + ".", "");
+        return;
+      }
+      if (pill) pill.textContent = "ID: " + maxId;
+      const endInp = $("cimp-end-id"); if (endInp) endInp.value = String(maxId);
+      setStatus("آخر رقم سجل (MAX ID): " + maxId, "ok");
+    } catch (e) {
+      setStatus("خطأ في جلب آخر سجل: " + (e.message || e), "err");
+    }
+  }
+
+  async function handleDeleteRange() {
+    if (state.busy) return;
+    await refreshContext(false);
+    if (!state.tableName || !state.hasIdCol) {
+      setStatus("تعذر العثور على جدول أو عمود ID.", "err");
+      return;
+    }
+    const sRaw = toAsciiDigits(($("cimp-start-id") && $("cimp-start-id").value) || "").trim();
+    const eRaw = toAsciiDigits(($("cimp-end-id") && $("cimp-end-id").value) || "").trim();
+    if (!/^\d+$/.test(sRaw) || !/^\d+$/.test(eRaw)) {
+      setStatus("يرجى إدخال أرقام صحيحة لبداية ونهاية النطاق (ID).", "err");
+      return;
+    }
+    const sId = parseInt(sRaw, 10), eId = parseInt(eRaw, 10);
+    if (sId > eId) {
+      setStatus("بداية النطاق يجب أن تكون أصغر من أو تساوي نهاية النطاق.", "err");
+      return;
+    }
+    state.busy = true;
+    try {
+      if (!(await checkDbReady())) return;
+      const tbl = state.tableName, idCol = state.idCol;
+      const cntRows = await execSql(
+        "SELECT COUNT(*) AS cnt FROM " + quoteIdent(tbl) + " WHERE " + quoteIdent(idCol) + " BETWEEN ? AND ?",
+        [sId, eId]
+      );
+      const toDelete = Number(rowVal(cntRows[0], "cnt", 0) || 0);
+      if (!confirm("تأكيد حذف " + toDelete + " سجل (ID من " + sId + " إلى " + eId + ") من جدول " + tbl + "؟")) return;
+      await execSql(
+        "DELETE FROM " + quoteIdent(tbl) + " WHERE " + quoteIdent(idCol) + " BETWEEN ? AND ?",
+        [sId, eId]
+      );
+      setStatus("تم حذف " + toDelete + " سجل بنجاح (ID من " + sId + " إلى " + eId + ").", "ok");
+    } catch (e) {
+      setStatus("خطأ أثناء الحذف: " + (e.message || e), "err");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  window.openImportModal = function () {
+    const m = $("cimp-modal");
+    if (!m) return;
+    m.classList.add("open");
+    refreshContext(false);
+  };
+
+  window.closeImportModal = function () {
+    const m = $("cimp-modal");
+    if (m) m.classList.remove("open");
+  };
+
+  function bind() {
+    $("cimp-close-btn").addEventListener("click", window.closeImportModal);
+    $("cimp-modal").addEventListener("click", (e) => { if (e.target.id === "cimp-modal") window.closeImportModal(); });
+    $("cimp-col-close").addEventListener("click", closeColModal);
+    $("cimp-col-save").addEventListener("click", closeColModal);
+    $("cimp-col-modal").addEventListener("click", (e) => { if (e.target.id === "cimp-col-modal") closeColModal(); });
+    $("cimp-smp-close").addEventListener("click", () => $("cimp-sample-modal").classList.remove("open"));
+    $("cimp-smp-ok").addEventListener("click", () => $("cimp-sample-modal").classList.remove("open"));
+    $("cimp-sample-modal").addEventListener("click", (e) => { if (e.target.id === "cimp-sample-modal") $("cimp-sample-modal").classList.remove("open"); });
+
+    $("cimp-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+      state.selectedFile = file;
+      state.pending = null;
+      state.decisions = {};
+      state.suggestions = {};
+      syncCounters();
+      if (!file) {
+        $("cimp-file-name").textContent = "اضغط لاختيار ملف للاستيراد";
+        setProgress(0, "لم يتم اختيار ملف.");
+        return;
+      }
+      const dot = file.name.lastIndexOf(".");
+      const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : "";
+      $("cimp-file-name").textContent = "تم اختيار: " + file.name;
+      if (!SUPPORTED_EXT.includes(ext)) {
+        setProgress(0, "صيغة غير مدعومة: " + (ext || "بدون امتداد") + ". المدعوم: CSV, Excel, JSON, XML.", "err");
+      } else {
+        setProgress(0, "جاهز للمعالجة. اضغط «معالجة واستيراد الملف».");
+      }
+    });
+
+    $("cimp-mgr-btn").addEventListener("click", openColModal);
+    $("cimp-add-all").addEventListener("click", () => bulkDecision("add"));
+    $("cimp-skip-all").addEventListener("click", () => bulkDecision("skip"));
+    $("cimp-smart-all").addEventListener("click", applySmartAll);
+    $("cimp-process-btn").addEventListener("click", handleProcess);
+    $("cimp-confirm-btn").addEventListener("click", handleConfirmCols);
+    $("cimp-undo-btn").addEventListener("click", handleUndo);
+    $("cimp-maxid-btn").addEventListener("click", handleMaxId);
+    $("cimp-delete-btn").addEventListener("click", handleDeleteRange);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if ($("cimp-col-modal").classList.contains("open")) closeColModal();
+      else if ($("cimp-sample-modal").classList.contains("open")) $("cimp-sample-modal").classList.remove("open");
+      else if ($("cimp-modal").classList.contains("open")) window.closeImportModal();
+    });
+    refreshUndoBtn();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+</script>
 </body>
 </html>
