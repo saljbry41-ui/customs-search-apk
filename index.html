@@ -9709,158 +9709,6 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 }
 </style>
 
-<style id="imp3-ux-polish">
-  /* 1. خلفية النافذة والبطاقة الرئيسية بهوية عصرية نظيفة */
-  #imp3-modal .imp3-card {
-    max-height: 92vh !important;
-    overflow-y: auto !important;
-    background: #FFFFFF !important;
-    border-radius: 18px !important;
-    padding: 18px 16px !important;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22) !important;
-    border: 1px solid #E2E8F0 !important;
-    gap: 12px !important;
-  }
-
-  /* 2. رأس النافذة والشارات العلوية */
-  #imp3-modal .imp3-title {
-    color: #0F172A !important;
-    font-size: 18px !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.2px !important;
-  }
-  #imp3-modal .imp3-sub {
-    color: #64748B !important;
-    font-size: 12px !important;
-    margin-top: 2px !important;
-  }
-
-  /* 3. منطقة اختيار الملف (Dropzone) */
-  #imp3-modal .imp3-drop {
-    background: #F8FAFC !important;
-    border: 1.5px dashed #94A3B8 !important;
-    border-radius: 14px !important;
-    padding: 16px 12px !important;
-    transition: border-color 0.2s, background 0.2s !important;
-  }
-  #imp3-modal .imp3-drop:active {
-    background: #F1F5F9 !important;
-    border-color: #1E293B !important;
-  }
-
-  /* 4. حقول الإدخال وقائمة الترميز */
-  #imp3-modal .imp3-input,
-  #imp3-modal select {
-    height: 44px !important;
-    border-radius: 10px !important;
-    border: 1px solid #CBD5E1 !important;
-    background: #F8FAFC !important;
-    color: #0F172A !important;
-    font-size: 13px !important;
-    padding: 0 12px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 5. شريط التقدم ورسالة الحالة */
-  #imp3-modal #imp3-progress-wrap {
-    height: 10px !important;
-    border-radius: 999px !important;
-    background: #E2E8F0 !important;
-    overflow: hidden !important;
-  }
-  #imp3-modal #imp3-progress-bar {
-    height: 100% !important;
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, #0F766E, #14B8A6) !important;
-    transition: width 0.25s ease !important;
-  }
-  #imp3-modal #imp3-status {
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    padding: 8px 12px !important;
-    border-radius: 10px !important;
-    background: #F8FAFC !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-
-  /* 6. صندوق الأعمدة الجديدة واضح ومريح مع تمرير داخلي */
-  #imp3-modal #imp3-map-box {
-    min-height: 220px !important;
-    max-height: 360px !important;
-    flex-shrink: 0 !important;
-    overflow-y: auto !important;
-    padding: 12px 10px !important;
-    margin: 4px 0 8px 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    background: #F8FAFC !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 12px !important;
-    box-sizing: border-box !important;
-  }
-  #imp3-modal #imp3-map-box > div {
-    flex-shrink: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 8px !important;
-    padding: 12px 10px !important;
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-    overflow: visible !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 7. توحيد الأزرار الرئيسية والفرعية والسفلية */
-  #imp3-modal #imp3-start-btn,
-  #imp3-modal #imp3-confirm-map-btn,
-  #imp3-modal #imp3-undo-btn,
-  #imp3-modal #imp3-last-id-btn,
-  #imp3-modal #imp3-del-range-btn {
-    min-height: 46px !important;
-    height: 46px !important;
-    border-radius: 12px !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-    padding: 0 12px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 7px !important;
-    box-sizing: border-box !important;
-  }
-
-  #imp3-modal #imp3-start-btn,
-  #imp3-modal #imp3-confirm-map-btn {
-    background: #1E293B !important;
-    color: #F8FAFC !important;
-    border: none !important;
-  }
-
-  #imp3-modal #imp3-undo-btn,
-  #imp3-modal #imp3-last-id-btn {
-    background: #FFFFFF !important;
-    color: #1E293B !important;
-    border: 1.5px solid #CBD5E1 !important;
-  }
-
-  #imp3-modal #imp3-del-range-btn {
-    background: #DC2626 !important;
-    color: #FFFFFF !important;
-    border: none !important;
-  }
-
-  /* 8. إخفاء زر «معالجة واستيراد الملف» تلقائياً عندما يكون زر «تأكيد إجراءات الأعمدة» ظاهراً */
-  #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="block"]) #imp3-start-btn,
-  #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="inline"]) #imp3-start-btn,
-  #imp3-modal .imp3-card:has(#imp3-confirm-map-btn[style*="flex"]) #imp3-start-btn {
-    display: none !important;
-  }
-</style>
-
 </head>
 <body>
 
@@ -20958,50 +20806,356 @@ window.deleteSearchRecord = async function (recordId, btn) {
 </script>
 
 
+<!-- تحسين واجهة إدارة الأعمدة الجديدة (#imp3-map-box) -->
+<style id="imp3-ux-polish">
+  #imp3-modal,
+  #imp3-modal * {
+    box-sizing: border-box;
+  }
+
+  #imp3-modal #imp3-map-box {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    min-height: 250px !important;
+    max-height: 390px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    flex-shrink: 0 !important;
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 12px !important;
+    direction: rtl !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #imp3-modal .imp3-status,
+  #imp3-modal #imp3-status,
+  #imp3-modal #imp3-map-title {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    line-height: 1.6 !important;
+  }
+
+  #imp3-bulk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    position: sticky;
+    top: -12px;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  #imp3-bulk-counter {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1E293B;
+    white-space: nowrap;
+  }
+
+  .imp3-bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .imp3-bulk-btn {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .imp3-bulk-btn:active { transform: scale(0.97); }
+  .imp3-bulk-btn[data-bulk="add"] { border-color: #BBF7D0; background: #F0FDF4; color: #166534; }
+  .imp3-bulk-btn[data-bulk="skip"] { border-color: #FECACA; background: #FEF2F2; color: #991B1B; }
+
+  #imp3-map-box .imp3-col-card,
+  #imp3-map-box > div:not(#imp3-bulk-toolbar) {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .imp3-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .imp3-col-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1E293B;
+    word-break: break-word;
+  }
+
+  .imp3-col-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #475569;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .imp3-col-badge.is-add { background: #DCFCE7; color: #166534; }
+  .imp3-col-badge.is-skip { background: #FEE2E2; color: #991B1B; }
+  .imp3-col-badge.is-map { background: #DBEAFE; color: #1E3A8A; }
+
+  #imp3-map-box .imp3-seg-row,
+  #imp3-map-box .imp3-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  #imp3-map-box .imp3-seg-btn,
+  #imp3-map-box button:not(.imp3-bulk-btn) {
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 8px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 0 6px !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  #imp3-map-box button.is-selected-add,
+  #imp3-map-box button.active[data-action="add"],
+  #imp3-map-box button[aria-pressed="true"][data-action="add"] {
+    background: #DCFCE7 !important;
+    border-color: #16A34A !important;
+    color: #166534 !important;
+  }
+
+  #imp3-map-box button.is-selected-skip,
+  #imp3-map-box button.active[data-action="skip"],
+  #imp3-map-box button[aria-pressed="true"][data-action="skip"] {
+    background: #FEE2E2 !important;
+    border-color: #DC2626 !important;
+    color: #991B1B !important;
+  }
+
+  #imp3-map-box button.is-selected-map,
+  #imp3-map-box button.active[data-action="map"],
+  #imp3-map-box button[aria-pressed="true"][data-action="map"] {
+    background: #DBEAFE !important;
+    border-color: #1E3A8A !important;
+    color: #1E3A8A !important;
+  }
+
+  #imp3-map-box select {
+    width: 100% !important;
+    height: 40px !important;
+    border: 1px solid #93C5FD !important;
+    border-radius: 8px !important;
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+    margin-top: 2px !important;
+  }
+</style>
+
 <script id="imp3-ux-polish-js">
 (function () {
-  var undoSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-  function applyPolish() {
-    // 1. تحديث أيقونة زر التراجع إلى Undo
-    var undoBtn = document.getElementById("imp3-undo-btn");
-    if (undoBtn && !undoBtn.dataset.undoIconFixed) {
-      undoBtn.innerHTML = undoSvg + '<span>تراجع عن آخر استيراد</span>';
-      undoBtn.style.display = "inline-flex";
-      undoBtn.style.alignItems = "center";
-      undoBtn.style.justifyContent = "center";
-      undoBtn.style.gap = "8px";
-      undoBtn.dataset.undoIconFixed = "1";
-    }
+  const ICONS = {
+    add: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    skip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+    map: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>'
+  };
 
-    // 2. اختصار نص خيار الترميز التلقائي إلى «تلقائي (عربي + UTF-8)»
-    var selects = document.querySelectorAll("#imp3-modal select");
-    selects.forEach(function (sel) {
-      for (var i = 0; i < sel.options.length; i++) {
-        var opt = sel.options[i];
-        if (/Windows-1256|ISO-8859-6/.test(opt.text) && /تلقائي/.test(opt.text)) {
-          opt.text = "تلقائي (عربي + UTF-8)";
-        }
+  function getCards(box) {
+    return Array.from(box.children).filter(el => el.id !== 'imp3-bulk-toolbar' && el.tagName === 'DIV');
+  }
+
+  function detectActionType(btn) {
+    const t = (btn.textContent || '').trim();
+    const d = btn.dataset.action || '';
+    if (d === 'add' || t.includes('إضافة')) return 'add';
+    if (d === 'skip' || t.includes('تخطي')) return 'skip';
+    if (d === 'map' || t.includes('تعيين')) return 'map';
+    return '';
+  }
+
+  function updateCardVisuals(card) {
+    const buttons = Array.from(card.querySelectorAll('button:not(.imp3-bulk-btn)'));
+    const select = card.querySelector('select');
+    const badge = card.querySelector('.imp3-col-badge');
+    let selectedAction = '';
+
+    buttons.forEach(btn => {
+      const type = detectActionType(btn);
+      if (!type) return;
+      if (!btn.dataset.iconApplied) {
+        btn.dataset.iconApplied = '1';
+        btn.dataset.action = type;
+        const label = type === 'add' ? 'إضافة جديد' : (type === 'skip' ? 'تخطي' : 'تعيين لموجود');
+        btn.innerHTML = ICONS[type] + '<span>' + label + '</span>';
       }
+
+      const isActive =
+        btn.classList.contains('active') ||
+        btn.classList.contains('selected') ||
+        btn.getAttribute('aria-pressed') === 'true' ||
+        btn.classList.contains('is-selected-' + type);
+
+      if (isActive) selectedAction = type;
     });
 
-    // 3. ضمان عدم ازدواجية زري التأكيد والمعالجة في نفس الوقت
-    var confirmBtn = document.getElementById("imp3-confirm-map-btn");
-    var startBtn = document.getElementById("imp3-start-btn");
-    if (confirmBtn && startBtn) {
-      var confirmVisible = window.getComputedStyle(confirmBtn).display !== "none";
-      startBtn.style.display = confirmVisible ? "none" : "";
+    if (badge) {
+      badge.classList.remove('is-add', 'is-skip', 'is-map');
+      if (selectedAction === 'add') {
+        badge.textContent = 'إضافة جديد';
+        badge.classList.add('is-add');
+      } else if (selectedAction === 'skip') {
+        badge.textContent = 'تخطي';
+        badge.classList.add('is-skip');
+      } else if (selectedAction === 'map') {
+        const target = select && select.value ? select.value : 'عمود موجود';
+        badge.textContent = 'تعيين: ' + target;
+        badge.classList.add('is-map');
+      } else {
+        badge.textContent = 'لم يُحدد';
+      }
+    }
+
+    return selectedAction !== '';
+  }
+
+  function ensureToolbar(box) {
+    if (box.querySelector('#imp3-bulk-toolbar')) return;
+    const tb = document.createElement('div');
+    tb.id = 'imp3-bulk-toolbar';
+    tb.innerHTML =
+      '<span id="imp3-bulk-counter">تم تحديد 0 من 0</span>' +
+      '<div class="imp3-bulk-actions">' +
+        '<button type="button" class="imp3-bulk-btn" data-bulk="add">إضافة الكل</button>' +
+        '<button type="button" class="imp3-bulk-btn" data-bulk="skip">تخطي الكل</button>' +
+      '</div>';
+
+    tb.addEventListener('click', (e) => {
+      const btn = e.target.closest('.imp3-bulk-btn');
+      if (!btn) return;
+      const targetAction = btn.dataset.bulk;
+      getCards(box).forEach(card => {
+        const match = Array.from(card.querySelectorAll('button:not(.imp3-bulk-btn)')).find(b => detectActionType(b) === targetAction);
+        if (match) {
+          card.querySelectorAll('button:not(.imp3-bulk-btn)').forEach(b => {
+            b.classList.remove('is-selected-add', 'is-selected-skip', 'is-selected-map');
+          });
+          match.classList.add('is-selected-' + targetAction);
+          match.click();
+        }
+      });
+      refreshBox();
+    });
+
+    box.prepend(tb);
+  }
+
+  function refreshBox() {
+    const box = document.getElementById('imp3-map-box');
+    if (!box) return;
+    const cards = getCards(box);
+    if (!cards.length) return;
+
+    ensureToolbar(box);
+
+    let doneCount = 0;
+    cards.forEach(card => {
+      if (!card.querySelector('.imp3-col-head')) {
+        const firstTextEl = card.querySelector('strong, label, span, div');
+        const colName = firstTextEl ? firstTextEl.textContent.trim() : '';
+        if (colName && !firstTextEl.classList.contains('imp3-col-badge')) {
+          const head = document.createElement('div');
+          head.className = 'imp3-col-head';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'imp3-col-name';
+          nameSpan.textContent = colName;
+          const badge = document.createElement('span');
+          badge.className = 'imp3-col-badge';
+          badge.textContent = 'لم يُحدد';
+          head.appendChild(nameSpan);
+          head.appendChild(badge);
+          card.prepend(head);
+          if (firstTextEl.parentElement === card && firstTextEl !== head) {
+            firstTextEl.style.display = 'none';
+          }
+        }
+      }
+
+      if (updateCardVisuals(card)) doneCount++;
+    });
+
+    const counter = document.getElementById('imp3-bulk-counter');
+    if (counter) {
+      counter.textContent = 'تم تحديد ' + doneCount + ' من ' + cards.length;
     }
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    applyPolish();
-    var confirmBtn = document.getElementById("imp3-confirm-map-btn");
-    if (confirmBtn && window.MutationObserver) {
-      new MutationObserver(applyPolish).observe(confirmBtn, { attributes: true, attributeFilter: ["style", "class"] });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#imp3-map-box button:not(.imp3-bulk-btn)');
+    if (!btn) return;
+    const card = btn.closest('#imp3-map-box > div');
+    if (!card) return;
+    const type = detectActionType(btn);
+    if (!type) return;
+    card.querySelectorAll('button:not(.imp3-bulk-btn)').forEach(b => {
+      b.classList.remove('is-selected-add', 'is-selected-skip', 'is-selected-map');
+    });
+    btn.classList.add('is-selected-' + type);
+    setTimeout(refreshBox, 30);
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.closest('#imp3-map-box select')) {
+      setTimeout(refreshBox, 20);
     }
-    var modal = document.getElementById("imp3-modal");
-    if (modal && window.MutationObserver) {
-      new MutationObserver(applyPolish).observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
+  });
+
+  const observer = new MutationObserver(() => refreshBox());
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.getElementById('imp3-map-box');
+    if (box) {
+      observer.observe(box, { childList: true });
+      refreshBox();
     }
   });
 })();

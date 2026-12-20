@@ -9708,6 +9708,7 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
   padding: 10px; font-size: 11px; color: #1E293B; display: none; white-space: pre-wrap; max-height: 180px; overflow-y: auto;
 }
 </style>
+
 </head>
 <body>
 
@@ -9844,6 +9845,11 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
                 <div class="search-grid">
                     
                     <button type="button" id="clearFieldsBtn" class="btn btn-red ui-btn-danger" onclick="clearFields()">مسح المعلومات</button>
+<button type="button" id="openImportModalBtn" class="btn ui-btn-outline" onclick="openImportModal()" style="background:#1E293B; color:#F8FAFC; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  <span>استيراد</span>
+</button>
+
 </div>
 
                 <div class="bottom-actions" style="grid-template-columns: 1fr;">
@@ -20776,5 +20782,384 @@ window.deleteSearchRecord = async function (recordId, btn) {
   }
 };
 </script>
+
+<script id="imp3-bridge-override">
+(function() {
+  var origOpen = window.openImportModal;
+  window.openImportModal = function() {
+    var imp3 = document.getElementById("imp3-modal") || document.getElementById("importDataModal");
+    if (imp3) {
+      imp3.style.display = "flex";
+      return;
+    }
+    if (typeof origOpen === "function") origOpen();
+  };
+  var origClose = window.closeImportModal;
+  window.closeImportModal = function() {
+    var m1 = document.getElementById("imp3-modal");
+    var m2 = document.getElementById("importDataModal");
+    if (m1) m1.style.display = "none";
+    if (m2) m2.style.display = "none";
+    if (typeof origClose === "function" && !m1 && !m2) origClose();
+  };
+})();
+</script>
+
+
+<!-- تحسين واجهة إدارة الأعمدة الجديدة (#imp3-map-box) -->
+<style id="imp3-ux-polish">
+  #imp3-modal,
+  #imp3-modal * {
+    box-sizing: border-box;
+  }
+
+  #imp3-modal #imp3-map-box {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    min-height: 250px !important;
+    max-height: 390px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    flex-shrink: 0 !important;
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 12px !important;
+    direction: rtl !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #imp3-modal .imp3-status,
+  #imp3-modal #imp3-status,
+  #imp3-modal #imp3-map-title {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    line-height: 1.6 !important;
+  }
+
+  #imp3-bulk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    position: sticky;
+    top: -12px;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  #imp3-bulk-counter {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1E293B;
+    white-space: nowrap;
+  }
+
+  .imp3-bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .imp3-bulk-btn {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .imp3-bulk-btn:active { transform: scale(0.97); }
+  .imp3-bulk-btn[data-bulk="add"] { border-color: #BBF7D0; background: #F0FDF4; color: #166534; }
+  .imp3-bulk-btn[data-bulk="skip"] { border-color: #FECACA; background: #FEF2F2; color: #991B1B; }
+
+  #imp3-map-box .imp3-col-card,
+  #imp3-map-box > div:not(#imp3-bulk-toolbar) {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .imp3-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .imp3-col-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1E293B;
+    word-break: break-word;
+  }
+
+  .imp3-col-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #475569;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .imp3-col-badge.is-add { background: #DCFCE7; color: #166534; }
+  .imp3-col-badge.is-skip { background: #FEE2E2; color: #991B1B; }
+  .imp3-col-badge.is-map { background: #DBEAFE; color: #1E3A8A; }
+
+  #imp3-map-box .imp3-seg-row,
+  #imp3-map-box .imp3-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  #imp3-map-box .imp3-seg-btn,
+  #imp3-map-box button:not(.imp3-bulk-btn) {
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 8px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 0 6px !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  #imp3-map-box button.is-selected-add,
+  #imp3-map-box button.active[data-action="add"],
+  #imp3-map-box button[aria-pressed="true"][data-action="add"] {
+    background: #DCFCE7 !important;
+    border-color: #16A34A !important;
+    color: #166534 !important;
+  }
+
+  #imp3-map-box button.is-selected-skip,
+  #imp3-map-box button.active[data-action="skip"],
+  #imp3-map-box button[aria-pressed="true"][data-action="skip"] {
+    background: #FEE2E2 !important;
+    border-color: #DC2626 !important;
+    color: #991B1B !important;
+  }
+
+  #imp3-map-box button.is-selected-map,
+  #imp3-map-box button.active[data-action="map"],
+  #imp3-map-box button[aria-pressed="true"][data-action="map"] {
+    background: #DBEAFE !important;
+    border-color: #1E3A8A !important;
+    color: #1E3A8A !important;
+  }
+
+  #imp3-map-box select {
+    width: 100% !important;
+    height: 40px !important;
+    border: 1px solid #93C5FD !important;
+    border-radius: 8px !important;
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+    margin-top: 2px !important;
+  }
+</style>
+
+<script id="imp3-ux-polish-js">
+(function () {
+  const ICONS = {
+    add: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    skip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+    map: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>'
+  };
+
+  function getCards(box) {
+    return Array.from(box.children).filter(el => el.id !== 'imp3-bulk-toolbar' && el.tagName === 'DIV');
+  }
+
+  function detectActionType(btn) {
+    const t = (btn.textContent || '').trim();
+    const d = btn.dataset.action || '';
+    if (d === 'add' || t.includes('إضافة')) return 'add';
+    if (d === 'skip' || t.includes('تخطي')) return 'skip';
+    if (d === 'map' || t.includes('تعيين')) return 'map';
+    return '';
+  }
+
+  function updateCardVisuals(card) {
+    const buttons = Array.from(card.querySelectorAll('button:not(.imp3-bulk-btn)'));
+    const select = card.querySelector('select');
+    const badge = card.querySelector('.imp3-col-badge');
+    let selectedAction = '';
+
+    buttons.forEach(btn => {
+      const type = detectActionType(btn);
+      if (!type) return;
+      if (!btn.dataset.iconApplied) {
+        btn.dataset.iconApplied = '1';
+        btn.dataset.action = type;
+        const label = type === 'add' ? 'إضافة جديد' : (type === 'skip' ? 'تخطي' : 'تعيين لموجود');
+        btn.innerHTML = ICONS[type] + '<span>' + label + '</span>';
+      }
+
+      const isActive =
+        btn.classList.contains('active') ||
+        btn.classList.contains('selected') ||
+        btn.getAttribute('aria-pressed') === 'true' ||
+        btn.classList.contains('is-selected-' + type);
+
+      if (isActive) selectedAction = type;
+    });
+
+    if (badge) {
+      badge.classList.remove('is-add', 'is-skip', 'is-map');
+      if (selectedAction === 'add') {
+        badge.textContent = 'إضافة جديد';
+        badge.classList.add('is-add');
+      } else if (selectedAction === 'skip') {
+        badge.textContent = 'تخطي';
+        badge.classList.add('is-skip');
+      } else if (selectedAction === 'map') {
+        const target = select && select.value ? select.value : 'عمود موجود';
+        badge.textContent = 'تعيين: ' + target;
+        badge.classList.add('is-map');
+      } else {
+        badge.textContent = 'لم يُحدد';
+      }
+    }
+
+    return selectedAction !== '';
+  }
+
+  function ensureToolbar(box) {
+    if (box.querySelector('#imp3-bulk-toolbar')) return;
+    const tb = document.createElement('div');
+    tb.id = 'imp3-bulk-toolbar';
+    tb.innerHTML =
+      '<span id="imp3-bulk-counter">تم تحديد 0 من 0</span>' +
+      '<div class="imp3-bulk-actions">' +
+        '<button type="button" class="imp3-bulk-btn" data-bulk="add">إضافة الكل</button>' +
+        '<button type="button" class="imp3-bulk-btn" data-bulk="skip">تخطي الكل</button>' +
+      '</div>';
+
+    tb.addEventListener('click', (e) => {
+      const btn = e.target.closest('.imp3-bulk-btn');
+      if (!btn) return;
+      const targetAction = btn.dataset.bulk;
+      getCards(box).forEach(card => {
+        const match = Array.from(card.querySelectorAll('button:not(.imp3-bulk-btn)')).find(b => detectActionType(b) === targetAction);
+        if (match) {
+          card.querySelectorAll('button:not(.imp3-bulk-btn)').forEach(b => {
+            b.classList.remove('is-selected-add', 'is-selected-skip', 'is-selected-map');
+          });
+          match.classList.add('is-selected-' + targetAction);
+          match.click();
+        }
+      });
+      refreshBox();
+    });
+
+    box.prepend(tb);
+  }
+
+  function refreshBox() {
+    const box = document.getElementById('imp3-map-box');
+    if (!box) return;
+    const cards = getCards(box);
+    if (!cards.length) return;
+
+    ensureToolbar(box);
+
+    let doneCount = 0;
+    cards.forEach(card => {
+      if (!card.querySelector('.imp3-col-head')) {
+        const firstTextEl = card.querySelector('strong, label, span, div');
+        const colName = firstTextEl ? firstTextEl.textContent.trim() : '';
+        if (colName && !firstTextEl.classList.contains('imp3-col-badge')) {
+          const head = document.createElement('div');
+          head.className = 'imp3-col-head';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'imp3-col-name';
+          nameSpan.textContent = colName;
+          const badge = document.createElement('span');
+          badge.className = 'imp3-col-badge';
+          badge.textContent = 'لم يُحدد';
+          head.appendChild(nameSpan);
+          head.appendChild(badge);
+          card.prepend(head);
+          if (firstTextEl.parentElement === card && firstTextEl !== head) {
+            firstTextEl.style.display = 'none';
+          }
+        }
+      }
+
+      if (updateCardVisuals(card)) doneCount++;
+    });
+
+    const counter = document.getElementById('imp3-bulk-counter');
+    if (counter) {
+      counter.textContent = 'تم تحديد ' + doneCount + ' من ' + cards.length;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#imp3-map-box button:not(.imp3-bulk-btn)');
+    if (!btn) return;
+    const card = btn.closest('#imp3-map-box > div');
+    if (!card) return;
+    const type = detectActionType(btn);
+    if (!type) return;
+    card.querySelectorAll('button:not(.imp3-bulk-btn)').forEach(b => {
+      b.classList.remove('is-selected-add', 'is-selected-skip', 'is-selected-map');
+    });
+    btn.classList.add('is-selected-' + type);
+    setTimeout(refreshBox, 30);
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.closest('#imp3-map-box select')) {
+      setTimeout(refreshBox, 20);
+    }
+  });
+
+  const observer = new MutationObserver(() => refreshBox());
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.getElementById('imp3-map-box');
+    if (box) {
+      observer.observe(box, { childList: true });
+      refreshBox();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
