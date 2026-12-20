@@ -10769,6 +10769,913 @@ body #searchView .search-grid button#openImportModalBtn.cimp-trigger-btn svg {
   border-color: #E2E8F0 !important;
   opacity: 1 !important;
 }
+
+
+/* =========================================================
+   Batch 2: Unified Visual Identity (#cimp-modal reference)
+   Scope: Activation, DB Folder Picker, Permissions, Account
+          Create/Edit, Login Screens, Settings Submodal Head
+   Note:  No display overrides on state-controlled containers
+   ========================================================= */
+
+/* --- 0. Neutralize Decorative Teal/Sky Glow Blobs --- */
+#user-login-screen .uls-bg-decor,
+#uls-permissions-screen .uls-perm-decor,
+#acc-login-overlay .acc-brand-decor-top,
+#acc-login-overlay .acc-brand-decor-bottom,
+.uls-unified-overlay .uls-injected-decor {
+  opacity: 0 !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+/* --- 1. Activation Lock (#app-activation-lock) --- */
+#app-activation-lock {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  direction: rtl !important;
+}
+
+#app-activation-lock .lock-card {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+}
+
+#app-activation-lock #lockTitle.lock-title {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+
+#app-activation-lock #lockSub.lock-sub {
+  color: #64748B !important;
+}
+
+#app-activation-lock .lock-masked-badge {
+  background: #F1F5F9 !important;
+  color: #1E293B !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 999px !important;
+}
+
+#app-activation-lock #activationPassInput.lock-input {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#app-activation-lock #activationPassInput.lock-input::placeholder {
+  color: #94A3B8 !important;
+  opacity: 1 !important;
+}
+
+#app-activation-lock #activationPassInput.lock-input:focus {
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+#app-activation-lock #activationSubmitBtn.lock-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#app-activation-lock #activationErrMsg.lock-err {
+  color: #B91C1C !important;
+}
+
+/* --- 2. Unified Activation/Setup Overlays (.uls-unified-overlay) --- */
+.uls-unified-overlay {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+.uls-unified-overlay .uls-injected-header .ar {
+  color: #0F172A !important;
+}
+
+.uls-unified-overlay .uls-injected-header .en {
+  color: #64748B !important;
+}
+
+.uls-unified-overlay h1,
+.uls-unified-overlay h2,
+.uls-unified-overlay h3 {
+  color: #0F172A !important;
+}
+
+.uls-unified-overlay p {
+  color: #64748B !important;
+}
+
+.uls-unified-overlay input[type="text"],
+.uls-unified-overlay input[type="password"],
+.uls-unified-overlay input[type="number"],
+.uls-unified-overlay input[type="search"],
+.uls-unified-overlay select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  box-shadow: none !important;
+}
+
+.uls-unified-overlay input[type="text"]:focus,
+.uls-unified-overlay input[type="password"]:focus,
+.uls-unified-overlay input[type="number"]:focus,
+.uls-unified-overlay input[type="search"]:focus,
+.uls-unified-overlay select:focus {
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+.uls-unified-overlay button:not(.uls-icon-btn):not(#acc-login-eye):not(#act-db-up-btn):not(.dbf-v39-btn-up):not(.dbf-v39-folder-item):not(.act-db-item):not(.cfg-curved-back):not(#permPassCancelBtn) {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+/* Re-apply card styling if #app-activation-lock receives .uls-unified-overlay */
+#app-activation-lock.uls-unified-overlay .lock-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* --- 3. DB Folder Picker (#act-db-setup-box & .dbf-v39-*) --- */
+#act-db-setup-box {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+  color: #0F172A !important;
+}
+
+#act-db-selected-display {
+  background: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  color: #0F172A !important;
+}
+
+#act-db-setup-box #act-db-browse-btn.act-db-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  box-shadow: none !important;
+}
+
+#act-db-setup-box #act-db-up-btn.act-db-btn,
+.uls-unified-overlay #act-db-up-btn {
+  background: #F8FAFC !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  box-shadow: none !important;
+}
+
+#act-db-folder-list {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+}
+
+.act-db-item,
+.uls-unified-overlay .act-db-item {
+  background: transparent !important;
+  background-image: none !important;
+  color: #0F172A !important;
+  border: none !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.act-db-item.is-db-hit {
+  background: #CCFBF1 !important;
+  color: #0F766E !important;
+}
+
+.act-db-item-tag {
+  color: #64748B !important;
+}
+
+#dbPermLockedBanner {
+  background: #FEF2F2 !important;
+  border: 1px solid #FECACA !important;
+  color: #B91C1C !important;
+  border-radius: 10px !important;
+}
+
+.dbf-v39-screen {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+.dbf-v39-hero-icon {
+  color: #1E293B !important;
+}
+
+.dbf-v39-hero-title {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+
+.dbf-v39-hero-sub {
+  color: #64748B !important;
+}
+
+.dbf-v39-path-bar {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  color: #0F172A !important;
+}
+
+.dbf-v39-path-bar svg {
+  color: #64748B !important;
+}
+
+.dbf-v39-status-pill {
+  background: #CCFBF1 !important;
+  color: #0F766E !important;
+  border: 1px solid #99F6E4 !important;
+  border-radius: 10px !important;
+}
+
+.dbf-v39-status-pill.is-warning {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border-color: #FDE68A !important;
+}
+
+.dbf-v39-status-pill.is-error {
+  background: #FEF2F2 !important;
+  color: #B91C1C !important;
+  border-color: #FECACA !important;
+}
+
+.dbf-v39-btn-pick,
+.uls-unified-overlay .dbf-v39-btn-pick {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  box-shadow: none !important;
+}
+
+.dbf-v39-btn-up,
+.uls-unified-overlay .dbf-v39-btn-up {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  box-shadow: none !important;
+}
+
+.dbf-v39-folder-list {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.dbf-v39-folder-item,
+.uls-unified-overlay .dbf-v39-folder-item {
+  background: transparent !important;
+  background-image: none !important;
+  color: #0F172A !important;
+  border: none !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.dbf-v39-folder-item:last-child {
+  border-bottom: none !important;
+}
+
+.dbf-v39-folder-right {
+  color: #0F172A !important;
+}
+
+.dbf-v39-folder-right svg,
+.dbf-v39-folder-open-lbl {
+  color: #64748B !important;
+}
+
+.dbf-v39-save-btn,
+.uls-unified-overlay .dbf-v39-save-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+/* --- 4. Account Create & Account Settings Edit --- */
+#acc-create-screen,
+.acc-create-wrap {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+.acc-create-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+#acc-avatar-box,
+.acc-avatar-box {
+  background: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+#acc-avatar-box .acc-avatar-hint,
+.acc-avatar-hint {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+}
+
+.acc-capsule-input {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.acc-capsule-input::placeholder {
+  color: #94A3B8 !important;
+  opacity: 1 !important;
+}
+
+.acc-capsule-input:focus {
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+#acc-create-submit,
+#acc-btn-create,
+button.acc-create-btn,
+button.acc-submit-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#acc-settings-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+#acc-settings-avatar {
+  background: #F1F5F9 !important;
+  border: 1.5px solid #CBD5E1 !important;
+  border-radius: 14px !important;
+}
+
+#acc-settings-avatar .acc-mini-cam,
+.acc-hero-cam-badge {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border: 2px solid #FFFFFF !important;
+}
+
+.acc-settings-name {
+  color: #0F172A !important;
+}
+
+.acc-settings-sub {
+  color: #64748B !important;
+}
+
+.acc-btn-sm {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.acc-btn-edit {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+}
+
+.acc-btn-photo {
+  background: #F8FAFC !important;
+  color: #1E293B !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+/* --- 5. Permissions Screen & Password Gate --- */
+#uls-permissions-screen {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+#uls-permissions-screen .uls-perm-title {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+
+#uls-permissions-screen .uls-perm-sub {
+  color: #64748B !important;
+}
+
+#uls-permissions-list {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.uls-perm-item {
+  color: #0F172A !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+}
+
+.uls-perm-item:last-child {
+  border-bottom: none !important;
+}
+
+.uls-perm-item input[type="checkbox"] {
+  accent-color: #1E293B !important;
+}
+
+#ulsPermSaveBtn,
+#openPermsFromSettingsBtn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#uls-permissions-screen > div:last-child {
+  color: #64748B !important;
+}
+
+#permPassPromptModal {
+  background: rgba(15, 23, 42, 0.56) !important;
+  backdrop-filter: blur(2px) !important;
+}
+
+#permPassPromptModal .perm-pass-card {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.28) !important;
+}
+
+#permPassPromptModal .perm-pass-card h3 {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+
+#permPassPromptModal .perm-pass-card p {
+  color: #64748B !important;
+}
+
+#permPassPromptModal #permPassInput {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#permPassPromptModal #permPassInput:focus {
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+#permPassPromptModal #permPassError {
+  color: #B91C1C !important;
+}
+
+#permPassPromptModal .perm-pass-actions button {
+  border-radius: 10px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#permPassPromptModal #permPassConfirmBtn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+}
+
+#permPassPromptModal #permPassCancelBtn,
+.uls-unified-overlay #permPassCancelBtn {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+/* --- 6. Account Login Overlay (#acc-login-overlay) --- */
+#acc-login-overlay {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+#acc-login-overlay .acc-login-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
+}
+
+#acc-login-overlay .acc-org-ar,
+#acc-login-overlay .acc-login-title {
+  color: #0F172A !important;
+}
+
+#acc-login-overlay .acc-org-en,
+#acc-login-overlay .acc-login-user {
+  color: #64748B !important;
+}
+
+#acc-login-overlay .acc-login-avatar {
+  background: #F1F5F9 !important;
+  border: 1.5px solid #CBD5E1 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 0 0 4px #F1F5F9 !important;
+}
+
+#acc-login-overlay #acc-login-pass {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#acc-login-overlay #acc-login-pass::placeholder {
+  color: #94A3B8 !important;
+  opacity: 1 !important;
+}
+
+#acc-login-overlay #acc-login-pass:focus {
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+#acc-login-overlay #acc-login-eye {
+  background: transparent !important;
+  border: none !important;
+  color: #64748B !important;
+  box-shadow: none !important;
+}
+
+#acc-login-overlay #acc-login-err {
+  color: #B91C1C !important;
+}
+
+#acc-login-overlay #acc-login-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#acc-login-overlay #acc-login-slider-track {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+#acc-login-overlay #acc-login-slider-fill {
+  background: #1E293B !important;
+  background-image: none !important;
+  border-radius: 999px !important;
+}
+
+#acc-login-overlay #acc-login-slider-text {
+  color: #334155 !important;
+  font-weight: 700 !important;
+}
+
+#acc-login-overlay #acc-login-slider-thumb {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+/* --- 7. Main User Login Screen (#user-login-screen) --- */
+#user-login-screen {
+  background: #F8FAFC !important;
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+#user-login-screen .uls-brand-ar {
+  color: #0F172A !important;
+}
+
+#user-login-screen .uls-brand-en {
+  color: #64748B !important;
+}
+
+#user-login-screen .uls-input-wrap {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  height: 50px !important;
+  box-shadow: none !important;
+}
+
+#user-login-screen .uls-input-wrap:focus-within {
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+#user-login-screen .uls-input-wrap .uls-input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #0F172A !important;
+}
+
+#user-login-screen .uls-input-wrap .uls-input:focus {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#user-login-screen .uls-input-wrap .uls-input::placeholder {
+  color: #94A3B8 !important;
+  opacity: 1 !important;
+}
+
+#user-login-screen #ulsToggleEye.uls-icon-btn {
+  background: #F1F5F9 !important;
+  color: #1E293B !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+#user-login-screen #ulsSubmitBtn.uls-submit-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+#user-login-screen #ulsErrMsg.uls-err {
+  color: #B91C1C !important;
+}
+
+#user-login-screen .uls-footer {
+  color: #64748B !important;
+}
+
+.login-pass-settings-box {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+}
+
+.login-pass-settings-box .lps-field {
+  background: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 9px !important;
+  color: #0F172A !important;
+}
+
+.login-pass-settings-box .lps-save-btn {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+}
+
+/* --- 8. Settings Drawer & Submodal Overlay (Staged/Account/DB Heads) --- */
+#dbSettingsModal {
+  background: rgba(15, 23, 42, 0.56) !important;
+}
+
+#dbSettingsModal > .rs-modal-content {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+#dbSettingsModal .uid-ico-gear {
+  width: 17px !important;
+  height: 17px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 1.9 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  vertical-align: middle !important;
+  margin-left: 6px !important;
+}
+
+#dbSettingsModal #dbInfoBox {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  color: #0F172A !important;
+}
+
+#dbSettingsModal #dbPathInput {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  color: #0F172A !important;
+  min-height: 44px !important;
+  box-shadow: none !important;
+}
+
+#dbSettingsModal .btn-excel {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#dbSettingsModal .btn-slate {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #1E293B !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#dbSettingsModal .cfg-drawer-icon {
+  background: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+}
+
+#dbSettingsModal .cfg-drawer-item.cfg-logout-item {
+  background: #FEF2F2 !important;
+  border-color: #FECACA !important;
+  color: #B91C1C !important;
+}
+
+#dbSettingsModal .cfg-drawer-item.cfg-logout-item .cfg-drawer-icon {
+  background: #FFFFFF !important;
+  border-color: #FECACA !important;
+  color: #B91C1C !important;
+}
+
+#cfg-submodal-overlay,
+#cfg-submodal-overlay.acc-split-mode {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+#cfg-submodal-overlay .cfg-curved-header,
+#cfg-submodal-overlay.acc-split-mode .cfg-curved-header {
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid #0F172A !important;
+}
+
+#cfg-submodal-overlay .cfg-curved-title,
+#cfg-submodal-overlay.acc-split-mode #cfg-submodal-title {
+  color: #F8FAFC !important;
+  font-weight: 800 !important;
+}
+
+#cfg-submodal-overlay button.cfg-curved-back,
+#cfg-submodal-overlay.acc-split-mode #cfg-submodal-close {
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 9px !important;
+  background: rgba(248, 250, 252, 0.08) !important;
+  border: 1px solid rgba(248, 250, 252, 0.22) !important;
+  color: #F8FAFC !important;
+  box-shadow: none !important;
+}
+
+#cfg-submodal-overlay #acc-hero-avatar-box {
+  background: #FFFFFF !important;
+  border: 2px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+#cfg-submodal-overlay #cfg-submodal-body,
+#cfg-submodal-overlay.acc-split-mode #cfg-submodal-body {
+  background: #F8FAFC !important;
+}
+
+#cfg-submodal-overlay.acc-split-mode #cfg-submodal-body .acc-balanced-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+#cfg-submodal-overlay.acc-split-mode #cfg-submodal-body .acc-card-avatar-large {
+  border: 1.5px solid #CBD5E1 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+#cfg-submodal-overlay #cfg-submodal-body button:not(.dyn-btn):not(.dyn-up-btn):not(.ym-btn-show):not(.ym-btn-del):not(.ym-back-btn) {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -11200,7 +12107,7 @@ body #searchView .search-grid button#openImportModalBtn.cimp-trigger-btn svg {
     <div class="modal" id="dbSettingsModal" style="display:none;">
         <div class="rs-modal-content">
             <div class="modal-header">
-                <span>⚙️ إعدادات قاعدة البيانات</span>
+                <span><svg class="uid-ico-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>إعدادات قاعدة البيانات</span>
                 <button class="close-modal" onclick="document.getElementById('dbSettingsModal').style.display='none'">&times;</button>
             </div>
             <div id="dbInfoBox" style="background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:10px; font-size:0.8rem; line-height:1.7;">جاري قراءة معلومات القاعدة...</div>
