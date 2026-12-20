@@ -21939,5 +21939,48 @@ window.deleteSearchRecord = async function (recordId, btn) {
 })();
 </script>
 
+
+<script id="imp3-restore-btn-hook">
+(function () {
+  function scrollMapBoxIntoView() {
+    const mapBox = document.getElementById("imp3-map-box");
+    if (!mapBox) return;
+    const card = mapBox.closest(".imp3-card");
+    if (card) card.scrollTop = card.scrollHeight;
+    mapBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function ensureImportBtn() {
+    if (document.getElementById("imp3-open-btn")) return;
+    const clearBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => (b.textContent || "").includes("مسح المعلومات"));
+    if (!clearBtn || !clearBtn.parentNode) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "imp3-open-btn";
+    btn.className = "imp3-btn-inline";
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>استيراد</span>`;
+    btn.addEventListener("click", () => {
+      const modal = document.getElementById("importDataModal");
+      if (typeof window.openImportModal === "function") {
+        window.openImportModal();
+      } else if (modal) {
+        modal.classList.add("open");
+        modal.style.display = "flex";
+      }
+      setTimeout(scrollMapBoxIntoView, 120);
+    });
+    clearBtn.parentNode.insertBefore(btn, clearBtn.nextSibling);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureImportBtn);
+  } else {
+    ensureImportBtn();
+  }
+})();
+</script>
+
 </body>
 </html>
