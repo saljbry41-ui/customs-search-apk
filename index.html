@@ -9709,6 +9709,370 @@ button.aud-v36-home-btn[data-v36-act="home"] svg {
 }
 </style>
 
+<style id="imp3-submodal-css">
+  .imp3-legacy-map-hidden,
+  .imp3-dup-toolbar-hidden {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #imp3-open-col-mgr-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    margin: 6px 0 8px;
+    border-radius: 12px;
+    border: 1.5px solid #1E293B;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    direction: rtl;
+    box-sizing: border-box;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  #imp3-open-col-mgr-btn.visible { display: flex; }
+  #imp3-open-col-mgr-btn:active { background: #F1F5F9; }
+  #imp3-open-col-mgr-btn.is-complete {
+    border-color: #0F766E;
+    background: #F0FDFA;
+    color: #115E59;
+  }
+  .imp3-mgr-btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .imp3-mgr-btn-main svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    flex-shrink: 0;
+  }
+  .imp3-mgr-counter {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1E293B;
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+  #imp3-open-col-mgr-btn.is-complete .imp3-mgr-counter {
+    background: #0F766E;
+    color: #FFFFFF;
+  }
+
+  .imp3-confirm-locked {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+  }
+
+  #imp3-col-submodal {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    background: rgba(15, 23, 42, 0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    direction: rtl;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  #imp3-col-submodal.open { display: flex; }
+
+  .imp3-sub-dialog {
+    width: 100%;
+    max-width: 580px;
+    height: 92vh;
+    height: 92dvh;
+    max-height: 92dvh;
+    background: #F8FAFC;
+    color: #1E293B;
+    border-radius: 16px;
+    border: 1px solid #CBD5E1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.32);
+    box-sizing: border-box;
+  }
+
+  .imp3-sub-head {
+    background: #1E293B;
+    color: #F8FAFC;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .imp3-sub-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #F8FAFC;
+  }
+  .imp3-sub-title svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+  .imp3-sub-subtitle {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #CBD5E1;
+  }
+  .imp3-sub-x {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 250, 252, 0.25);
+    background: transparent;
+    color: #F8FAFC;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .imp3-sub-x svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .imp3-sub-toolbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .imp3-sub-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .imp3-sub-counter {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1E293B;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .imp3-sub-msg {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .imp3-sub-msg.warn { color: #B91C1C; }
+  .imp3-sub-msg.ok { color: #0F766E; }
+
+  .imp3-sub-bulk-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .imp3-sub-tbtn {
+    min-height: 36px;
+    padding: 6px 6px;
+    border-radius: 9px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .imp3-sub-tbtn:active { background: #E2E8F0; }
+  .imp3-sub-tbtn.accent {
+    background: #1E293B;
+    border-color: #1E293B;
+    color: #F8FAFC;
+  }
+
+  #imp3-sub-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #imp3-sub-body #imp3-map-box,
+  #imp3-sub-body .imp3-map-box {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    flex: 0 0 auto !important;
+  }
+
+  #imp3-sub-body .imp3-map-row {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 11px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    height: auto !important;
+    overflow: visible !important;
+    flex-shrink: 0 !important;
+  }
+  #imp3-sub-body .imp3-map-row.imp3-row-pending {
+    border-right: 3px solid #94A3B8 !important;
+  }
+  #imp3-sub-body .imp3-map-row.imp3-row-resolved {
+    border-color: #CBD5E1 !important;
+    border-right: 3px solid #0F766E !important;
+  }
+  #imp3-sub-body .imp3-map-acts {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #imp3-sub-body .imp3-act-btn {
+    min-height: 38px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    cursor: pointer !important;
+  }
+  #imp3-sub-body .imp3-act-btn.active {
+    background: #1E293B !important;
+    border-color: #1E293B !important;
+    color: #F8FAFC !important;
+  }
+  #imp3-sub-body select {
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 6px 10px !important;
+    border-radius: 9px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+  }
+
+  .imp3-smart-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #F1F5F9;
+    color: #1E293B;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .imp3-smart-badge:active { background: #E2E8F0; }
+  .imp3-smart-badge svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .imp3-sub-foot {
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .imp3-sub-foot-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+  }
+  .imp3-sub-foot-hint.ok { color: #0F766E; }
+  .imp3-sub-foot-hint.warn { color: #B91C1C; }
+
+  #imp3-sub-save-close {
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: #1E293B;
+    color: #F8FAFC;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  #imp3-sub-save-close svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+  }
+</style>
 </head>
 <body>
 
@@ -21246,5 +21610,599 @@ window.deleteSearchRecord = async function (recordId, btn) {
 })();
 </script>
 
+<script id="imp3-submodal-js">
+(function () {
+  "use strict";
+
+  const ICON_COLS = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="16" rx="1.5"/><path d="M9 12h6"/><path d="m12.5 9.5 2.5 2.5-2.5 2.5"/></svg>';
+  const ICON_X = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>';
+  const ICON_SPARK = '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>';
+
+  const WORD_MAP = {
+    date: "تاريخ",
+    name: "اسم",
+    id: "رقم",
+    number: "رقم",
+    amount: "مبلغ",
+    price: "سعر",
+    quantity: "كمية",
+    qty: "كمية",
+    total: "اجمالي",
+    weight: "وزن",
+    code: "رمز",
+    type: "نوع",
+    desc: "وصف",
+    description: "وصف"
+  };
+
+  let modalEl = null;
+  let mapBoxEl = null;
+  let confirmBtnEl = null;
+  let openMgrBtnEl = null;
+  let subModalEl = null;
+  let origAddAllBtn = null;
+  let origSkipAllBtn = null;
+  let observer = null;
+  let syncing = false;
+  let rafQueued = false;
+  let lastBatchSig = "";
+  let autoOpenedSig = "";
+
+  function normalizeText(s) {
+    let c = String(s || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/[_\s\-\.]+/g, "");
+    for (const [en, ar] of Object.entries(WORD_MAP)) {
+      c = c.replaceAll(en, ar);
+    }
+    return c;
+  }
+
+  function levenshtein(a, b) {
+    if (a.length < b.length) [a, b] = [b, a];
+    if (!b.length) return a.length;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 0; i < a.length; i++) {
+      const curr = [i + 1];
+      for (let j = 0; j < b.length; j++) {
+        curr.push(Math.min(
+          prev[j + 1] + 1,
+          curr[j] + 1,
+          prev[j] + (a[i] !== b[j] ? 1 : 0)
+        ));
+      }
+      prev = curr;
+    }
+    return prev[b.length];
+  }
+
+  function similarityScore(a, b) {
+    const na = normalizeText(a);
+    const nb = normalizeText(b);
+    if (!na || !nb) return 0;
+    if (na === nb) return 1;
+    const minLen = Math.min(na.length, nb.length);
+    if (minLen >= 3 && (na.includes(nb) || nb.includes(na))) return 0.9;
+    return 1 - levenshtein(na, nb) / Math.max(na.length, nb.length, 1);
+  }
+
+  function getRefs() {
+    modalEl = document.getElementById("importDataModal");
+    if (!modalEl) return false;
+    mapBoxEl = document.getElementById("imp3-map-box") || modalEl.querySelector(".imp3-map-box");
+    const btns = Array.from(modalEl.querySelectorAll("button"));
+    confirmBtnEl = btns.find((b) => {
+      const t = (b.textContent || "").trim();
+      return t.includes("تأكيد إجراءات الأعمدة") || (t.includes("تأكيد") && t.includes("الأعمدة"));
+    }) || null;
+    return !!mapBoxEl;
+  }
+
+  function buildSubModal() {
+    let existing = document.getElementById("imp3-col-submodal");
+    if (existing) {
+      subModalEl = existing;
+      return existing;
+    }
+    const wrap = document.createElement("div");
+    wrap.id = "imp3-col-submodal";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.innerHTML =
+      '<div class="imp3-sub-dialog" role="dialog" aria-modal="true" aria-labelledby="imp3-sub-title">' +
+        '<div class="imp3-sub-head">' +
+          '<div>' +
+            '<h4 id="imp3-sub-title" class="imp3-sub-title">' + ICON_COLS + '<span>إدارة الأعمدة الجديدة</span></h4>' +
+            '<div class="imp3-sub-subtitle">اختر إجراءً لكل عمود جديد قبل متابعة الاستيراد</div>' +
+          '</div>' +
+          '<button type="button" id="imp3-sub-close-x" class="imp3-sub-x" aria-label="إغلاق">' + ICON_X + '</button>' +
+        '</div>' +
+        '<div class="imp3-sub-toolbar">' +
+          '<div class="imp3-sub-stats">' +
+            '<span id="imp3-sub-counter" class="imp3-sub-counter">تم تحديد 0 من 0</span>' +
+            '<span id="imp3-sub-msg" class="imp3-sub-msg"></span>' +
+          '</div>' +
+          '<div class="imp3-sub-bulk-row">' +
+            '<button type="button" id="imp3-sub-add-all" class="imp3-sub-tbtn">إضافة الكل</button>' +
+            '<button type="button" id="imp3-sub-skip-all" class="imp3-sub-tbtn">تخطي الكل</button>' +
+            '<button type="button" id="imp3-sub-smart-all" class="imp3-sub-tbtn accent">تطبيق الاقتراحات الذكية</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="imp3-sub-body"></div>' +
+        '<div class="imp3-sub-foot">' +
+          '<div id="imp3-sub-foot-hint" class="imp3-sub-foot-hint"></div>' +
+          '<button type="button" id="imp3-sub-save-close">' + ICON_CHECK + '<span>حفظ الاختيارات وإغلاق</span></button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    subModalEl = wrap;
+
+    wrap.addEventListener("click", (e) => {
+      if (e.target === wrap) closeSubModal();
+    });
+    document.getElementById("imp3-sub-close-x").addEventListener("click", closeSubModal);
+    document.getElementById("imp3-sub-save-close").addEventListener("click", closeSubModal);
+    document.getElementById("imp3-sub-add-all").addEventListener("click", () => applyBulkAction("add"));
+    document.getElementById("imp3-sub-skip-all").addEventListener("click", () => applyBulkAction("skip"));
+    document.getElementById("imp3-sub-smart-all").addEventListener("click", applySmartSuggestions);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && subModalEl && subModalEl.classList.contains("open")) {
+        e.stopPropagation();
+        closeSubModal();
+      }
+    }, true);
+
+    return wrap;
+  }
+
+  function isProtectedContainer(el) {
+    if (!el || el === modalEl || el === document.body) return true;
+    if (el.classList && (el.classList.contains("imp3-card") || el.classList.contains("imp3-body"))) return true;
+    const txt = el.textContent || "";
+    if (
+      txt.includes("تأكيد إجراءات الأعمدة") ||
+      txt.includes("معالجة واستيراد الملف") ||
+      txt.includes("تراجع عن آخر استيراد") ||
+      txt.includes("حذف النطاق") ||
+      txt.includes("MAX ID")
+    ) return true;
+    if (el.querySelector('input[type="file"]')) return true;
+    return false;
+  }
+
+  function isToolbarText(el) {
+    const txt = (el.textContent || "").trim();
+    return (txt.includes("إضافة الكل") || txt.includes("تخطي الكل")) && txt.length < 180;
+  }
+
+  function relocateMapBox() {
+    if (!mapBoxEl || !subModalEl) return;
+    const subBody = document.getElementById("imp3-sub-body");
+    if (!subBody || mapBoxEl.parentElement === subBody) return;
+
+    const oldParent = mapBoxEl.parentElement;
+    const prevSib = mapBoxEl.previousElementSibling;
+
+    // التقاط أزرار الأدوات القديمة إن وجدت قبل الإخفاء
+    const toolbarSource = (prevSib && isToolbarText(prevSib) && !isProtectedContainer(prevSib))
+      ? prevSib
+      : (oldParent && isToolbarText(oldParent) && !isProtectedContainer(oldParent) ? oldParent : null);
+    if (toolbarSource) {
+      const tbBtns = Array.from(toolbarSource.querySelectorAll("button"));
+      origAddAllBtn = tbBtns.find((b) => (b.textContent || "").includes("إضافة الكل")) || origAddAllBtn;
+      origSkipAllBtn = tbBtns.find((b) => (b.textContent || "").includes("تخطي الكل")) || origSkipAllBtn;
+      toolbarSource.classList.add("imp3-legacy-map-hidden");
+    }
+
+    // نقل العنصر الحقيقي بدون استنساخ للحفاظ على جميع المعرّفات والمستمعات
+    subBody.appendChild(mapBoxEl);
+
+    if (oldParent && !isProtectedContainer(oldParent) && oldParent.children.length === 0) {
+      oldParent.classList.add("imp3-legacy-map-hidden");
+    } else if (oldParent && !isProtectedContainer(oldParent)) {
+      const leftText = (oldParent.textContent || "").trim();
+      if (!leftText || (isToolbarText(oldParent) && !oldParent.querySelector(".imp3-map-row"))) {
+        oldParent.classList.add("imp3-legacy-map-hidden");
+      }
+    }
+  }
+
+  function hideInternalDuplicateToolbar() {
+    if (!mapBoxEl) return;
+    Array.from(mapBoxEl.children).forEach((ch) => {
+      if (ch.classList.contains("imp3-map-row")) return;
+      if (ch.querySelector(".imp3-map-row")) return;
+      if (isToolbarText(ch) && !ch.querySelector("select")) {
+        const tbBtns = Array.from(ch.querySelectorAll("button"));
+        origAddAllBtn = tbBtns.find((b) => (b.textContent || "").includes("إضافة الكل")) || origAddAllBtn;
+        origSkipAllBtn = tbBtns.find((b) => (b.textContent || "").includes("تخطي الكل")) || origSkipAllBtn;
+        ch.classList.add("imp3-dup-toolbar-hidden");
+      }
+    });
+  }
+
+  function ensureManagerButton() {
+    if (!confirmBtnEl || !confirmBtnEl.parentNode) return;
+    let btn = document.getElementById("imp3-open-col-mgr-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "imp3-open-col-mgr-btn";
+      btn.innerHTML =
+        '<span class="imp3-mgr-btn-main">' + ICON_COLS + '<span>إدارة الأعمدة الجديدة</span></span>' +
+        '<span class="imp3-mgr-counter" id="imp3-mgr-counter">تم تحديد 0 من 0</span>';
+      btn.addEventListener("click", () => {
+        openSubModal();
+      });
+    }
+    if (btn.nextElementSibling !== confirmBtnEl) {
+      confirmBtnEl.parentNode.insertBefore(btn, confirmBtnEl);
+    }
+    openMgrBtnEl = btn;
+
+    if (!confirmBtnEl.dataset.imp3SubGuard) {
+      confirmBtnEl.dataset.imp3SubGuard = "1";
+      confirmBtnEl.addEventListener("click", (e) => {
+        const stats = computeStats();
+        if (stats.total > 0 && !isAppHidingMap() && stats.resolved < stats.total) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setSubMsg("تبقى " + (stats.total - stats.resolved) + " عمود غير محدد", "warn");
+          openSubModal();
+          if (stats.firstPending) {
+            setTimeout(() => {
+              stats.firstPending.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 60);
+          }
+        }
+      }, true);
+    }
+  }
+
+  function isAppHidingMap() {
+    if (!mapBoxEl) return true;
+    return mapBoxEl.style.display === "none" || mapBoxEl.hidden || mapBoxEl.classList.contains("hidden");
+  }
+
+  function getRows() {
+    if (!mapBoxEl) return [];
+    let rows = Array.from(mapBoxEl.querySelectorAll(".imp3-map-row"));
+    if (rows.length) return rows;
+    return Array.from(mapBoxEl.children).filter((el) => {
+      if (el.classList.contains("imp3-dup-toolbar-hidden")) return false;
+      if (isToolbarText(el) && !el.querySelector("select")) return false;
+      return el.querySelectorAll('button, input[type="radio"]').length >= 2;
+    });
+  }
+
+  function classifyBtn(btn) {
+    const k = ((btn.dataset && (btn.dataset.act || btn.dataset.action)) || btn.value || "").toLowerCase();
+    const t = (btn.textContent || "").trim();
+    if (k === "add" || (t.includes("إضافة") && !t.includes("تعيين") && !t.includes("موجود")) || t.includes("جديد")) return "add";
+    if (k === "skip" || t.includes("تخطي") || t.includes("إهمال") || t.includes("تجاهل")) return "skip";
+    if (k === "map" || t.includes("تعيين") || t.includes("موجود") || t.includes("ربط")) return "map";
+    return "";
+  }
+
+  function findRowButtons(row) {
+    const out = { add: null, skip: null, map: null };
+    const btns = Array.from(row.querySelectorAll('.imp3-act-btn, button'));
+    for (const b of btns) {
+      if (b.classList.contains("imp3-smart-badge")) continue;
+      const type = classifyBtn(b);
+      if (type && !out[type]) out[type] = b;
+    }
+    return out;
+  }
+
+  function getRowState(row) {
+    const actBtns = Array.from(row.querySelectorAll(".imp3-act-btn, button"))
+      .filter((b) => !b.classList.contains("imp3-smart-badge"));
+    let action = "";
+    for (const b of actBtns) {
+      if (b.classList.contains("active") || b.getAttribute("aria-pressed") === "true") {
+        action = classifyBtn(b);
+        break;
+      }
+    }
+    if (!action) {
+      const checkedRadio = row.querySelector('input[type="radio"]:checked');
+      if (checkedRadio) {
+        const rv = String(checkedRadio.value || "").toLowerCase();
+        if (rv.includes("add") || rv.includes("new")) action = "add";
+        else if (rv.includes("skip")) action = "skip";
+        else if (rv.includes("map")) action = "map";
+      }
+    }
+    if (!action) return "none";
+    if (action === "map") {
+      const sel = row.querySelector("select");
+      if (sel && !String(sel.value || "").trim()) return "incomplete_map";
+    }
+    return action;
+  }
+
+  function getRowColName(row) {
+    if (row.dataset && (row.dataset.col || row.dataset.column || row.dataset.name)) {
+      return String(row.dataset.col || row.dataset.column || row.dataset.name).trim();
+    }
+    const clone = row.cloneNode(true);
+    clone.querySelectorAll("button, select, .imp3-map-acts, .imp3-smart-badge").forEach((n) => n.remove());
+    return (clone.textContent || "").trim().split("\n")[0].trim();
+  }
+
+  function findBestSuggestion(row) {
+    const sel = row.querySelector("select");
+    if (!sel) return null;
+    const colName = getRowColName(row);
+    if (!colName) return null;
+    const opts = Array.from(sel.options).filter((o) => String(o.value || "").trim() !== "");
+    if (!opts.length) return null;
+
+    let best = null;
+    let bestScore = 0;
+    for (const o of opts) {
+      const s = Math.max(similarityScore(colName, o.value), similarityScore(colName, o.text));
+      if (s > bestScore) {
+        bestScore = s;
+        best = { value: o.value, label: o.text.trim(), score: s };
+      }
+    }
+    return best && best.score >= 0.65 ? best : null;
+  }
+
+  function enhanceRowSuggestions(rows) {
+    for (const row of rows) {
+      if (row.dataset.imp3SugChecked === "1") continue;
+      row.dataset.imp3SugChecked = "1";
+      const sug = findBestSuggestion(row);
+      if (!sug) continue;
+      row.dataset.imp3SugVal = sug.value;
+
+      const txt = row.textContent || "";
+      if (txt.includes("مقترح") || txt.includes("مشابه") || row.querySelector(".imp3-smart-badge")) continue;
+
+      const badge = document.createElement("button");
+      badge.type = "button";
+      badge.className = "imp3-smart-badge";
+      badge.innerHTML = ICON_SPARK + '<span>مقترح ذكي: ' + sug.label + ' (' + Math.round(sug.score * 100) + '%)</span>';
+      badge.addEventListener("click", () => {
+        applyRowSuggestion(row, sug.value);
+      });
+      const acts = row.querySelector(".imp3-map-acts");
+      if (acts) row.insertBefore(badge, acts);
+      else row.appendChild(badge);
+    }
+  }
+
+  function applyRowSuggestion(row, targetVal) {
+    const btns = findRowButtons(row);
+    if (btns.map) btns.map.click();
+    const sel = row.querySelector("select");
+    if (sel && targetVal) {
+      sel.value = targetVal;
+      sel.dispatchEvent(new Event("input", { bubbles: true }));
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    setTimeout(scheduleSync, 15);
+  }
+
+  function applyBulkAction(kind) {
+    const rows = getRows();
+    if (!rows.length) return;
+    if (kind === "add" && origAddAllBtn) {
+      try { origAddAllBtn.click(); } catch (_) {}
+    } else if (kind === "skip" && origSkipAllBtn) {
+      try { origSkipAllBtn.click(); } catch (_) {}
+    }
+    setTimeout(() => {
+      for (const row of getRows()) {
+        if (getRowState(row) !== kind) {
+          const b = findRowButtons(row)[kind];
+          if (b) b.click();
+        }
+      }
+      setSubMsg(kind === "add" ? "تم تحديد إضافة الكل" : "تم تحديد تخطي الكل", "ok");
+      scheduleSync();
+    }, 25);
+  }
+
+  function applySmartSuggestions() {
+    const rows = getRows();
+    let applied = 0;
+    for (const row of rows) {
+      const sugVal = row.dataset.imp3SugVal || (findBestSuggestion(row) || {}).value;
+      if (sugVal) {
+        applyRowSuggestion(row, sugVal);
+        applied++;
+      }
+    }
+    const rem = Math.max(0, rows.length - applied);
+    if (applied > 0) {
+      setSubMsg("طُبّق " + applied + " اقتراح ذكي" + (rem ? " (تبقى " + rem + ")" : ""), rem ? "" : "ok");
+    } else {
+      setSubMsg("لا توجد أعمدة متشابهة بما يكفي لاقتراح تلقائي", "warn");
+    }
+    setTimeout(scheduleSync, 40);
+  }
+
+  function computeStats() {
+    const rows = getRows();
+    let resolved = 0;
+    let firstPending = null;
+    for (const r of rows) {
+      const st = getRowState(r);
+      const ok = st !== "none" && st !== "incomplete_map";
+      r.classList.toggle("imp3-row-resolved", ok);
+      r.classList.toggle("imp3-row-pending", !ok);
+      if (ok) resolved++;
+      else if (!firstPending) firstPending = r;
+    }
+    return { total: rows.length, resolved, firstPending };
+  }
+
+  function setSubMsg(text, cls) {
+    const el = document.getElementById("imp3-sub-msg");
+    if (!el) return;
+    if (el.textContent !== text) el.textContent = text;
+    el.className = "imp3-sub-msg" + (cls ? " " + cls : "");
+  }
+
+  function openSubModal() {
+    if (!subModalEl || !modalEl) return;
+    const zi = parseInt(getComputedStyle(modalEl).zIndex, 10);
+    if (!isNaN(zi) && zi >= 200000) {
+      subModalEl.style.zIndex = String(zi + 50);
+    }
+    subModalEl.classList.add("open");
+    subModalEl.setAttribute("aria-hidden", "false");
+    scheduleSync();
+  }
+
+  function closeSubModal() {
+    if (!subModalEl) return;
+    subModalEl.classList.remove("open");
+    subModalEl.setAttribute("aria-hidden", "true");
+    if (openMgrBtnEl && openMgrBtnEl.classList.contains("visible")) {
+      openMgrBtnEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function syncState() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      if (!getRefs()) return;
+      buildSubModal();
+      relocateMapBox();
+      hideInternalDuplicateToolbar();
+      ensureManagerButton();
+
+      const rows = getRows();
+      const hidden = isAppHidingMap();
+      const hasPending = rows.length > 0 && !hidden;
+
+      if (hasPending) {
+        enhanceRowSuggestions(rows);
+      }
+
+      const stats = computeStats();
+      const counterTxt = "تم تحديد " + stats.resolved + " من " + stats.total;
+      const done = stats.total > 0 && stats.resolved === stats.total;
+
+      const btnCounter = document.getElementById("imp3-mgr-counter");
+      if (btnCounter && btnCounter.textContent !== counterTxt) btnCounter.textContent = counterTxt;
+      const subCounter = document.getElementById("imp3-sub-counter");
+      if (subCounter && subCounter.textContent !== counterTxt) subCounter.textContent = counterTxt;
+
+      const footHint = document.getElementById("imp3-sub-foot-hint");
+      if (footHint) {
+        const hintTxt = !hasPending
+          ? ""
+          : done
+            ? "تم تحديد جميع الأعمدة — اضغط حفظ الاختيارات ثم تأكيد الاستيراد"
+            : "تبقى " + (stats.total - stats.resolved) + " عمود بحاجة إلى اختيار إجراء";
+        if (footHint.textContent !== hintTxt) footHint.textContent = hintTxt;
+        footHint.className = "imp3-sub-foot-hint " + (done ? "ok" : hasPending ? "warn" : "");
+      }
+
+      if (openMgrBtnEl) {
+        openMgrBtnEl.classList.toggle("visible", hasPending);
+        openMgrBtnEl.classList.toggle("is-complete", hasPending && done);
+      }
+
+      if (confirmBtnEl) {
+        if (hasPending) {
+          confirmBtnEl.disabled = !done;
+          confirmBtnEl.setAttribute("aria-disabled", String(!done));
+          confirmBtnEl.classList.toggle("imp3-confirm-locked", !done);
+        } else {
+          confirmBtnEl.classList.remove("imp3-confirm-locked");
+          confirmBtnEl.removeAttribute("aria-disabled");
+        }
+      }
+
+      const sig = hasPending ? rows.map(getRowColName).join("|") : "";
+      if (hasPending && sig && sig !== lastBatchSig) {
+        lastBatchSig = sig;
+        if (autoOpenedSig !== sig) {
+          autoOpenedSig = sig;
+          setSubMsg("تم اكتشاف " + stats.total + " عمود جديد", "");
+          openSubModal();
+        }
+      } else if (!hasPending && lastBatchSig) {
+        lastBatchSig = "";
+        autoOpenedSig = "";
+        if (subModalEl && subModalEl.classList.contains("open")) {
+          subModalEl.classList.remove("open");
+          subModalEl.setAttribute("aria-hidden", "true");
+        }
+      }
+    } finally {
+      syncing = false;
+    }
+  }
+
+  function scheduleSync() {
+    if (rafQueued) return;
+    rafQueued = true;
+    requestAnimationFrame(() => {
+      rafQueued = false;
+      syncState();
+    });
+  }
+
+  function init() {
+    if (!getRefs()) return;
+    buildSubModal();
+    relocateMapBox();
+    ensureManagerButton();
+
+    if (!observer) {
+      observer = new MutationObserver(() => {
+        if (!syncing) scheduleSync();
+      });
+      observer.observe(mapBoxEl, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden", "aria-pressed", "checked"]
+      });
+      observer.observe(modalEl, {
+        childList: true,
+        attributes: true,
+        attributeFilter: ["style", "class"]
+      });
+    }
+
+    mapBoxEl.addEventListener("click", () => setTimeout(scheduleSync, 15), true);
+    mapBoxEl.addEventListener("change", () => setTimeout(scheduleSync, 15), true);
+
+    if (typeof window.openImportModal === "function" && !window.openImportModal.__imp3SubWrapped) {
+      const prevOpen = window.openImportModal;
+      const wrapped = function () {
+        const res = prevOpen.apply(this, arguments);
+        setTimeout(scheduleSync, 50);
+        return res;
+      };
+      wrapped.__imp3SubWrapped = true;
+      window.openImportModal = wrapped;
+    }
+
+    scheduleSync();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
