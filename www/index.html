@@ -13552,7 +13552,7 @@ button.acc-submit-btn {
 <!-- LOCK_START -->
 <div id="app-activation-lock">
   <div class="lock-card">
-    <div id="lockTitle" class="lock-title">تفعيل تطبيق البحث الجمركي</div>
+    <div id="lockTitle" class="lock-title">تفعيل تطبيق</div>
     <div id="lockSub" class="lock-sub">أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز</div>
     <div id="lockMaskedRow" class="lock-masked-row">
       <span class="lock-masked-badge">****</span>
@@ -13612,7 +13612,7 @@ button.acc-submit-btn {
       err.textContent = '';
       input.value = '';
       if (stage === 'initial') {
-        titleEl.textContent = 'تفعيل تطبيق البحث الجمركي';
+        titleEl.textContent = 'تفعيل تطبيق';
         subEl.textContent = 'أدخل كلمة السر لتشغيل التطبيق على هذا الجهاز';
         maskedRow.style.display = 'none';
         input.style.display = '';
@@ -15826,7 +15826,7 @@ button.acc-submit-btn {
     hero.innerHTML =
       '<button type="button" class="cfg-drawer-close-x" id="cfg-drawer-close-x">✕</button>' +
       '<div class="cfg-drawer-logo">' + logoHtml + '</div>' +
-      '<div class="cfg-drawer-org1">الجمهورية اليمنية - وزارة المالية</div>' +
+      '' +
       '';
 
     var list = document.createElement('div');
@@ -16720,7 +16720,7 @@ button.acc-submit-btn {
         '</div>' +
         '<div class="ahs-profile-block">' +
           '<div class="ahs-avatar-box" id="ahsAvatarBox"></div>' +
-          '<h3 class="ahs-main-title">الواجهة الرئيسية للاستعلام والبحث الجمركي</h3>' +
+          '<h3 class="ahs-main-title">الواجهة الرئيسية للاستعلام والبحث</h3>' +
           '<div class="ahs-divider"></div>' +
         '</div>' +
         '<div class="ahs-actions-wrap">' +
@@ -21012,7 +21012,7 @@ button.acc-submit-btn {
       var t = el.textContent || "";
       return t.indexOf("تحديد مجلد قاعدة البيانات") !== -1 &&
              t.indexOf("حفظ المسار والمتابعة") !== -1 &&
-             t.indexOf("تفعيل تطبيق البحث الجمركي") === -1;
+             t.indexOf("تفعيل تطبيق") === -1;
     });
     if (!candidates.length) return null;
     // اختيار أضيق حاوية تجمع عنوان الشاشة وزر الحفظ السفلي
