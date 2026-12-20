@@ -3418,6 +3418,7 @@
   }
 </style>
 <style id="hide-theme-toggle-css">
+#themeToggleFab { display: none !important; visibility: hidden !important; pointer-events: none !important; }
   #themeToggle, #theme-toggle, #darkModeToggle, #dark-mode-toggle,
   .theme-toggle, .dark-mode-toggle, .theme-fab, [onclick*="toggleTheme"], [onclick*="DarkMode"] {
     display: none !important;
@@ -11701,6 +11702,185 @@ button.acc-submit-btn {
 #uls-permissions-screen #uls-permissions-list input[type="checkbox"]{width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;flex:0 0 19px!important;margin:0!important;accent-color:#1E293B!important;cursor:pointer!important}
 #uls-permissions-screen #ulsPermSaveBtn{width:100%!important;max-width:100%!important;min-height:46px!important;height:46px!important;margin:14px 0 0!important;background:#1E293B!important;background-image:none!important;color:#F8FAFC!important;border:1px solid #1E293B!important;border-radius:10px!important;font-size:.92rem!important;font-weight:700!important;box-shadow:none!important;flex-shrink:0!important}
 </style>
+<style id="acc-create-clean-fix-css">
+/* =========================================================
+   Clean Create Account Layout & Hide DB Folder Hero
+   Scope: #app-activation-lock when create-account stage active
+   ========================================================= */
+#app-activation-lock {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: max(22px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)) 16px !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#app-activation-lock .lock-card.acc-create-mode,
+#app-activation-lock .lock-card:has(#acc-fields-wrap[style*="flex"]),
+#app-activation-lock .lock-card:has(#acc-avatar-box[style*="flex"]) {
+  width: 100% !important;
+  max-width: 380px !important;
+  margin: auto !important;
+  padding: 24px 20px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  min-height: 0 !important;
+}
+
+/* إخفاء ترويسة تحديد مجلد قاعدة البيانات في مرحلة إنشاء الحساب */
+#app-activation-lock .lock-card.acc-create-mode .dbf-v39-hero,
+#app-activation-lock .lock-card:has(#acc-fields-wrap[style*="flex"]) .dbf-v39-hero,
+#app-activation-lock .lock-card:has(#acc-avatar-box[style*="flex"]) .dbf-v39-hero {
+  display: none !important;
+}
+
+#app-activation-lock .lock-card.acc-create-mode #lockTitle.lock-title,
+#app-activation-lock .lock-card:has(#acc-fields-wrap[style*="flex"]) #lockTitle.lock-title {
+  display: block !important;
+  margin: 0 0 16px 0 !important;
+  font-size: 1.22rem !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  text-align: center !important;
+  line-height: 1.35 !important;
+}
+
+#app-activation-lock .lock-card.acc-create-mode #lockSub.lock-sub,
+#app-activation-lock .lock-card:has(#acc-fields-wrap[style*="flex"]) #lockSub.lock-sub {
+  display: none !important;
+}
+
+/* إطار الصورة: متوازن ولا يغطي الشريط الداكن أيقونة الشخص */
+#app-activation-lock #acc-avatar-box {
+  width: 96px !important;
+  height: 96px !important;
+  margin: 0 auto 18px auto !important;
+  border-radius: 20px !important;
+  background: #F8FAFC !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding-top: 10px !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+}
+
+#app-activation-lock #acc-avatar-box svg {
+  width: 48px !important;
+  height: 48px !important;
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+}
+
+#app-activation-lock #acc-avatar-box img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  z-index: 1 !important;
+}
+
+#app-activation-lock #acc-avatar-box .acc-avatar-hint {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  padding: 5px 0 !important;
+  line-height: 1.2 !important;
+  z-index: 2 !important;
+}
+
+/* توحيد عرض وتباعد جميع الحقول على 100% بمحاذاة RTL */
+#app-activation-lock #acc-fields-wrap {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 11px !important;
+  margin: 0 0 11px 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#app-activation-lock .acc-capsule-input,
+#app-activation-lock .lock-card.acc-create-mode #activationPassInput.lock-input,
+#app-activation-lock .lock-card:has(#acc-fields-wrap[style*="flex"]) #activationPassInput.lock-input {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid #CBD5E1 !important;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  text-align: right !important;
+  direction: rtl !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+#app-activation-lock .acc-capsule-input::placeholder,
+#app-activation-lock .lock-card.acc-create-mode #activationPassInput.lock-input::placeholder {
+  color: #94A3B8 !important;
+  font-weight: 500 !important;
+  text-align: right !important;
+}
+
+#app-activation-lock .acc-capsule-input:focus,
+#app-activation-lock .lock-card.acc-create-mode #activationPassInput.lock-input:focus {
+  outline: none !important;
+  border-color: #1E293B !important;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.10) !important;
+}
+
+/* زر إنشاء حساب: بعرض كامل 100% مطابق للحقول */
+#app-activation-lock .lock-card.acc-create-mode #activationSubmitBtn.lock-btn,
+#app-activation-lock .lock-card:has(#acc-fields-wrap[style*="flex"]) #activationSubmitBtn.lock-btn {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 16px 0 0 0 !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  border: 1px solid #1E293B !important;
+  background: #1E293B !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+#app-activation-lock .lock-card.acc-create-mode #activationErrMsg.lock-err {
+  margin-top: 8px !important;
+  text-align: center !important;
+  font-size: 0.82rem !important;
+}
+</style>
 </head>
 <body>
 
@@ -13169,27 +13349,16 @@ button.acc-submit-btn {
   const sunSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
   const moonSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('customs_ui_theme', theme);
-    const fab = document.getElementById('themeToggleFab');
-    if (fab) fab.innerHTML = theme === 'dark' ? sunSvg : moonSvg;
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', 'light');
+    try { localStorage.setItem('customs_ui_theme', 'light'); } catch (e) {}
+    if (document.body) document.body.classList.remove('app-theme-dark');
+    const oldFab = document.getElementById('themeToggleFab');
+    if (oldFab && oldFab.parentNode) oldFab.parentNode.removeChild(oldFab);
   }
 
   function initThemeFab() {
-    if (!document.getElementById('themeToggleFab')) {
-      const fab = document.createElement('button');
-      fab.id = 'themeToggleFab';
-      fab.type = 'button';
-      fab.title = 'تبديل الوضع الليلي';
-      fab.addEventListener('click', function() {
-        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(cur);
-      });
-      document.body.appendChild(fab);
-    }
-    const saved = localStorage.getItem('customs_ui_theme') || 'light';
-    applyTheme(saved);
+    applyTheme();
   }
 
   // 2) سهم دوّار لزر تصدير التقرير
@@ -23575,6 +23744,28 @@ var was=vis(scr);new MutationObserver(function(){var now=vis(scr);if(now&&!was)s
 org(true);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script id="acc-create-clean-fix-js">
+(function () {
+  function syncAccCreateMode() {
+    var card = document.querySelector('#app-activation-lock .lock-card');
+    if (!card) return;
+    var fw = document.getElementById('acc-fields-wrap');
+    var av = document.getElementById('acc-avatar-box');
+    var isCreate = (fw && fw.style.display === 'flex') || (av && av.style.display === 'flex');
+    card.classList.toggle('acc-create-mode', !!isCreate);
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    syncAccCreateMode();
+    var lock = document.getElementById('app-activation-lock');
+    if (lock) {
+      new MutationObserver(syncAccCreateMode).observe(lock, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']
+      });
+    }
+  });
+  setTimeout(syncAccCreateMode, 100);
 })();
 </script>
 </body>
