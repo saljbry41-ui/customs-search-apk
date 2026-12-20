@@ -21982,5 +21982,56 @@ window.deleteSearchRecord = async function (recordId, btn) {
 })();
 </script>
 
+
+<script id="imp3-db-folder-sync">
+(function () {
+  const KEYS = ["customs_db_path", "dbPath", "db_path", "selected_db_folder", "customs_db_folder"];
+
+  function normalizeCostomsPath(raw) {
+    if (!raw) return null;
+    let s = String(raw).trim();
+    if (!s) return null;
+    if (!s.startsWith("/")) s = "/" + s;
+    s = s.replace(/\/+$/, "");
+    if (!s.toLowerCase().endsWith(".db")) s = s + "/costoms.db";
+    return s;
+  }
+
+  function readLatestDbPath() {
+    for (const k of KEYS) {
+      const v = localStorage.getItem(k);
+      if (v && v.trim()) return normalizeCostomsPath(v);
+    }
+    return "/storage/emulated/0/Bas/costoms.db";
+  }
+
+  function syncModalHeader(dbPath) {
+    const modal = document.getElementById("importDataModal") || document.getElementById("imp3-modal");
+    if (!modal) return;
+    modal.querySelectorAll("*").forEach((el) => {
+      if (el.children.length === 0 && (el.textContent || "").includes("costoms.db")) {
+        el.textContent = el.textContent.replace(/\/?storage\/emulated\/0\/[^\s]+costoms\.db/i, dbPath);
+      }
+    });
+  }
+
+  const origOpen = window.openImportModal;
+  window.openImportModal = function (...args) {
+    const dbPath = readLatestDbPath();
+    localStorage.setItem("customs_db_path", dbPath);
+    if (typeof window.__imp3ResetTableCache === "function") {
+      window.__imp3ResetTableCache();
+    }
+    syncModalHeader(dbPath);
+    if (typeof origOpen === "function") return origOpen.apply(this, args);
+    const modal = document.getElementById("importDataModal") || document.getElementById("imp3-modal");
+    if (modal) {
+      modal.classList.add("open");
+      modal.style.display = "flex";
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
