@@ -11902,6 +11902,34 @@ button[data-action="import"] {
   background: rgba(30, 41, 59, 0.05) !important;
 }
 </style>
+<style id="maraga-detail-btn-css">
+.maraga-detail-cell { text-align: center; vertical-align: middle; padding: 4px 6px; }
+.maraga-detail-btn {
+  background: #E91E63 !important;
+  background-color: #E91E63 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #C2185B !important;
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(233, 30, 99, 0.25);
+  white-space: nowrap;
+}
+.maraga-detail-btn:active { background: #C2185B !important; transform: scale(0.98); }
+.maraga-copy-btn {
+  background: #1E293B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 0.68rem;
+  cursor: pointer;
+  margin-inline-start: 6px;
+}
+</style>
 </head>
 <body>
 
@@ -13260,7 +13288,7 @@ button[data-action="import"] {
                     let val = row[col] !== undefined && row[col] !== null ? row[col] : '-';
                     bodyHtml += `<td>${escapeHtml(val)}</td>`;
                 });
-                bodyHtml += `<td><button class="btn btn-primary ui-btn-outline" style="padding: 3px 8px; font-size: 0.72rem; width: auto; border-radius: 5px;" onclick="showDetails(${row.id})">${svgIcon('eye', '', 'svg-icon-sm')}<span>تفاصيل</span></button></td></tr>`;
+                bodyHtml += `<td class="maraga-detail-cell"><button type="button" class="maraga-detail-btn" data-row-id="${row.id}" onclick="showDetails(${row.id})">تفاصيل</button></td></tr>`;
             });
             tableBody.innerHTML = bodyHtml;
             const scrollBox = document.querySelector('.results-window-body .table-container');
@@ -23787,6 +23815,40 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
   });
   setTimeout(syncAccCreateMode, 100);
+})();
+</script>
+<script id="maraga-detail-copy-js">
+(function () {
+  function attachCopyButtons() {
+    var modal = document.getElementById('detailsModal');
+    if (!modal || modal.style.display === 'none') return;
+    var rows = modal.querySelectorAll('.detail-card-row, tr');
+    rows.forEach(function (row) {
+      if (row.dataset.maragaCopyDone === '1') return;
+      var valEl = row.querySelector('.detail-val-cell, td:last-child');
+      if (!valEl) return;
+      var txt = (valEl.innerText || valEl.textContent || '').trim();
+      if (!txt || txt === '-') return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'maraga-copy-btn';
+      btn.textContent = 'نسخ';
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+        btn.textContent = 'تم';
+        setTimeout(function () { btn.textContent = 'نسخ'; }, 900);
+      });
+      valEl.appendChild(btn);
+      row.dataset.maragaCopyDone = '1';
+    });
+  }
+  var obs = new MutationObserver(function () { attachCopyButtons(); });
+  if (document.body) {
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+  }
 })();
 </script>
 </body>
