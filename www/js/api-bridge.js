@@ -313,7 +313,7 @@
             colExpr("الفئة"), colExpr("البند التعريفي"), colExpr("ر.ص"),
             colExpr("الباركود"), colExpr("الوحدات الاضافية"), colExpr("عدد الوحدات السعرية"),
             colExpr("المنشأ"), colExpr("العملة"), colExpr("القيمة بالاجنبي"),
-            colExpr("سعر الطن"), colExpr("الماركة"), colExpr("وصف البضاعه"),
+            colExpr("سعر الطن"), colExpr("سعر الطرد"), colExpr("الماركة"), colExpr("وصف البضاعه"),
             `COALESCE(CASE WHEN typeof("تاريخ البيان") = 'integer' THEN strftime('%Y-%m-%d', "تاريخ البيان", 'unixepoch') ELSE REPLACE("تاريخ البيان", '/', '-') END, '') AS "تاريخ البيان"`,
             colExpr("رقم البيان"), colExpr("المركز"), colExpr("id")
         ].join(", ");
