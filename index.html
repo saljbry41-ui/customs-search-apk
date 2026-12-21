@@ -12916,21 +12916,80 @@ button[data-action="import"] {
 
         function showDetails(rowId) {
             showToast('جاري جلب أحدث تفاصيل السجل...', 'spinner', true);
-            fetch('/api/record_details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rowId }) })
-            .then(res => res.json())
-            .then(data => {
-                if (!data.success || !data.record) { showToast('تعذر جلب تفاصيل السجل', 'error'); return; }
+
+            function fmtMoney(v) {
+                if (v === null || v === undefined || String(v).trim() === '') return '-';
+                const n = Number(String(v).replace(/,/g, '').trim());
+                if (!Number.isFinite(n)) return String(v);
+                return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function renderRecord(record, colOrder) {
                 const modalBody = document.getElementById('modalBody');
-                let html = '';
-                for (const [key, val] of Object.entries(data.record)) {
-                    const valStr = val !== null && val !== undefined ? String(val) : '-';
-                    const isLongText = valStr.length > 50 || key.includes('وصف') || key.includes('ملاحظات');
-                    html += `<div class="detail-card-row"><div class="detail-key-cell">${escapeHtml(key)}</div><div class="detail-val-cell">${isLongText ? `<textarea readonly rows="2">${escapeHtml(valStr)}</textarea>` : `<input type="text" value="${escapeHtml(valStr)}" readonly>`}</div></div>`;
+                if (!modalBody || !record || typeof record !== 'object') {
+                    showToast('تعذر جلب تفاصيل السجل', 'error');
+                    return;
                 }
+                const data = Object.assign({}, record);
+                const valF = Number(String(data['القيمة بالاجنبي'] ?? '').replace(/,/g, '').trim());
+                const units = Number(String(data['عدد الوحدات السعرية'] ?? '').replace(/,/g, '').trim());
+                if ((data['سعر الوحدة السعرية'] === undefined || data['سعر الوحدة السعرية'] === null || String(data['سعر الوحدة السعرية']).trim() === '') && Number.isFinite(valF) && Number.isFinite(units) && units !== 0) {
+                    data['سعر الوحدة السعرية'] = (valF / units).toFixed(2);
+                }
+
+                const orderedKeys = (Array.isArray(colOrder) && colOrder.length > 0)
+                    ? colOrder.filter(k => Object.prototype.hasOwnProperty.call(data, k))
+                        .concat(Object.keys(data).filter(k => !colOrder.includes(k)))
+                    : Object.keys(data);
+
+                let html = '';
+                orderedKeys.forEach(key => {
+                    let val = data[key];
+                    let valStr = (val !== null && val !== undefined && String(val).trim() !== '') ? String(val) : '-';
+                    if (valStr !== '-' && (key === 'سعر الوحدة السعرية' || key === 'سعر الطن' || key === 'القيمة بالاجنبي')) {
+                        valStr = fmtMoney(valStr);
+                    }
+                    const isDesc = (key === 'وصف البضاعه' || key === 'وصف البضاعة');
+                    const isLongText = isDesc || valStr.length > 50 || key.includes('وصف') || key.includes('ملاحظات');
+                    html += `<div class="detail-card-row"><div class="detail-key-cell">${escapeHtml(key)}</div><div class="detail-val-cell">${isLongText ? `<textarea readonly rows="${isDesc ? 4 : 2}">${escapeHtml(valStr)}</textarea>` : `<input type="text" value="${escapeHtml(valStr)}" readonly>`}</div></div>`;
+                });
                 modalBody.innerHTML = html;
                 document.getElementById('detailsModal').style.display = 'flex';
-            })
-            .catch(() => showToast('خطأ في الاتصال بالخادم', 'error'));
+                showToast('تم عرض التفاصيل', 'check');
+            }
+
+            const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CustomsNative;
+            const dbPath = (window.CustomsTools && window.CustomsTools.getDbPath && window.CustomsTools.getDbPath()) || '';
+
+            const tryApiFallback = () => {
+                fetch('/api/record_details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rowId }) })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || !data.success || !data.record) { showToast('تعذر جلب تفاصيل السجل', 'error'); return; }
+                    renderRecord(data.record, null);
+                })
+                .catch(() => showToast('خطأ في الاتصال بالخادم', 'error'));
+            };
+
+            if (plugin && typeof plugin.executeSql === 'function' && dbPath) {
+                const safeId = Number(rowId);
+                Promise.all([
+                    plugin.executeSql({ dbPath, sql: 'PRAGMA table_info(users)' }).catch(() => null),
+                    plugin.executeSql({ dbPath, sql: `SELECT * FROM users WHERE id = ${Number.isFinite(safeId) ? safeId : `'${String(rowId).replace(/'/g, "''")}'`} LIMIT 1` })
+                ])
+                .then(([infoRes, rowRes]) => {
+                    const colOrder = (infoRes && Array.isArray(infoRes.rows)) ? infoRes.rows.map(r => r.name || r[1]).filter(Boolean) : null;
+                    const rec = rowRes && Array.isArray(rowRes.rows) && rowRes.rows.length > 0 ? rowRes.rows[0] : null;
+                    if (rec) {
+                        renderRecord(rec, colOrder);
+                    } else {
+                        tryApiFallback();
+                    }
+                })
+                .catch(() => tryApiFallback());
+            } else {
+                tryApiFallback();
+            }
         }
         function closeModal() { document.getElementById('detailsModal').style.display = 'none'; }
 
