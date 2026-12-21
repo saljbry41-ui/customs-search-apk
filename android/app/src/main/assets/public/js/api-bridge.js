@@ -112,6 +112,11 @@
 
         const rawPkgPrice = processed["سعر الطرد"];
         const hasPkgPrice = rawPkgPrice !== null && rawPkgPrice !== undefined && String(rawPkgPrice).trim() !== "" && String(rawPkgPrice).trim() !== "-";
+        if (processed["عدد الطرد"] === undefined || processed["عدد الطرد"] === null || String(processed["عدد الطرد"]).trim() === "" || String(processed["عدد الطرد"]).trim() === "-") {
+            if (processed["الطرود"] !== undefined && processed["الطرود"] !== null && String(processed["الطرود"]).trim() !== "") {
+                processed["عدد الطرد"] = processed["الطرود"];
+            }
+        }
         const packages = parseNumber(processed["عدد الطرد"]);
         if (hasPkgPrice) {
             const pkgNum = parseNumber(rawPkgPrice);
@@ -309,7 +314,7 @@
         const colExpr = (name) => existingCols.has(name) ? `"${name}"` : `NULL AS "${name}"`;
         return [
             colExpr("المخلص"), colExpr("المصفي"), colExpr("المستورد"),
-            colExpr("الوزن الصافي"), colExpr("عدد الطرد"), colExpr(" الطرود"),
+            colExpr("الوزن الصافي"), colExpr("عدد الطرد"), colExpr("الطرود"),
             colExpr("الفئة"), colExpr("البند التعريفي"), colExpr("ر.ص"),
             colExpr("الباركود"), colExpr("الوحدات الاضافية"), colExpr("عدد الوحدات السعرية"),
             colExpr("المنشأ"), colExpr("العملة"), colExpr("القيمة بالاجنبي"),
