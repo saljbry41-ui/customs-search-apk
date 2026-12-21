@@ -11881,9 +11881,12 @@ button.acc-submit-btn {
   font-size: 0.82rem !important;
 }
 </style>
-<style id="special-perms-home-css">
-body.perm-hide-audit #ahsAuditBtn { display: none !important; visibility: hidden !important; pointer-events: none !important; }
-body.perm-hide-calc #ahsCalcBtn { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+<style id="remove-audit-calc-final-css">
+#ahsAuditBtn, #ahsCalcBtn, #v77-open-calc-btn, #customs-audit-screen {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 </style>
 </head>
 <body>
@@ -16742,20 +16745,6 @@ body.perm-hide-calc #ahsCalcBtn { display: none !important; visibility: hidden !
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
             '</span>' +
           '</button>' +
-          '<button type="button" class="ahs-search-card ahs-calc-card" id="ahsCalcBtn">' +
-            '<span class="ahs-card-left">' +
-              '<span class="ahs-card-icon ahs-calc-icon">' +
-                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>' +
-              '</span>' +
-              '<span class="ahs-card-texts">' +
-                '<span class="ahs-card-title">الحاسبة الجمركية</span>' +
-                '<span class="ahs-card-sub">حساب الرسوم والضرائب وتفكيك الوعاء (ELS) يدوياً</span>' +
-              '</span>' +
-            '</span>' +
-            '<span class="ahs-card-arrow">' +
-              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
-            '</span>' +
-          '</button>' +
           '<button type="button" class="ahs-logout-btn" id="ahsLogoutBtn">' +
             '<span class="ahs-logout-left">' +
               '<span class="ahs-logout-icon">' +
@@ -16781,15 +16770,7 @@ body.perm-hide-calc #ahsCalcBtn { display: none !important; visibility: hidden !
       document.getElementById('ahsLogoutBtn').addEventListener('click', function () {
         window.__showAccLoginScreen();
       });
-      var ahsCalcBtnEl = document.getElementById('ahsCalcBtn');
-      if (ahsCalcBtnEl) {
-        ahsCalcBtnEl.addEventListener('click', function () {
-          if (typeof window.__openCustomsCalculator === 'function') {
-            window.__openCustomsCalculator();
-          }
-        });
-      }
-    }
+}
 
     var acc = readAcc() || {};
     var avatarBox = document.getElementById('ahsAvatarBox');
@@ -22050,7 +22031,6 @@ body.perm-hide-calc #ahsCalcBtn { display: none !important; visibility: hidden !
           '<div class="v77-radar-val" id="v77-cnt-audit" style="color:#38BDF8;">...</div>' +
         '</div>' +
       '</div>' +
-      '<button type="button" id="v77-open-calc-btn" class="v77-open-calc-main-btn">' +
         svgUse("ico-calculator", 18) +
         '<span>حاسبة الرسوم والضرائب وتفكيك الوعاء (ELS)</span>' +
       '</button>';
@@ -23672,7 +23652,7 @@ window.deleteSearchRecord = async function (recordId, btn) {
 <script id="perm-accordion-js">
 (function(){
 var G=[
-['special','الصلاحيات الخاصة والتحكم بالنظام',['permToggleStats','permTogglePivot','permToggleAudit','permToggleCalc','permToggleDbEdit']],
+['special','الصلاحيات الخاصة والتحكم بالنظام',['permToggleStats','permTogglePivot','permToggleDbEdit']],
 ['home','الشاشة الرئيسية والتنقل',['navBackBtn','homeSearchBtn'],['homeView']],
 ['search','شاشة البحث العام والفلاتر',['descriptionBtn','barcode','statement_no','brand','tariff','statement_year','from_date','to_date','chapterBtn','rsImporterBtn','importerBtn','appraiserBtn','originBtn','centerBtn','clearFieldsBtn','openImportModalBtn','mainSearchBtn','toggleAdvancedFiltersBtn'],['searchView']],
 ['results','نتائج البحث وشريط التصدير والتصفح',['exportReportToggleBtn','btn_stats','exportDrawerBar','btn_excel','btn_excel_pivot','btn_pdf','resultsMiddlePager','prevPageBtn','jumpPageInput','nextPageBtn'],['mainResultsActionsRow','exportDrawerBar','resultsWindowModal']],
@@ -23770,82 +23750,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
   });
   setTimeout(syncAccCreateMode, 100);
-})();
-</script>
-<script id="special-perms-home-js">
-(function () {
-  var KEY = 'customs_special_home_perms_v1';
-  function loadSpecial() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return { audit: false, calc: false };
-      var obj = JSON.parse(raw);
-      return { audit: Boolean(obj && obj.audit), calc: Boolean(obj && obj.calc) };
-    } catch (e) {
-      return { audit: false, calc: false };
-    }
-  }
-  function saveSpecial(val) {
-    try { localStorage.setItem(KEY, JSON.stringify({ audit: Boolean(val.audit), calc: Boolean(val.calc) })); } catch (e) {}
-  }
-  function applySpecial() {
-    var st = loadSpecial();
-    document.body.classList.toggle('perm-hide-audit', !st.audit);
-    document.body.classList.toggle('perm-hide-calc', !st.calc);
-    var auditBtn = document.getElementById('ahsAuditBtn');
-    var calcBtn = document.getElementById('ahsCalcBtn');
-    if (auditBtn) auditBtn.style.setProperty('display', st.audit ? '' : 'none', 'important');
-    if (calcBtn) calcBtn.style.setProperty('display', st.calc ? '' : 'none', 'important');
-    var cbA = document.getElementById('permToggleAudit');
-    var cbC = document.getElementById('permToggleCalc');
-    if (cbA) cbA.checked = st.audit;
-    if (cbC) cbC.checked = st.calc;
-  }
-  function ensureSpecialCheckboxes() {
-    var list = document.getElementById('uls-permissions-list');
-    if (!list) return;
-    var st = loadSpecial();
-    if (!document.getElementById('permToggleAudit')) {
-      var rA = document.createElement('label');
-      rA.className = 'uls-perm-item';
-      rA.innerHTML = '<span>إظهار زر تدقيق وتحليل البيانات في الرئيسية</span><input type="checkbox" id="permToggleAudit" style="width:18px;height:18px;accent-color:#196b73;">';
-      list.appendChild(rA);
-    }
-    if (!document.getElementById('permToggleCalc')) {
-      var rC = document.createElement('label');
-      rC.className = 'uls-perm-item';
-      rC.innerHTML = '<span>إظهار الحاسبة الجمركية في الرئيسية</span><input type="checkbox" id="permToggleCalc" style="width:18px;height:18px;accent-color:#196b73;">';
-      list.appendChild(rC);
-    }
-    var cbA = document.getElementById('permToggleAudit');
-    var cbC = document.getElementById('permToggleCalc');
-    if (cbA) cbA.checked = st.audit;
-    if (cbC) cbC.checked = st.calc;
-
-    var saveBtn = document.getElementById('ulsPermSaveBtn');
-    if (saveBtn && saveBtn.dataset.specialHomeBound !== '1') {
-      saveBtn.dataset.specialHomeBound = '1';
-      saveBtn.addEventListener('click', function () {
-        saveSpecial({
-          audit: !!(document.getElementById('permToggleAudit') && document.getElementById('permToggleAudit').checked),
-          calc: !!(document.getElementById('permToggleCalc') && document.getElementById('permToggleCalc').checked)
-        });
-        applySpecial();
-        setTimeout(applySpecial, 60);
-      });
-    }
-  }
-  function tick() {
-    ensureSpecialCheckboxes();
-    applySpecial();
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', tick);
-  } else {
-    tick();
-  }
-  window.addEventListener('load', tick);
-  setInterval(applySpecial, 700);
 })();
 </script>
 </body>
