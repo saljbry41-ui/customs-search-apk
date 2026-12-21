@@ -12199,6 +12199,7 @@ button[data-action="import"] {
                 <button class="close-modal" onclick="closeModal()" id="closeDetailsBtn">&times;</button>
             </div>
             <div id="modalBody" class="details-grid"></div>
+            <div style="margin-top:10px;display:flex;justify-content:center;"><button type="button" class="btn btn-primary" onclick="closeModal()" style="width:100%;max-width:260px;padding:10px 14px;border-radius:8px;font-weight:700;">رجوع</button></div>
         </div>
     </div>
 
@@ -12947,7 +12948,7 @@ button[data-action="import"] {
                     let val = data[key];
                     let valStr = (val !== null && val !== undefined && String(val).trim() !== '') ? String(val) : '-';
                     if (valStr !== '-' && (key === 'سعر الوحدة السعرية' || key === 'سعر الطن' || key === 'القيمة بالاجنبي')) {
-                        valStr = fmtMoney(valStr);
+                        valStr = (key === 'ن.الترسيم') ? (fmtMoney(valStr) + ' %') : fmtMoney(valStr);
                     }
                     const isDesc = (key === 'وصف البضاعه' || key === 'وصف البضاعة');
                     const isLongText = isDesc || valStr.length > 50 || key.includes('وصف') || key.includes('ملاحظات');
