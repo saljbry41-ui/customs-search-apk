@@ -110,8 +110,13 @@
             processed["سعر الوحدة السعرية"] = "-";
         }
 
+        const rawPkgPrice = processed["سعر الطرد"];
+        const hasPkgPrice = rawPkgPrice !== null && rawPkgPrice !== undefined && String(rawPkgPrice).trim() !== "" && String(rawPkgPrice).trim() !== "-";
         const packages = parseNumber(processed["عدد الطرد"]);
-        if (val !== null && packages !== null && packages !== 0) {
+        if (hasPkgPrice) {
+            const pkgNum = parseNumber(rawPkgPrice);
+            processed["سعر الطرد"] = pkgNum !== null ? formatTwoDecimals(pkgNum) : String(rawPkgPrice).trim();
+        } else if (val !== null && packages !== null && packages !== 0) {
             processed["سعر الطرد"] = formatTwoDecimals(Math.round((val / packages) * 100) / 100);
         } else {
             processed["سعر الطرد"] = "-";
