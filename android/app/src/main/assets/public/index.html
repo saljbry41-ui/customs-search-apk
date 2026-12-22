@@ -20343,7 +20343,7 @@ button[data-action="import"] {
 
       // حساب نطاق الصفوف الفعلي (Excel row numbers starting at 3) لكل صف مجمّع
       var stageSpans = [];
-      var curRow = 3;
+      var curRow = 4;
       for (var idx = 0; idx < matrix.length; idx++) {
         var rList = rawPerStage[idx] || [];
         var span = rList.length > 0 ? rList.length : 1;
@@ -20353,6 +20353,10 @@ button[data-action="import"] {
 
       var merges = [];
       if (totalCols > 1) merges.push("A1:" + colToLetter(totalCols - 1) + "1");
+      if (grpCount > 1) merges.push("A2:" + colToLetter(grpCount - 1) + "2");
+      if (hasRawSection && rawHeaders.length > 1) {
+        merges.push(colToLetter(rawStart) + "2:" + colToLetter(totalCols - 1) + "2");
+      }
 
       // دمج عمودي لخلايا الأعمدة الثابتة (من_تاريخ، إلى_تاريخ، العدد_التكرار) لكل صف مجمّع
       var nRows = matrix.length;
@@ -20422,20 +20426,39 @@ button[data-action="import"] {
       }
       rowsXml.push('<row r="1" ht="36" customHeight="1">' + r1Cells.join("") + '</row>');
 
-      // الصف 2: ترويسة الأعمدة (تمييز ترويسة الخام والعمود الفاصل)
-      var r2Cells = [];
-      for (var h1 = 0; h1 < grpCount; h1++) {
-        r2Cells.push('<c r="' + colToLetter(h1) + '2" s="2" t="inlineStr"><is><t>' + xmlEsc(headers[h1]) + '</t></is></c>');
+      // الصف 2: شريطا القسمين — الملخص المجمّع (يمين) | فاصل | السجلات الخام التفصيلية (يسار)
+      var r2SecCells = [];
+      for (var s1 = 0; s1 < grpCount; s1++) {
+        var sRef1 = colToLetter(s1) + "2";
+        r2SecCells.push(s1 === 0
+          ? '<c r="' + sRef1 + '" s="1" t="inlineStr"><is><t>الملخص المجمّع</t></is></c>'
+          : '<c r="' + sRef1 + '" s="1"/>');
       }
       if (hasRawSection) {
-        r2Cells.push('<c r="' + colToLetter(sepIdx) + '2" s="1" t="inlineStr"><is><t></t></is></c>');
-        for (var h2 = 0; h2 < rawHeaders.length; h2++) {
-          r2Cells.push('<c r="' + colToLetter(rawStart + h2) + '2" s="2" t="inlineStr"><is><t>' + xmlEsc(rawHeaders[h2]) + '</t></is></c>');
+        r2SecCells.push('<c r="' + colToLetter(sepIdx) + '2" s="1"/>');
+        for (var s2 = 0; s2 < rawHeaders.length; s2++) {
+          var sRef2 = colToLetter(rawStart + s2) + "2";
+          r2SecCells.push(s2 === 0
+            ? '<c r="' + sRef2 + '" s="2" t="inlineStr"><is><t>السجلات الخام التفصيلية</t></is></c>'
+            : '<c r="' + sRef2 + '" s="2"/>');
         }
       }
-      rowsXml.push('<row r="2" ht="28" customHeight="1">' + r2Cells.join("") + '</row>');
+      rowsXml.push('<row r="2" ht="28" customHeight="1">' + r2SecCells.join("") + '</row>');
 
-      // الصفوف 3+: صفوف السجلات الخام مقابل كل صف مجمّع
+      // الصف 3: ترويسة الأعمدة (تمييز ترويسة الخام والعمود الفاصل)
+      var r3Cells = [];
+      for (var h1 = 0; h1 < grpCount; h1++) {
+        r3Cells.push('<c r="' + colToLetter(h1) + '3" s="2" t="inlineStr"><is><t>' + xmlEsc(headers[h1]) + '</t></is></c>');
+      }
+      if (hasRawSection) {
+        r3Cells.push('<c r="' + colToLetter(sepIdx) + '3" s="1" t="inlineStr"><is><t></t></is></c>');
+        for (var h2 = 0; h2 < rawHeaders.length; h2++) {
+          r3Cells.push('<c r="' + colToLetter(rawStart + h2) + '3" s="2" t="inlineStr"><is><t>' + xmlEsc(rawHeaders[h2]) + '</t></is></c>');
+        }
+      }
+      rowsXml.push('<row r="3" ht="28" customHeight="1">' + r3Cells.join("") + '</row>');
+
+      // الصفوف 4+: صفوف السجلات الخام مقابل كل صف مجمّع
       var totalExportedRaw = 0;
       for (var ri = 0; ri < nRows; ri++) {
         var gRow = matrix[ri];
@@ -20523,8 +20546,12 @@ button[data-action="import"] {
         colsXml + '<sheetData>' + rowsXml.join("") + '</sheetData>' + mergeXml +
         '</worksheet>';
 
-      var b64 = packageSheetToXlsxBase64("التقرير_المجمع_مع_الخام", sheetXml);
-      var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_مع_الخام_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+      var nowDt = new Date();
+      var pad2 = function (n) { return String(n).padStart(2, "0"); };
+      var stamp = nowDt.getFullYear() + pad2(nowDt.getMonth() + 1) + pad2(nowDt.getDate()) + "_" +
+        pad2(nowDt.getHours()) + pad2(nowDt.getMinutes()) + pad2(nowDt.getSeconds());
+      var b64 = packageSheetToXlsxBase64("التقرير والبيانات الخام", sheetXml);
+      var safeFile = reportTitle.replace(/[\\/:*?"<>|()]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") + "_" + stamp + ".xlsx";
 
       var savedPath = await saveUsingGeneralSearchBridge(safeFile, b64);
       alert(
