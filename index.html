@@ -17863,7 +17863,7 @@ button[data-action="import"] {
           if (!stageObj || !audState || !audState.activeReport) return { cols: [], rows: [] };
           var repLocal = audState.activeReport;
           var tablesLocal = [];
-          try { tablesLocal = await getAuditTables(); } catch (_) { return { cols: [], rows: [] }; }
+          try { tablesLocal = await getMatchingTables(repLocal.group_name); } catch (_) { return { cols: [], rows: [] }; }
           if (!tablesLocal.length) return { cols: [], rows: [] };
 
           var allCfgL = loadAllCfg();
@@ -17874,8 +17874,8 @@ button[data-action="import"] {
             ? new Set(fValsL.map(function (v) { return cleanVal(v, fColL); }))
             : null;
 
-          var gColsL = Array.isArray(audState.grpCols)
-            ? audState.grpCols.filter(function (c) {
+          var gColsL = Array.isArray(audState.groupingCols)
+            ? audState.groupingCols.filter(function (c) {
                 return c !== 'من_تاريخ' && c !== 'إلى_تاريخ' && c !== 'العدد_التكرار' &&
                        c !== 'إجمالي حالات البند' && c !== 'اجمالي حالات البند';
               })
