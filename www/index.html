@@ -17728,7 +17728,7 @@ button[data-action="import"] {
         if (spans[c]) {
           var sp = spans[c][rIdx];
           if (sp === 0) return;
-          html += '<td rowspan="' + sp + '" style="font-weight:700" data-ridx="' + (start + rIdx) + '">' + (row[c] !== undefined ? row[c] : '-') + '</td>';
+          html += '<td rowspan="' + sp + '" style="font-weight:700"' + (c === 'إجمالي حالات البند' ? ' data-col-total="1"' : '') + ' data-ridx="' + (start + rIdx) + '">' + (row[c] !== undefined ? row[c] : '-') + '</td>';
         } else {
           html += '<td data-ridx="' + (start + rIdx) + '">' + (row[c] !== undefined ? row[c] : '-') + '</td>';
         }
@@ -17748,13 +17748,19 @@ button[data-action="import"] {
     var rep = audState.activeReport;
     var stage = audState.pendingStageRow;
     var tables = await getMatchingTables(rep.group_name);
-    var expectedCount = Number(stage['العدد_التكرار'] || 0);
+    var isTotalMode = !!audState.pendingStageIsTotal;
+    var expectedCount = isTotalMode
+      ? Number(stage['إجمالي حالات البند'] || stage['العدد_التكرار'] || 0)
+      : Number(stage['العدد_التكرار'] || 0);
 
     var gCols = (audState.groupingCols && audState.groupingCols.length)
       ? audState.groupingCols.slice()
       : [];
     if (!gCols.length && rep.grouping_cols) {
       try { gCols = JSON.parse(rep.grouping_cols); } catch (_) {}
+    }
+    if (isTotalMode && gCols.length > 0) {
+      gCols = [gCols[0]];
     }
 
     var allCfg = loadAllCfg();
@@ -18009,9 +18015,13 @@ button[data-action="import"] {
       var td = e.target.closest('td[data-ridx]');
       if (td) {
         var idx = parseInt(td.getAttribute('data-ridx'), 10);
+        var isTotalCell = td.getAttribute('data-col-total') === '1';
         audState.pendingStageRow = audState.filteredRows[idx];
+        audState.pendingStageIsTotal = isTotalCell;
         if (audState.pendingStageRow) {
-          document.getElementById('aud-stage-txt').textContent = 'العدد في هذه المرحلة: ' + (audState.pendingStageRow['العدد_التكرار'] || 0);
+          document.getElementById('aud-stage-txt').textContent = isTotalCell
+            ? ('إجمالي حالات البند: ' + (audState.pendingStageRow['إجمالي حالات البند'] || audState.pendingStageRow['العدد_التكرار'] || 0))
+            : ('العدد في هذه المرحلة: ' + (audState.pendingStageRow['العدد_التكرار'] || 0));
           openAudModal('aud-modal-stage');
         }
       }
