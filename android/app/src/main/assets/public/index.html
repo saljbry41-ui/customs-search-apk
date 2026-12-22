@@ -20061,10 +20061,11 @@ button[data-action="import"] {
         '<font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
         '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
       '</fonts>' +
-      '<fills count="3">' +
+      '<fills count="4">' +
         '<fill><patternFill patternType="none"/></fill>' +
         '<fill><patternFill patternType="gray125"/></fill>' +
         '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/><bgColor indexed="64"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF0D9488"/><bgColor indexed="64"/></patternFill></fill>' +
       '</fills>' +
       '<borders count="2">' +
         '<border><left/><right/><top/><bottom/><diagonal/></border>' +
@@ -20076,13 +20077,14 @@ button[data-action="import"] {
         '</border>' +
       '</borders>' +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-      '<cellXfs count="6">' +
+      '<cellXfs count="7">' +
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
         '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
         '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
         '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
         '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
       '</cellXfs>' +
       '</styleSheet>';
   }
@@ -20439,8 +20441,8 @@ button[data-action="import"] {
         for (var s2 = 0; s2 < rawHeaders.length; s2++) {
           var sRef2 = colToLetter(rawStart + s2) + "2";
           r2SecCells.push(s2 === 0
-            ? '<c r="' + sRef2 + '" s="2" t="inlineStr"><is><t>السجلات الخام التفصيلية</t></is></c>'
-            : '<c r="' + sRef2 + '" s="2"/>');
+            ? '<c r="' + sRef2 + '" s="6" t="inlineStr"><is><t>السجلات الخام التفصيلية</t></is></c>'
+            : '<c r="' + sRef2 + '" s="6"/>');
         }
       }
       rowsXml.push('<row r="2" ht="28" customHeight="1">' + r2SecCells.join("") + '</row>');
@@ -20453,7 +20455,7 @@ button[data-action="import"] {
       if (hasRawSection) {
         r3Cells.push('<c r="' + colToLetter(sepIdx) + '3" s="1" t="inlineStr"><is><t></t></is></c>');
         for (var h2 = 0; h2 < rawHeaders.length; h2++) {
-          r3Cells.push('<c r="' + colToLetter(rawStart + h2) + '3" s="2" t="inlineStr"><is><t>' + xmlEsc(rawHeaders[h2]) + '</t></is></c>');
+          r3Cells.push('<c r="' + colToLetter(rawStart + h2) + '3" s="6" t="inlineStr"><is><t>' + xmlEsc(rawHeaders[h2]) + '</t></is></c>');
         }
       }
       rowsXml.push('<row r="3" ht="28" customHeight="1">' + r3Cells.join("") + '</row>');
