@@ -12076,6 +12076,30 @@ button[data-action="import"] {
     font-weight: 800 !important;
   }
 </style>
+<style id="import-btn-outline-override">
+  /* === Transparent Outline Import Button (#openImportModalBtn) === */
+  #openImportModalBtn,
+  #openImportModalBtn.cimp-trigger-btn {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #0D9488 !important;
+    border: 1px solid #0D9488 !important;
+    box-shadow: none !important;
+    transition: background-color 0.12s ease, transform 0.08s ease;
+  }
+  #openImportModalBtn svg,
+  #openImportModalBtn svg * {
+    color: #0D9488 !important;
+    stroke: #0D9488 !important;
+    fill: none !important;
+  }
+  #openImportModalBtn:active,
+  #openImportModalBtn.cimp-trigger-btn:active {
+    background: rgba(13, 148, 136, 0.08) !important;
+    background-color: rgba(13, 148, 136, 0.08) !important;
+    transform: scale(0.985);
+  }
+</style>
 </head>
 <body>
 
