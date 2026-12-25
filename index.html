@@ -23980,24 +23980,56 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="aud-modern-clean-ui">
-  /* === Modern Clean UI — Customs Audit & Analytics System === */
+  /* === Enterprise Modern Clean UI — Customs Audit & Analytics === */
+  :root {
+    --ui-font: "IBM Plex Sans Arabic", "Cairo", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --ui-bg: #F8FAFC;
+    --ui-surface: #FFFFFF;
+    --ui-surface-alt: #F1F5F9;
+    --ui-border: #E2E8F0;
+    --ui-border-strong: #CBD5E1;
+    --ui-group-sep: #94A3B8;
+    --ui-navy: #1E293B;
+    --ui-navy-deep: #0F172A;
+    --ui-teal: #0D9488;
+    --ui-teal-dark: #0F766E;
+    --ui-teal-soft: rgba(13, 148, 136, 0.12);
+    --ui-danger: #DC2626;
+    --ui-success: #16A34A;
+    --ui-warning: #D97706;
+  }
+
+  /* 1) الخط الموحد والأرقام الجدولية (Tabular Nums) */
   #aud-view-home,
   #aud-view-analytics,
   #aud-view-migration,
   #aud-view-settings,
   #aud-view-raw,
   .aud-view {
-    background: #F8FAFC !important;
+    background: var(--ui-bg) !important;
+    font-family: var(--ui-font) !important;
+    color: var(--ui-navy-deep);
   }
 
-  /* الهيرو والترويسات العلوية */
+  .aud-view table,
+  .aud-view td,
+  .aud-view th,
+  .aud-kpi-card,
+  #elsCalculator,
+  [id*="els"] input,
+  [id*="els"] td {
+    font-variant-numeric: tabular-nums !important;
+    font-feature-settings: "tnum" 1 !important;
+  }
+
+  /* الترويسات العلوية */
   .aud-view .aud-hero,
   #aud-view-analytics .aud-panel-top {
-    background: #1E293B !important;
+    background: var(--ui-navy) !important;
     color: #FFFFFF !important;
     border-radius: 12px;
     padding: 12px !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
   }
   #aud-view-analytics .aud-panel-top {
     border-radius: 0 0 14px 14px !important;
@@ -24019,7 +24051,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   /* شريط عنوان التقرير النشط */
   #aud-view-analytics #aud-ana-title.aud-banner {
-    background: #0F172A !important;
+    background: var(--ui-navy-deep) !important;
     color: #FDE047 !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 8px !important;
@@ -24027,133 +24059,89 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     font-size: 0.9rem !important;
     padding: 8px 12px !important;
     text-align: center;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
-  /* البطاقات البيضاء وبطاقات المؤشرات (KPIs) */
+  /* 4) بطاقات ناعمة بظلال هادئة (Soft Elevation) وحركة ضغط scale(0.985) */
+  .aud-view .aud-white-card,
+  .aud-view .aud-kpi-card,
+  .aud-view .aud-card-btn {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    border: 1px solid var(--ui-border) !important;
+    transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+  }
   .aud-view .aud-white-card,
   .aud-view .aud-kpi-card {
-    background: #FFFFFF !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 11px !important;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
-  }
-
-  /* تأثير التجسيم والضغط ثلاثي الأبعاد (3D Card Effect) */
-  .aud-view .aud-card-btn,
-  .aud-view .aud-btn {
-    border: none !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-    transition: transform 0.08s ease, box-shadow 0.08s ease !important;
+    background: var(--ui-surface) !important;
   }
   .aud-view .aud-card-btn:active,
   .aud-view .aud-btn:active {
-    transform: translateY(2px) !important;
+    transform: scale(0.985) !important;
   }
 
-  /* لوحة الألوان الموحّدة للأزرار وبطاقات الشبكة */
+  /* 2) ضبط وتهدئة ألوان الأزرار */
+  /* الإجراء الرئيسي الواحد في كل شاشة: #0D9488 */
   .aud-view .aud-card-btn.teal,
   .aud-view .aud-btn.teal,
   #aud-view-analytics #aud-btn-pick-rep,
   #aud-view-migration #aud-btn-mig-pick {
-    background: #0D9488 !important;
+    background: var(--ui-teal) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #0F766E, 0 4px 10px rgba(13, 148, 136, 0.22) !important;
-  }
-  .aud-view .aud-card-btn.teal:active,
-  .aud-view .aud-btn.teal:active,
-  #aud-view-analytics #aud-btn-pick-rep:active,
-  #aud-view-migration #aud-btn-mig-pick:active {
-    box-shadow: 0 1px 0 #0F766E !important;
+    border: 1px solid var(--ui-teal-dark) !important;
+    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.22) !important;
+    font-weight: 700 !important;
   }
 
+  /* الأزرار الثانوية: خلفية هادئة #F1F5F9 وحد #CBD5E1 (أو مفرّغة Outline) */
+  .aud-view .aud-btn.slate,
+  .aud-view .aud-card-btn.dark,
+  .aud-view .aud-btn.dark,
   .aud-view .aud-card-btn.blue,
-  .aud-view .aud-btn.blue {
-    background: #2563EB !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #1D4ED8, 0 4px 10px rgba(37, 99, 235, 0.22) !important;
-  }
-  .aud-view .aud-card-btn.blue:active,
-  .aud-view .aud-btn.blue:active {
-    box-shadow: 0 1px 0 #1D4ED8 !important;
+  .aud-view .aud-btn.blue,
+  #aud-view-analytics .aud-row-3 [data-aud-nav="home"],
+  #aud-view-analytics #aud-pag-prev,
+  #aud-view-analytics #aud-pag-next {
+    background: var(--ui-surface-alt) !important;
+    color: var(--ui-navy) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
   }
 
+  /* زر التصدير: أخضر دلالي فقط */
   .aud-view .aud-card-btn.green,
   .aud-view .aud-btn.green,
   #aud-view-analytics #aud-btn-exp-grp {
-    background: #16A34A !important;
+    background: var(--ui-success) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #15803D, 0 4px 10px rgba(22, 163, 74, 0.22) !important;
-  }
-  .aud-view .aud-card-btn.green:active,
-  .aud-view .aud-btn.green:active,
-  #aud-view-analytics #aud-btn-exp-grp:active {
-    box-shadow: 0 1px 0 #15803D !important;
+    border: 1px solid #15803D !important;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.18) !important;
+    font-weight: 700 !important;
   }
 
+  /* الحالات الدلالية فقط: حذف / تحذير */
   .aud-view .aud-card-btn.red,
   .aud-view .aud-btn.red,
   .aud-view .aud-card-btn.danger,
   .aud-view .aud-btn.danger {
-    background: #DC2626 !important;
+    background: var(--ui-danger) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #B91C1C, 0 4px 10px rgba(220, 38, 38, 0.22) !important;
+    border: 1px solid #B91C1C !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.18) !important;
   }
-  .aud-view .aud-card-btn.red:active,
-  .aud-view .aud-btn.red:active,
-  .aud-view .aud-card-btn.danger:active,
-  .aud-view .aud-btn.danger:active {
-    box-shadow: 0 1px 0 #B91C1C !important;
-  }
-
   .aud-view .aud-card-btn.orange,
   .aud-view .aud-btn.orange,
   .aud-view .aud-card-btn.warning,
   .aud-view .aud-btn.warning {
-    background: #D97706 !important;
+    background: var(--ui-warning) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #B45309, 0 4px 10px rgba(217, 119, 6, 0.22) !important;
-  }
-  .aud-view .aud-card-btn.orange:active,
-  .aud-view .aud-btn.orange:active,
-  .aud-view .aud-card-btn.warning:active,
-  .aud-view .aud-btn.warning:active {
-    box-shadow: 0 1px 0 #B45309 !important;
-  }
-
-  .aud-view .aud-card-btn.dark,
-  .aud-view .aud-btn.dark,
-  #aud-view-analytics #aud-pag-prev,
-  #aud-view-analytics #aud-pag-next {
-    background: #1E293B !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #0F172A !important;
-  }
-  .aud-view .aud-card-btn.dark:active,
-  .aud-view .aud-btn.dark:active,
-  #aud-view-analytics #aud-pag-prev:active,
-  #aud-view-analytics #aud-pag-next:active {
-    box-shadow: 0 1px 0 #0F172A !important;
-  }
-
-  .aud-view .aud-btn.slate,
-  #aud-view-analytics .aud-row-3 [data-aud-nav="home"] {
-    background: #334155 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 3px 0 #1E293B !important;
-  }
-  .aud-view .aud-btn.slate:active,
-  #aud-view-analytics .aud-row-3 [data-aud-nav="home"]:active {
-    box-shadow: 0 1px 0 #1E293B !important;
+    border: 1px solid #B45309 !important;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.18) !important;
   }
 
   /* شريط البحث والفلترة */
-  #aud-view-analytics .aud-row-3 {
-    gap: 7px !important;
-  }
   #aud-view-analytics .aud-search-row {
-    background: #0F172A !important;
+    background: var(--ui-navy-deep) !important;
     border: 1px solid #334155 !important;
     border-radius: 10px !important;
     padding: 5px !important;
@@ -24169,80 +24157,123 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     padding: 6px 8px;
   }
   #aud-view-analytics #aud-search-inp {
-    background: #F8FAFC !important;
-    color: #0F172A !important;
-    border: 1px solid #CBD5E1 !important;
+    background: var(--ui-bg) !important;
+    color: var(--ui-navy-deep) !important;
+    border: 1px solid var(--ui-border-strong) !important;
     border-radius: 7px !important;
     font-size: 0.85rem;
     padding: 6px 10px;
   }
   #aud-view-analytics #aud-search-clear {
-    background: #475569 !important;
-    color: #FFFFFF !important;
+    background: transparent !important;
+    color: #E2E8F0 !important;
+    border: 1px solid #475569 !important;
     border-radius: 7px !important;
     min-width: 36px;
     padding: 6px 8px !important;
     box-shadow: none !important;
   }
 
-  /* الجداول الموحدة في جميع نوافذ التدقيق */
+  /* 3) تحسين قراءة الجداول على الجوال: Sticky Header + Sticky First Col + Badges */
   .aud-view .aud-table-wrap {
-    background: #FFFFFF !important;
-    border: 1px solid #CBD5E1 !important;
+    background: var(--ui-surface) !important;
+    border: 1px solid var(--ui-border-strong) !important;
     border-radius: 10px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    overflow: auto !important;
   }
   #aud-view-analytics .aud-table-wrap {
     margin: 8px 8px 6px !important;
   }
   .aud-view .aud-table-wrap thead th,
   #aud-view-analytics #aud-ana-thead th {
-    background: #1E293B !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 3 !important;
+    background: var(--ui-navy) !important;
     color: #FFFFFF !important;
     border: 1px solid #334155 !important;
     font-weight: 800 !important;
     font-size: 0.8rem !important;
     padding: 10px 8px !important;
+    white-space: nowrap;
+  }
+  #aud-view-analytics #aud-ana-thead th:first-child,
+  #aud-view-analytics #aud-ana-tbody td:first-child {
+    position: sticky !important;
+    right: 0 !important;
+    z-index: 2 !important;
+  }
+  #aud-view-analytics #aud-ana-thead th:first-child {
+    z-index: 4 !important;
   }
   .aud-view .aud-table-wrap tbody td,
   #aud-view-analytics #aud-ana-tbody td {
-    background: #FFFFFF !important;
-    color: #0F172A !important;
-    border: 1px solid #CBD5E1 !important;
+    background: var(--ui-surface) !important;
+    color: var(--ui-navy-deep) !important;
+    border: 1px solid var(--ui-border-strong) !important;
     font-size: 0.8rem !important;
     padding: 7px 8px !important;
   }
+  /* حد سفلي أغمق للفصل بين مجموعات البنود الجمركية */
+  #aud-view-analytics #aud-ana-tbody tr.aud-group-end td,
+  #aud-view-analytics #aud-ana-tbody td[rowspan] {
+    border-bottom: 1.5px solid var(--ui-group-sep) !important;
+  }
+  /* خلفية هادئة لعمود إجمالي حالات البند وشارات الأرقام */
   #aud-view-analytics #aud-ana-tbody td[data-col-total="1"] {
-    background: #F1F5F9 !important;
-    color: #0F172A !important;
+    background: var(--ui-surface-alt) !important;
+    color: var(--ui-teal-dark) !important;
     font-weight: 800 !important;
+  }
+  .aud-count-badge,
+  #aud-view-analytics #aud-ana-tbody td[data-col-total="1"] .aud-badge {
+    display: inline-block;
+    background: var(--ui-teal-soft) !important;
+    color: var(--ui-teal-dark) !important;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 4) الحالة الفارغة النظيفة (Empty State) */
+  #aud-view-analytics .aud-empty-state,
+  #aud-view-analytics #aud-ana-tbody:empty::after {
+    content: "لا توجد بيانات لعرضها حالياً — اختر تقريراً أو عدّل معايير البحث";
+    display: block;
+    text-align: center;
+    padding: 36px 16px;
+    color: #64748B;
+    font-weight: 700;
+    font-size: 0.88rem;
   }
 
   /* شريط التنقل بين الصفحات */
   #aud-view-analytics .aud-pag-bar {
-    background: #FFFFFF !important;
-    border-top: 1px solid #CBD5E1 !important;
+    background: var(--ui-surface) !important;
+    border-top: 1px solid var(--ui-border-strong) !important;
     padding: 8px 10px !important;
-    box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.04) !important;
   }
   #aud-view-analytics #aud-pag-info {
-    background: #F1F5F9 !important;
-    color: #1E293B !important;
-    border: 1px solid #CBD5E1 !important;
+    background: var(--ui-surface-alt) !important;
+    color: var(--ui-navy) !important;
+    border: 1px solid var(--ui-border-strong) !important;
     border-radius: 7px !important;
     padding: 4px 12px !important;
     font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
   }
 
   /* البطاقة العائمة (#aud-modal-stage) */
   #aud-modal-stage .aud-modal-card,
   #aud-modal-stage .aud-modal-box,
   #aud-modal-stage > div {
-    background: #1E293B !important;
+    background: var(--ui-navy) !important;
     color: #FFFFFF !important;
     border: 1.5px solid #38BDF8 !important;
     border-radius: 14px !important;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.45) !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35) !important;
   }
   #aud-modal-stage #aud-stage-txt {
     color: #FDE047 !important;
@@ -24251,11 +24282,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #aud-modal-stage .aud-btn,
   #aud-modal-stage button.teal,
   #aud-modal-stage #aud-stage-btn-details {
-    background: #0D9488 !important;
+    background: var(--ui-teal) !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 9px !important;
-    box-shadow: 0 3px 0 #0F766E !important;
     font-weight: 700 !important;
   }
 </style>
