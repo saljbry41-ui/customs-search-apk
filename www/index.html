@@ -16883,7 +16883,7 @@ button[data-action="import"] {
               '</span>' +
               '<span class="ahs-card-texts">' +
                 '<span class="ahs-card-title">الحاسبة الجمركية</span>' +
-                '<span class="ahs-card-sub">حساب الرسوم والضرائب وتفكيك الوعاء (ELS) يدوياً</span>' +
+                '<span class="ahs-card-sub">حساب الرسوم والضرائب (ELS) يدوياً</span>' +
               '</span>' +
             '</span>' +
             '<span class="ahs-card-arrow">' +
@@ -24318,6 +24318,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     border: none !important;
     border-radius: 9px !important;
     font-weight: 700 !important;
+  }
+
+  /* === Home Screen Polish (#app-home-screen) === */
+  /* 1. تقليص ارتفاع الجزء الكحلي العلوي لترتفع البطاقات وتكون أقرب لإصبع اليد */
+  #app-home-screen .ahs-hero,
+  #app-home-screen .app-home-hero,
+  .ahs-hero {
+    min-height: 112px !important;
+    height: auto !important;
+    padding: 18px 16px 38px !important;
+  }
+  #app-home-screen .ahs-logo-wrap,
+  #app-home-screen .ahs-emblem-wrap,
+  #app-home-screen .ahs-avatar {
+    margin-top: -42px !important;
+  }
+
+  /* 2. تلوين شعار الهلال والنجمة بالأخضر البترولي #0D9488 */
+  #app-home-screen .ahs-logo-wrap svg,
+  #app-home-screen .ahs-logo-wrap svg *,
+  #app-home-screen .ahs-emblem-wrap svg,
+  #app-home-screen .ahs-emblem-wrap svg *,
+  #app-home-screen .ahs-avatar svg,
+  #app-home-screen .ahs-avatar svg * {
+    color: #0D9488 !important;
+    fill: #0D9488 !important;
+    stroke: #0D9488 !important;
+  }
+
+  /* توحيد خلفية أيقونات البطاقات (بحث عام، تدقيق وتحليل البيانات، الحاسبة الجمركية) */
+  #app-home-screen .ahs-card-icon,
+  #app-home-screen .ahs-icon-box {
+    background: rgba(13, 148, 136, 0.10) !important;
+    color: #0D9488 !important;
+    border-radius: 14px !important;
+    width: 48px !important;
+    height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto 8px !important;
+  }
+  #app-home-screen .ahs-card-icon svg,
+  #app-home-screen .ahs-card-icon svg *,
+  #app-home-screen .ahs-icon-box svg,
+  #app-home-screen .ahs-icon-box svg * {
+    color: #0D9488 !important;
+    stroke: #0D9488 !important;
+  }
+
+  /* 3. تصغير زر «الخروج» وتحويله إلى زر مفرّغ (Outline) هادئ */
+  #app-home-screen .ahs-logout-btn,
+  #app-home-screen .ahs-exit-btn,
+  #app-home-screen button[data-action="logout"],
+  #app-home-screen button.ahs-row-card:last-of-type {
+    width: auto !important;
+    min-width: 148px !important;
+    max-width: 190px !important;
+    margin: 10px auto 4px !important;
+    padding: 8px 18px !important;
+    background: transparent !important;
+    color: #DC2626 !important;
+    border: 1px solid rgba(220, 38, 38, 0.40) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  #app-home-screen .ahs-logout-btn svg,
+  #app-home-screen .ahs-exit-btn svg,
+  #app-home-screen button[data-action="logout"] svg {
+    color: #DC2626 !important;
+    stroke: #DC2626 !important;
   }
 </style>
 
