@@ -23980,7 +23980,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="aud-modern-clean-ui">
-  /* === Enterprise Modern Clean UI — Customs Audit & Analytics === */
+  /* === Unified Enterprise Modern Clean UI — ALL SCREENS === */
   :root {
     --ui-font: "IBM Plex Sans Arabic", "Cairo", "Segoe UI", system-ui, -apple-system, sans-serif;
     --ui-bg: #F8FAFC;
@@ -23999,34 +23999,46 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     --ui-warning: #D97706;
   }
 
-  /* 1) الخط الموحد والأرقام الجدولية (Tabular Nums) */
+  /* 1) الخلفية العامة والخط الموحّد واتجاه RTL */
+  body,
+  #app-home-screen,
+  #searchView,
   #aud-view-home,
   #aud-view-analytics,
   #aud-view-migration,
   #aud-view-settings,
   #aud-view-raw,
-  .aud-view {
-    background: var(--ui-bg) !important;
+  .aud-view,
+  #acc-login-overlay {
+    background-color: var(--ui-bg) !important;
     font-family: var(--ui-font) !important;
     color: var(--ui-navy-deep);
+    direction: rtl;
   }
 
-  .aud-view table,
-  .aud-view td,
-  .aud-view th,
+  /* الأرقام الجدولية في جميع الجداول والحقول الرقمية والحاسبة */
+  table,
+  td,
+  th,
   .aud-kpi-card,
   #elsCalculator,
   [id*="els"] input,
-  [id*="els"] td {
+  [id*="els"] td,
+  #aud-pag-info {
     font-variant-numeric: tabular-nums !important;
     font-feature-settings: "tnum" 1 !important;
   }
 
-  /* الترويسات العلوية */
+  /* 2) الترويسات والأشرطة العلوية (#1E293B بنص أبيض) */
   .aud-view .aud-hero,
-  #aud-view-analytics .aud-panel-top {
+  #aud-view-analytics .aud-panel-top,
+  .cfg-drawer-hero,
+  #acc-login-overlay .acc-brand-decor-top {
     background: var(--ui-navy) !important;
     color: #FFFFFF !important;
+  }
+  .aud-view .aud-hero,
+  #aud-view-analytics .aud-panel-top {
     border-radius: 12px;
     padding: 12px !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
@@ -24061,30 +24073,36 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     text-align: center;
   }
 
-  /* 4) بطاقات ناعمة بظلال هادئة (Soft Elevation) وحركة ضغط scale(0.985) */
+  /* 3) البطاقات البيضاء الموحّدة بظلال ناعمة (#FFFFFF وحد #E2E8F0) */
   .aud-view .aud-white-card,
   .aud-view .aud-kpi-card,
-  .aud-view .aud-card-btn {
+  .aud-view .aud-card-btn,
+  #acc-login-overlay .acc-login-card,
+  #imp3-modal .imp3-card,
+  #imp3-modal > div {
     border-radius: 12px !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
     border: 1px solid var(--ui-border) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
     transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
   }
   .aud-view .aud-white-card,
-  .aud-view .aud-kpi-card {
+  .aud-view .aud-kpi-card,
+  #acc-login-overlay .acc-login-card {
     background: var(--ui-surface) !important;
   }
   .aud-view .aud-card-btn:active,
-  .aud-view .aud-btn:active {
+  .aud-view .aud-btn:active,
+  #openImportModalBtn:active {
     transform: scale(0.985) !important;
   }
 
-  /* 2) ضبط وتهدئة ألوان الأزرار */
-  /* الإجراء الرئيسي الواحد في كل شاشة: #0D9488 */
+  /* 4) ضبط الألوان: إجراء رئيسي واحد (#0D9488) */
   .aud-view .aud-card-btn.teal,
   .aud-view .aud-btn.teal,
   #aud-view-analytics #aud-btn-pick-rep,
-  #aud-view-migration #aud-btn-mig-pick {
+  #aud-view-migration #aud-btn-mig-pick,
+  #acc-login-overlay button[type="submit"],
+  #acc-login-overlay .acc-login-btn {
     background: var(--ui-teal) !important;
     color: #FFFFFF !important;
     border: 1px solid var(--ui-teal-dark) !important;
@@ -24092,7 +24110,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     font-weight: 700 !important;
   }
 
-  /* الأزرار الثانوية: خلفية هادئة #F1F5F9 وحد #CBD5E1 (أو مفرّغة Outline) */
+  /* الأزرار الثانوية: مفرّغة Outline أو خلفية #F1F5F9 وحد #CBD5E1 */
   .aud-view .aud-btn.slate,
   .aud-view .aud-card-btn.dark,
   .aud-view .aud-btn.dark,
@@ -24108,7 +24126,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     font-weight: 700 !important;
   }
 
-  /* زر التصدير: أخضر دلالي فقط */
+  /* زر الاستيراد في شاشة البحث العام: شفاف / مفرّغ (Outline) */
+  #openImportModalBtn,
+  #openImportModalBtn.cimp-trigger-btn {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--ui-teal) !important;
+    border: 1px solid var(--ui-teal) !important;
+    box-shadow: none !important;
+  }
+  #openImportModalBtn svg,
+  #openImportModalBtn svg * {
+    color: var(--ui-teal) !important;
+    stroke: var(--ui-teal) !important;
+    fill: none !important;
+  }
+  #openImportModalBtn:active {
+    background: rgba(13, 148, 136, 0.08) !important;
+  }
+
+  /* الألوان الدلالية فقط: نجاح/تصدير (#16A34A)، حذف (#DC2626)، تحذير (#D97706) */
   .aud-view .aud-card-btn.green,
   .aud-view .aud-btn.green,
   #aud-view-analytics #aud-btn-exp-grp {
@@ -24118,8 +24155,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     box-shadow: 0 2px 8px rgba(22, 163, 74, 0.18) !important;
     font-weight: 700 !important;
   }
-
-  /* الحالات الدلالية فقط: حذف / تحذير */
   .aud-view .aud-card-btn.red,
   .aud-view .aud-btn.red,
   .aud-view .aud-card-btn.danger,
@@ -24139,7 +24174,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     box-shadow: 0 2px 8px rgba(217, 119, 6, 0.18) !important;
   }
 
-  /* شريط البحث والفلترة */
+  /* شريط البحث والفلترة في شاشة التحليل */
   #aud-view-analytics .aud-search-row {
     background: var(--ui-navy-deep) !important;
     border: 1px solid #334155 !important;
@@ -24174,7 +24209,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     box-shadow: none !important;
   }
 
-  /* 3) تحسين قراءة الجداول على الجوال: Sticky Header + Sticky First Col + Badges */
+  /* 5) الجداول: Sticky Header + Sticky First Col + حدود المجموعات + شارات الأرقام */
   .aud-view .aud-table-wrap {
     background: var(--ui-surface) !important;
     border: 1px solid var(--ui-border-strong) !important;
@@ -24185,6 +24220,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #aud-view-analytics .aud-table-wrap {
     margin: 8px 8px 6px !important;
   }
+  thead th,
   .aud-view .aud-table-wrap thead th,
   #aud-view-analytics #aud-ana-thead th {
     position: sticky !important;
@@ -24215,12 +24251,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     font-size: 0.8rem !important;
     padding: 7px 8px !important;
   }
-  /* حد سفلي أغمق للفصل بين مجموعات البنود الجمركية */
   #aud-view-analytics #aud-ana-tbody tr.aud-group-end td,
   #aud-view-analytics #aud-ana-tbody td[rowspan] {
     border-bottom: 1.5px solid var(--ui-group-sep) !important;
   }
-  /* خلفية هادئة لعمود إجمالي حالات البند وشارات الأرقام */
   #aud-view-analytics #aud-ana-tbody td[data-col-total="1"] {
     background: var(--ui-surface-alt) !important;
     color: var(--ui-teal-dark) !important;
@@ -24234,11 +24268,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     padding: 2px 9px;
     border-radius: 999px;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
   }
 
-  /* 4) الحالة الفارغة النظيفة (Empty State) */
-  #aud-view-analytics .aud-empty-state,
+  /* 6) الحالة الفارغة (Empty State) */
   #aud-view-analytics #aud-ana-tbody:empty::after {
     content: "لا توجد بيانات لعرضها حالياً — اختر تقريراً أو عدّل معايير البحث";
     display: block;
@@ -24249,7 +24281,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     font-size: 0.88rem;
   }
 
-  /* شريط التنقل بين الصفحات */
+  /* شريط الصفحات */
   #aud-view-analytics .aud-pag-bar {
     background: var(--ui-surface) !important;
     border-top: 1px solid var(--ui-border-strong) !important;
@@ -24262,7 +24294,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     border-radius: 7px !important;
     padding: 4px 12px !important;
     font-weight: 800 !important;
-    font-variant-numeric: tabular-nums;
   }
 
   /* البطاقة العائمة (#aud-modal-stage) */
