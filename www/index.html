@@ -17558,10 +17558,22 @@ button[data-action="import"] {
         };
       });
     } else {
+      audState.chkOrder = (selectedArr || []).map(String).filter(function (v) { return items.map(String).indexOf(v) !== -1; });
       box.innerHTML = items.map(function (v) {
         var sv = String(v);
         return '<label class="aud-chk-row" data-lbl="' + sv.toLowerCase().replace(/"/g, '') + '"><input type="checkbox" value="' + sv.replace(/"/g, '&quot;') + '" ' + (selSet.has(sv) ? 'checked' : '') + ' /><span>' + sv + '</span></label>';
       }).join('');
+      box.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          var v = cb.value;
+          var idx = audState.chkOrder.indexOf(v);
+          if (cb.checked) {
+            if (idx === -1) audState.chkOrder.push(v);
+          } else {
+            if (idx !== -1) audState.chkOrder.splice(idx, 1);
+          }
+        });
+      });
     }
     openAudModal('aud-modal-chk');
   }
@@ -18109,15 +18121,22 @@ button[data-action="import"] {
       });
     };
     document.getElementById('aud-chk-all').onclick = function () {
-      document.querySelectorAll('#aud-chk-list input[type="checkbox"]').forEach(function (c) { c.checked = true; });
+      audState.chkOrder = audState.chkOrder || [];
+      document.querySelectorAll('#aud-chk-list input[type="checkbox"]').forEach(function (c) {
+        c.checked = true;
+        if (audState.chkOrder.indexOf(c.value) === -1) audState.chkOrder.push(c.value);
+      });
     };
     document.getElementById('aud-chk-none').onclick = function () {
       document.querySelectorAll('#aud-chk-list input[type="checkbox"]').forEach(function (c) { c.checked = false; });
+      audState.chkOrder = [];
     };
     document.getElementById('aud-chk-save').onclick = function () {
       if (audState.checklistMode !== 'filter_col') {
-        var vals = [];
-        document.querySelectorAll('#aud-chk-list input[type="checkbox"]:checked').forEach(function (c) { vals.push(c.value); });
+        var vals = (audState.chkOrder && audState.chkOrder.length) ? audState.chkOrder.slice() : [];
+        if (!vals.length) {
+          document.querySelectorAll('#aud-chk-list input[type="checkbox"]:checked').forEach(function (c) { vals.push(c.value); });
+        }
         audState.cfgData[audState.checklistMode] = vals;
         if (audState.checklistMode === 'filter_vals') {
           document.getElementById('aud-btn-pick-fvals').textContent = vals.length ? ('القيم (' + vals.length + ')') : 'قيم الفلترة';
