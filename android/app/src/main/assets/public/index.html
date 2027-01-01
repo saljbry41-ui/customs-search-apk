@@ -24961,54 +24961,40 @@ body #app-home-screen .ahs-actions-wrap .ahs-exit-btn * {
 /* === نهاية app-home-buttons-hilal-3d === */
 
 
-/* === app-home-hilal-logo-and-logout: تلوين الهلال والنجمة + زر الخروج (CSS فقط) === */
-/* 1. زر «الخروج» الفعلي (.ahs-logout-btn): عنابي هادئ #991B1B مع حافة سفلية #7F1D1D */
+
+
+
+/* === app-home-logout-fix: إصلاح زر الخروج ليظهر باللون العنابي ونص أبيض === */
 body #app-home-screen .ahs-logout-btn,
+body #app-home-screen button.ahs-logout-btn,
 body.app-custom-theme #app-home-screen .ahs-logout-btn,
-body.app-theme-dark #app-home-screen .ahs-logout-btn {
+body.app-theme-dark #app-home-screen .ahs-logout-btn,
+#app-home-screen .ahs-actions-wrap > button:last-child,
+#app-home-screen .ahs-actions-wrap button[onclick*="logout" i],
+#app-home-screen .ahs-actions-wrap button[id*="logout" i],
+#app-home-screen .ahs-actions-wrap button[id*="exit" i] {
   background: #991B1B !important;
+  background-color: #991B1B !important;
   background-image: none !important;
   color: #FFFFFF !important;
   border: none !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.24) !important;
   border-radius: 12px !important;
   box-shadow: 0 4px 0 #7F1D1D, 0 8px 16px rgba(127, 29, 29, 0.22) !important;
-  transition: transform 0.08s ease, box-shadow 0.08s ease !important;
 }
 
-body #app-home-screen .ahs-logout-btn:active {
+body #app-home-screen .ahs-logout-btn:active,
+#app-home-screen .ahs-actions-wrap > button:last-child:active {
   transform: translateY(3px) !important;
   box-shadow: 0 1px 0 #7F1D1D, 0 3px 8px rgba(127, 29, 29, 0.18) !important;
 }
 
 body #app-home-screen .ahs-logout-btn *,
-body #app-home-screen .ahs-logout-btn svg,
-body #app-home-screen .ahs-logout-btn svg path {
+#app-home-screen .ahs-actions-wrap > button:last-child * {
   color: #FFFFFF !important;
   stroke: #FFFFFF !important;
 }
-
-/* 2. الهلال والنجمة في الشعار العلوي داخل .ahs-hero: ذهبي فاخر #C2881E */
-body #app-home-screen .ahs-hero svg,
-body #app-home-screen .ahs-hero svg path,
-body #app-home-screen .ahs-hero svg circle,
-body #app-home-screen .ahs-hero svg polygon,
-body #app-home-screen .ahs-hero [class*="logo"] svg,
-body #app-home-screen .ahs-hero [class*="logo"] svg *,
-body #app-home-screen .ahs-hero [class*="icon"] svg,
-body #app-home-screen .ahs-hero [class*="icon"] svg * {
-  fill: #C2881E !important;
-  stroke: #C2881E !important;
-  color: #C2881E !important;
-}
-/* استثناء أيقونة القائمة (الهامبرغر) في الزاوية العلوية لتبقى بيضاء */
-body #app-home-screen .ahs-hero button svg,
-body #app-home-screen .ahs-hero button svg * {
-  fill: none !important;
-  stroke: #FFFFFF !important;
-  color: #FFFFFF !important;
-}
-/* === نهاية app-home-hilal-logo-and-logout === */
+/* === نهاية app-home-logout-fix === */
 
 </style>
 
