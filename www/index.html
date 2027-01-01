@@ -24794,6 +24794,124 @@ body,
 }
 /* === نهاية unified-design-system === */
 
+
+/* === app-home-buttons-3d: تلوين أزرار الواجهة الرئيسية للاستعلام والبحث (CSS فقط) === */
+#homeView,
+#app-home-screen,
+.home-screen,
+.app-home-screen {
+  background: #F8FAFC !important;
+  direction: rtl !important;
+}
+
+/* خصائص مشتركة للأزرار الأربعة بأسلوب 3D */
+#btn-home-search,
+#btn-home-audit,
+#btn-home-calc,
+#btn-home-exit,
+[data-home-action="search"],
+[data-home-action="audit"],
+[data-home-action="calc"],
+[data-home-action="exit"],
+.home-card-search,
+.home-card-audit,
+.home-card-calc,
+.home-card-exit,
+.home-btn-search,
+.home-btn-audit,
+.home-btn-calc,
+.home-btn-exit {
+  border: none !important;
+  border-radius: 12px !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease !important;
+}
+
+#btn-home-search:active,
+#btn-home-audit:active,
+#btn-home-calc:active,
+#btn-home-exit:active,
+[data-home-action="search"]:active,
+[data-home-action="audit"]:active,
+[data-home-action="calc"]:active,
+[data-home-action="exit"]:active,
+.home-card-search:active,
+.home-card-audit:active,
+.home-card-calc:active,
+.home-card-exit:active {
+  transform: translateY(3px) !important;
+}
+
+/* 1. زر «بحث عام»: أزرق #2563EB */
+#btn-home-search,
+[data-home-action="search"],
+.home-card-search,
+.home-btn-search,
+.home-grid > *:nth-child(1) {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #1D4ED8, 0 8px 16px rgba(37, 99, 235, 0.24) !important;
+}
+
+/* 2. زر «تدقيق وتحليل البيانات»: تيل #0D9488 */
+#btn-home-audit,
+[data-home-action="audit"],
+.home-card-audit,
+.home-btn-audit,
+.home-grid > *:nth-child(2) {
+  background: #0D9488 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #0F766E, 0 8px 16px rgba(13, 148, 136, 0.24) !important;
+}
+
+/* 3. زر «الحاسبة الجمركية»: كحلي داكن #1E293B */
+#btn-home-calc,
+[data-home-action="calc"],
+.home-card-calc,
+.home-btn-calc {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #0F172A, 0 8px 16px rgba(15, 23, 42, 0.26) !important;
+}
+
+/* 4. زر «الخروج»: أحمر #DC2626 */
+#btn-home-exit,
+[data-home-action="exit"],
+.home-card-exit,
+.home-btn-exit {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #991B1B, 0 8px 16px rgba(220, 38, 38, 0.24) !important;
+}
+
+/* توحيد لون العناوين والأوصاف والأيقونات والأسهم داخل الأزرار الأربعة */
+#btn-home-search *,
+#btn-home-audit *,
+#btn-home-calc *,
+#btn-home-exit *,
+[data-home-action="search"] *,
+[data-home-action="audit"] *,
+[data-home-action="calc"] *,
+[data-home-action="exit"] *,
+.home-card-search *,
+.home-card-audit *,
+.home-card-calc *,
+.home-card-exit *,
+.home-grid > *:nth-child(1) *,
+.home-grid > *:nth-child(2) * {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+#btn-home-search p, #btn-home-search .sub,
+#btn-home-audit p, #btn-home-audit .sub,
+#btn-home-calc p, #btn-home-calc .sub,
+[data-home-action="search"] p, [data-home-action="audit"] p, [data-home-action="calc"] p,
+.home-card-search p, .home-card-audit p, .home-card-calc p {
+  color: #F1F5F9 !important;
+}
+/* === نهاية app-home-buttons-3d === */
+
 </style>
 
 </body>
