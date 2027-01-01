@@ -24582,6 +24582,218 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }
 /* === نهاية aud-home-theme === */
 
+
+/* === unified-design-system: نظام التصميم الموحد لجميع الشاشات والنوافذ (CSS فقط) === */
+:root {
+  --ds-bg: #F8FAFC;
+  --ds-surface: #FFFFFF;
+  --ds-border: #E2E8F0;
+  --ds-input-border: #CBD5E1;
+  --ds-text: #1E293B;
+  --ds-muted: #475569;
+  --ds-blue: #2563EB;
+  --ds-blue-dark: #1D4ED8;
+  --ds-teal: #0D9488;
+  --ds-teal-dark: #0F766E;
+  --ds-dark: #1E293B;
+  --ds-dark-deep: #0F172A;
+  --ds-amber: #D97706;
+  --ds-amber-dark: #B45309;
+  --ds-red: #DC2626;
+  --ds-red-dark: #991B1B;
+}
+
+/* 1. خلفية الشاشات والاتجاه العام RTL */
+body,
+.aud-container,
+.aud-home-screen,
+#aud-home {
+  background: var(--ds-bg) !important;
+  color: var(--ds-text) !important;
+  direction: rtl !important;
+}
+
+/* 2. النوافذ المنبثقة (Modals) الموحدة */
+.aud-modal-bg,
+.modal {
+  background: rgba(15, 23, 42, 0.58) !important;
+  backdrop-filter: blur(3px) !important;
+  direction: rtl !important;
+}
+
+.aud-modal,
+.modal-content {
+  background: var(--ds-surface) !important;
+  color: var(--ds-text) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16) !important;
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+.aud-modal-title {
+  color: var(--ds-text) !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid var(--ds-border) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 12px !important;
+  text-align: center !important;
+}
+
+.aud-modal-body {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* 3. حقول الإدخال والبحث والقوائم المنسدلة */
+.aud-input,
+.aud-modal input[type="text"],
+.aud-modal input[type="search"],
+.aud-modal input[type="number"],
+.aud-modal select,
+.aud-modal textarea {
+  background: var(--ds-surface) !important;
+  color: var(--ds-text) !important;
+  border: 1.5px solid var(--ds-input-border) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  direction: rtl !important;
+  text-align: right !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.aud-input:focus,
+.aud-modal input:focus,
+.aud-modal select:focus,
+.aud-modal textarea:focus {
+  border-color: var(--ds-blue) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+}
+
+/* 4. الأزرار الموحدة (زوايا 10-12px + تأثير 3D + حركة ضغط active) */
+.aud-btn {
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease !important;
+}
+
+.aud-btn:active {
+  transform: translateY(2px) !important;
+}
+
+.aud-btn.blue {
+  background: var(--ds-blue) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 var(--ds-blue-dark), 0 5px 12px rgba(37, 99, 235, 0.22) !important;
+}
+
+.aud-btn.teal,
+.aud-btn.green {
+  background: var(--ds-teal) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 var(--ds-teal-dark), 0 5px 12px rgba(13, 148, 136, 0.22) !important;
+}
+
+.aud-btn.dark,
+.aud-btn.slate {
+  background: var(--ds-dark) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 var(--ds-dark-deep), 0 5px 12px rgba(15, 23, 42, 0.22) !important;
+}
+
+.aud-btn.amber,
+.aud-btn.orange {
+  background: var(--ds-amber) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 var(--ds-amber-dark), 0 5px 12px rgba(217, 119, 6, 0.22) !important;
+}
+
+.aud-btn.red {
+  background: var(--ds-red) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 var(--ds-red-dark), 0 5px 12px rgba(220, 38, 38, 0.22) !important;
+}
+
+/* 5. البطاقات والعناصر الداخلية في القوائم (مجموعات / تقارير / جداول / صلاحيات) */
+.aud-kpi-card,
+.aud-panel-top,
+.aud-list-item,
+.aud-card {
+  background: var(--ds-surface) !important;
+  color: var(--ds-text) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+}
+
+.aud-panel-top {
+  padding: 10px 12px !important;
+}
+
+.aud-panel-top strong,
+.aud-modal label,
+.aud-modal span {
+  color: var(--ds-text) !important;
+}
+
+.aud-muted,
+.aud-kpi-label,
+.aud-subtext {
+  color: var(--ds-muted) !important;
+}
+
+/* 6. الإشعارات المنبثقة (Toast) */
+#aud-toast,
+.aud-toast,
+.toast {
+  background: var(--ds-dark) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28) !important;
+  direction: rtl !important;
+}
+
+/* 7. استثناء جداول السجلات الخام والبيانات الكبيرة للحفاظ على الوضوح والتباين */
+.aud-table-wrap {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: 10px !important;
+  direction: rtl !important;
+}
+
+.aud-table-wrap thead th {
+  background: var(--ds-dark) !important;
+  color: #FFFFFF !important;
+  border-bottom: 2px solid var(--ds-teal) !important;
+}
+
+.aud-table-wrap tbody td {
+  color: var(--ds-text) !important;
+  border-color: var(--ds-border) !important;
+}
+
+.aud-table-wrap tbody tr:nth-child(even) {
+  background: #F8FAFC !important;
+}
+
+/* 8. تناسق زر التنقل العائم */
+#gs-floating-home-btn {
+  background: linear-gradient(135deg, #1E293B 0%, #0D9488 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.26) !important;
+}
+#gs-floating-home-btn:active {
+  transform: scale(0.93) !important;
+}
+/* === نهاية unified-design-system === */
+
 </style>
 
 </body>
